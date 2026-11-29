@@ -1,11 +1,8 @@
+using Content.Shared.Radio;
 using Content.Shared.Random;
 using Content.Shared.Roles;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Content.Shared._SW.TaskSystem;
 
@@ -24,8 +21,19 @@ public sealed partial class SWFactionComponent : Component
     public bool IsMajor = false;
 
     [DataField]
-    public List<ProtoId<JobPrototype>> RelatedJobs = new List<ProtoId<JobPrototype>>();
+    public List<ProtoId<JobPrototype>> RelatedJobs = new();
 
     [DataField]
     public Dictionary<ProtoId<JobPrototype>, int> CommandRanks = new();
+
+    // Spire presentation lives on the faction prototype so client visuals and
+    // server radio routing read one source of truth instead of code dictionaries.
+    [DataField]
+    public string SpireScreenSuffix = "none";
+
+    [DataField]
+    public Color SpireGlowColor = Color.White;
+
+    [DataField]
+    public ProtoId<RadioChannelPrototype>? SpireRadioChannel;
 }

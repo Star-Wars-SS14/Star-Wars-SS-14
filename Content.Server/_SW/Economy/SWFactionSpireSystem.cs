@@ -1,4 +1,5 @@
 using Content.Server._SW.Economy.BankSystem;
+using Content.Server._SW.TaskSystem;
 using Content.Server.Access.Components;
 using Content.Server.Radio.EntitySystems;
 using Content.Shared._SW.Economy;
@@ -9,9 +10,9 @@ using Content.Shared.Access.Components;
 using Content.Shared.Containers;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Popups;
+using Content.Shared.Radio;
 using Content.Shared.Roles;
 using Content.Shared.Verbs;
-using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
@@ -23,9 +24,8 @@ namespace Content.Server._SW.Economy;
 /// <summary>
 /// Server-side spire logic: capture timers, payouts, radio warning, sounds, BUI state.
 /// Sprite layers and glow are applied client-side from the networked fields.
-/// Capture gate is card-only: the inserted card's PresetIdCard job decides the faction.
-/// UI button sounds are server pings: beep_board on any button press, spire_cancel
-/// only when the card is pulled while a rewrite is in progress.
+/// Capture gate is card-only (PresetIdCard job); faction entity lookup uses the
+/// faction gamerule system (lead review), not a local enumerator.
 /// </summary>
 public sealed class SWFactionSpireSystem : EntitySystem
 {
@@ -39,26 +39,9 @@ public sealed class SWFactionSpireSystem : EntitySystem
     [Dependency] private readonly IPrototypeManager _prototype = default!;
     [Dependency] private readonly IComponentFactory _componentFactory = default!;
     [Dependency] private readonly MetaDataSystem _metaData = default!;
+    [Dependency] private readonly SWFactionGameruleSystem _factionRule = default!;
 
-    /// <summary>
-    /// How often the BUI state is re-pushed while something is in progress, so the
-    /// progress bars and countdowns move without waiting for a transition.
-    /// </summary>
     private const float PushInterval = 0.5f;
-
-    private static readonly Dictionary<string, string> FactionChannel = new()
-    {
-        { "RepublicFaction", "SWRepublic" },
-        { "EmpireFaction", "SWEmpireRegular" },
-        { "MandalorianFaction", "SWMandalorian" },
-        { "ExchangeFaction", "SWExchange" },
-        { "BlackSunFaction", "SWBlackSun" },
-    };
-
-    private static readonly SoundPathSpecifier RewritingSound = new("/Audio/_SW/Spire/rewriting.ogg");
-    private static readonly SoundPathSpecifier EndSound = new("/Audio/_SW/Spire/rewriting_end.ogg");
-    private static readonly SoundPathSpecifier CancelSound = new("/Audio/_SW/Spire/spire_cancel.ogg");
-    private static readonly SoundPathSpecifier BeepSound = new("/Audio/_SW/board/beep_board.ogg");
 
     public override void Initialize()
     {
@@ -72,8 +55,6 @@ public sealed class SWFactionSpireSystem : EntitySystem
 
     private void OnMapInit(Entity<SWFactionSpireComponent> ent, ref MapInitEvent args)
     {
-        // Single prototype, many uniquely named spires: apply the per-placement
-        // name on the server so radio warnings report exactly this entity name.
         if (!string.IsNullOrWhiteSpace(ent.Comp.SpireName))
             _metaData.SetEntityName(ent.Owner, ent.Comp.SpireName);
 
@@ -89,8 +70,7 @@ public sealed class SWFactionSpireSystem : EntitySystem
 
     private void OnCaptureMessage(Entity<SWFactionSpireComponent> ent, ref SWFactionSpireCaptureMessage args)
     {
-        // Any capture-button press beeps, even when the attempt is refused below.
-        _audio.PlayPvs(BeepSound, ent.Owner);
+        _audio.PlayPvs(ent.Comp.ButtonSound, ent.Owner);
 
         var comp = ent.Comp;
         if (comp.IsCapturing)
@@ -102,8 +82,6 @@ public sealed class SWFactionSpireSystem : EntitySystem
             return;
         }
 
-        // The card alone decides the faction: preset/player cards carry their job
-        // in PresetIdCardComponent.JobName (server-only), never in IdCard.JobPrototype.
         if (!TryComp<PresetIdCardComponent>(cardUid, out var preset) || preset.JobName is not { } cardJob)
         {
             _popup.PopupEntity(Loc.GetString("sw-spire-card-no-job"), ent.Owner, args.Actor);
@@ -126,10 +104,9 @@ public sealed class SWFactionSpireSystem : EntitySystem
         comp.IsCapturing = true;
         comp.CaptureProgress = 0f;
 
-        comp.RewritingStream = _audio.PlayPvs(RewritingSound, ent.Owner, RewritingSound.Params.WithLoop(true))?.Entity;
+        comp.RewritingStream = _audio.PlayPvs(comp.RewritingSound, ent.Owner, comp.RewritingSound.Params.WithLoop(true))?.Entity;
 
-        // Warn the current owner over its faction radio, naming this exact spire.
-        if (comp.OwnerFaction != string.Empty && FactionChannel.TryGetValue(comp.OwnerFaction, out var channel))
+        if (TryGetFactionChannel(comp.OwnerFaction, out var channel))
         {
             var message = Loc.GetString("sw-spire-under-attack",
                 ("spire", MetaData(ent.Owner).EntityName),
@@ -143,13 +120,11 @@ public sealed class SWFactionSpireSystem : EntitySystem
 
     private void OnEjectMessage(Entity<SWFactionSpireComponent> ent, ref SWFactionSpireEjectMessage args)
     {
-        // Sample the capture flag BEFORE ejecting: spire_cancel plays only when the
-        // card is pulled mid-rewrite, a plain eject beeps instead.
         var wasCapturing = ent.Comp.IsCapturing;
         if (!TryEject(ent, args.Actor))
             return;
 
-        _audio.PlayPvs(wasCapturing ? CancelSound : BeepSound, ent.Owner);
+        _audio.PlayPvs(wasCapturing ? ent.Comp.CancelSound : ent.Comp.ButtonSound, ent.Owner);
         PushState(ent);
     }
 
@@ -168,7 +143,7 @@ public sealed class SWFactionSpireSystem : EntitySystem
                 if (!TryEject(ent, user))
                     return;
 
-                _audio.PlayPvs(wasCapturing ? CancelSound : BeepSound, ent.Owner);
+                _audio.PlayPvs(wasCapturing ? ent.Comp.CancelSound : ent.Comp.ButtonSound, ent.Owner);
                 PushState(ent);
             },
         });
@@ -184,11 +159,8 @@ public sealed class SWFactionSpireSystem : EntitySystem
             var ent = new Entity<SWFactionSpireComponent>(uid, comp);
             var changed = false;
 
-            // Single-card invariant: drop anything beyond the first inserted card.
             EjectExtraCards(ent);
 
-            // Card presence changed (inserted or ejected) => refresh the UI so the
-            // capture button and card panel react immediately.
             var hasCard = TryGetCard(ent, out _);
             if (hasCard != comp.HadCard)
             {
@@ -196,7 +168,6 @@ public sealed class SWFactionSpireSystem : EntitySystem
                 PushState(ent);
             }
 
-            // Card removed mid-capture => abort (anyone can pull the card).
             if (comp.IsCapturing && !hasCard)
             {
                 comp.IsCapturing = false;
@@ -215,15 +186,14 @@ public sealed class SWFactionSpireSystem : EntitySystem
                     comp.CapturingFaction = string.Empty;
                     comp.IsCapturing = false;
                     comp.CaptureProgress = 0f;
-                    comp.PayoutProgress = 0f; // payout restarts under the new owner
+                    comp.PayoutProgress = 0f;
                     comp.RewritingStream = _audio.Stop(comp.RewritingStream);
-                    _audio.PlayPvs(EndSound, uid);
+                    _audio.PlayPvs(comp.RewritingEndSound, uid);
                     changed = true;
                 }
             }
             else if (comp.OwnerFaction != string.Empty)
             {
-                // Payout is frozen while capturing (this branch is skipped then).
                 comp.PayoutProgress += frameTime / comp.PayoutInterval;
                 if (comp.PayoutProgress >= 1f)
                 {
@@ -245,7 +215,6 @@ public sealed class SWFactionSpireSystem : EntitySystem
                 }
             }
 
-            // Periodic UI refresh so bars/counters move between transitions.
             if (comp.IsCapturing || comp.OwnerFaction != string.Empty)
             {
                 comp.PushTimer += frameTime;
@@ -264,15 +233,11 @@ public sealed class SWFactionSpireSystem : EntitySystem
         }
     }
 
-    /// <summary>
-    /// Keeps the slot single-card: the 2-cell grid already blocks a second card,
-    /// this is a belt-and-braces guard against orientation/shape quirks.
-    /// </summary>
     private void EjectExtraCards(Entity<SWFactionSpireComponent> ent)
     {
         if (!TryComp<ContainerManagerComponent>(ent, out var containers))
             return;
-        if (!containers.Containers.TryGetValue("storagebase", out var slot))
+        if (!containers.Containers.TryGetValue(ent.Comp.CardContainerId, out var slot))
             return;
 
         while (slot.ContainedEntities.Count > 1)
@@ -287,21 +252,20 @@ public sealed class SWFactionSpireSystem : EntitySystem
             return false;
         if (!TryComp<ContainerManagerComponent>(ent, out var containers))
             return false;
-        if (!containers.Containers.TryGetValue("storagebase", out var container))
+        if (!containers.Containers.TryGetValue(ent.Comp.CardContainerId, out var container))
             return false;
 
         _containers.Remove(card, container);
-
-        // Prefer handing the card straight to the actor; fall back to dropping it.
         _hands.TryPickupAnyHand(actor, card);
         return true;
     }
 
     private void Pay(Entity<SWFactionSpireComponent> ent)
     {
-        if (!TryFindFactionEntity(ent.Comp.OwnerFaction, out var factionEnt))
+        // Faction entity comes from the gamerule system (lead review).
+        if (_factionRule.GetFactionEntity(ent.Comp.OwnerFaction) is not { } faction)
             return;
-        if (!TryComp<SWBankAccountContainerComponent>(factionEnt, out var account))
+        if (!TryComp<SWBankAccountContainerComponent>(faction.Owner, out var account))
             return;
 
         var add = new Dictionary<ProtoId<SWCurrencyPrototype>, float>
@@ -317,7 +281,7 @@ public sealed class SWFactionSpireSystem : EntitySystem
         card = default;
         if (!TryComp<ContainerManagerComponent>(ent, out var containers))
             return false;
-        if (!containers.Containers.TryGetValue("storagebase", out var container))
+        if (!containers.Containers.TryGetValue(ent.Comp.CardContainerId, out var container))
             return false;
         if (container.ContainedEntities.Count == 0)
             return false;
@@ -325,10 +289,6 @@ public sealed class SWFactionSpireSystem : EntitySystem
         return true;
     }
 
-    /// <summary>
-    /// Job-to-faction match over entity prototypes (SWFactionComponent.RelatedJobs),
-    /// independent of whether faction entities are spawned this round.
-    /// </summary>
     private bool TryMatchFaction(ProtoId<JobPrototype> job, out string factionId, out string factionName)
     {
         factionId = string.Empty;
@@ -347,18 +307,20 @@ public sealed class SWFactionSpireSystem : EntitySystem
         return false;
     }
 
-    private bool TryFindFactionEntity(string factionId, out EntityUid uid)
+    private bool TryGetFactionChannel(string factionId, out ProtoId<RadioChannelPrototype> channel)
     {
-        uid = default;
-        var query = EntityQueryEnumerator<SWFactionComponent>();
-        while (query.MoveNext(out var candidate, out _))
+        channel = default;
+        if (factionId == string.Empty)
+            return false;
+
+        if (_prototype.TryIndex<EntityPrototype>(factionId, out var proto) &&
+            proto.TryGetComponent<SWFactionComponent>(out var faction, _componentFactory) &&
+            faction.SpireRadioChannel is { } configured)
         {
-            if (MetaData(candidate).EntityPrototype?.ID == factionId)
-            {
-                uid = candidate;
-                return true;
-            }
+            channel = configured;
+            return true;
         }
+
         return false;
     }
 

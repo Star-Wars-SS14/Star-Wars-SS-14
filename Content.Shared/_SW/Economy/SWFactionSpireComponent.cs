@@ -1,14 +1,10 @@
 using Content.Shared._SW.Economy.Prototypes;
+using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._SW.Economy;
 
-/// <summary>
-/// Faction control spire state. The server owns the values and dirties them on
-/// transitions; clients render sprite layers and glow from the networked fields.
-/// raiseAfterAutoHandleState is required for AfterAutoHandleStateEvent subscriptions.
-/// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true)]
 public sealed partial class SWFactionSpireComponent : Component
 {
@@ -45,27 +41,29 @@ public sealed partial class SWFactionSpireComponent : Component
     [DataField]
     public float BeamDuration = 0.56f;
 
-    /// <summary>
-    /// Optional per-placement display name applied on map init, so a single
-    /// prototype can serve many uniquely named spires. Empty = prototype name.
-    /// The radio intercept warning reports exactly this entity name.
-    /// </summary>
     [DataField]
     public string? SpireName;
+
+    // Sounds and the card container id are prototype-configurable, not hardcoded
+    // in the system (lead review).
+    [DataField]
+    public SoundSpecifier RewritingSound = new SoundPathSpecifier("/Audio/_SW/Spire/rewriting.ogg");
+
+    [DataField]
+    public SoundSpecifier RewritingEndSound = new SoundPathSpecifier("/Audio/_SW/Spire/rewriting_end.ogg");
+
+    [DataField]
+    public SoundSpecifier CancelSound = new SoundPathSpecifier("/Audio/_SW/Spire/spire_cancel.ogg");
+
+    [DataField]
+    public SoundSpecifier ButtonSound = new SoundPathSpecifier("/Audio/_SW/board/beep_board.ogg");
+
+    [DataField]
+    public string CardContainerId = "storagebase";
 
     // Server-only runtime state (not networked).
     public EntityUid? RewritingStream;
     public float BeamTimer;
-
-    /// <summary>
-    /// Previous card-presence snapshot used to push BUI state exactly when the
-    /// card is inserted or ejected (container changes raise no spire event).
-    /// </summary>
     public bool HadCard;
-
-    /// <summary>
-    /// Accumulator for periodic BUI pushes so progress bars/timers move smoothly
-    /// between discrete transitions.
-    /// </summary>
     public float PushTimer;
 }

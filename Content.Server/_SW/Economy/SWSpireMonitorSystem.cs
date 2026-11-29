@@ -1,6 +1,5 @@
 using Content.Shared._SW.Economy;
 using Content.Shared._SW.TaskSystem;
-using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -8,11 +7,6 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._SW.Economy;
 
-/// <summary>
-/// Aggregates every SWFactionSpire into a read-only monitor state. Pushes on UI
-/// open and periodically (1s) so capture/payout progress moves without any input.
-/// Row selection pings back a standard console beep.
-/// </summary>
 public sealed class SWSpireMonitorSystem : EntitySystem
 {
     [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
@@ -22,8 +16,6 @@ public sealed class SWSpireMonitorSystem : EntitySystem
 
     private const float PushInterval = 1.0f;
     private float _pushAccumulator;
-
-    private static readonly SoundPathSpecifier BeepSound = new("/Audio/_SW/board/beep_board.ogg");
 
     public override void Initialize()
     {
@@ -39,7 +31,7 @@ public sealed class SWSpireMonitorSystem : EntitySystem
 
     private void OnSelectMessage(Entity<SWSpireMonitorComponent> ent, ref SWSpireMonitorSelectMessage args)
     {
-        _audio.PlayPvs(BeepSound, ent.Owner);
+        _audio.PlayPvs(ent.Comp.SelectSound, ent.Owner);
     }
 
     public override void Update(float frameTime)
@@ -65,13 +57,13 @@ public sealed class SWSpireMonitorSystem : EntitySystem
         var spires = EntityQueryEnumerator<SWFactionSpireComponent>();
         while (spires.MoveNext(out var spireUid, out var spire))
         {
+            var isNeutral = spire.OwnerFaction == string.Empty;
+
             state.Rows.Add(new SWSpireMonitorRowData
             {
                 SpireName = MetaData(spireUid).EntityName ?? string.Empty,
                 OwnerFaction = spire.OwnerFaction,
-                OwnerName = spire.OwnerFaction == string.Empty
-                    ? Loc.GetString("sw-spire-neutral")
-                    : NameOf(spire.OwnerFaction),
+                OwnerName = isNeutral ? Loc.GetString("sw-spire-neutral") : NameOf(spire.OwnerFaction),
                 CapturingName = spire.CapturingFaction == string.Empty
                     ? string.Empty
                     : NameOf(spire.CapturingFaction),
@@ -81,7 +73,7 @@ public sealed class SWSpireMonitorSystem : EntitySystem
                 CaptureRemainingSeconds = spire.IsCapturing
                     ? spire.CaptureTime * (1f - spire.CaptureProgress)
                     : 0f,
-                PayoutRemainingSeconds = spire.OwnerFaction != string.Empty
+                PayoutRemainingSeconds = !isNeutral
                     ? spire.PayoutInterval * (1f - spire.PayoutProgress)
                     : 0f,
             });

@@ -185,7 +185,8 @@ public sealed partial class SWCultistGameRuleSystem
             return false;
         }
         rule = activeRule;
-        if (rule.Members.Count != 0 || rule.ObjectiveAssigned || rule.ManualPlan != null || rule.AutomaticSelectionPending)
+        if (rule.Members.Count != 0 || rule.ObjectiveAssigned || rule.ManualPlan != null || rule.AutomaticSelectionPending ||
+            rule.PendingObjectives != null)
         {
             error = Loc.GetString("sw-cultist-test-already-assigned");
             return false;
@@ -300,7 +301,12 @@ public sealed partial class SWCultistGameRuleSystem
         {
             // Never reroll an objective once a real role was confirmed, even if it was removed later.
             if (plan.HadConfirmedRole)
+            {
+                if (rule.PendingObjectives is { } pending)
+                    DiscardUnattachedObjectives(pending);
+                rule.PendingObjectives = null;
                 plan.Published = true;
+            }
             else
             {
                 rule.ManualPlan = null;
@@ -327,47 +333,10 @@ public sealed partial class SWCultistGameRuleSystem
             }
             plan.TargetPrepared = true;
         }
-        plan.MainObjective ??= Spawn(rule.MainObjective);
-        var main = plan.MainObjective.Value;
-        Comp<SWCultistObjectiveComponent>(main).Rule = uid;
-        _metadata.SetEntityName(main, plan.Text);
-        _metadata.SetEntityDescription(main, plan.Text);
-        plan.SurvivalObjective ??= Spawn(rule.SurvivalObjective);
-        var survival = plan.SurvivalObjective.Value;
-        var survivalComp = Comp<SWCultistObjectiveComponent>(survival);
-        survivalComp.Rule = uid;
-        survivalComp.Survival = true;
-        _metadata.SetEntityName(survival, Loc.GetString("sw-cultist-objective-survive"));
-
-        foreach (var member in rule.Members)
-        {
-            if (!TryComp<MindComponent>(member.Mind, out var mind) || HasCultistRole(rule, member.Mind) != true)
-                return;
-            try
-            {
-                if (!mind.Objectives.Contains(main))
-                    _minds.AddObjective(member.Mind, mind, main);
-                if (!mind.Objectives.Contains(survival))
-                    _minds.AddObjective(member.Mind, mind, survival);
-            }
-            finally
-            {
-                // Even a partial attachment must be live if a later attachment throws.
-                if (mind.Objectives.Contains(main) || mind.Objectives.Contains(survival))
-                    rule.ObjectiveAssigned = true;
-            }
-            if (!mind.Objectives.Contains(main) || !mind.Objectives.Contains(survival))
-                return;
-        }
-        // Objectives are active once attached; notification delivery is a separate phase.
-        rule.ObjectiveAssigned = true;
-        foreach (var member in rule.Members)
-        {
-            // The notification API has no exactly-once acknowledgement; avoid duplicate messages on exception.
-            if (!plan.Briefed.Add(member.Mind))
-                continue;
-            SendCultistBriefing(rule, member, plan.Text);
-        }
+        rule.PendingObjectives ??= CreateObjectivePublication(rule, automatic: false);
+        if (!PublishObjectives(uid, rule, rule.PendingObjectives, plan.Text, plan.Briefed))
+            return;
+        rule.PendingObjectives = null;
 
         plan.Published = true;
     }

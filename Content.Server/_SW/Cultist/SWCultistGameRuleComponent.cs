@@ -48,8 +48,7 @@ public sealed partial class SWCultistGameRuleComponent : Component
     [DataField] public EntProtoId DeliverySword;
     [DataField] public EntProtoId MindRole;
     [DataField] public EntProtoId SelectionTemplate;
-    [DataField] public EntProtoId MainObjective;
-    [DataField] public EntProtoId SurvivalObjective;
+    [DataField] public List<EntProtoId> Objectives = new();
     [DataField] public SoundSpecifier BriefingSound = default!;
     [DataField] public int SelectionMinSeconds = 300;
     [DataField] public int SelectionMaxSeconds = 600;
@@ -74,6 +73,7 @@ public sealed partial class SWCultistGameRuleComponent : Component
     public readonly Dictionary<EntityUid, ContainerSlot> AttemptSlots = new();
     public readonly Dictionary<EntityUid, TimeSpan> NextAttempt = new();
     public SWCultistManualPlan? ManualPlan;
+    public SWCultistObjectivePublication? PendingObjectives;
     // A failed role assignment may already have installed components and actions.
     public readonly HashSet<EntityUid> PartiallyModifiedBodies = new();
 }
@@ -88,13 +88,28 @@ public sealed class SWCultistManualPlan
     public bool PreviousSelectionDone;
     public bool HadConfirmedRole;
     public bool TargetPrepared;
-    public EntityUid? MainObjective;
-    public EntityUid? SurvivalObjective;
     public bool Published;
     public bool Uncertain;
     public TimeSpan RetryAt;
     public readonly HashSet<EntityUid> Briefed = new();
     public readonly List<(EntityUid Mind, EntityUid Body)> Unresolved = new();
+}
+
+// Exists only while a team is receiving the same set of objective entities.
+public sealed class SWCultistObjectivePublication
+{
+    public readonly List<SWCultistObjectiveEntry> Entries = new();
+    public readonly HashSet<EntityUid> Minds = new();
+    public readonly HashSet<EntityUid> Briefed = new();
+    public bool Automatic;
+    public TimeSpan RetryAt;
+}
+
+public sealed class SWCultistObjectiveEntry
+{
+    public EntProtoId Prototype;
+    public EntityUid? Entity;
+    public bool Initialized;
 }
 
 // This marker follows only the specific physical body chosen for the objective.
@@ -108,7 +123,9 @@ public sealed partial class SWCultistTargetBodyComponent : Component
 public sealed partial class SWCultistObjectiveComponent : Component
 {
     public EntityUid Rule;
-    public bool Survival;
+    [DataField] public bool Survival;
+    [DataField] public bool UseTargetText = true;
+    [DataField] public LocId? Title;
 }
 
 // Track the last physical body without evaluating the objective during play.

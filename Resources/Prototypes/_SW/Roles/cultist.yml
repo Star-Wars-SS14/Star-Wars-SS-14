@@ -78,8 +78,7 @@
     deliverySword: SWCultistModularSaber
     mindRole: MindRoleSWCultist
     selectionTemplate: SWCultistSelectionTemplate
-    mainObjective: SWCultistMainObjective
-    survivalObjective: SWCultistSurvivalObjective
+    objectives: [ SWCultistMainObjective, SWCultistSurvivalObjective ]
     briefingSound: /Audio/Ambience/Antag/traitor_start.ogg
     selectionMinSeconds: 300
     selectionMaxSeconds: 600
@@ -102,3 +101,9 @@
   parent: SWCultistMainObjective
   id: SWCultistSurvivalObjective
   name: Выживание культа
+
+  components:
+  - type: SWCultistObjective
+    survival: true
+    useTargetText: false
+    title: sw-cultist-objective-survive

@@ -73,34 +73,140 @@ public sealed partial class SWCultistGameRuleSystem
                 TrackTargetBody(uid, rule, target.Body);
                 text = Loc.GetString("sw-cultist-objective-kill", ("target", Name(target.Body)));
             }
-            rule.ObjectiveAssigned = true;
         }
-        PublishObjectives(uid, rule, text);
+        rule.ObjectiveText = text;
+        rule.PendingObjectives = CreateObjectivePublication(rule, automatic: true);
+        TryPublishAutomaticObjectives(uid, rule);
     }
 
-    private void PublishObjectives(EntityUid uid, SWCultistGameRuleComponent rule, string text)
+    private SWCultistObjectivePublication CreateObjectivePublication(SWCultistGameRuleComponent rule, bool automatic)
     {
-        rule.ObjectiveText = text;
-        var main = Spawn(rule.MainObjective);
-        var mainComp = Comp<SWCultistObjectiveComponent>(main);
-        mainComp.Rule = uid;
-        _metadata.SetEntityName(main, text);
-        _metadata.SetEntityDescription(main, text);
-        var survival = Spawn(rule.SurvivalObjective);
-        var survivalComp = Comp<SWCultistObjectiveComponent>(survival);
-        survivalComp.Rule = uid;
-        survivalComp.Survival = true;
-        _metadata.SetEntityName(survival, Loc.GetString("sw-cultist-objective-survive"));
+        var publication = new SWCultistObjectivePublication { Automatic = automatic };
+        foreach (var prototype in rule.Objectives)
+            publication.Entries.Add(new SWCultistObjectiveEntry { Prototype = prototype });
+        return publication;
+    }
+
+    private void TryPublishAutomaticObjectives(EntityUid uid, SWCultistGameRuleComponent rule)
+    {
+        if (rule.PendingObjectives is not { Automatic: true } publication)
+            return;
+        publication.RetryAt = Timing.CurTime + TimeSpan.FromSeconds(1);
+
+        for (var i = rule.Members.Count - 1; i >= 0; i--)
+        {
+            var hasRole = HasCultistRole(rule, rule.Members[i].Mind);
+            if (hasRole == null)
+                return;
+            if (hasRole == false)
+                rule.Members.RemoveAt(i);
+        }
+        if (rule.Members.Count == 0)
+        {
+            DiscardUnattachedObjectives(publication);
+            rule.PendingObjectives = null;
+            return;
+        }
+        if (!PublishObjectives(uid, rule, publication, rule.ObjectiveText, publication.Briefed))
+            return;
+        rule.PendingObjectives = null;
+    }
+
+    // These entities are shared by all minds. Pending state exists only until publication finishes.
+    private bool PublishObjectives(EntityUid uid, SWCultistGameRuleComponent rule,
+        SWCultistObjectivePublication publication, string text, HashSet<EntityUid> briefed)
+    {
+        foreach (var entry in publication.Entries)
+        {
+            if (entry.Entity is { } old && TerminatingOrDeleted(old))
+            {
+                // The entity no longer exists; clear stale references only on minds touched by this attempt.
+                ClearStaleObjective(publication, old);
+                entry.Entity = null;
+                entry.Initialized = false;
+            }
+            if (entry.Entity == null)
+                entry.Entity = Spawn(entry.Prototype);
+            if (entry.Initialized)
+                continue;
+            var objective = entry.Entity.Value;
+            var component = Comp<SWCultistObjectiveComponent>(objective);
+            component.Rule = uid;
+            if (component.UseTargetText)
+            {
+                _metadata.SetEntityName(objective, text);
+                _metadata.SetEntityDescription(objective, text);
+            }
+            if (component.Title is { } title)
+                _metadata.SetEntityName(objective, Loc.GetString(title));
+            entry.Initialized = true;
+        }
+
         foreach (var member in rule.Members)
         {
-            if (!TryComp<MindComponent>(member.Mind, out var mind))
+            if (!TryComp<MindComponent>(member.Mind, out var mind) || HasCultistRole(rule, member.Mind) != true)
+                return false;
+            publication.Minds.Add(member.Mind);
+            foreach (var entry in publication.Entries)
             {
-                rule.ObjectiveAssigned = false;
+                if (entry.Entity is not { } objective || TerminatingOrDeleted(objective))
+                    return false;
+                try
+                {
+                    if (!mind.Objectives.Contains(objective))
+                        _minds.AddObjective(member.Mind, mind, objective);
+                }
+                finally
+                {
+                    // Preserve a successful attachment even if the next handler throws.
+                    if (mind.Objectives.Contains(objective) &&
+                        TryComp<SWCultistObjectiveComponent>(objective, out var component) && !component.Survival &&
+                        (rule.TargetItem != null || rule.TargetBody != null))
+                        rule.ObjectiveAssigned = true;
+                }
+                if (TerminatingOrDeleted(objective) || !mind.Objectives.Contains(objective))
+                    return false;
+            }
+        }
+        if (publication.Entries.Any(entry => entry.Entity is not { } objective || TerminatingOrDeleted(objective)))
+            return false;
+        foreach (var member in rule.Members)
+        {
+            if (briefed.Add(member.Mind))
+                SendCultistBriefing(rule, member, text);
+        }
+        return publication.Entries.All(entry => entry.Entity is { } objective && !TerminatingOrDeleted(objective));
+    }
+
+    private void ClearStaleObjective(SWCultistObjectivePublication publication, EntityUid objective)
+    {
+        foreach (var mindId in publication.Minds)
+            if (TryComp<MindComponent>(mindId, out var mind))
+                mind.Objectives.RemoveAll(entry => entry == objective);
+    }
+
+    private void DiscardUnattachedObjectives(SWCultistObjectivePublication publication)
+    {
+        foreach (var entry in publication.Entries)
+        {
+            if (entry.Entity is not { } objective)
+                continue;
+            if (TerminatingOrDeleted(objective))
+            {
+                ClearStaleObjective(publication, objective);
                 continue;
             }
-            _minds.AddObjective(member.Mind, mind, main);
-            _minds.AddObjective(member.Mind, mind, survival);
-            SendCultistBriefing(rule, member, text);
+            var minds = AllEntityQuery<MindComponent>();
+            var attached = false;
+            while (minds.MoveNext(out _, out var mind))
+            {
+                if (!mind.Objectives.Contains(objective))
+                    continue;
+                attached = true;
+                break;
+            }
+            if (!attached)
+                Del(objective);
         }
     }
 

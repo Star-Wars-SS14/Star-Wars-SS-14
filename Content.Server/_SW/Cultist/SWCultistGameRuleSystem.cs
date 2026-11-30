@@ -89,6 +89,13 @@ public sealed partial class SWCultistGameRuleSystem : GameRuleSystem<SWCultistGa
             if (component.AutomaticSelectionPending)
                 return;
         }
+        if (component.PendingObjectives is { Automatic: true } publication)
+        {
+            if (Timing.CurTime >= publication.RetryAt)
+                TryPublishAutomaticObjectives(uid, component);
+            if (component.PendingObjectives is { Automatic: true })
+                return;
+        }
         if (component.ManualPlan is { } manual)
         {
             if (!manual.Published && Timing.CurTime >= manual.RetryAt)

@@ -33,10 +33,10 @@
   - type: SWTaskContainer
     availableTasks: RepublicTasksSet
     addIntervalInSeconds: 1200 #20 min    
-    requiredStartTasks:
-    - SWTaskEliminateCult
-    startAmountOfTasks : 5
-    maxAmountOfTasks: 11
+    startAmountOfTasks : 4
+    maxAmountOfTasks: 10
+  - type: SWEliminateCultFaction
+    task: SWTaskEliminateCult
   - type: SWBankAccountContainer
     currentAmount:
       SWRepublicCreditCurrency: 10500.0
@@ -75,10 +75,10 @@
   - type: SWTaskContainer
     availableTasks: EmpireTasksSet
     addIntervalInSeconds: 1200 #20 min   
-    requiredStartTasks:
-    - SWTaskEliminateCult
-    startAmountOfTasks : 5
-    maxAmountOfTasks: 11
+    startAmountOfTasks : 4
+    maxAmountOfTasks: 10
+  - type: SWEliminateCultFaction
+    task: SWTaskEliminateCult
   - type: SWFactionSeparatedTaskPipeline
     tasks:
     - taskAddTime: 300

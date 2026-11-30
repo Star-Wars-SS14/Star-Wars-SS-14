@@ -15,6 +15,7 @@ namespace Content.Server._SW.DesignTesting.Commands;
 public sealed class SWScoreCommand : LocalizedEntityCommands
 {
     [Dependency] private readonly SWTasksGameRuleSystem _tasks = default!;
+    [Dependency] private readonly SWEliminateCultTaskSystem _cultTask = default!;
     [Dependency] private readonly SWFactionGameruleSystem _factions = default!;
     [Dependency] private readonly SWBankSystem _bank = default!;
 
@@ -49,11 +50,6 @@ public sealed class SWScoreCommand : LocalizedEntityCommands
             foreach (var task in _tasks.GetFactionTasks(id))
             {
                 number++;
-                if (task.Comp.FinalOnly)
-                {
-                    shell.WriteLine($"{number}. {task.Comp.Name}: {Loc.GetString("sw-task-console-final-only")}");
-                    continue;
-                }
                 var done = task.Comp.Completeness == 1.0;
                 shell.WriteLine(Loc.GetString("sw-cmd-score-task",
                     ("number", number),
@@ -62,6 +58,9 @@ public sealed class SWScoreCommand : LocalizedEntityCommands
                     ("progress", (int) Math.Round(task.Comp.Completeness.Float() * 100)),
                     ("score", done ? _tasks.GetTaskScore(task) : 0)));
             }
+
+            if (_cultTask.GetPendingCard(id) is { } card)
+                shell.WriteLine($"{number + 1}. {card.Name}: {Loc.GetString("sw-task-console-final-only")}");
         }
 
         var winners = _tasks.GetWinners(liveScore: true);

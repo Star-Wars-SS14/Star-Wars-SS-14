@@ -81,8 +81,6 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
         {
             return;
         }
-        if (comp.FinalOnly)
-            return;
         comp.Completeness = args.NewProgress;
         if (comp.Completeness == 1.0)
         {
@@ -96,19 +94,11 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
         component.TimeToAddStartTasks = _timing.CurTime
             + TimeSpan.FromSeconds(_timerSpeedup.Scale(component.DelayBeforeAddingStartTasksInSeconds));
         var factions = _swFaction.GetFactions();
-        foreach (var (factionId, factionEntity) in factions)
+        foreach (var (_, factionEntity) in factions)
         {
             if (!TryComp<SWTaskContainerComponent>(factionEntity, out var comp))
             {
                 continue;
-            }
-            if (!component.ManualTasksOnly)
-            {
-                foreach (var task in comp.RequiredStartTasks)
-                {
-                    if (!comp.CurrentTasks.Any(existing => Prototype(existing.Owner)?.ID == task.Id))
-                        AddTask(factionId, task.Id);
-                }
             }
             comp.NextAddTime = _timing.CurTime + TimeSpan.FromSeconds(
                 _timerSpeedup.Scale(component.DelayBeforeAddingStartTasksInSeconds + comp.AddIntervalInSeconds));
@@ -224,12 +214,7 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
                 {
                     continue;
                 }
-                if (task.Comp.FinalOnly && GameTicker.RunLevel != GameRunLevel.PostRound)
-                {
-                    args.AddLine($"- Задание \"{task.Comp.Name}\": {Loc.GetString("sw-task-console-final-only")}");
-                    continue;
-                }
-                UpdateTaskProgress(task.Owner, task.Comp, final: true);
+                UpdateTaskProgress(task.Owner, task.Comp);
                 string text = $"""- Задание "{task.Comp.Name}": """;
                 if (task.Comp.Completeness == 1.0)
                 {
@@ -241,13 +226,8 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
                         score = ev.Score;
                         task.Comp.Score = ev.Score;
                     }
-                    if (!task.Comp.FinalOnly)
+                    if (!HasComp<SWTaskScoreAwardedComponent>(task))
                         factionComp.CurrentScore += score;
-                    else if (TryComp<SWFinalTaskStateComponent>(task, out var finalState) && !finalState.Scored)
-                    {
-                        factionComp.CurrentScore += score;
-                        finalState.Scored = true;
-                    }
                     text += $"Выполнено. Очков получено: {score}.";
                 }
                 else
@@ -304,9 +284,7 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
                 continue;
             }
 
-            // The sealed result is unavailable live, and once credited it is already in CurrentScore.
-            if (task.Comp.FinalOnly && (GameTicker.RunLevel != GameRunLevel.PostRound ||
-                (TryComp<SWFinalTaskStateComponent>(task, out var finalState) && finalState.Scored)))
+            if (HasComp<SWTaskScoreAwardedComponent>(task))
                 continue;
 
             UpdateTaskProgress(task.Owner, task.Comp);
@@ -333,8 +311,6 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
     /// </summary>
     public void ForceCompleteTask(Entity<SWTaskComponent> task)
     {
-        if (task.Comp.FinalOnly)
-            return;
         EnsureComp<SWForceCompletedTaskComponent>(task);
         task.Comp.Completeness = 1.0;
         RaiseLocalEvent(task.Owner, new SWOnTaskCompleteEvent());
@@ -343,7 +319,6 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
     private HashSet<Entity<SWFactionComponent>> CalculateWinner(EntityQueryEnumerator<SWFactionComponent> query,
         bool liveScore = false)
     {
-        var ignoreFinal = liveScore && GameTicker.RunLevel != GameRunLevel.PostRound;
         HashSet<Entity<SWFactionComponent>> majorFactions = new();
         HashSet<Entity<SWFactionComponent>> minorFactions = new();
         HashSet<Entity<SWFactionComponent>> majorCompletedAllTasks = new();
@@ -357,8 +332,8 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
             if (fComp.IsMajor)
             {
                 majorFactions.Add(new Entity<SWFactionComponent>(fuid, fComp));
-                if (FactionCompletedAllTasks(fuid, fComp, ignoreFinal: ignoreFinal) &&
-                    taskComp.CurrentTasks.Any(task => !ignoreFinal || !task.Comp.FinalOnly))
+                if (FactionCompletedAllTasks(fuid, fComp) &&
+                    taskComp.CurrentTasks.Any())
                 {
                     majorCompletedAllTasks.Add(new Entity<SWFactionComponent>(fuid, fComp));
                 }
@@ -366,8 +341,8 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
             else
             {
                 minorFactions.Add(new Entity<SWFactionComponent>(fuid, fComp));
-                if (FactionCompletedAllTasks(fuid, fComp, ignoreFinal: ignoreFinal) &&
-                    taskComp.CurrentTasks.Any(task => !ignoreFinal || !task.Comp.FinalOnly))
+                if (FactionCompletedAllTasks(fuid, fComp) &&
+                    taskComp.CurrentTasks.Any())
                 {
                     minorCompletedAllTasks.Add(new Entity<SWFactionComponent>(fuid, fComp));
                 }
@@ -403,7 +378,7 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
 
         foreach (var fact in minorFactions)
         {
-            if (GetTotalScore(fact, ignoreFinal) > maxScoreAmongMajors)
+            if (GetTotalScore(fact) > maxScoreAmongMajors)
             {
                 minorScoreMoreMajors.Add(fact);
             }
@@ -422,7 +397,7 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
         }
     }
 
-    private int GetTotalScore(Entity<SWFactionComponent> ent, bool ignoreFinal = false)
+    private int GetTotalScore(Entity<SWFactionComponent> ent)
     {
         if (!TryComp<SWTaskContainerComponent>(ent, out var taskComp))
         {
@@ -432,13 +407,12 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
         int res = 0;
         foreach (var task in taskComp.CurrentTasks)
         {
-            if (!ignoreFinal || !task.Comp.FinalOnly)
-                res += task.Comp.Score;
+            res += task.Comp.Score;
         }
         return res;
     }
 
-    private bool FactionCompletedAllTasks(EntityUid factionUid, SWFactionComponent comp, bool ignoreSubTasks = true, bool ignoreFinal = false)
+    private bool FactionCompletedAllTasks(EntityUid factionUid, SWFactionComponent comp, bool ignoreSubTasks = true)
     {
         if (!TryComp<SWTaskContainerComponent>(factionUid, out var taskComp))
         {
@@ -446,7 +420,7 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
         }
         foreach (var task in taskComp.CurrentTasks)
         {
-            if ((ignoreSubTasks && task.Comp.ParentTask != null) || (ignoreFinal && task.Comp.FinalOnly))
+            if (ignoreSubTasks && task.Comp.ParentTask != null)
             {
                 continue;
             }
@@ -458,7 +432,7 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
         return true;
     }
 
-    private void UpdateTaskProgress(EntityUid taskUid, SWTaskComponent? comp = null, bool final = false)
+    private void UpdateTaskProgress(EntityUid taskUid, SWTaskComponent? comp = null)
     {
         if (comp == null)
         {
@@ -468,13 +442,7 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
                 return;
             }
         }
-        if (comp.FinalOnly)
-        {
-            if (!final || GameTicker.RunLevel != GameRunLevel.PostRound || HasComp<SWFinalTaskStateComponent>(taskUid))
-                return;
-            EnsureComp<SWFinalTaskStateComponent>(taskUid);
-        }
-        if (!comp.FinalOnly && HasComp<SWForceCompletedTaskComponent>(taskUid))
+        if (HasComp<SWForceCompletedTaskComponent>(taskUid))
         {
             comp.Completeness = 1.0;
             return;

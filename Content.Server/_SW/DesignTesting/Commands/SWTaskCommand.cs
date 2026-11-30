@@ -59,7 +59,7 @@ public sealed class SWTaskCommand : LocalizedEntityCommands
         }
 
         // Sealed tasks are assigned by their rule, not through the testing command.
-        if (proto.Components["SWTask"].Component is SWTaskComponent { FinalOnly: true })
+        if (proto.Components.ContainsKey("SWEliminateCultTask"))
         {
             shell.WriteLine(Loc.GetString("sw-task-console-final-only"));
             return;
@@ -88,7 +88,7 @@ public sealed class SWTaskCommand : LocalizedEntityCommands
         }
 
         var task = tasks[number - 1];
-        if (task.Comp.FinalOnly)
+        if (EntityManager.HasComponent<SWEliminateCultTaskComponent>(task))
         {
             shell.WriteLine(Loc.GetString("sw-task-console-final-only"));
             return;

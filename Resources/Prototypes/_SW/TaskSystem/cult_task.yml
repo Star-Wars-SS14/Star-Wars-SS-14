@@ -6,5 +6,4 @@
   - type: SWTask
     name: Устранение культа
     description: Культ может присутствовать. К концу раунда каждый культист должен быть мёртв.
-    finalOnly: true
   - type: SWEliminateCultTask

@@ -41,79 +41,9 @@ public sealed partial class SWCultistGameRuleSystem
 {
     public bool TryStartManual(IReadOnlyList<ICommonSession> players, EntityUid target, bool itemObjective, out string error)
     {
-        error = string.Empty;
-        if (GameTicker.RunLevel != GameRunLevel.InRound || players.Count is < 1 or > 2)
-        {
-            error = Loc.GetString("sw-cultist-test-invalid-round-or-count");
+        if (!TryPrepareManual(players, target, itemObjective, out var ruleUid, out var rule, out var chosen,
+                out var owner, out var manualItem, out error))
             return false;
-        }
-
-        var query = QueryActiveRules();
-        if (!query.MoveNext(out var ruleUid, out _, out var rule, out _) ||
-            query.MoveNext(out _, out _, out _, out _))
-        {
-            error = Loc.GetString("sw-cultist-test-rule-unavailable");
-            return false;
-        }
-        if (rule.Members.Count != 0 || rule.ObjectiveAssigned || rule.ManualPlan != null || rule.AutomaticSelectionPending)
-        {
-            error = Loc.GetString("sw-cultist-test-already-assigned");
-            return false;
-        }
-        if (players.Select(p => p.UserId).Distinct().Count() != players.Count)
-        {
-            error = Loc.GetString("sw-cultist-test-duplicate");
-            return false;
-        }
-
-        var chosen = new List<(ICommonSession Session, EntityUid Body, EntityUid Mind)>();
-        foreach (var player in players)
-        {
-            if (!TryPlayer(player, out var body, out var mind, out var job) || !rule.EligibleJobs.Contains(job))
-            {
-                error = Loc.GetString("sw-cultist-test-invalid-player", ("player", player.Name));
-                return false;
-            }
-            chosen.Add((player, body, mind));
-        }
-        if (TerminatingOrDeleted(target))
-        {
-            error = Loc.GetString("sw-cultist-test-invalid-target");
-            return false;
-        }
-
-        // Use the same candidate builder as the ordinary item objective; do not substitute an item.
-        EntityUid? targetOwner = null;
-        CultistItemTarget? manualItem = null;
-        var excludedBodies = chosen.Select(candidate => candidate.Body).ToHashSet();
-        if (itemObjective)
-        {
-            foreach (var candidate in CollectItemTargets(rule, excludedBodies))
-            {
-                if (candidate.Item != target)
-                    continue;
-                manualItem = candidate;
-                targetOwner = candidate.Owner;
-                break;
-            }
-        }
-        else
-        {
-            foreach (var session in _players.Sessions)
-            {
-                if (TryPlayer(session, out var body, out _, out var job) && rule.TargetJobs.Contains(job) &&
-                    !excludedBodies.Contains(body) && body == target)
-                {
-                    targetOwner = body;
-                    break;
-                }
-            }
-        }
-        if (targetOwner is not { } owner)
-        {
-            error = Loc.GetString("sw-cultist-test-invalid-target");
-            return false;
-        }
 
         var template = Spawn(rule.SelectionTemplate);
         try
@@ -143,65 +73,8 @@ public sealed partial class SWCultistGameRuleSystem
             var plan = new SWCultistManualPlan { Target = target, Owner = owner, ItemObjective = itemObjective, Text = text };
             rule.ManualPlan = plan;
             rule.SelectionDone = true;
-            var assignedAll = true;
-            foreach (var candidate in chosen)
-            {
-                TrackCultistBody(candidate.Mind, candidate.Body);
-                bool accepted;
-                try
-                {
-                    // Explicit admin selection bypasses opt-in and its bundled ban/playtime check.
-                    accepted = _antags.TryMakeAntag((template, selection), candidate.Session, definition.Value, checkPref: false);
-                }
-                catch (Exception e)
-                {
-                    Log.Error($"Manual cultist assignment for {candidate.Session.Name} failed after a possible mutation: {e}");
-                    var actualRole = HasCultistRole(rule, candidate.Mind);
-                    if (actualRole == true)
-                        AddCultistMember(rule, candidate.Mind, candidate.Body);
-                    else if (actualRole == null)
-                    {
-                        plan.Uncertain = true;
-                        plan.Unresolved.Add((candidate.Mind, candidate.Body));
-                    }
-                    assignedAll = false;
-                    break;
-                }
-                if (!accepted)
-                {
-                    assignedAll = false;
-                    break;
-                }
-                var hasRole = HasCultistRole(rule, candidate.Mind);
-                if (hasRole != true)
-                {
-                    // TryMakeAntag's boolean does not certify that its void MakeAntag completed.
-                    if (hasRole == null)
-                    {
-                        plan.Uncertain = true;
-                        plan.Unresolved.Add((candidate.Mind, candidate.Body));
-                    }
-                    assignedAll = false;
-                    break;
-                }
-                AddCultistMember(rule, candidate.Mind, candidate.Body);
-            }
-            if (rule.Members.Count == 0 && !plan.Uncertain)
-            {
-                // A normal pre-mutation refusal leaves the original timer untouched.
-                rule.ManualPlan = null;
-                rule.SelectionDone = previousSelectionDone;
-                error = Loc.GetString("sw-cultist-test-assignment-failed", ("count", 0));
-                return false;
-            }
-            rule.ObjectiveText = text;
-            TryPublishManual(ruleUid, rule, plan);
-            if (!assignedAll || !plan.Published || plan.Uncertain)
-            {
-                error = Loc.GetString(plan.Uncertain ? "sw-cultist-test-uncertain" : "sw-cultist-test-pending", ("count", rule.Members.Count));
-                return false;
-            }
-            return true;
+            var assignedAll = AssignManualCandidates(rule, plan, chosen, template, selection, definition.Value, previousSelectionDone, out var refused);
+            return FinishManualAssignment(ruleUid, rule, plan, previousSelectionDone, assignedAll, refused, out error);
         }
         finally
         {
@@ -209,27 +82,183 @@ public sealed partial class SWCultistGameRuleSystem
         }
     }
 
-    private bool? HasCultistRole(SWCultistGameRuleComponent rule, EntityUid mindId)
+    private bool FinishManualAssignment(EntityUid uid, SWCultistGameRuleComponent rule, SWCultistManualPlan plan,
+        bool previousSelectionDone, bool assignedAll, bool refused, out string error)
     {
-        try
+        error = string.Empty;
+        if (refused && rule.Members.Count == 0 && plan.Unresolved.Count == 0)
         {
-            if (TerminatingOrDeleted(mindId))
-                return false;
-            if (!TryComp<MindComponent>(mindId, out var mind))
-                return null;
-            foreach (var role in mind.MindRoleContainer.ContainedEntities)
-            {
-                if (!TerminatingOrDeleted(role) && TryComp<MetaDataComponent>(role, out var meta) &&
-                    meta.EntityPrototype?.ID == rule.MindRole.Id)
-                    return true;
-            }
+            rule.ManualPlan = null;
+            rule.SelectionDone = previousSelectionDone;
+            error = Loc.GetString("sw-cultist-test-assignment-failed", ("count", 0));
             return false;
         }
-        catch (Exception e)
+        TryPublishManual(uid, rule, plan);
+        if (!assignedAll || !plan.Published || plan.Uncertain)
         {
-            Log.Error($"Could not inspect cultist role for {mindId}: {e}");
-            return null;
+            error = Loc.GetString(plan.Uncertain ? "sw-cultist-test-uncertain" : "sw-cultist-test-pending", ("count", rule.Members.Count));
+            return false;
         }
+        return true;
+    }
+
+    private bool AssignManualCandidates(SWCultistGameRuleComponent rule, SWCultistManualPlan plan,
+        List<(ICommonSession Session, EntityUid Body, EntityUid Mind)> chosen, EntityUid template,
+        AntagSelectionComponent selection, AntagSelectionDefinition definition, bool previousSelectionDone, out bool refused)
+    {
+        refused = false;
+        foreach (var candidate in chosen)
+        {
+            // Earlier assignments may have changed a later session's body or mind.
+            if (!TryPlayer(candidate.Session, out var body, out var mind, out var job) ||
+                body != candidate.Body || mind != candidate.Mind || !rule.EligibleJobs.Contains(job))
+            {
+                refused = true;
+                return false;
+            }
+            // Record before invoking event handlers: an exception may follow a partial mutation.
+            var pending = (candidate.Mind, candidate.Body);
+            plan.Unresolved.Add(pending);
+            plan.Uncertain = true;
+            try
+            {
+                TrackCultistBody(candidate.Mind, candidate.Body);
+                var accepted = _antags.TryMakeAntag((template, selection), candidate.Session, definition, checkPref: false);
+                if (!accepted)
+                {
+                    refused = true;
+                    return false;
+                }
+                var hasRole = HasCultistRole(rule, candidate.Mind);
+                if (hasRole == true)
+                {
+                    AddCultistMember(rule, candidate.Mind, candidate.Body);
+                    plan.Unresolved.Remove(pending);
+                    plan.Uncertain = plan.Unresolved.Count != 0;
+                    continue;
+                }
+                // MakeAntag can return early without an entity even when TryMakeAntag returns true.
+                refused = !_antags.IsSessionAssigned((template, selection), candidate.Session);
+                return false;
+            }
+            finally
+            {
+                // The selection marker is set before any antagonist mutations. Without it,
+                // no assignment needs recovery, including when the call throws before selection.
+                if (!_antags.IsSessionAssigned((template, selection), candidate.Session) && plan.Unresolved.Remove(pending))
+                {
+                    plan.Uncertain = plan.Unresolved.Count != 0;
+                    if (rule.Members.Count == 0 && !plan.Uncertain)
+                    {
+                        rule.ManualPlan = null;
+                        rule.SelectionDone = previousSelectionDone;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    private bool TryPrepareManual(IReadOnlyList<ICommonSession> players, EntityUid target, bool itemObjective,
+        out EntityUid ruleUid, out SWCultistGameRuleComponent rule,
+        out List<(ICommonSession Session, EntityUid Body, EntityUid Mind)> chosen, out EntityUid owner,
+        out CultistItemTarget? manualItem, out string error)
+    {
+        error = string.Empty;
+        ruleUid = default;
+        rule = default!;
+        chosen = new();
+        owner = default;
+        manualItem = null;
+        if (GameTicker.RunLevel != GameRunLevel.InRound || players.Count is < 1 or > 2)
+        {
+            error = Loc.GetString("sw-cultist-test-invalid-round-or-count");
+            return false;
+        }
+
+        var query = QueryActiveRules();
+        if (!query.MoveNext(out ruleUid, out _, out var activeRule, out _) ||
+            query.MoveNext(out _, out _, out _, out _))
+        {
+            error = Loc.GetString("sw-cultist-test-rule-unavailable");
+            return false;
+        }
+        rule = activeRule;
+        if (rule.Members.Count != 0 || rule.ObjectiveAssigned || rule.ManualPlan != null || rule.AutomaticSelectionPending)
+        {
+            error = Loc.GetString("sw-cultist-test-already-assigned");
+            return false;
+        }
+        if (players.Select(p => p.UserId).Distinct().Count() != players.Count)
+        {
+            error = Loc.GetString("sw-cultist-test-duplicate");
+            return false;
+        }
+
+        foreach (var player in players)
+        {
+            if (!TryPlayer(player, out var body, out var mind, out var job) || !rule.EligibleJobs.Contains(job))
+            {
+                error = Loc.GetString("sw-cultist-test-invalid-player", ("player", player.Name));
+                return false;
+            }
+            chosen.Add((player, body, mind));
+        }
+        if (TerminatingOrDeleted(target))
+        {
+            error = Loc.GetString("sw-cultist-test-invalid-target");
+            return false;
+        }
+
+        // Use the same candidate builder as the ordinary item objective; do not substitute an item.
+        EntityUid? targetOwner = null;
+        var excludedBodies = chosen.Select(candidate => candidate.Body).ToHashSet();
+        if (itemObjective)
+        {
+            foreach (var candidate in CollectItemTargets(rule, excludedBodies))
+            {
+                if (candidate.Item != target)
+                    continue;
+                manualItem = candidate;
+                targetOwner = candidate.Owner;
+                break;
+            }
+        }
+        else
+        {
+            foreach (var session in _players.Sessions)
+            {
+                if (TryPlayer(session, out var body, out _, out var job) && rule.TargetJobs.Contains(job) &&
+                    !excludedBodies.Contains(body) && body == target)
+                {
+                    targetOwner = body;
+                    break;
+                }
+            }
+        }
+        if (targetOwner is not { } selectedOwner)
+        {
+            error = Loc.GetString("sw-cultist-test-invalid-target");
+            return false;
+        }
+
+        owner = selectedOwner;
+        return true;
+    }
+
+    private bool? HasCultistRole(SWCultistGameRuleComponent rule, EntityUid mindId)
+    {
+        if (TerminatingOrDeleted(mindId))
+            return false;
+        if (!TryComp<MindComponent>(mindId, out var mind) || mind.MindRoleContainer == null)
+            return null;
+        foreach (var role in mind.MindRoleContainer.ContainedEntities)
+        {
+            if (!TerminatingOrDeleted(role) && TryComp<MetaDataComponent>(role, out var meta) &&
+                meta.EntityPrototype?.ID == rule.MindRole.Id)
+                return true;
+        }
+        return false;
     }
 
     private void TryPublishManual(EntityUid uid, SWCultistGameRuleComponent rule, SWCultistManualPlan plan)
@@ -268,71 +297,57 @@ public sealed partial class SWCultistGameRuleSystem
             plan.Published = true;
             return;
         }
-        // A published-looking main objective must not be counted as a win while recovery is incomplete.
-        rule.ObjectiveAssigned = false;
-        try
+        rule.ObjectiveText = plan.Text;
+        if (!plan.TargetPrepared)
         {
-            if (!plan.TargetPrepared)
+            rule.ItemObjective = plan.ItemObjective;
+            if (plan.ItemObjective)
+                rule.TargetItem = plan.Target;
+            else
             {
-                rule.ItemObjective = plan.ItemObjective;
-                if (plan.ItemObjective)
-                    rule.TargetItem = plan.Target;
-                else
+                // Do not reset a previously observed gib on a publication retry.
+                if (rule.TargetBody == null)
                 {
-                    // Do not reset a previously observed gib on a publication retry.
-                    if (rule.TargetBody == null)
-                    {
-                        rule.TargetBody = plan.Target;
-                        rule.ConfirmedTargetGib = false;
-                    }
-                    if (!TerminatingOrDeleted(plan.Target))
-                        EnsureComp<SWCultistTargetBodyComponent>(plan.Target).Rule = uid;
+                    rule.TargetBody = plan.Target;
+                    rule.ConfirmedTargetGib = false;
                 }
-                plan.TargetPrepared = true;
+                if (!TerminatingOrDeleted(plan.Target))
+                    EnsureComp<SWCultistTargetBodyComponent>(plan.Target).Rule = uid;
             }
-            plan.MainObjective ??= Spawn(rule.MainObjective);
-            var main = plan.MainObjective.Value;
-            Comp<SWCultistObjectiveComponent>(main).Rule = uid;
-            _metadata.SetEntityName(main, plan.Text);
-            _metadata.SetEntityDescription(main, plan.Text);
-            plan.SurvivalObjective ??= Spawn(rule.SurvivalObjective);
-            var survival = plan.SurvivalObjective.Value;
-            var survivalComp = Comp<SWCultistObjectiveComponent>(survival);
-            survivalComp.Rule = uid;
-            survivalComp.Survival = true;
-            _metadata.SetEntityName(survival, Loc.GetString("sw-cultist-objective-survive"));
+            plan.TargetPrepared = true;
+        }
+        plan.MainObjective ??= Spawn(rule.MainObjective);
+        var main = plan.MainObjective.Value;
+        Comp<SWCultistObjectiveComponent>(main).Rule = uid;
+        _metadata.SetEntityName(main, plan.Text);
+        _metadata.SetEntityDescription(main, plan.Text);
+        plan.SurvivalObjective ??= Spawn(rule.SurvivalObjective);
+        var survival = plan.SurvivalObjective.Value;
+        var survivalComp = Comp<SWCultistObjectiveComponent>(survival);
+        survivalComp.Rule = uid;
+        survivalComp.Survival = true;
+        _metadata.SetEntityName(survival, Loc.GetString("sw-cultist-objective-survive"));
 
-            foreach (var member in rule.Members)
-            {
-                if (!TryComp<MindComponent>(member.Mind, out var mind) || HasCultistRole(rule, member.Mind) != true)
-                    return;
-                if (!mind.Objectives.Contains(main))
-                    _minds.AddObjective(member.Mind, mind, main);
-                if (!mind.Objectives.Contains(survival))
-                    _minds.AddObjective(member.Mind, mind, survival);
-            }
-            // Both shared entities are attached to every known assigned mind. Never declare victory on uncertain mutation.
-            rule.ObjectiveAssigned = !plan.Uncertain;
-            plan.Published = true;
-            foreach (var member in rule.Members)
-            {
-                // The notification API has no exactly-once acknowledgement; avoid duplicate messages on exception.
-                if (!plan.Briefed.Add(member.Mind))
-                    continue;
-                try
-                {
-                    SendCultistBriefing(rule, member, plan.Text);
-                }
-                catch (Exception e)
-                {
-                    Log.Error($"Could not send manual cultist briefing to {member.Mind}: {e}");
-                }
-            }
-        }
-        catch (Exception e)
+        foreach (var member in rule.Members)
         {
-            Log.Error($"Manual cultist objectives could not be published; will retry without selecting a new target: {e}");
+            if (!TryComp<MindComponent>(member.Mind, out var mind) || HasCultistRole(rule, member.Mind) != true)
+                return;
+            if (!mind.Objectives.Contains(main))
+                _minds.AddObjective(member.Mind, mind, main);
+            if (!mind.Objectives.Contains(survival))
+                _minds.AddObjective(member.Mind, mind, survival);
         }
+        // Objectives are active once attached; notification delivery is a separate phase.
+        rule.ObjectiveAssigned = true;
+        foreach (var member in rule.Members)
+        {
+            // The notification API has no exactly-once acknowledgement; avoid duplicate messages on exception.
+            if (!plan.Briefed.Add(member.Mind))
+                continue;
+            SendCultistBriefing(rule, member, plan.Text);
+        }
+
+        plan.Published = true;
     }
 
 }

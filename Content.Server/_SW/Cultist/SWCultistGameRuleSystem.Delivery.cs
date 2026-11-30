@@ -52,15 +52,7 @@ public sealed partial class SWCultistGameRuleSystem
         // Cancellation blocks new spawns, but never marks the cleanup as completed.
         if (!rule.Delivered.Contains(mind))
             rule.Cancelled.Add(mind);
-        try
-        {
-            CleanupAttempt(rule, mind);
-        }
-        catch (Exception e)
-        {
-            // Leave the attempt and slot tracked for the next cleanup event.
-            Log.Error($"Could not clean up cultist sword attempt for {mind}: {e}");
-        }
+        CleanupAttempt(rule, mind);
     }
 
     private void CleanupPending(SWCultistGameRuleComponent rule)
@@ -95,8 +87,9 @@ public sealed partial class SWCultistGameRuleSystem
     }
 
     private bool ControlsAttempt(SWCultistGameRuleComponent rule, EntityUid mind, EntityUid sword) =>
-        rule.AttemptSlots.TryGetValue(mind, out var slot) && slot.Contains(sword) ||
-        !_containers.TryGetContainingContainer(sword, out _) && Transform(sword).MapUid == null;
+        !TerminatingOrDeleted(sword) &&
+        (rule.AttemptSlots.TryGetValue(mind, out var slot) && slot.Contains(sword) ||
+         !_containers.TryGetContainingContainer(sword, out _) && Transform(sword).MapUid == null);
 
     private void CleanupAttempt(SWCultistGameRuleComponent rule, EntityUid mind)
     {
@@ -118,8 +111,8 @@ public sealed partial class SWCultistGameRuleSystem
         }
         if (ControlsAttempt(rule, mind, sword))
         {
-            // Delete only parts created with this clone and still in its own slots. The
-            // saber releases other contents on termination, and callbacks may move it.
+            // Delete only owned parts still in the clone, without deleting their children.
+            // Callbacks can move the sword or insert other contents during cleanup.
             if (TryComp<SWModularSaberComponent>(sword, out var saber) &&
                 rule.AttemptParts.TryGetValue(mind, out var ownedParts))
             {
@@ -127,13 +120,26 @@ public sealed partial class SWCultistGameRuleSystem
                 {
                     if (!ControlsAttempt(rule, mind, sword))
                         break;
-                    if (part is { } uid && ownedParts.Contains(uid) && !Deleted(uid) &&
-                        _containers.TryGetContainingContainer(uid, out var container) && container.Owner == sword)
+                    if (part is { } uid && ownedParts.Contains(uid) && !TerminatingOrDeleted(uid) &&
+                        Transform(uid).ChildCount == 0 && _containers.TryGetContainingContainer(uid, out var container) && container.Owner == sword)
+                        // Delete synchronously while ownership is known; a queued part could be moved.
                         Del(uid);
                 }
             }
+            if (Deleted(sword))
+            {
+                FinishAttempt(rule, mind);
+                return;
+            }
             if (ControlsAttempt(rule, mind, sword))
             {
+                // Del recursively deletes transform children, including foreign contents.
+                if (Transform(sword).ChildCount != 0)
+                {
+                    rule.Cancelled.Add(mind);
+                    Log.Error($"Cultist sword attempt {sword} still has contents; preserving it and stopping retries");
+                    return;
+                }
                 Del(sword);
                 FinishAttempt(rule, mind);
                 return;

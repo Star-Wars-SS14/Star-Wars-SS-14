@@ -105,14 +105,7 @@ public sealed partial class SWCultistGameRuleSystem : GameRuleSystem<SWCultistGa
                 if (component.NextAttempt.TryGetValue(mind, out var retry) && Timing.CurTime < retry)
                     continue;
                 component.NextAttempt[mind] = Timing.CurTime + TimeSpan.FromSeconds(1);
-                try
-                {
-                    CleanupAttempt(component, mind);
-                }
-                catch (Exception e)
-                {
-                    Log.Error($"Could not clean up cultist sword attempt for {mind}: {e}");
-                }
+                CleanupAttempt(component, mind);
                 if (!FinishAttempt(component, mind))
                     continue;
             }

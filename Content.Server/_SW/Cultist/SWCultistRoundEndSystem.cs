@@ -24,7 +24,7 @@ public sealed class SWCultistRoundEndSystem : EntitySystem
         while (rules.MoveNext(out var uid, out var rule))
         {
             if (HasComp<GameRuleComponent>(uid))
-                _cultists.AppendCultistRoundEndText(rule, args);
+                _cultists.AppendCultistRoundEndText(uid, rule, args);
         }
     }
 }

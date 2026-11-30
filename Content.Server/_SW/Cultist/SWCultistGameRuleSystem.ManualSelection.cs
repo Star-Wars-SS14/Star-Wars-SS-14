@@ -42,7 +42,7 @@ public sealed partial class SWCultistGameRuleSystem
     public bool TryStartManual(IReadOnlyList<ICommonSession> players, EntityUid target, bool itemObjective, out string error)
     {
         if (!TryPrepareManual(players, target, itemObjective, out var ruleUid, out var rule, out var chosen,
-                out var owner, out var manualItem, out error))
+                out _, out var manualItem, out error))
             return false;
 
         var template = Spawn(rule.SelectionTemplate);
@@ -70,7 +70,8 @@ public sealed partial class SWCultistGameRuleSystem
                 ? ItemObjectiveText(item)
                 : Loc.GetString("sw-cultist-objective-kill", ("target", Name(target)));
             var previousSelectionDone = rule.SelectionDone;
-            var plan = new SWCultistManualPlan { Target = target, Owner = owner, ItemObjective = itemObjective, Text = text, PreviousSelectionDone = previousSelectionDone };
+            var plan = new SWCultistManualPlan { Seed = new SWCultistObjectiveSeed { Target = target, Item = itemObjective }, Text = text, PreviousSelectionDone = previousSelectionDone };
+            _objectiveTargets.RegisterSeed(plan.Seed!);
             rule.ManualPlan = plan;
             rule.SelectionDone = true;
             var assignedAll = AssignManualCandidates(rule, plan, chosen, template, selection, definition.Value, previousSelectionDone, out var refused);
@@ -88,7 +89,7 @@ public sealed partial class SWCultistGameRuleSystem
         error = string.Empty;
         if (refused && rule.Members.Count == 0 && plan.Unresolved.Count == 0)
         {
-            rule.ManualPlan = null;
+            ClearManualPlan(rule);
             rule.SelectionDone = previousSelectionDone;
             error = Loc.GetString("sw-cultist-test-assignment-failed", ("count", 0));
             return false;
@@ -151,7 +152,7 @@ public sealed partial class SWCultistGameRuleSystem
                     plan.Uncertain = plan.Unresolved.Count != 0;
                     if (rule.Members.Count == 0 && !plan.Uncertain)
                     {
-                        rule.ManualPlan = null;
+                        ClearManualPlan(rule);
                         rule.SelectionDone = previousSelectionDone;
                     }
                 }
@@ -304,40 +305,25 @@ public sealed partial class SWCultistGameRuleSystem
             {
                 if (rule.PendingObjectives is { } pending)
                     DiscardUnattachedObjectives(pending);
+                if (rule.PendingObjectives is { } publication)
+                    _objectiveTargets.ReleaseSeed(publication.Seed);
                 rule.PendingObjectives = null;
+                ReleaseManualSeed(plan);
                 plan.Published = true;
             }
             else
             {
-                rule.ManualPlan = null;
+                ClearManualPlan(rule);
                 rule.SelectionDone = plan.PreviousSelectionDone;
             }
             return;
         }
-        rule.ObjectiveText = plan.Text;
-        if (!plan.TargetPrepared)
-        {
-            rule.ItemObjective = plan.ItemObjective;
-            if (plan.ItemObjective)
-                rule.TargetItem = plan.Target;
-            else
-            {
-                // Do not reset a previously observed gib on a publication retry.
-                if (rule.TargetBody == null)
-                {
-                    rule.TargetBody = plan.Target;
-                    rule.ConfirmedTargetGib = false;
-                }
-                if (!TerminatingOrDeleted(plan.Target))
-                    EnsureComp<SWCultistTargetBodyComponent>(plan.Target).Rule = uid;
-            }
-            plan.TargetPrepared = true;
-        }
-        rule.PendingObjectives ??= CreateObjectivePublication(rule, automatic: false);
+        rule.PendingObjectives ??= CreateObjectivePublication(rule, automatic: false, plan.Seed!, plan.Text);
         if (!PublishObjectives(uid, rule, rule.PendingObjectives, plan.Text, plan.Briefed))
             return;
+        _objectiveTargets.ReleaseSeed(rule.PendingObjectives.Seed);
         rule.PendingObjectives = null;
-
+        ReleaseManualSeed(plan);
         plan.Published = true;
     }
 

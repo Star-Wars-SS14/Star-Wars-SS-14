@@ -21,6 +21,7 @@ using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Objectives.Components;
+using Content.Shared.Objectives.Systems;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Jobs;
 using Content.Shared.Storage;
@@ -49,6 +50,8 @@ public sealed partial class SWCultistGameRuleSystem : GameRuleSystem<SWCultistGa
     [Dependency] private readonly SharedStorageSystem _storage = default!;
     [Dependency] private readonly SharedContainerSystem _containers = default!;
     [Dependency] private readonly MetaDataSystem _metadata = default!;
+    [Dependency] private readonly SharedObjectivesSystem _objectives = default!;
+    [Dependency] private readonly SWCultistObjectiveTargetSystem _objectiveTargets = default!;
 
     // A player has at most one current spawn snapshot; the exact issued entity is retained.
     private readonly record struct IssuedCommandId(EntityUid Mind, EntityUid Body, EntityUid Card, ProtoId<JobPrototype> Job);
@@ -58,8 +61,10 @@ public sealed partial class SWCultistGameRuleSystem : GameRuleSystem<SWCultistGa
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<SWCultistObjectiveComponent, ObjectiveGetProgressEvent>(OnProgress);
-        SubscribeLocalEvent<SWCultistTargetBodyComponent, BeingGibbedEvent>(OnTargetGibbed);
+        SubscribeLocalEvent<SWCultistObjectiveComponent, ObjectiveGetProgressEvent>(OnSurvivalProgress);
+        SubscribeLocalEvent<SWCultistKillConditionComponent, ObjectiveGetProgressEvent>(OnKillProgress);
+        SubscribeLocalEvent<SWCultistStealConditionComponent, ObjectiveGetProgressEvent>(OnStealProgress);
+        SubscribeLocalEvent<SWCultistUnavailableConditionComponent, ObjectiveGetProgressEvent>(OnUnavailableProgress);
         SubscribeLocalEvent<SWCultistTrackedBodyComponent, BeingGibbedEvent>(OnCultistGibbed);
         SubscribeLocalEvent<SWCultistTrackedBodyComponent, EntityTerminatingEvent>(OnCultistBodyTerminating);
         SubscribeLocalEvent<SWCultistBodyTrackerComponent, MindGotAddedEvent>(OnCultistMindAdded);
@@ -146,10 +151,15 @@ public sealed partial class SWCultistGameRuleSystem : GameRuleSystem<SWCultistGa
 
     protected override void Ended(EntityUid uid, SWCultistGameRuleComponent component, GameRuleComponent gameRule, GameRuleEndedEvent args)
     {
+        CleanupObjectives(component);
         CleanupPending(component);
     }
 
-    private void OnShutdown(Entity<SWCultistGameRuleComponent> ent, ref ComponentShutdown args) => CleanupPending(ent.Comp);
+    private void OnShutdown(Entity<SWCultistGameRuleComponent> ent, ref ComponentShutdown args)
+    {
+        CleanupObjectives(ent.Comp);
+        CleanupPending(ent.Comp);
+    }
     private void OnRoundEnded(RoundEndedEvent args) => CleanupAllPending();
     private void OnRoundRestart(RoundRestartCleanupEvent args)
     {
@@ -161,7 +171,10 @@ public sealed partial class SWCultistGameRuleSystem : GameRuleSystem<SWCultistGa
     {
         var query = EntityQueryEnumerator<SWCultistGameRuleComponent>();
         while (query.MoveNext(out _, out var rule))
+        {
+            CleanupObjectives(rule);
             CleanupPending(rule);
+        }
     }
 
 }

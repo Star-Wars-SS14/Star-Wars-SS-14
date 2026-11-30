@@ -54,34 +54,36 @@ public sealed partial class SWCultistGameRuleSystem
         if (people.Count > 0) options.Add(false);
         if (items.Count > 0) options.Add(true);
         string text;
+        var seed = new SWCultistObjectiveSeed();
         if (options.Count == 0)
         {
             text = Loc.GetString("sw-cultist-objective-unavailable");
         }
         else
         {
-            rule.ItemObjective = RobustRandom.Pick(options);
-            if (rule.ItemObjective)
+            seed.Item = RobustRandom.Pick(options);
+            if (seed.Item)
             {
                 var target = RobustRandom.Pick(items);
-                rule.TargetItem = target.Item;
+                seed.Target = target.Item;
                 text = ItemObjectiveText(target);
             }
             else
             {
                 var target = RobustRandom.Pick(people);
-                TrackTargetBody(uid, rule, target.Body);
+                seed.Target = target.Body;
                 text = Loc.GetString("sw-cultist-objective-kill", ("target", Name(target.Body)));
             }
         }
-        rule.ObjectiveText = text;
-        rule.PendingObjectives = CreateObjectivePublication(rule, automatic: true);
+        rule.PendingObjectives = CreateObjectivePublication(rule, automatic: true, seed, text);
         TryPublishAutomaticObjectives(uid, rule);
     }
 
-    private SWCultistObjectivePublication CreateObjectivePublication(SWCultistGameRuleComponent rule, bool automatic)
+    private SWCultistObjectivePublication CreateObjectivePublication(SWCultistGameRuleComponent rule, bool automatic,
+        SWCultistObjectiveSeed seed, string text)
     {
-        var publication = new SWCultistObjectivePublication { Automatic = automatic };
+        var publication = new SWCultistObjectivePublication { Automatic = automatic, Seed = seed, Text = text };
+        _objectiveTargets.RegisterSeed(seed);
         foreach (var prototype in rule.Objectives)
             publication.Entries.Add(new SWCultistObjectiveEntry { Prototype = prototype });
         return publication;
@@ -104,11 +106,13 @@ public sealed partial class SWCultistGameRuleSystem
         if (rule.Members.Count == 0)
         {
             DiscardUnattachedObjectives(publication);
+            _objectiveTargets.ReleaseSeed(publication.Seed);
             rule.PendingObjectives = null;
             return;
         }
-        if (!PublishObjectives(uid, rule, publication, rule.ObjectiveText, publication.Briefed))
+        if (!PublishObjectives(uid, rule, publication, publication.Text, publication.Briefed))
             return;
+        _objectiveTargets.ReleaseSeed(publication.Seed);
         rule.PendingObjectives = null;
     }
 
@@ -136,6 +140,7 @@ public sealed partial class SWCultistGameRuleSystem
             {
                 _metadata.SetEntityName(objective, text);
                 _metadata.SetEntityDescription(objective, text);
+                _objectiveTargets.Configure(objective, publication.Seed);
             }
             if (component.Title is { } title)
                 _metadata.SetEntityName(objective, Loc.GetString(title));
@@ -161,7 +166,7 @@ public sealed partial class SWCultistGameRuleSystem
                     // Preserve a successful attachment even if the next handler throws.
                     if (mind.Objectives.Contains(objective) &&
                         TryComp<SWCultistObjectiveComponent>(objective, out var component) && !component.Survival &&
-                        (rule.TargetItem != null || rule.TargetBody != null))
+                        publication.Seed.Target != null)
                         rule.ObjectiveAssigned = true;
                 }
                 if (TerminatingOrDeleted(objective) || !mind.Objectives.Contains(objective))
@@ -176,6 +181,33 @@ public sealed partial class SWCultistGameRuleSystem
                 SendCultistBriefing(rule, member, text);
         }
         return publication.Entries.All(entry => entry.Entity is { } objective && !TerminatingOrDeleted(objective));
+    }
+
+    private void ReleaseManualSeed(SWCultistManualPlan plan)
+    {
+        if (plan.Seed is not { } seed)
+            return;
+        _objectiveTargets.ReleaseSeed(seed);
+        plan.Seed = null;
+    }
+
+    private void ClearManualPlan(SWCultistGameRuleComponent rule)
+    {
+        if (rule.ManualPlan is { } plan)
+            ReleaseManualSeed(plan);
+        rule.ManualPlan = null;
+    }
+
+    private void CleanupObjectives(SWCultistGameRuleComponent rule)
+    {
+        if (rule.PendingObjectives is { } publication)
+        {
+            DiscardUnattachedObjectives(publication);
+            _objectiveTargets.ReleaseSeed(publication.Seed);
+            rule.PendingObjectives = null;
+        }
+        if (rule.ManualPlan is { } plan)
+            ReleaseManualSeed(plan);
     }
 
     private void ClearStaleObjective(SWCultistObjectivePublication publication, EntityUid objective)
@@ -240,54 +272,75 @@ public sealed partial class SWCultistGameRuleSystem
 
     private bool Survival(SWCultistGameRuleComponent rule) => rule.Members.Any(m => TryLivingBody(m.Mind, out _));
 
-    private void TrackTargetBody(EntityUid ruleUid, SWCultistGameRuleComponent rule, EntityUid body)
+    private void OnKillProgress(Entity<SWCultistKillConditionComponent> ent, ref ObjectiveGetProgressEvent args)
     {
-        rule.TargetBody = body;
-        rule.ConfirmedTargetGib = false;
-        EnsureComp<SWCultistTargetBodyComponent>(body).Rule = ruleUid;
+        var target = ent.Comp.Target;
+        args.Progress = !TerminatingOrDeleted(target)
+            ? (TryComp<MobStateComponent>(target, out var state) && state.CurrentState == MobState.Dead ? 1 : 0)
+            : (ent.Comp.ConfirmedGib ? 1 : 0);
     }
 
-    private void OnTargetGibbed(Entity<SWCultistTargetBodyComponent> ent, ref BeingGibbedEvent args)
+    private void OnStealProgress(Entity<SWCultistStealConditionComponent> ent, ref ObjectiveGetProgressEvent args)
     {
-        if (TryComp<SWCultistGameRuleComponent>(ent.Comp.Rule, out var rule) && rule.TargetBody == ent.Owner)
-            rule.ConfirmedTargetGib = true;
+        var item = ent.Comp.Target;
+        args.Progress = !TerminatingOrDeleted(item) && TryComp<SWCultistObjectiveComponent>(ent, out var objective) &&
+            TryComp<SWCultistGameRuleComponent>(objective.Rule, out var rule) &&
+            rule.Members.Any(m => TryLivingBody(m.Mind, out var body) && InPersonalInventory(body, item)) ? 1 : 0;
     }
 
-    private bool MainSuccess(SWCultistGameRuleComponent rule)
+    private void OnUnavailableProgress(Entity<SWCultistUnavailableConditionComponent> ent, ref ObjectiveGetProgressEvent args)
     {
-        if (!rule.ObjectiveAssigned) return false;
-        if (rule.ItemObjective)
-            return rule.TargetItem is { } item && !TerminatingOrDeleted(item) &&
-                   rule.Members.Any(m => TryLivingBody(m.Mind, out var body) && InPersonalInventory(body, item));
-        if (rule.TargetBody is not { } target)
-            return false;
-        if (!TerminatingOrDeleted(target))
-            return TryComp<MobStateComponent>(target, out var state) && state.CurrentState == MobState.Dead;
-        // A missing body only counts if its destruction was confirmed by BeingGibbedEvent.
-        return rule.ConfirmedTargetGib;
+        args.Progress = 0;
     }
 
-
-    private void OnProgress(Entity<SWCultistObjectiveComponent> objective, ref ObjectiveGetProgressEvent args)
+    private void OnSurvivalProgress(Entity<SWCultistObjectiveComponent> objective, ref ObjectiveGetProgressEvent args)
     {
-        args.Progress = TryComp<SWCultistGameRuleComponent>(objective.Comp.Rule, out var rule) &&
-            (objective.Comp.Survival ? Survival(rule) : MainSuccess(rule)) ? 1 : 0;
+        if (objective.Comp.Survival)
+            args.Progress = TryComp<SWCultistGameRuleComponent>(objective.Comp.Rule, out var rule) && Survival(rule) ? 1 : 0;
     }
 
-    internal void AppendCultistRoundEndText(SWCultistGameRuleComponent component, RoundEndTextAppendEvent args)
+    internal void AppendCultistRoundEndText(EntityUid ruleUid, SWCultistGameRuleComponent component, RoundEndTextAppendEvent args)
     {
         if (component.Members.Count == 0) return;
-        var mainSuccess = MainSuccess(component);
-        var survival = Survival(component);
+        var seen = new HashSet<EntityUid>();
+        var mainSeen = false;
+        var survivalSeen = false;
+        var mainSuccess = true;
+        var survival = true;
+        var mainLines = new List<string>();
+        foreach (var member in component.Members)
+        {
+            if (!TryComp<MindComponent>(member.Mind, out var mind))
+                continue;
+            foreach (var objective in mind.Objectives)
+            {
+                if (!seen.Add(objective) || TerminatingOrDeleted(objective) ||
+                    !TryComp<SWCultistObjectiveComponent>(objective, out var objectiveComp) || objectiveComp.Rule != ruleUid)
+                    continue;
+                var complete = _objectives.IsCompleted(objective, (member.Mind, mind));
+                if (objectiveComp.Survival)
+                {
+                    survivalSeen = true;
+                    survival &= complete;
+                }
+                else
+                {
+                    mainSeen = true;
+                    mainSuccess &= complete;
+                    var status = Loc.GetString(complete ? "sw-cultist-roundend-completed" : "sw-cultist-roundend-not-completed");
+                    mainLines.Add($"{FormattedMessage.EscapeText(Name(objective))} — {FormattedMessage.EscapeText(status)}");
+                }
+            }
+        }
+        mainSuccess &= mainSeen;
+        survival &= survivalSeen;
         var success = mainSuccess && survival;
         var outcome = Loc.GetString(success ? "sw-cultist-roundend-success" : "sw-cultist-roundend-failure");
-        var objective = string.IsNullOrEmpty(component.ObjectiveText)
-            ? Loc.GetString("sw-cultist-objective-unavailable")
-            : component.ObjectiveText;
-        var mainStatus = Loc.GetString(mainSuccess ? "sw-cultist-roundend-completed" : "sw-cultist-roundend-not-completed");
+        if (!mainSeen)
+            mainLines.Add($"{FormattedMessage.EscapeText(Loc.GetString("sw-cultist-objective-unavailable"))} — {FormattedMessage.EscapeText(Loc.GetString("sw-cultist-roundend-not-completed"))}");
         var survivalStatus = Loc.GetString(survival ? "sw-cultist-roundend-survived" : "sw-cultist-roundend-none-survived");
         args.AddLine($"[color={(success ? "#66ff99" : "#ff7777")}]{FormattedMessage.EscapeText(outcome)}[/color]\n" +
-            $"[color=#fff2a8]{FormattedMessage.EscapeText(objective)} — {FormattedMessage.EscapeText(mainStatus)}\n" +
+            $"[color=#fff2a8]{string.Join("\n", mainLines)}\n" +
             $"{FormattedMessage.EscapeText(survivalStatus)}[/color]");
     }
 }

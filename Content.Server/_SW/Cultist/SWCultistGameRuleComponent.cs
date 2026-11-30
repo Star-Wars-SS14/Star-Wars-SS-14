@@ -60,12 +60,7 @@ public sealed partial class SWCultistGameRuleComponent : Component
     public TimeSpan SelectionAt;
     public bool SelectionDone;
     public readonly List<(EntityUid Mind, EntityUid Body)> Members = new();
-    public EntityUid? TargetBody;
-    public bool ConfirmedTargetGib;
-    public EntityUid? TargetItem;
     public bool ObjectiveAssigned;
-    public string ObjectiveText = string.Empty;
-    public bool ItemObjective;
     public readonly HashSet<EntityUid> Delivered = new();
     public readonly HashSet<EntityUid> Cancelled = new();
     public readonly Dictionary<EntityUid, EntityUid> Attempts = new();
@@ -81,13 +76,10 @@ public sealed partial class SWCultistGameRuleComponent : Component
 /// <summary>Server-only state for retrying a single explicit test assignment without rerolling or duplicating objectives.</summary>
 public sealed class SWCultistManualPlan
 {
-    public EntityUid Target;
-    public EntityUid Owner;
-    public bool ItemObjective;
+    public SWCultistObjectiveSeed? Seed;
     public string Text = string.Empty;
     public bool PreviousSelectionDone;
     public bool HadConfirmedRole;
-    public bool TargetPrepared;
     public bool Published;
     public bool Uncertain;
     public TimeSpan RetryAt;
@@ -103,6 +95,8 @@ public sealed class SWCultistObjectivePublication
     public readonly HashSet<EntityUid> Briefed = new();
     public bool Automatic;
     public TimeSpan RetryAt;
+    public string Text = string.Empty;
+    public SWCultistObjectiveSeed Seed = default!;
 }
 
 public sealed class SWCultistObjectiveEntry
@@ -112,12 +106,37 @@ public sealed class SWCultistObjectiveEntry
     public bool Initialized;
 }
 
+// The seed is kept only during assignment so a deleted objective can be reconstructed.
+public sealed class SWCultistObjectiveSeed
+{
+    public EntityUid? Target;
+    public bool Item;
+    public bool ConfirmedGib;
+}
+
 // This marker follows only the specific physical body chosen for the objective.
 [RegisterComponent]
 public sealed partial class SWCultistTargetBodyComponent : Component
 {
-    public EntityUid Rule;
+    public readonly HashSet<EntityUid> Objectives = new();
+    public readonly HashSet<SWCultistObjectiveSeed> Pending = new();
 }
+
+[RegisterComponent]
+public sealed partial class SWCultistKillConditionComponent : Component
+{
+    public EntityUid Target;
+    public bool ConfirmedGib;
+}
+
+[RegisterComponent]
+public sealed partial class SWCultistStealConditionComponent : Component
+{
+    public EntityUid Target;
+}
+
+[RegisterComponent]
+public sealed partial class SWCultistUnavailableConditionComponent : Component;
 
 [RegisterComponent]
 public sealed partial class SWCultistObjectiveComponent : Component

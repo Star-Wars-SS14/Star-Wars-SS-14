@@ -62,3 +62,13 @@
     sprite: _SW/Clothing/Head/Helmets/ForceUsers/jedi2_helmet.rsi
   - type: Clothing
     sprite: _SW/Clothing/Head/Helmets/ForceUsers/jedi2_helmet.rsi
+
+- type: entity
+  parent: SWSithSuit1Helmet
+  id: SWSithSuit3Helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Head/Helmets/ForceUsers/sith3_helmet.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Head/Helmets/ForceUsers/sith3_helmet.rsi

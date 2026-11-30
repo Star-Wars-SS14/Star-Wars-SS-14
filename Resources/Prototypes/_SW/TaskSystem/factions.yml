@@ -7,6 +7,7 @@
     spireScreenSuffix: republic
     spireGlowColor: "#2e6bd6"
     spireRadioChannel: SWRepublic
+    spireMonitorIcon: JobIconRepublicGeneral
     relatedJobs:
     - SWRepublicCommanderCommander
     - SWRepublicCommanderLieutenant
@@ -52,6 +53,7 @@
     spireScreenSuffix: empire
     spireGlowColor: "#d63a3a"
     spireRadioChannel: SWEmpireRegular
+    spireMonitorIcon: JobIconEmpireMajor
     relatedJobs:
     - SWSobrikCaptain
     - SWSobrikOfficer
@@ -106,6 +108,7 @@
     spireScreenSuffix: mandalore
     spireGlowColor: "#d6c23a"
     spireRadioChannel: SWMandalorian
+    spireMonitorIcon: JobIconMandalorianVeteran
     relatedJobs:
     - SWMandalorianLeader
     - SWMandalorianVeteran
@@ -130,6 +133,7 @@
     spireScreenSuffix: blacksun
     spireGlowColor: "#8a3ad6"
     spireRadioChannel: SWBlackSun
+    spireMonitorIcon: JobIconBlacksun
     relatedJobs:
     - SWBlackSun
     - SWBlackSunMercenary
@@ -152,6 +156,7 @@
     spireScreenSuffix: exchange
     spireGlowColor: "#8a5a2b"
     spireRadioChannel: SWExchange
+    spireMonitorIcon: JobIconExchangeCaptain
     relatedJobs:
     - SWExchangeCaptain
     - SWExchangeOperative

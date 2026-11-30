@@ -1,6 +1,7 @@
 using Content.Shared.Radio;
 using Content.Shared.Random;
 using Content.Shared.Roles;
+using Content.Shared.StatusIcon;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 
@@ -36,4 +37,8 @@ public sealed partial class SWFactionComponent : Component
 
     [DataField]
     public ProtoId<RadioChannelPrototype>? SpireRadioChannel;
+
+    // Faction emblem shown in the spire monitor list (job-icon prototype).
+    [DataField]
+    public ProtoId<JobIconPrototype>? SpireMonitorIcon;
 }

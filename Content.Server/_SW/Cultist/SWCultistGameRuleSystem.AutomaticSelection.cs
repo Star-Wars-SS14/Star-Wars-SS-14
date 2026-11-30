@@ -62,12 +62,13 @@ public sealed partial class SWCultistGameRuleSystem
         {
             if (rule.Members.Count >= count)
                 break;
-            if (!TryPlayer(session, out var body, out var mind, out _))
+            if (!TryPlayer(session, out var body, out var mind, out _) ||
+                rule.PartiallyModifiedBodies.Contains(body))
                 continue;
             TrackCultistBody(mind, body);
             try
             {
-                if (!_antags.TryMakeAntag((template, selection), session, definition.Value))
+                if (!TryMakeCultist(rule, body, template, selection, session, definition.Value))
                     continue;
             }
             catch (Exception e)

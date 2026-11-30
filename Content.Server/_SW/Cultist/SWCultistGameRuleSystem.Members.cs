@@ -39,6 +39,25 @@ namespace Content.Server._SW.Cultist;
 
 public sealed partial class SWCultistGameRuleSystem
 {
+    // The selection system replaces components before it adds the mind role. Component
+    // initialization can create actions even when assignment subsequently fails.
+    private bool TryMakeCultist(SWCultistGameRuleComponent rule, EntityUid body, EntityUid template,
+        AntagSelectionComponent selection, ICommonSession session, AntagSelectionDefinition definition, bool checkPref = true)
+    {
+        var before = definition.Components.Values.ToDictionary(entry => entry.Component.GetType(),
+            entry => EntityManager.TryGetComponent(body, entry.Component.GetType(), out var comp) ? comp : null);
+        try
+        {
+            return _antags.TryMakeAntag((template, selection), session, definition, checkPref: checkPref);
+        }
+        finally
+        {
+            if (!TerminatingOrDeleted(body) && before.Any(pair =>
+                !ReferenceEquals(pair.Value, EntityManager.TryGetComponent(body, pair.Key, out var current) ? current : null)))
+                rule.PartiallyModifiedBodies.Add(body);
+        }
+    }
+
     private void AddCultistMember(SWCultistGameRuleComponent rule, EntityUid mind, EntityUid body)
     {
         TrackCultistBody(mind, body);

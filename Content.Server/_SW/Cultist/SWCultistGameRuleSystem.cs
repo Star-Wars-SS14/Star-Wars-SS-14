@@ -96,30 +96,45 @@ public sealed partial class SWCultistGameRuleSystem : GameRuleSystem<SWCultistGa
             if (!manual.Published || manual.Uncertain)
                 return;
         }
+        List<Exception>? errors = null;
         foreach (var (mind, body) in component.Members)
         {
-            if (component.Delivered.Contains(mind) || component.Cancelled.Contains(mind))
-                continue;
-            if (!FinishAttempt(component, mind))
+            try
             {
-                if (component.NextAttempt.TryGetValue(mind, out var retry) && Timing.CurTime < retry)
-                    continue;
-                component.NextAttempt[mind] = Timing.CurTime + TimeSpan.FromSeconds(1);
-                CleanupAttempt(component, mind);
-                if (!FinishAttempt(component, mind))
-                    continue;
+                TickDelivery(component, mind, body);
             }
-            if (TerminatingOrDeleted(body) || TerminatingOrDeleted(mind))
+            catch (Exception error)
             {
-                CancelPending(component, mind);
-                continue;
+                (errors ??= new()).Add(error);
             }
-            if (!CanReceive(mind, body) ||
-                component.NextAttempt.TryGetValue(mind, out var next) && Timing.CurTime < next)
-                continue;
-            component.NextAttempt[mind] = Timing.CurTime + TimeSpan.FromSeconds(1);
-            TryDeliver(component, mind, body);
         }
+        if (errors != null)
+            throw new AggregateException("Cultist delivery processing failed", errors);
+    }
+
+    private void TickDelivery(SWCultistGameRuleComponent component, EntityUid mind, EntityUid body)
+    {
+        if (component.Delivered.Contains(mind) || component.Cancelled.Contains(mind))
+            return;
+        if (!FinishAttempt(component, mind))
+        {
+            if (component.NextAttempt.TryGetValue(mind, out var retry) && Timing.CurTime < retry)
+                return;
+            component.NextAttempt[mind] = Timing.CurTime + TimeSpan.FromSeconds(1);
+            CleanupAttempt(component, mind);
+            if (!FinishAttempt(component, mind))
+                return;
+        }
+        if (TerminatingOrDeleted(body) || TerminatingOrDeleted(mind))
+        {
+            CancelPending(component, mind);
+            return;
+        }
+        if (!CanReceive(mind, body) ||
+            component.NextAttempt.TryGetValue(mind, out var next) && Timing.CurTime < next)
+            return;
+        component.NextAttempt[mind] = Timing.CurTime + TimeSpan.FromSeconds(1);
+        TryDeliver(component, mind, body);
     }
 
     protected override void Ended(EntityUid uid, SWCultistGameRuleComponent component, GameRuleComponent gameRule, GameRuleEndedEvent args)

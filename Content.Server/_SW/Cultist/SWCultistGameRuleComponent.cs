@@ -74,6 +74,8 @@ public sealed partial class SWCultistGameRuleComponent : Component
     public readonly Dictionary<EntityUid, ContainerSlot> AttemptSlots = new();
     public readonly Dictionary<EntityUid, TimeSpan> NextAttempt = new();
     public SWCultistManualPlan? ManualPlan;
+    // A failed role assignment may already have installed components and actions.
+    public readonly HashSet<EntityUid> PartiallyModifiedBodies = new();
 }
 
 /// <summary>Server-only state for retrying a single explicit test assignment without rerolling or duplicating objectives.</summary>
@@ -83,6 +85,8 @@ public sealed class SWCultistManualPlan
     public EntityUid Owner;
     public bool ItemObjective;
     public string Text = string.Empty;
+    public bool PreviousSelectionDone;
+    public bool HadConfirmedRole;
     public bool TargetPrepared;
     public EntityUid? MainObjective;
     public EntityUid? SurvivalObjective;

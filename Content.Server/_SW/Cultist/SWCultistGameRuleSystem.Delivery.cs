@@ -57,8 +57,20 @@ public sealed partial class SWCultistGameRuleSystem
 
     private void CleanupPending(SWCultistGameRuleComponent rule)
     {
+        List<Exception>? errors = null;
         foreach (var member in rule.Members)
-            CancelPending(rule, member.Mind);
+        {
+            try
+            {
+                CancelPending(rule, member.Mind);
+            }
+            catch (Exception error)
+            {
+                (errors ??= new()).Add(error);
+            }
+        }
+        if (errors != null)
+            throw new AggregateException("Cultist delivery cleanup failed", errors);
     }
 
     private bool CloseAttemptSlot(SWCultistGameRuleComponent rule, EntityUid mind)

@@ -70,7 +70,7 @@ public sealed partial class SWCultistGameRuleSystem
                 ? ItemObjectiveText(item)
                 : Loc.GetString("sw-cultist-objective-kill", ("target", Name(target)));
             var previousSelectionDone = rule.SelectionDone;
-            var plan = new SWCultistManualPlan { Target = target, Owner = owner, ItemObjective = itemObjective, Text = text };
+            var plan = new SWCultistManualPlan { Target = target, Owner = owner, ItemObjective = itemObjective, Text = text, PreviousSelectionDone = previousSelectionDone };
             rule.ManualPlan = plan;
             rule.SelectionDone = true;
             var assignedAll = AssignManualCandidates(rule, plan, chosen, template, selection, definition.Value, previousSelectionDone, out var refused);
@@ -123,7 +123,7 @@ public sealed partial class SWCultistGameRuleSystem
             try
             {
                 TrackCultistBody(candidate.Mind, candidate.Body);
-                var accepted = _antags.TryMakeAntag((template, selection), candidate.Session, definition, checkPref: false);
+                var accepted = TryMakeCultist(rule, candidate.Body, template, selection, candidate.Session, definition, checkPref: false);
                 if (!accepted)
                 {
                     refused = true;
@@ -133,6 +133,7 @@ public sealed partial class SWCultistGameRuleSystem
                 if (hasRole == true)
                 {
                     AddCultistMember(rule, candidate.Mind, candidate.Body);
+                    plan.HadConfirmedRole = true;
                     plan.Unresolved.Remove(pending);
                     plan.Uncertain = plan.Unresolved.Count != 0;
                     continue;
@@ -197,7 +198,8 @@ public sealed partial class SWCultistGameRuleSystem
 
         foreach (var player in players)
         {
-            if (!TryPlayer(player, out var body, out var mind, out var job) || !rule.EligibleJobs.Contains(job))
+            if (!TryPlayer(player, out var body, out var mind, out var job) || !rule.EligibleJobs.Contains(job) ||
+                rule.PartiallyModifiedBodies.Contains(body))
             {
                 error = Loc.GetString("sw-cultist-test-invalid-player", ("player", player.Name));
                 return false;
@@ -274,7 +276,10 @@ public sealed partial class SWCultistGameRuleSystem
             if (hasRole == null)
                 continue;
             if (hasRole == true && !rule.Members.Any(member => member.Mind == candidate.Mind))
+            {
                 AddCultistMember(rule, candidate.Mind, candidate.Body);
+                plan.HadConfirmedRole = true;
+            }
             plan.Unresolved.RemoveAt(i);
         }
         // A previously confirmed role can disappear while publication is waiting.
@@ -293,8 +298,14 @@ public sealed partial class SWCultistGameRuleSystem
             return;
         if (rule.Members.Count == 0)
         {
-            // All previously unreadable outcomes are now known and none has the role.
-            plan.Published = true;
+            // Never reroll an objective once a real role was confirmed, even if it was removed later.
+            if (plan.HadConfirmedRole)
+                plan.Published = true;
+            else
+            {
+                rule.ManualPlan = null;
+                rule.SelectionDone = plan.PreviousSelectionDone;
+            }
             return;
         }
         rule.ObjectiveText = plan.Text;
@@ -332,10 +343,21 @@ public sealed partial class SWCultistGameRuleSystem
         {
             if (!TryComp<MindComponent>(member.Mind, out var mind) || HasCultistRole(rule, member.Mind) != true)
                 return;
-            if (!mind.Objectives.Contains(main))
-                _minds.AddObjective(member.Mind, mind, main);
-            if (!mind.Objectives.Contains(survival))
-                _minds.AddObjective(member.Mind, mind, survival);
+            try
+            {
+                if (!mind.Objectives.Contains(main))
+                    _minds.AddObjective(member.Mind, mind, main);
+                if (!mind.Objectives.Contains(survival))
+                    _minds.AddObjective(member.Mind, mind, survival);
+            }
+            finally
+            {
+                // Even a partial attachment must be live if a later attachment throws.
+                if (mind.Objectives.Contains(main) || mind.Objectives.Contains(survival))
+                    rule.ObjectiveAssigned = true;
+            }
+            if (!mind.Objectives.Contains(main) || !mind.Objectives.Contains(survival))
+                return;
         }
         // Objectives are active once attached; notification delivery is a separate phase.
         rule.ObjectiveAssigned = true;

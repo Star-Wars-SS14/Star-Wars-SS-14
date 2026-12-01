@@ -4,6 +4,10 @@
   - type: SWFaction
     name: Республика
     isMajor: true
+    spireScreenSuffix: republic
+    spireGlowColor: "#2e6bd6"
+    spireRadioChannel: SWRepublic
+    spireMonitorIcon: JobIconRepublicGeneral
     relatedJobs:
     - SWRepublicCommanderCommander
     - SWRepublicCommanderLieutenant
@@ -32,8 +36,8 @@
       SWJedi: 100
   - type: SWTaskContainer
     availableTasks: RepublicTasksSet
-    addIntervalInSeconds: 1200 #20 min    
-    startAmountOfTasks : 4
+    addIntervalInSeconds: 1200
+    startAmountOfTasks: 4
     maxAmountOfTasks: 10
   - type: SWBankAccountContainer
     currentAmount:
@@ -46,6 +50,10 @@
   - type: SWFaction
     name: Империя
     isMajor: true
+    spireScreenSuffix: empire
+    spireGlowColor: "#d63a3a"
+    spireRadioChannel: SWEmpireRegular
+    spireMonitorIcon: JobIconEmpireMajor
     relatedJobs:
     - SWSobrikCaptain
     - SWSobrikOfficer
@@ -72,8 +80,8 @@
       SWSith: 100
   - type: SWTaskContainer
     availableTasks: EmpireTasksSet
-    addIntervalInSeconds: 1200 #20 min   
-    startAmountOfTasks : 4
+    addIntervalInSeconds: 1200
+    startAmountOfTasks: 4
     maxAmountOfTasks: 10
   - type: SWFactionSeparatedTaskPipeline
     tasks:
@@ -87,7 +95,7 @@
     bills:
     - name: Счет за оплату электричества
       currencyRequests:
-        SWEmpireCreditCurrency : 10.0
+        SWEmpireCreditCurrency: 10.0
   - type: SWBankAccountContainer
     currentAmount:
       SWEmpireCreditCurrency: 10000.0
@@ -97,6 +105,10 @@
   components:
   - type: SWFaction
     name: Анклав мандалорцев
+    spireScreenSuffix: mandalore
+    spireGlowColor: "#d6c23a"
+    spireRadioChannel: SWMandalorian
+    spireMonitorIcon: JobIconMandalorianVeteran
     relatedJobs:
     - SWMandalorianLeader
     - SWMandalorianVeteran
@@ -104,8 +116,8 @@
     - SWMandalorianRecruit
   - type: SWTaskContainer
     availableTasks: MandalorianTasksSet
-    addIntervalInSeconds: 1200 #20 min
-    startAmountOfTasks : 3
+    addIntervalInSeconds: 1200
+    startAmountOfTasks: 3
     maxAmountOfTasks: 4
   - type: SWBankAccountContainer
     currentAmount:
@@ -118,13 +130,17 @@
   components:
   - type: SWFaction
     name: Синдикат "Черное солнце"
+    spireScreenSuffix: blacksun
+    spireGlowColor: "#8a3ad6"
+    spireRadioChannel: SWBlackSun
+    spireMonitorIcon: JobIconBlacksun
     relatedJobs:
     - SWBlackSun
     - SWBlackSunMercenary
   - type: SWTaskContainer
     availableTasks: BlackSunTasksSet
-    addIntervalInSeconds: 1200 #20 min
-    startAmountOfTasks : 2
+    addIntervalInSeconds: 1200
+    startAmountOfTasks: 2
     maxAmountOfTasks: 3
   - type: SWBankAccountContainer
     currentAmount:
@@ -137,13 +153,17 @@
   components:
   - type: SWFaction
     name: Синдикат "Обмен"
+    spireScreenSuffix: exchange
+    spireGlowColor: "#8a5a2b"
+    spireRadioChannel: SWExchange
+    spireMonitorIcon: JobIconExchangeCaptain
     relatedJobs:
     - SWExchangeCaptain
     - SWExchangeOperative
   - type: SWTaskContainer
     availableTasks: ExchangeTasksSet
-    addIntervalInSeconds: 1200 #20 min
-    startAmountOfTasks : 2
+    addIntervalInSeconds: 1200
+    startAmountOfTasks: 2
     maxAmountOfTasks: 3
   - type: SWBankAccountContainer
     currentAmount:

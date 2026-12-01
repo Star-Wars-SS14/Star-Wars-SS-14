@@ -39,6 +39,8 @@
     addIntervalInSeconds: 1200
     startAmountOfTasks: 4
     maxAmountOfTasks: 10
+  - type: SWEliminateCultFaction
+    task: SWTaskEliminateCult
   - type: SWBankAccountContainer
     currentAmount:
       SWRepublicCreditCurrency: 10500.0
@@ -83,6 +85,8 @@
     addIntervalInSeconds: 1200
     startAmountOfTasks: 4
     maxAmountOfTasks: 10
+  - type: SWEliminateCultFaction
+    task: SWTaskEliminateCult
   - type: SWFactionSeparatedTaskPipeline
     tasks:
     - taskAddTime: 300

@@ -18,6 +18,10 @@ namespace Content.Server.Antag;
 
 public sealed partial class AntagSelectionSystem
 {
+    /// <summary>Checks the selection marker; this does not establish that a mind has the role.</summary>
+    internal bool IsSessionAssigned(Entity<AntagSelectionComponent> ent, ICommonSession session) =>
+        ent.Comp.AssignedSessions.Contains(session);
+
     /// <summary>
     /// Tries to get the next non-filled definition based on the current amount of selected minds and other factors.
     /// </summary>

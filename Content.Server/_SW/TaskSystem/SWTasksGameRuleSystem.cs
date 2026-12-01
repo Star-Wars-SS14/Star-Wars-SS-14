@@ -5,6 +5,7 @@ using Content.Shared._SW.TaskSystem;
 using Content.Shared.Atmos.Components;
 using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking.Components;
+using Content.Shared.GameTicking;
 using Content.Shared.Random;
 using Content.Shared.Random.Helpers;
 using Robust.Shared.GameObjects;
@@ -225,7 +226,8 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
                         score = ev.Score;
                         task.Comp.Score = ev.Score;
                     }
-                    factionComp.CurrentScore += score;
+                    if (!HasComp<SWTaskScoreAwardedComponent>(task))
+                        factionComp.CurrentScore += score;
                     text += $"Выполнено. Очков получено: {score}.";
                 }
                 else
@@ -282,6 +284,9 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
                 continue;
             }
 
+            if (HasComp<SWTaskScoreAwardedComponent>(task))
+                continue;
+
             UpdateTaskProgress(task.Owner, task.Comp);
             if (task.Comp.Completeness == 1.0)
             {
@@ -327,7 +332,8 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
             if (fComp.IsMajor)
             {
                 majorFactions.Add(new Entity<SWFactionComponent>(fuid, fComp));
-                if (FactionCompletedAllTasks(fuid, fComp) && taskComp.CurrentTasks.Count() != 0)
+                if (FactionCompletedAllTasks(fuid, fComp) &&
+                    taskComp.CurrentTasks.Any())
                 {
                     majorCompletedAllTasks.Add(new Entity<SWFactionComponent>(fuid, fComp));
                 }
@@ -335,7 +341,8 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
             else
             {
                 minorFactions.Add(new Entity<SWFactionComponent>(fuid, fComp));
-                if (FactionCompletedAllTasks(fuid, fComp) && taskComp.CurrentTasks.Count() != 0)
+                if (FactionCompletedAllTasks(fuid, fComp) &&
+                    taskComp.CurrentTasks.Any())
                 {
                     minorCompletedAllTasks.Add(new Entity<SWFactionComponent>(fuid, fComp));
                 }

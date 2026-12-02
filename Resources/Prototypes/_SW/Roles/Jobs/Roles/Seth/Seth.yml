@@ -205,7 +205,7 @@
     belt: SWRepublicTacticalBelt
     id: SWIDCardRepublicGeneral
     ears: SWClothingHeadsetRepublicAll
-    back: SWRepublicBackpackNew
+    back: SWRepublicTacticalBackpack
     suitstorage: SWH206Renegade
 
 - type: startingGear
@@ -218,7 +218,7 @@
     belt: SWRepublicTacticalBelt
     id: SWIDCardRepublicCaptain
     ears: SWClothingHeadsetRepublicCom
-    back: SWRepublicBackpackNew
+    back: SWRepublicTacticalBackpack
     suitstorage: SWH206Renegade
 
 - type: startingGear
@@ -231,7 +231,7 @@
     belt: SWRepublicTacticalBelt
     id: SWIDCardRepublicLieutenant
     ears: SWClothingHeadsetRepublicCom
-    back: SWRepublicBackpackNew
+    back: SWRepublicTacticalBackpack
     suitstorage: SWH206Renegade
 
 #Soldiers
@@ -245,7 +245,7 @@
     belt: SWRepublicTacticalBelt
     id: SWIDCardRepublicSoldier
     ears: SWClothingHeadsetRepublic
-    back: SWRepublicBackpackNew
+    back: SWRepublicTacticalBackpack
     suitstorage: SWH206Renegade
 
 - type: startingGear
@@ -258,7 +258,7 @@
     belt: SWRepublicTacticalBelt
     id: SWIDCardRepublicPilot
     ears: SWClothingHeadsetRepublicPilot
-    back: SWRepublicBackpackNew
+    back: SWRepublicTacticalBackpack
     pocket1: HandHeldMassScanner
     suitstorage: JetpackMiniFilled
 
@@ -272,7 +272,7 @@
     belt: ClothingBeltUtilityEngineering
     id: SWIDCardRepublicEngineer
     ears: SWClothingHeadsetRepublic
-    back: SWRepublicBackpackNew
+    back: SWRepublicTacticalBackpack
     eyes: ClothingEyesGlassesMeson
     suitstorage: SWH206Renegade
 
@@ -286,7 +286,7 @@
     belt: SWRepublicTacticalBelt
     id: SWIDCardRepublicMedic
     ears: SWClothingHeadsetRepublic
-    back: SWRepublicBackpackNew
+    back: SWRepublicTacticalBackpack
     suitstorage: SWH206Renegade
   storage:
     back:
@@ -297,7 +297,7 @@
   equipment:
     jumpsuit: SWClothingUniformJumpsuitFleece
     outerClothing: SWRepublicSuit
-    back: SWRepublicBackpackNew
+    back: SWRepublicTacticalBackpack
     shoes: SWClothingShoesBootsJackFilled
     head: SW_ClothingHeadRepublicHelmet
     belt: SWRepublicTacticalBelt
@@ -401,7 +401,7 @@
   equipment:
     outerClothing: SWCommanderHavokSuit
     jumpsuit: SWClothingUniformJumpsuitFleece
-    back: SWRepublicBackpackNew
+    back: SWRepublicTacticalBackpack
     head: SW_ClothingHeadCommanderHavokHelmet
     belt: SWRepublicTacticalBelt
     id: SWIDCardHavokCommander
@@ -415,7 +415,7 @@
   equipment:
     outerClothing: SWLieutenantHavokSuit
     jumpsuit: SWClothingUniformJumpsuitFleece
-    back: SWRepublicBackpackNew
+    back: SWRepublicTacticalBackpack
     head: SW_ClothingHeadLieutenantHavokHelmet
     belt: SWRepublicTacticalBelt
     id: SWIDCardHavokLieutenant
@@ -428,7 +428,7 @@
   equipment:
     outerClothing: SWMedicalHavokSuit
     jumpsuit: SWClothingUniformJumpsuitFleece
-    back: SWRepublicBackpackNew
+    back: SWRepublicTacticalBackpack
     head: SW_ClothingHeadMedicalHavokHelmet
     belt: SWRepublicTacticalBelt
     id: SWIDCardHavokMedic
@@ -444,7 +444,7 @@
   equipment:
     outerClothing: SWHavokSuit
     jumpsuit: SWClothingUniformJumpsuitFleece
-    back: SWRepublicBackpackNew
+    back: SWRepublicTacticalBackpack
     head: SW_ClothingHeadStormtrooperHavokHelmet
     belt: SWRepublicTacticalBelt
     id: SWIDCardHavokStormtrooper
@@ -457,7 +457,7 @@
   equipment:
     outerClothing: SWSniperHavokSuit
     jumpsuit: SWClothingUniformJumpsuitFleece
-    back: SWRepublicBackpackNew
+    back: SWRepublicTacticalBackpack
     head: SWClothingHeadSniperHavokHelmet
     belt: SWRepublicTacticalBelt
     id: SWIDCardHavokSniper

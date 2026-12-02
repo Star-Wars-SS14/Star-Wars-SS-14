@@ -1,7 +1,7 @@
 - type: entity
   parent: SWRepublicBackpack
-  id: SWRepublicBackpackNew
-  name: republic backpack (new)
+  id: SWRepublicTacticalBackpack
+  name: republic tactical backpack
   components:
   - type: Sprite
     sprite: _SW/Clothing/Back/Backpacks/new_republicbackpack.rsi

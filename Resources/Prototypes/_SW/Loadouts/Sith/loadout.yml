@@ -12,7 +12,7 @@
 
 - type: loadout
   id: SWSithArmor3
-  name: Броня ситха (новая)
+  name: Оккультная броня ситха
   equipment:
     outerClothing: SWSithSuit3
 

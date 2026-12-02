@@ -7,7 +7,7 @@
   - type: Sprite
     sprite: _SW/Clothing/Belt/invis_gen.rsi
   - type: Clothing
-    sprite: _SW/Clothing/Belt/invis_gen.rsi 
+    sprite: _SW/Clothing/Belt/invis_gen.rsi
   - type: Appearance
   - type: ComponentToggler
     parent: true
@@ -90,3 +90,25 @@
     sprite: _SW/Clothing/Belt/sith_belt.rsi
   - type: Clothing
     sprite: _SW/Clothing/Belt/sith_belt.rsi
+
+- type: entity
+  parent: ClothingBeltStorageBase
+  id: SWRepublicTacticalBelt
+  name: republic tactical belt
+  description: A Republic tactical belt. Doesn't restrict movement or hinder combat.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Belt/republic_belt.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Belt/republic_belt.rsi
+
+- type: entity
+  parent: ClothingBeltStorageBase
+  id: SWEmpireTacticalBelt
+  name: empire tactical belt
+  description: An Empire tactical belt. Doesn't restrict movement or hinder combat.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Belt/empire_belt.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Belt/empire_belt.rsi

@@ -154,7 +154,7 @@
     price: 500
 
 - type: entity
-  parent: BaseItemRecharger
+  parent: [ BaseItemRecharger, ConstructibleMachine ]
   id: WeaponCapacitorRecharger
   name: recharger
   description: A modern recharging station that can fit both power cells and small electronic devices.
@@ -172,6 +172,8 @@
           - BatteryAmmoProvider
           - Stunbaton
           - PowerCell
+          tags:
+          - MagazineBlast # SW: charge blaster magazines
         blacklist:
           tags:
           - PotatoBattery
@@ -225,6 +227,8 @@
           components:
           - BatteryAmmoProvider
           - Stunbaton
+          tags:
+          - MagazineBlast # SW: charge blaster magazines
         blacklist:
           tags:
           - PotatoBattery

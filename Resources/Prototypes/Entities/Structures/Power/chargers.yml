@@ -14,7 +14,7 @@
   - type: Charger
     slotId: charger_slot
   - type: ApcPowerReceiver
-    powerLoad: 1
+    powerLoad: 1 # same as draw given in ChargerComponent.PassiveDraw; increased when it is actually charging something
   - type: Anchorable
     delay: 1
   - type: Destructible
@@ -98,6 +98,7 @@
           False: { visible: false }
   - type: PowerCellSlot
     cellSlotId: charger_slot
+    # fitsInCharger is true i dont think this will ever affect anything negatively but it lets it function
   - type: ItemSlots
     slots:
       charger_slot:
@@ -172,7 +173,7 @@
           - Stunbaton
           - PowerCell
           tags:
-          - MagazineBlast
+          - MagazineBlast # SW: charge blaster magazines
         blacklist:
           tags:
           - PotatoBattery
@@ -206,7 +207,7 @@
   parent: [ BaseItemRecharger, BaseWallmount ]
   id: WallWeaponCapacitorRecharger
   name: wall recharger
-  description: A compact wall-mounted recharger. It can recharge electronic devices and blaster magazines.
+  description: A compact wall-mounted recharger. It can only recharge electronic devices and has no space for power cells.
   components:
   - type: Sprite
     sprite: Structures/Power/wall_recharger.rsi
@@ -227,7 +228,7 @@
           - BatteryAmmoProvider
           - Stunbaton
           tags:
-          - MagazineBlast
+          - MagazineBlast # SW: charge blaster magazines
         blacklist:
           tags:
           - PotatoBattery

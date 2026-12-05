@@ -18,6 +18,14 @@
   editorHidden: true
   roles:
   - CentralCommandOfficial
+  - CBURN
+  - ERTLeader
+  - ERTChaplain
+  - ERTJanitor
+  - ERTMedical
+  - ERTSecurity
+  - ERTEngineer
+  - DeathSquad
 
 - type: department
   id: Civilian
@@ -29,6 +37,7 @@
   roles:
   - Passenger
   - Visitor
+  editorHidden: true
 
 - type: department
   id: Command
@@ -39,12 +48,23 @@
   primary: false
   roles:
   - Captain
+  - IAA # Corvax-IAA
   - ChiefEngineer
   - ChiefMedicalOfficer
   - HeadOfPersonnel
   - HeadOfSecurity
   - ResearchDirector
   - Quartermaster
+  - CentralCommandOfficial
+  - CBURN
+  - ERTLeader
+  - ERTChaplain
+  - ERTJanitor
+  - ERTMedical
+  - ERTSecurity
+  - ERTEngineer
+  - DeathSquad
+  editorHidden: true
 
 - type: department
   id: Engineering
@@ -84,6 +104,7 @@
   - Scientist
   - ResearchAssistant
   - SeniorResearcher # Corvax-MentorRoles
+  editorHidden: true
 
 - type: department
   id: Security
@@ -122,6 +143,7 @@
   - Reporter
   - ServiceWorker
   - TramDriver
+  editorHidden: true
 
 - type: department
   id: Silicon

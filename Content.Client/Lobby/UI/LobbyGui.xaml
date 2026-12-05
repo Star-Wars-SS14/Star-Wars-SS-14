@@ -82,18 +82,21 @@
                         <Label Name="ServerName" Access="Public" StyleClasses="LabelHeadingBigger" VAlign="Center"
                                HorizontalExpand="True" HorizontalAlignment="Center" />
                     </BoxContainer>
-                    <!-- Gold line -->
-                    <controls:Separator StyleClasses="highlight"/>
-                    <controls:HSpacer Spacing="10" />
-                    <!-- Voting & misc button bar -->
-                    <BoxContainer Orientation="Horizontal" MinSize="0 40" HorizontalAlignment="Right">
-                        <Button Name="AHelpButton" Access="Public" Text="{Loc 'ui-lobby-ahelp-button'}"
-                                StyleClasses="ButtonBig" />
-                        <vote:VoteCallMenuButton Name="CallVoteButton" StyleClasses="ButtonBig" />
-                        <Button Name="OptionsButton" Access="Public" StyleClasses="ButtonBig"
-                                Text="{Loc 'ui-lobby-options-button'}" />
-                        <Button Name="LeaveButton" Access="Public" StyleClasses="ButtonBig"
-                                Text="{Loc 'ui-lobby-leave-button'}" />
+                    <!-- #SW start: round facts as tiles, the whole server text only until they arrive -->
+                    <lobbySw:SWLobbySideLine />
+                    <controls:HSpacer Spacing="6" />
+                    <GridContainer Name="LobbyButtons" Access="Public" Columns="4" HSeparationOverride="4" VSeparationOverride="4" Margin="6 0">
+                        <Button Name="AHelpButton" Access="Public" Text="{Loc 'ui-lobby-ahelp-button'}" HorizontalExpand="True" />
+                        <vote:VoteCallMenuButton Name="CallVoteButton" HorizontalExpand="True" />
+                        <Button Name="OptionsButton" Access="Public" HorizontalExpand="True" Text="{Loc 'ui-lobby-options-button'}" />
+                        <Button Name="LeaveButton" Access="Public" HorizontalExpand="True" Text="{Loc 'ui-lobby-leave-button'}" />
+                    </GridContainer>
+                    <controls:HSpacer Spacing="6" />
+                    <BoxContainer Name="FactsSlot" Access="Public" Orientation="Vertical" SeparationOverride="6" Margin="6 0" />
+                    <BoxContainer Name="ServerInfoBlock" Access="Public" Orientation="Vertical">
+                        <controls:NanoHeading Text="{Loc 'ui-lobby-server-info-block'}" />
+                        <info:ServerInfo Name="ServerInfo" Access="Public" MinSize="0 30" VerticalExpand="false"
+                                         Margin="3 3 3 3" MaxWidth="400" HorizontalAlignment="Left" />
                     </BoxContainer>
                     <controls:HSpacer Spacing="5" />
                     <!-- #SW end -->

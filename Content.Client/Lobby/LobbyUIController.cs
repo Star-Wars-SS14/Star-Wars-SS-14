@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Client.Guidebook;
 using Content.Client.Corvax.TTS;
 using Content.Client.Humanoid;

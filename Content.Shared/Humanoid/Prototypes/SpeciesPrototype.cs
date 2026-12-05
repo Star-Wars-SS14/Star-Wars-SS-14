@@ -1,3 +1,4 @@
+using Content.Shared._SW.Species;
 using Content.Shared.Body;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Dataset;

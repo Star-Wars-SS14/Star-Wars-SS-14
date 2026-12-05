@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared.Access.Components;
+using Content.Shared._SW.CantEquipOnSlot;
 using Content.Shared.Access.Systems;
 using Content.Shared.Body;
 using Content.Shared.CCVar;
@@ -137,6 +138,10 @@ public sealed partial class StationSpawningSystem : EntitySystem
         if (startingGear == null)
             return;
 
+        var prepare = new PrepareStartingGearEvent(entity, startingGear);
+        RaiseLocalEvent(entity, ref prepare);
+        startingGear = prepare.Gear;
+
         var xform = _xformQuery.GetComponent(entity);
 
         if (_inventory.TryGetSlots(entity, out var slotDefinitions))
@@ -146,25 +151,23 @@ public sealed partial class StationSpawningSystem : EntitySystem
                 var equipmentStr = startingGear.GetGear(slot.Name);
                 if (!string.IsNullOrEmpty(equipmentStr))
                 {
+                    if (TryComp<SWDisableSlotComponent>(entity, out var disabled) &&
+                        (disabled.ProhibitedSlots & slot.SlotFlags) != 0)
+                        continue;
                     var equipmentEntity = Spawn(equipmentStr, xform.Coordinates);
-                    _inventory.TryEquip(entity, equipmentEntity, slot.Name, silent: true, force: true);
+                    if (!_inventory.TryEquip(entity, equipmentEntity, slot.Name, silent: true, force: true))
+                        Del(equipmentEntity);
                 }
             }
         }
 
-        if (_handsQuery.TryComp(entity, out var handsComponent))
+        _handsQuery.TryComp(entity, out var handsComponent);
+        var inhandCoords = xform.Coordinates;
+        foreach (var prototype in startingGear.Inhand)
         {
-            var inhand = startingGear.Inhand;
-            var coords = xform.Coordinates;
-            foreach (var prototype in inhand)
-            {
-                var inhandEntity = Spawn(prototype, coords);
-
-                if (_handsSystem.TryGetEmptyHand((entity, handsComponent), out var emptyHand))
-                {
-                    _handsSystem.TryPickup(entity, inhandEntity, emptyHand, checkActionBlocker: false, handsComp: handsComponent);
-                }
-            }
+            var inhandEntity = Spawn(prototype, inhandCoords);
+            if (handsComponent != null && _handsSystem.TryGetEmptyHand((entity, handsComponent), out var emptyHand))
+                _handsSystem.TryPickup(entity, inhandEntity, emptyHand, checkActionBlocker: false, handsComp: handsComponent);
         }
 
         if (startingGear.Storage.Count > 0)
@@ -190,6 +193,12 @@ public sealed partial class StationSpawningSystem : EntitySystem
                     }
                 }
             }
+        }
+
+        if (prepare.Saber is { } saber)
+        {
+            var complete = new CompleteStartingSaberEvent(saber);
+            RaiseLocalEvent(entity, ref complete);
         }
 
         if (raiseEvent)

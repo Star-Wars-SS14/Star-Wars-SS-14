@@ -49,10 +49,8 @@ public abstract partial class SharedGunSystem
 
     private void OnBallisticUse(Entity<BallisticAmmoProviderComponent> ent, ref UseInHandEvent args)
     {
-        if (component.bulletoutput)
-        {
-            if (args.Handled)
-                return;
+        if (args.Handled || !ent.Comp.bulletoutput)
+            return;
 
         ManualCycle(ent, TransformSystem.GetMapCoordinates(ent), args.User);
         args.Handled = true;
@@ -189,7 +187,7 @@ public abstract partial class SharedGunSystem
 
     private void ManualCycle(Entity<BallisticAmmoProviderComponent> ent, MapCoordinates coordinates, EntityUid? user = null, GunComponent? gunComp = null)
     {
-        if (!ent.Comp.Cycleable)
+        if (!ent.Comp.Cycleable || !ent.Comp.bulletoutput)
             return;
 
         // Reset shotting for cycling

@@ -3,6 +3,9 @@ using System.Numerics;
 using Content.Client._SW.Loadouts;
 using Content.Client._SW.UserInterface;
 using Content.Client.Info;
+using Content.Shared.Body;
+using Content.Shared.Station.Systems;
+using Robust.Shared.Map;
 using Content.Client.Lobby;
 using Content.Client.Players.PlayTimeTracking;
 using Content.Client.UserInterface.Screens;
@@ -321,9 +324,10 @@ public sealed class SWBattlePassUIController : UIController, IOnStateEntered<Lob
         if (SelectedProfile is not { } profile)
             return null;
 
-        var lobby = UIManager.GetUIController<LobbyUIController>();
-        var dummy = lobby.LoadProfileEntity(profile, null, false);
-        var spawning = EntityManager.System<Content.Client.Station.StationSpawningSystem>();
+        var doll = _proto.Index(profile.Species).DollPrototype;
+        var dummy = EntityManager.SpawnEntity(doll, MapCoordinates.Nullspace);
+        EntityManager.System<SharedVisualBodySystem>().ApplyProfileTo(dummy, profile);
+        var spawning = EntityManager.System<StationSpawningSystem>();
         foreach (var item in items)
         {
             if (_proto.TryIndex(item, out var loadout))

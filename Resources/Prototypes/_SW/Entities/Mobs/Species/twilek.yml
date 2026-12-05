@@ -1,5 +1,5 @@
 - type: entity
-  parent: BaseMobSpeciesOrganic
+  parent: [ AppearanceTwilek, BaseSpeciesMobOrganic ]
   id: BaseMobTwilek
   name: Urist McTwilek
   abstract: true
@@ -14,15 +14,10 @@
     spawned:
     - id: FoodMeatHuman
       amount: 5
-  - type: HumanoidAppearance
-    species: Twilek
-    hideLayersOnEquip:
-    - Hair
-    - Snout
   - type: SWDisableSlot
 
 - type: entity
   save: false
   name: Urist McTwilek
-  parent: BaseMobTwilek
+  parent: [ AppearanceTwilek, BaseSpeciesMobOrganic ]
   id: MobTwilek

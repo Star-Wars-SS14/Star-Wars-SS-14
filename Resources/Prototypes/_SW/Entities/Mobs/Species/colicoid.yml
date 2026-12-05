@@ -1,5 +1,5 @@
 - type: entity
-  parent: BaseMobSpeciesOrganic
+  parent: [ AppearanceColicoid, BaseSpeciesMobOrganic ]
   id: BaseMobColicoid
   name: Urist McColicoid
   abstract: true
@@ -14,11 +14,6 @@
     spawned:
     - id: FoodMeatHuman
       amount: 5
-  - type: HumanoidAppearance
-    species: Colicoid
-    hideLayersOnEquip:
-    - Hair
-    - Snout
   - type: Inventory
     femaleDisplacements:
       jumpsuit:
@@ -37,8 +32,6 @@
   - type: ProtectedFromStepTriggers
   - type: Damageable
     damageModifierSet: SWColicoid
-  - type: Body
-    prototype: SWColicoidBody
   - type: NpcFactionMember
     factions:
     - SWCollicoidSpeciesNPCFaction

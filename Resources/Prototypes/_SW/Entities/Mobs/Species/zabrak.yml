@@ -1,5 +1,5 @@
 - type: entity
-  parent: BaseMobSpeciesOrganic
+  parent: [ AppearanceZabrak, BaseSpeciesMobOrganic ]
   id: BaseMobZabrak
   name: Urist McZabrak
   abstract: true
@@ -14,11 +14,6 @@
     spawned:
     - id: FoodMeatHuman
       amount: 5
-  - type: HumanoidAppearance
-    species: Zabrak
-    hideLayersOnEquip:
-    - Hair
-    - Snout
   - type: Inventory
     femaleDisplacements:
       jumpsuit:

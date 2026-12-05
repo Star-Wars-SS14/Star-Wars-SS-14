@@ -3,8 +3,25 @@
   parent: SWMobParasitAggressiveAi
   id: SWMobColicoidAggressive
   components:
-  - type: Body
-    prototype: SWColicoidBody
+  - type: InitialBody
+    organs:
+      Torso: OrganHumanTorso
+      Head: OrganHumanHead
+      ArmLeft: OrganHumanArmLeft
+      ArmRight: OrganHumanArmRight
+      HandLeft: OrganHumanHandLeft
+      HandRight: OrganHumanHandRight
+      LegLeft: OrganHumanLegLeft
+      LegRight: OrganHumanLegRight
+      FootLeft: OrganHumanFootLeft
+      FootRight: OrganHumanFootRight
+      Eyes: OrganHumanEyes
+      Brain: OrganHumanBrain
+      Lungs: OrganHumanLungs
+      Heart: SWOrganColicoidHeart
+      Stomach: SWOrganColicoidStomach
+      Liver: SWOrganColicoidLiver
+      Kidneys: OrganHumanKidneys
   - type: DamageStateVisuals
     states:
       Alive:

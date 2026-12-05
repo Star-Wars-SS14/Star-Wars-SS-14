@@ -1,5 +1,5 @@
 - type: entity
-  parent: BaseMobSpeciesOrganic
+  parent: [ AppearanceChiss, BaseSpeciesMobOrganic ]
   id: BaseMobChiss
   name: Urist McChiss
   abstract: true
@@ -14,11 +14,6 @@
     spawned:
     - id: FoodMeatHuman
       amount: 5
-  - type: HumanoidAppearance
-    species: Chiss
-    hideLayersOnEquip:
-    - Hair
-    - Snout
   - type: Inventory
     femaleDisplacements:
       jumpsuit:

@@ -88,7 +88,7 @@ public sealed partial class ProfilePreviewSpriteView
             ? null
             : profile.GetLoadoutOrDefault(roleId, _playerManager.LocalSession, profile.Species, EntMan, _prototypeManager);
         _prototypeManager.Resolve(job.StartingGear, out var jobGear);
-        IEquipmentLoadout gear = SWMergedGear.Build(jobGear, loadout, role, _prototypeManager);
+        IEquipmentLoadout gear = SWMergedGear.Build(jobGear, loadout, role, _prototypeManager, inventorySlots: slots);
 
         foreach (var slot in slots)
         {

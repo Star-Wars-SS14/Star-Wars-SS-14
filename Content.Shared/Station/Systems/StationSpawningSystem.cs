@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Shared.Access.Components;
 using Content.Shared._SW.CantEquipOnSlot;
+using Content.Shared._SW.Loadouts;
 using Content.Shared.Access.Systems;
 using Content.Shared.Body;
 using Content.Shared.CCVar;
@@ -324,10 +325,12 @@ public sealed partial class StationSpawningSystem : EntitySystem
         ProtoId<JobPrototype>? job,
         HumanoidCharacterProfile? profile,
         EntityUid? station,
-        EntityUid? entity = null)
+        EntityUid? entity = null,
+        bool suppressSaberKit = false)
     {
         ProtoMan.Resolve(job, out var prototype);
         RoleLoadout? loadout = null;
+        var assembleSaberKit = false;
 
         // Need to get the loadout up-front to handle names if we use an entity spawn override.
         var jobLoadout = LoadoutSystem.GetJobPrototype(prototype?.ID);
@@ -335,6 +338,11 @@ public sealed partial class StationSpawningSystem : EntitySystem
         if (ProtoMan.TryIndex(jobLoadout, out RoleLoadoutPrototype? roleProto))
         {
             profile?.Loadouts.TryGetValue(jobLoadout, out loadout);
+
+            var prepareLoadout = new PreparePlayerLoadoutEvent(jobLoadout, roleProto, profile, entity, loadout, suppressSaberKit);
+            RaiseLocalEvent(ref prepareLoadout);
+            loadout = prepareLoadout.Loadout;
+            assembleSaberKit = prepareLoadout.AssembleSaberKit;
 
             // Set to default if not present
             if (loadout == null)
@@ -377,20 +385,22 @@ public sealed partial class StationSpawningSystem : EntitySystem
 
             if (profile.FlavorText != "" && _configurationManager.GetCVar(CCVars.FlavorText))
             {
-                AddComp<DetailExaminableComponent>(entity.Value).Content = profile.FlavorText;
+                AddComp<DetailExaminableComponent>(entity.Value).Content = FormattedMessage.EscapeText(profile.FlavorText);
             }
         }
 
-        if (loadout != null)
+        ProtoMan.Resolve(prototype?.StartingGear, out var jobGear);
+        _inventory.TryGetSlots(entity.Value, out var inventorySlots);
+        var mergedGear = SWMergedGear.Build(jobGear, loadout, roleProto, ProtoMan, suppressSaberKit, inventorySlots);
+        if (assembleSaberKit)
         {
-            EquipRoleLoadout(entity.Value, loadout, roleProto!);
+            var authorize = new AuthorizeStartingSaberEvent(entity.Value);
+            RaiseLocalEvent(ref authorize);
         }
+        EquipStartingGear(entity.Value, mergedGear, raiseEvent: false);
 
-        if (prototype?.StartingGear != null)
-        {
-            var startingGear = ProtoMan.Index<StartingGearPrototype>(prototype.StartingGear);
-            EquipStartingGear(entity.Value, startingGear, raiseEvent: false);
-        }
+        if (loadout != null)
+            EquipRoleName(entity.Value, loadout, roleProto!);
 
         var gearEquippedEv = new StartingGearEquippedEvent(entity.Value);
         RaiseLocalEvent(entity.Value, ref gearEquippedEv);

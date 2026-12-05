@@ -56,9 +56,9 @@ public sealed class StarHelmetSystem : EntitySystem
         }
     }
 
-    private void OnHelmetReceive(EntityUid helmet, StarHelmetComponent component, RadioReceiveEvent args)
+    private void OnHelmetReceive(Entity<StarHelmetComponent> helmet, ref RadioReceiveEvent args)
     {
-        if (TryComp(Transform(helmet).ParentUid, out ActorComponent? actor))
+        if (TryComp(Transform(helmet.Owner).ParentUid, out ActorComponent? actor))
             _netMan.ServerSendMessage(args.ChatMsg, actor.PlayerSession.Channel);
     }
 

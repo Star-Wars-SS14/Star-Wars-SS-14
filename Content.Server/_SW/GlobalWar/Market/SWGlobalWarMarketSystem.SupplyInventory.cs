@@ -77,9 +77,13 @@ public sealed partial class SWGlobalWarMarketSystem
                 solution.GetTotalPrototypeQuantity(bacta ? "SWBacta" : "SWKolto") == required;
         }
         if (kind == SWGlobalWarSupplyKind.Magazine)
-            return TryComp<BatteryComponent>(item, out var battery) && float.IsFinite(battery.CurrentCharge) &&
-                   float.IsFinite(battery.MaxCharge) && battery.MaxCharge > 0 &&
-                   battery.CurrentCharge >= 0 && battery.CurrentCharge <= battery.MaxCharge;
+        {
+            if (!TryComp<BatteryComponent>(item, out var battery))
+                return false;
+            var charge = _factoryBatteries.GetCharge((item, battery));
+            return float.IsFinite(charge) && float.IsFinite(battery.MaxCharge) && battery.MaxCharge > 0 &&
+                   charge >= 0 && charge <= battery.MaxCharge;
+        }
         if (kind == SWGlobalWarSupplyKind.Ration)
             return IsCompleteSupplyRation(item);
         return true;

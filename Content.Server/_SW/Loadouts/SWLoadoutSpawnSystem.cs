@@ -34,7 +34,7 @@ public sealed class SWLoadoutSpawnSystem : EntitySystem
 
         // Last, because these add to the price and would put back what this takes away.
         SubscribeLocalEvent<SWNoResaleComponent, PriceCalculationEvent>(OnPrice,
-            after: [typeof(ArmorSystem), typeof(BatterySystem), typeof(PredictedBatterySystem), typeof(GunSystem)]);
+            after: [typeof(ArmorSystem), typeof(BatterySystem), typeof(GunSystem)]);
     }
 
     /// <summary>

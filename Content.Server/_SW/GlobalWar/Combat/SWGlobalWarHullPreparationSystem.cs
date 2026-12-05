@@ -53,7 +53,6 @@ public sealed class SWGlobalWarHullPreparationSystem : EntitySystem
             if (transform.GridUid != ship ||
                 metadata.EntityPrototype?.ID.StartsWith("PowerCage", StringComparison.Ordinal) != true) continue;
             RemComp<BatterySelfRechargerComponent>(uid);
-            RemComp<PredictedBatterySelfRechargerComponent>(uid);
         }
         EnsureComp<SWGlobalWarPreparedHullComponent>(ship);
         return true;

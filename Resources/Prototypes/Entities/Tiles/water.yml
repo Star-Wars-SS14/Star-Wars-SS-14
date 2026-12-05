@@ -8,24 +8,23 @@
     snap:
     - Wall
   components:
+  - type: FloorOccluder
   - type: Transform
     anchored: true
   - type: SyncSprite
   - type: Clickable
   - type: Sprite
-    sprite: Tiles/TileEntities/liquid-water.rsi
+    sprite: Tiles/Planet/water.rsi
     drawdepth: BelowFloor
+    layers:
+    - state: shoreline_water
   - type: Solution
     id: pool
     solution:
+      maxVol: 9999999
       reagents:
       - ReagentId: Water
-        Quantity: 7680
-  - type: SolutionRegeneration
-    generated:
-      reagents:
-      - ReagentId: Water
-        Quantity: 100
+        Quantity: 9999999
   - type: DrainableSolution
     solution: pool
   - type: SpeedModifierContacts
@@ -59,12 +58,6 @@
   - type: TileEntityEffect
     effects:
     - !type:Extinguish
-  - type: IconSmooth
-    key: water
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ water, walls ]
-      base: water
   - type: PlacementReplacement
     key: tileOverlay
 

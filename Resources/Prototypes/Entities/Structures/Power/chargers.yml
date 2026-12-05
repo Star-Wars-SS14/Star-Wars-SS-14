@@ -164,6 +164,7 @@
         whitelist:
           tags:
           - Stunbaton
+          - MagazineBlast # SW
           components:
           - BatteryAmmoProvider
           - PowerCell
@@ -195,6 +196,7 @@
         whitelist:
           tags:
           - Stunbaton
+          - MagazineBlast # SW
           components:
           - BatteryAmmoProvider
           - PowerCell
@@ -228,6 +230,7 @@
         whitelist:
           tags:
           - Stunbaton
+          - MagazineBlast # SW
           components:
           - BatteryAmmoProvider
         blacklist:

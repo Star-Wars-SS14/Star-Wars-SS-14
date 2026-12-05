@@ -63,7 +63,13 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 80
+        damage: 500 # SW-Change
+      behaviors:
+        - !type:DoActsBehavior
+          acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 300 # SW-Change
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -71,6 +77,8 @@
           params:
             volume: 5
             variation: 0.05
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
       - !type:SpawnEntitiesBehavior
         spawn:
           Log:

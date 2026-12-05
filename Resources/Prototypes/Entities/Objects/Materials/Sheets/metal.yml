@@ -15,6 +15,14 @@
     - ConstructionMaterial
   - type: Damageable
     damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: GuideHelp
     guides:
     - ExpandingRepairingStation
@@ -43,8 +51,12 @@
       map: ["base"]
   - type: Item
     heldPrefix: steel
+  - type: Edible # SW
+    solution: composite
+    requiresSpecialDigestion: true
   - type: Solution
     solution:
+      canReact: false
       reagents:
       - ReagentId: Iron
         Quantity: 9
@@ -152,8 +164,12 @@
       map: ["base"]
   - type: Item
     heldPrefix: plasteel
+  - type: Edible # SW
+    solution: composite
+    requiresSpecialDigestion: true
   - type: Solution
     solution:
+      canReact: false
       maxVol: 20
       reagents:
       - ReagentId: Plasma

@@ -10,9 +10,9 @@ namespace Content.Server._SW.Gamerules.TimerSpeedup;
 /// Scales SW round timers for design tests. The engine has no time-scale cvar (only <c>net.tickrate</c>),
 /// so live play is accelerated here, game-side, by shortening the timers themselves.
 /// </summary>
-public sealed class SWTimerSpeedupSystem : GameRuleSystem<SWTimerSpeedupGameruleComponent>
+public sealed partial class SWTimerSpeedupSystem : GameRuleSystem<SWTimerSpeedupGameruleComponent>
 {
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
 
     private const float MinSpeedup = 0.01f;
 

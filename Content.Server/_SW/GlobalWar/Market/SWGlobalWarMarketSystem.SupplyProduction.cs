@@ -11,7 +11,7 @@ namespace Content.Server._SW.GlobalWar.Market;
 
 public sealed partial class SWGlobalWarMarketSystem
 {
-    [Dependency] private readonly SharedStackSystem _supplyStacks = default!;
+    [Dependency] private SharedStackSystem _supplyStacks = default!;
     private EntityUid? _supplyStagingMap;
     private readonly Dictionary<Guid, SWGlobalWarSupplyProduction> _supplyProduction = new();
     private readonly Dictionary<(EntityUid Store, SWGlobalWarSupplyKind Kind), int> _supplyPlaces = new();

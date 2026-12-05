@@ -30,16 +30,12 @@ using static System.Collections.Specialized.BitVector32;
 
 namespace Content.Server.Echo.GameTicking.Systems;
 
-public sealed class SectorWarRuleSystem : GameRuleSystem<SectorWarRuleComponent>
+public sealed partial class SectorWarRuleSystem : GameRuleSystem<SectorWarRuleComponent>
 {
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly MapSystem _map = default!;
-    [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly IGameTiming _gameTiming = default!;
-    [Dependency] private readonly ServerGameTicker _sharedGameTicker = default!;
-    [Dependency] private readonly SWFactionGameruleSystem _sWFaction = default!;
-    [Dependency] private readonly ServerStationSystem _stationSystem = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private ServerGameTicker _sharedGameTicker = default!;
+    [Dependency] private SWFactionGameruleSystem _sWFaction = default!;
 
     public SectorWarRuleComponent? GameRuleSingleton;
 

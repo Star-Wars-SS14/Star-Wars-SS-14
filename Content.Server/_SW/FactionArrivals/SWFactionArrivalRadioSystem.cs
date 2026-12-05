@@ -11,11 +11,11 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._SW.FactionArrivals;
 
-public sealed class SWFactionArrivalRadioSystem : GameRuleSystem<SWFactionArrivalRadioRuleComponent>
+public sealed partial class SWFactionArrivalRadioSystem : GameRuleSystem<SWFactionArrivalRadioRuleComponent>
 {
-    [Dependency] private readonly SWFactionGameruleSystem _factionRule = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly RadioSystem _radio = default!;
+    [Dependency] private SWFactionGameruleSystem _factionRule = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private RadioSystem _radio = default!;
 
     public override void Initialize()
     {

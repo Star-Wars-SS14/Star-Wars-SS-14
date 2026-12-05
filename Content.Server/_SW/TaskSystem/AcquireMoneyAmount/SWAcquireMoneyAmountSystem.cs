@@ -9,9 +9,9 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Content.Server._SW.TaskSystem.AcquireMoneyAmount;
-public sealed class SWAcquireMoneyAmountSystem : EntitySystem
+public sealed partial class SWAcquireMoneyAmountSystem : EntitySystem
 {    
-    [Dependency] private readonly SWBankSystem _bankSystem = default!;
+    [Dependency] private SWBankSystem _bankSystem = default!;
     public override void Initialize()
     {
         base.Initialize();

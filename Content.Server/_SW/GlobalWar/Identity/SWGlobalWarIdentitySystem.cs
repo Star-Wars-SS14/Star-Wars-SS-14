@@ -14,12 +14,12 @@ using Robust.Shared.Player;
 namespace Content.Server._SW.GlobalWar.Identity;
 
 /// <summary>Owns round-long faction locks independently of body and mind replacement.</summary>
-public sealed class SWGlobalWarIdentitySystem : EntitySystem
+public sealed partial class SWGlobalWarIdentitySystem : EntitySystem
 {
-    [Dependency] private readonly SWGlobalWarGameruleSystem _rules = default!;
-    [Dependency] private readonly SharedMindSystem _minds = default!;
-    [Dependency] private readonly IPlayerManager _players = default!;
-    [Dependency] private readonly MobStateSystem _mobs = default!;
+    [Dependency] private SWGlobalWarGameruleSystem _rules = default!;
+    [Dependency] private SharedMindSystem _minds = default!;
+    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private MobStateSystem _mobs = default!;
 
     private readonly Dictionary<NetUserId, SWGlobalWarFaction> _memberships = new();
     private readonly Dictionary<NetUserId, Guid> _participationGenerations = new();

@@ -29,7 +29,8 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
     [Dependency] IGameTiming _timing = default!;
     [Dependency] SWFactionGameruleSystem _swFaction = default!;
     [Dependency] IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly SWTimerSpeedupSystem _timerSpeedup = default!;
+    [Dependency] private Robust.Shared.Serialization.Manager.ISerializationManager _serialization = default!;
+    [Dependency] private SWTimerSpeedupSystem _timerSpeedup = default!;
     ISawmill _sawmill = default!;
     public static LocId TimeDescriptionId = "sw-time-limit-task";
 
@@ -45,7 +46,7 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
 
     private void OnTaskRemoved(Entity<SWTaskComponent> task, ref ComponentRemove args)
     {
-        var containers = EntityManager.AllEntityQueryEnumerator<SWTaskContainerComponent>();
+        var containers = AllEntityQuery<SWTaskContainerComponent>();
         while (containers.MoveNext(out _, out var container))
         {
             container.CurrentTasks.RemoveAll(entry => entry.Owner == task.Owner);
@@ -464,7 +465,8 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
     public WeightedRandomPrototype FilterAvailableTasks(WeightedRandomPrototype proto, Entity<SWTaskContainerComponent> faction)
     {
         var keys = proto.Weights.Keys;
-        WeightedRandomPrototype weightedProto = new();
+        var weightedProto = _serialization.CreateCopy(proto, notNullableOverride: true);
+        weightedProto.Weights.Clear();
         var currentTasksProtolist = new List<string>();
         foreach (var task in faction.Comp.CurrentTasks)
         {
@@ -571,7 +573,8 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
         {
             return null;
         }
-        var proto = new WeightedRandomPrototype();
+        var proto = _serialization.CreateCopy(tasksSetProto, notNullableOverride: true);
+        proto.Weights.Clear();
 
         foreach (var (taskProto, count) in tasksSetProto.Weights)
         {

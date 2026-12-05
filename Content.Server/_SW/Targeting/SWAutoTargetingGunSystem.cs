@@ -20,18 +20,18 @@ using Content.Shared.Physics;
 
 namespace Content.Server._SW.Targeting;
 
-public sealed class SWAutoTargetingGunSystem : EntitySystem
+public sealed partial class SWAutoTargetingGunSystem : EntitySystem
 {
-    [Dependency] private readonly GunSystem _gun = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly InteractionSystem _interaction = default!;
-    [Dependency] private readonly SharedBorgSystem _borg = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly RotateToFaceSystem _rotate = default!;
-    [Dependency] private readonly NPCUtilitySystem _utility = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly SWDroidLoyaltySystem _loyalty = default!;
+    [Dependency] private GunSystem _gun = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private InteractionSystem _interaction = default!;
+    [Dependency] private SharedBorgSystem _borg = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private RotateToFaceSystem _rotate = default!;
+    [Dependency] private NPCUtilitySystem _utility = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private SWDroidLoyaltySystem _loyalty = default!;
 
     private EntityQuery<PhysicsComponent> _physicsQuery;
     private EntityQuery<RechargeBasicEntityAmmoComponent> _rechargeQuery;

@@ -10,9 +10,9 @@ namespace Content.Server._SW.Cultist;
 [RegisterComponent]
 public sealed partial class SWCultistForceSelectionComponent : Component;
 
-public sealed class SWCultistForceSelectionSystem : EntitySystem
+public sealed partial class SWCultistForceSelectionSystem : EntitySystem
 {
-    [Dependency] private readonly TagSystem _tags = default!;
+    [Dependency] private TagSystem _tags = default!;
     private static readonly ProtoId<TagPrototype> ForceUserTag = "ForceUser";
 
     public override void Initialize()

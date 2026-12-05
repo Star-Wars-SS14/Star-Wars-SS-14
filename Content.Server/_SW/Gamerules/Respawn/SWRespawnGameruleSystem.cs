@@ -29,14 +29,14 @@ using System.Threading.Tasks;
 namespace Content.Server._SW.Gamerules.Respawn;
 public sealed partial class SWRespawnGameruleSystem : GameRuleSystem<SWRespawnGameruleComponent>
 {
-    [Dependency] private readonly IChatManager _chatManager = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly ActionsSystem _actions = default!;
-    [Dependency] private readonly ISharedPlayerManager _player = default!;
-    [Dependency] private readonly ServerGameTicker _gameTicker = default!;
-    [Dependency] private readonly MindSystem _mind = default!;
-    [Dependency] private readonly RoleSystem _roles = default!;
-    [Dependency] private readonly SWTimerSpeedupSystem _timerSpeedup = default!;
+    [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ActionsSystem _actions = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private ServerGameTicker _gameTicker = default!;
+    [Dependency] private MindSystem _mind = default!;
+    [Dependency] private RoleSystem _roles = default!;
+    [Dependency] private SWTimerSpeedupSystem _timerSpeedup = default!;
     public override void Initialize()
     {
         base.Initialize();

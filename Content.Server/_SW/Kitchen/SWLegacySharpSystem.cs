@@ -21,18 +21,18 @@ using Robust.Shared.Utility;
 
 namespace Content.Server._SW.Kitchen;
 
-public sealed class SWLegacySharpSystem : EntitySystem
+public sealed partial class SWLegacySharpSystem : EntitySystem
 {
-    [Dependency] private readonly SharedKitchenSpikeSystem _butcher = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly MobStateSystem _mobs = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly ContainerSystem _containers = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly GibbingSystem _gib = default!;
-    [Dependency] private readonly SharedDestructibleSystem _destructible = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly ISharedAdminLogManager _logger = default!;
+    [Dependency] private SharedKitchenSpikeSystem _butcher = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private MobStateSystem _mobs = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private ContainerSystem _containers = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private GibbingSystem _gib = default!;
+    [Dependency] private SharedDestructibleSystem _destructible = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private ISharedAdminLogManager _logger = default!;
 
     public override void Initialize()
     {

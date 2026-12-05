@@ -15,8 +15,8 @@ namespace Content.Server._SW.TaskSystem.CapturePerson;
 
 public sealed partial class SWCapturePersonSystem : EntitySystem
 {
-    [Dependency] private readonly MobStateSystem _mobStateSystem = default!;
-    [Dependency] private readonly SWTargetSelectorSystem _sWTarget = default!;
+    [Dependency] private MobStateSystem _mobStateSystem = default!;
+    [Dependency] private SWTargetSelectorSystem _sWTarget = default!;
     public override void Initialize()
     {
         base.Initialize();

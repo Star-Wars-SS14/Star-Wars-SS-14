@@ -40,6 +40,8 @@ namespace Content.Server._SW.Cultist;
 
 public sealed partial class SWCultistGameRuleSystem
 {
+    private static readonly Robust.Shared.Prototypes.ProtoId<Content.Shared.Antag.AntagSpecifierPrototype> CultSpecifierAuto = "SWCultistSpecifier";
+
     private void Select(EntityUid uid, SWCultistGameRuleComponent rule)
     {
         var total = rule.NoCultistWeight + rule.OneCultistWeight + rule.TwoCultistWeight;
@@ -51,7 +53,7 @@ public sealed partial class SWCultistGameRuleSystem
             return;
         var template = Spawn(rule.SelectionTemplate);
         if (!TryComp<AntagSelectionComponent>(template, out var selection) ||
-            !ProtoMan.TryIndex<AntagSpecifierPrototype>("SWCultistSpecifier", out var definition))
+            !ProtoMan.TryIndex<AntagSpecifierPrototype>(CultSpecifierAuto, out var definition))
         {
             QueueDel(template);
             return;

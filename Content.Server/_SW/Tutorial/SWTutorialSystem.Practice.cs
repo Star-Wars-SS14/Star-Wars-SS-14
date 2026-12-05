@@ -12,7 +12,7 @@ namespace Content.Server._SW.Tutorial;
 
 public sealed partial class SWTutorialSystem
 {
-    [Dependency] private readonly SWGlobalWarMarketSystem _workMarket = default!;
+    [Dependency] private SWGlobalWarMarketSystem _workMarket = default!;
 
     private void InitializePractice()
     {

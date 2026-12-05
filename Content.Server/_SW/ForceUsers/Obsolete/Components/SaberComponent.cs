@@ -4,7 +4,7 @@
 public sealed partial class SaberComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public EntityUid? Owner;
+    public new EntityUid? Owner;
 
     [DataField, AutoNetworkedField]
     public EntityUid? CallSaberActionEntity;

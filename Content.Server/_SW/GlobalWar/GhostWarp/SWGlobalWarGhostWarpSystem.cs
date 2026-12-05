@@ -18,14 +18,14 @@ namespace Content.Server._SW.GlobalWar.GhostWarp;
 /// Lists every surface and orbit of the campaign in the ghost warp menu, loaded or not. A ghost that warps to one is
 /// placed at its planetary teleporter and keeps the map awake while it stays there, so it can watch and move.
 /// </summary>
-public sealed class SWGlobalWarGhostWarpSystem : EntitySystem
+public sealed partial class SWGlobalWarGhostWarpSystem : EntitySystem
 {
-    [Dependency] private readonly SWGlobalWarGameruleSystem _rules = default!;
-    [Dependency] private readonly SWGlobalWarPlanetSystem _planets = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly IAdminManager _admins = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private SWGlobalWarGameruleSystem _rules = default!;
+    [Dependency] private SWGlobalWarPlanetSystem _planets = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private IAdminManager _admins = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
 
     private const string LeaseReason = "ghost-warp";
 

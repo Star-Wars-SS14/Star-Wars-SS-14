@@ -14,12 +14,12 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._SW.Force.Systems;
 
-public sealed class StarHelmetSystem : EntitySystem
+public sealed partial class StarHelmetSystem : EntitySystem
 {
-    [Dependency] private readonly INetManager _netMan = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly RadioSystem _radio = default!;
-    [Dependency] private readonly RadioDeviceSystem _radioDevice = default!;
+    [Dependency] private INetManager _netMan = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private RadioSystem _radio = default!;
+    [Dependency] private RadioDeviceSystem _radioDevice = default!;
     public override void Initialize()
     {
         base.Initialize();

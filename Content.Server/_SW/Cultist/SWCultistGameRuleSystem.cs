@@ -43,19 +43,19 @@ namespace Content.Server._SW.Cultist;
 
 public sealed partial class SWCultistGameRuleSystem : GameRuleSystem<SWCultistGameRuleComponent>
 {
-    [Dependency] private readonly IPlayerManager _players = default!;
-    [Dependency] private readonly ServerGameTicker _serverTicker = default!;
-    [Dependency] private readonly MindSystem _minds = default!;
-    [Dependency] private readonly SharedJobSystem _jobs = default!;
-    [Dependency] private readonly ServerAntagSelectionSystem _antags = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedIdCardSystem _idCards = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedStorageSystem _storage = default!;
-    [Dependency] private readonly SharedContainerSystem _containers = default!;
-    [Dependency] private readonly MetaDataSystem _metadata = default!;
-    [Dependency] private readonly SharedObjectivesSystem _objectives = default!;
-    [Dependency] private readonly SWCultistObjectiveTargetSystem _objectiveTargets = default!;
+    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private ServerGameTicker _serverTicker = default!;
+    [Dependency] private MindSystem _minds = default!;
+    [Dependency] private SharedJobSystem _jobs = default!;
+    [Dependency] private ServerAntagSelectionSystem _antags = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedIdCardSystem _idCards = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedStorageSystem _storage = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private MetaDataSystem _metadata = default!;
+    [Dependency] private SharedObjectivesSystem _objectives = default!;
+    [Dependency] private SWCultistObjectiveTargetSystem _objectiveTargets = default!;
 
     // A player has at most one current spawn snapshot; the exact issued entity is retained.
     private readonly record struct IssuedCommandId(EntityUid Mind, EntityUid Body, EntityUid Card, ProtoId<JobPrototype> Job);

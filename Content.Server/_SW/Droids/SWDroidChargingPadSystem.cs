@@ -10,14 +10,14 @@ using Robust.Shared.Map;
 
 namespace Content.Server._SW.Droids;
 
-public sealed class SWDroidChargingPadSystem : EntitySystem
+public sealed partial class SWDroidChargingPadSystem : EntitySystem
 {
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private readonly PowerCellSystem _powerCell = default!;
-    [Dependency] private readonly PowerReceiverSystem _receiver = default!;
-    [Dependency] private readonly BatterySystem _battery = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private PowerCellSystem _powerCell = default!;
+    [Dependency] private PowerReceiverSystem _receiver = default!;
+    [Dependency] private BatterySystem _battery = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
 
     private readonly HashSet<EntityUid> _nearby = new();
 

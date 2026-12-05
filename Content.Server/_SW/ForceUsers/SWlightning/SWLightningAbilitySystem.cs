@@ -21,16 +21,16 @@ using Content.Shared.Damage.Systems;
 
 namespace Content.Server._SW;
 
-public sealed class SWLightningAbilitySystem : EntitySystem
+public sealed partial class SWLightningAbilitySystem : EntitySystem
 {
-    [Dependency] private readonly BeamSystem _beam = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly StunSystem _stunSystem = default!;
-    [Dependency] private readonly ActionsSystem _actionsSystem = default!;
+    [Dependency] private BeamSystem _beam = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private StunSystem _stunSystem = default!;
+    [Dependency] private ActionsSystem _actionsSystem = default!;
     
     
-    [Dependency] private readonly SWElectrifiedEffectSystem _electrifiedEffect = default!;
-    [Dependency] private readonly SWLightningSparksSystem _lightningSparks = default!; 
+    [Dependency] private SWElectrifiedEffectSystem _electrifiedEffect = default!;
+    [Dependency] private SWLightningSparksSystem _lightningSparks = default!;
     
     public override void Initialize()
     {
@@ -56,8 +56,8 @@ public sealed class SWLightningAbilitySystem : EntitySystem
                 "BlueSWLightning");
             
             // Spawn a sparks effect on the victim
-            var victimTransform = EntityManager.GetComponent<TransformComponent>(args.Target);
-            EntityManager.SpawnEntity("EffectSparks", victimTransform.Coordinates);
+            var victimTransform = Comp<TransformComponent>(args.Target);
+            Spawn("EffectSparks", victimTransform.Coordinates);
             
             var ev = new HitByLightningEvent();
             RaiseLocalEvent(args.Target, ev);

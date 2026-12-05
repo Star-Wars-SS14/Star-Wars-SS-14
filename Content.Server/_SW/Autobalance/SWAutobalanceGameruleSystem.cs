@@ -21,12 +21,12 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Content.Server._SW.Autobalance;
-public sealed class SWAutobalanceGameruleSystem : GameRuleSystem<SWAutoBalanceGameruleComponent>
+public sealed partial class SWAutobalanceGameruleSystem : GameRuleSystem<SWAutoBalanceGameruleComponent>
 {
-    [Dependency] private readonly ServerStationJobsSystem _stationJobsSystem = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private ServerStationJobsSystem _stationJobsSystem = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
 
     public override void Initialize()
     {

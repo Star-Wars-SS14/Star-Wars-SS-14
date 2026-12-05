@@ -23,10 +23,10 @@ namespace Content.Server._SW.Tutorial;
 /// </summary>
 public sealed partial class SWTutorialSystem
 {
-    [Dependency] private readonly SWGlobalWarGameruleSystem _globalWar = default!;
-    [Dependency] private readonly SWGlobalWarSpawnSystem _campaignSpawning = default!;
-    [Dependency] private readonly ServerStationJobsSystem _stationJobs = default!;
-    [Dependency] private readonly SWAutobalanceGameruleSystem _autobalance = default!;
+    [Dependency] private SWGlobalWarGameruleSystem _globalWar = default!;
+    [Dependency] private SWGlobalWarSpawnSystem _campaignSpawning = default!;
+    [Dependency] private ServerStationJobsSystem _stationJobs = default!;
+    [Dependency] private SWAutobalanceGameruleSystem _autobalance = default!;
 
     private const string RepublicFaction = "RepublicFaction";
     private const string EmpireFaction = "EmpireFaction";

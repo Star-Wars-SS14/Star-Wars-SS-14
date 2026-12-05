@@ -31,6 +31,8 @@ namespace Content.Server.Holopad;
 
 public sealed partial class HolopadSystem : SharedHolopadSystem
 {
+    private static readonly Robust.Shared.Prototypes.ProtoId<Content.Shared.Tag.TagPrototype> SWHolopadAdminTag = "SWHolopadAdmin";
+
     [Dependency] private TelephoneSystem _telephone = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private TransformSystem _xform = default!;
@@ -72,7 +74,7 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
             return;
 
         LinkHolopadToUser(source, args.Actor);
-        if (_tagSystem.HasTag(receiver, "SWHolopadAdmin"))
+        if (_tagSystem.HasTag(receiver, SWHolopadAdminTag))
             _chatManager.SendAdminAnnouncement(Loc.GetString("admin-holopad-is-called"), null, null);
         _telephone.CallTelephone((source, sourceTelephone), (receiver, receiverTelephone), args.Actor);
     }

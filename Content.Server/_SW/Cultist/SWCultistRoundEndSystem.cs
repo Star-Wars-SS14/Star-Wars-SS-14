@@ -5,10 +5,10 @@ using Content.Shared.GameTicking;
 
 namespace Content.Server._SW.Cultist;
 
-public sealed class SWCultistRoundEndSystem : EntitySystem
+public sealed partial class SWCultistRoundEndSystem : EntitySystem
 {
-    [Dependency] private readonly SWCultistGameRuleSystem _cultists = default!;
-    [Dependency] private readonly GameTicker _ticker = default!;
+    [Dependency] private SWCultistGameRuleSystem _cultists = default!;
+    [Dependency] private GameTicker _ticker = default!;
 
     public override void Initialize()
     {

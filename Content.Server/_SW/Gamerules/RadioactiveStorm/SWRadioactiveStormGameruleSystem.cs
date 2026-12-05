@@ -19,14 +19,14 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Content.Server._SW.Gamerules.RadioactiveStorm;
-public sealed class SWRadioactiveStormGameruleSystem : GameRuleSystem<SWRadioactiveStormGameruleComponent>
+public sealed partial class SWRadioactiveStormGameruleSystem : GameRuleSystem<SWRadioactiveStormGameruleComponent>
 {
-    [Dependency] private readonly DamageableSystem _damageableSystem = default!;
-    [Dependency] private readonly SharedRoofSystem _roofSystem = default!;
-    [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
-    [Dependency] private readonly WeatherSystem _sharedWeatherSystem = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IChatManager _chatManager = default!;
+    [Dependency] private DamageableSystem _damageableSystem = default!;
+    [Dependency] private SharedRoofSystem _roofSystem = default!;
+    [Dependency] private SharedTransformSystem _transformSystem = default!;
+    [Dependency] private WeatherSystem _sharedWeatherSystem = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IChatManager _chatManager = default!;
 
     public void TriggerStorm(EntityUid caller)
     {

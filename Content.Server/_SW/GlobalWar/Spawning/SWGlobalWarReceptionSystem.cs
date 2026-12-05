@@ -28,21 +28,21 @@ using Robust.Shared.Physics.Components;
 namespace Content.Server._SW.GlobalWar.Spawning;
 
 /// <summary>Conservative, synchronous reception suitability; never heals, opens a door or consumes breathing gas.</summary>
-public sealed class SWGlobalWarReceptionSystem : EntitySystem
+public sealed partial class SWGlobalWarReceptionSystem : EntitySystem
 {
-    [Dependency] private readonly SWGlobalWarPlanetSystem _planets = default!;
-    [Dependency] private readonly SWGlobalWarGameruleSystem _rules = default!;
-    [Dependency] private readonly SWGlobalWarMapAnchorSystem _anchors = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedMapSystem _maps = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly AtmosphereSystem _atmos = default!;
-    [Dependency] private readonly BarotraumaSystem _pressure = default!;
-    [Dependency] private readonly RespiratorSystem _respiration = default!;
-    [Dependency] private readonly SharedDoorSystem _doors = default!;
-    [Dependency] private readonly FirelockSystem _firelocks = default!;
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly PathfindingSystem _paths = default!;
+    [Dependency] private SWGlobalWarPlanetSystem _planets = default!;
+    [Dependency] private SWGlobalWarGameruleSystem _rules = default!;
+    [Dependency] private SWGlobalWarMapAnchorSystem _anchors = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private AtmosphereSystem _atmos = default!;
+    [Dependency] private BarotraumaSystem _pressure = default!;
+    [Dependency] private RespiratorSystem _respiration = default!;
+    [Dependency] private SharedDoorSystem _doors = default!;
+    [Dependency] private FirelockSystem _firelocks = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private PathfindingSystem _paths = default!;
 
     public override void Initialize()
     {

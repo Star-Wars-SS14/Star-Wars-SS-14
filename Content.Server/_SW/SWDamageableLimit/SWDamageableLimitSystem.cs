@@ -7,9 +7,9 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 
 namespace Content.Server._SW.SWDamageableLimit;
-public sealed class SWDamageableLimitSystem : EntitySystem
+public sealed partial class SWDamageableLimitSystem : EntitySystem
 {
-    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
 
     public override void Initialize()
     {

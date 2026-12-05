@@ -24,12 +24,11 @@ namespace Content.Server._SW.SWSpawnRandomRule;
 
 public sealed partial class SWSpawnRandomGameruleSystem : StationEventSystem<SWSpawnRandomGameruleComponent>
 {
-    [Dependency] private readonly ServerStationSystem _stationSystem = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
-    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly EntityLookupSystem _lookupSystem = default!;
+    [Dependency] private ServerStationSystem _stationSystem = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private AtmosphereSystem _atmosphere = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private EntityLookupSystem _lookupSystem = default!;
     protected override void Started(Entity<SWSpawnRandomGameruleComponent, GameRuleComponent> rule, ref GameRuleStartedEvent args)
     {
         var uid = rule.Owner;

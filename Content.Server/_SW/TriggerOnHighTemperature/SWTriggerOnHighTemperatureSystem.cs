@@ -7,9 +7,9 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Content.Server._SW.TriggerOnHighTemperature;
-public sealed class SWTriggerOnHighTemperatureSystem : EntitySystem
+public sealed partial class SWTriggerOnHighTemperatureSystem : EntitySystem
 {
-    [Dependency] private readonly TriggerSystem _triggerSystem = default!;
+    [Dependency] private TriggerSystem _triggerSystem = default!;
     public override void Initialize()
     {
         base.Initialize();

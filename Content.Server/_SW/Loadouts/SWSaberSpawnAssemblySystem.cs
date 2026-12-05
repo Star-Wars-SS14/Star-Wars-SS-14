@@ -18,15 +18,15 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._SW.Loadouts;
 
 /// <summary>Assembles the saber kit in a single starting-gear operation, including NPC kits.</summary>
-public sealed class SWSaberSpawnAssemblySystem : EntitySystem
+public sealed partial class SWSaberSpawnAssemblySystem : EntitySystem
 {
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly ActorSystem _actors = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedContainerSystem _containers = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private ActorSystem _actors = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {

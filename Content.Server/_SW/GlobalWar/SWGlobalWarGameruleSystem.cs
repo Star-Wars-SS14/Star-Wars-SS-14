@@ -9,10 +9,10 @@ namespace Content.Server._SW.GlobalWar;
 /// <summary>
 /// Manages the lifecycle of the Global War game rule.
 /// </summary>
-public sealed class SWGlobalWarGameruleSystem : GameRuleSystem<SWGlobalWarGameruleComponent>
+public sealed partial class SWGlobalWarGameruleSystem : GameRuleSystem<SWGlobalWarGameruleComponent>
 {
-    [Dependency] private readonly SWGlobalWarPlanetSystem _planets = default!;
-    [Dependency] private readonly SWGlobalWarMarketSystem _markets = default!;
+    [Dependency] private SWGlobalWarPlanetSystem _planets = default!;
+    [Dependency] private SWGlobalWarMarketSystem _markets = default!;
 
     [ViewVariables]
     public Entity<SWGlobalWarGameruleComponent>? GlobalWarGamerule { get; private set; }

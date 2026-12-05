@@ -17,14 +17,14 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Content.Server._SW.Gamerules.RefillOre;
-public sealed class SWRespawnEntitiesGameruleSystem : GameRuleSystem<SWRespawnEntitiesGameruleComponent>
+public sealed partial class SWRespawnEntitiesGameruleSystem : GameRuleSystem<SWRespawnEntitiesGameruleComponent>
 {
-    [Dependency] private readonly IGameTiming _gameTiming = default!;
-    [Dependency] private readonly EntityLookupSystem _entityLookupSystem = default!;
-    [Dependency] private readonly SharedTransformSystem _sharedTransformSystem = default!;
-    [Dependency] private readonly IChatManager _chatManager = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
-    [Dependency] private readonly SWTimerSpeedupSystem _timerSpeedup = default!;
+    [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private EntityLookupSystem _entityLookupSystem = default!;
+    [Dependency] private SharedTransformSystem _sharedTransformSystem = default!;
+    [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
+    [Dependency] private SWTimerSpeedupSystem _timerSpeedup = default!;
 
     /// <summary>
     /// Half the diagonal of a tile, so the check covers the whole tile the rock would fill.

@@ -4,7 +4,6 @@ using Content.Server.RoundEnd;
 using Content.Shared.Administration;
 using Content.Shared.GameTicking;
 using Robust.Shared.Console;
-using Content.Server._SW.EndRound;
 
 namespace Content.Server.GameTicking.Commands;
 

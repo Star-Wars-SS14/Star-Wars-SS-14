@@ -28,13 +28,13 @@ public sealed partial class SWTaskScoreAwardedComponent : Component;
 [RegisterComponent]
 public sealed partial class SWEliminateCultEnabledComponent : Component;
 
-public sealed class SWEliminateCultTaskSystem : EntitySystem
+public sealed partial class SWEliminateCultTaskSystem : EntitySystem
 {
-    [Dependency] private readonly SWCultistGameRuleSystem _cult = default!;
-    [Dependency] private readonly SWFactionGameruleSystem _factions = default!;
-    [Dependency] private readonly SWTasksGameRuleSystem _tasks = default!;
-    [Dependency] private readonly ServerGameTicker _ticker = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private SWCultistGameRuleSystem _cult = default!;
+    [Dependency] private SWFactionGameruleSystem _factions = default!;
+    [Dependency] private SWTasksGameRuleSystem _tasks = default!;
+    [Dependency] private ServerGameTicker _ticker = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
 
     public override void Initialize()
     {

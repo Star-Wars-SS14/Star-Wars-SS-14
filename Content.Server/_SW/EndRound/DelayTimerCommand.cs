@@ -10,10 +10,9 @@ using Content.Server.GameTicking;
 namespace Content.Server._SW.EndRound
 {
     [AdminCommand(AdminFlags.Round)]
-    public sealed class DelayTimerCommand : IConsoleCommand
+    public sealed partial class DelayTimerCommand : IConsoleCommand
     {
-        [Dependency] private readonly IEntityManager _e = default!;
-        [Dependency] private readonly IChatManager _chatManager = default!;
+        [Dependency] private IEntityManager _e = default!;
         public string Command => "delaytimer";
         public string Description => "Delays the timer of round end.";
         public string Help => string.Empty;

@@ -34,11 +34,11 @@ namespace Content.Server._SW.Force;
 
 public sealed partial class MoveByForceController : VirtualController
 {
-    [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
-    [Dependency] private readonly SharedInteractionSystem _interactionSystem = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physicsSystem = default!;
-    [Dependency] private readonly PopupSystem _popupSystem = default!;
-    [Dependency] private readonly ExamineSystem _examineSystem = default!;
+    [Dependency] private SharedTransformSystem _transformSystem = default!;
+    [Dependency] private SharedInteractionSystem _interactionSystem = default!;
+    [Dependency] private SharedPhysicsSystem _physicsSystem = default!;
+    [Dependency] private PopupSystem _popupSystem = default!;
+    [Dependency] private ExamineSystem _examineSystem = default!;
     public override void Initialize()
     {
         base.Initialize();

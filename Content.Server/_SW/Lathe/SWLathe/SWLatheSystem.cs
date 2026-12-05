@@ -21,16 +21,13 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Content.Server._SW.Lathe.SWLathe;
-public sealed class SWLatheSystem : EntitySystem
+public sealed partial class SWLatheSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly EntityLookupSystem _entityLookupSystem = default!;
-    [Dependency] private readonly FixtureSystem _fixturesChangeSystem = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physicsSystem = default!;
-    [Dependency] private readonly TransformSystem _transformSystem = default!;
-    [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
-    [Dependency] private readonly SWGlobalWarMarketSystem _campaignProduction = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private TransformSystem _transformSystem = default!;
+    [Dependency] private UserInterfaceSystem _uiSystem = default!;
+    [Dependency] private SWGlobalWarMarketSystem _campaignProduction = default!;
 
     public override void Initialize()
     {

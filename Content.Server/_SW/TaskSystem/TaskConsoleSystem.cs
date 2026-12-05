@@ -21,13 +21,13 @@ using System.Threading.Tasks;
 namespace Content.Server._SW.TaskSystem;
 public sealed partial class TaskConsoleSystem : EntitySystem
 {
-    [Dependency] private readonly IAdminManager _admins = default!;
-    [Dependency] private readonly SWSharedTaskConsoleystem _sharedConsole = default!;
-    [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
-    [Dependency] private readonly SWTasksGameRuleSystem _sWTasks = default!;
-    [Dependency] private readonly SWEliminateCultTaskSystem _cultTask = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private IAdminManager _admins = default!;
+    [Dependency] private SWSharedTaskConsoleystem _sharedConsole = default!;
+    [Dependency] private UserInterfaceSystem _uiSystem = default!;
+    [Dependency] private SWTasksGameRuleSystem _sWTasks = default!;
+    [Dependency] private SWEliminateCultTaskSystem _cultTask = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
 
     /// <summary>
     /// Task progress has no change event: most tasks compute it on request, so open consoles poll it.

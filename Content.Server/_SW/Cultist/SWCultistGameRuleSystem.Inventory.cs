@@ -76,7 +76,7 @@ public sealed partial class SWCultistGameRuleSystem
             {
                 foreach (var item in inventory)
                 {
-                    if (TryComp<MetaDataComponent>(item, out var meta) &&
+                    if (TryComp(item, out MetaDataComponent? meta) &&
                         IsTargetSword(rule, item, meta, legacy) && seen.Add(item))
                         result.Add(new CultistItemTarget(item, body, false));
                 }

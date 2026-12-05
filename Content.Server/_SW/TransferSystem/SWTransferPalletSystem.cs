@@ -10,7 +10,7 @@ namespace Content.Server._SW.TransferSystem;
 
 public sealed partial class SWTransferPalletSystem : EntitySystem
 {
-    [Dependency] private readonly EntityLookupSystem _lookupSystem = default!;
+    [Dependency] private EntityLookupSystem _lookupSystem = default!;
 
     public override void Initialize()
     {

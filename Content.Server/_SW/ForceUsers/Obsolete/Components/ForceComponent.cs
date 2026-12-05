@@ -7,7 +7,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._SW.Force.Components;
 
-[RegisterComponent]
+[RegisterComponent, Virtual]
 public partial class ForceComponent : Component
 {
     // ActionJediDash was removed in #222 (SWDashAction replaced it), so no base abilities are left.

@@ -21,12 +21,14 @@ using Content.Shared._SW;
 
 namespace Content.Server._SW;
 
-public sealed class SWPushAbilitySystem : EntitySystem
+public sealed partial class SWPushAbilitySystem : EntitySystem
 {
-    [Dependency] private readonly ActionsSystem _actionsSystem = default!;
-    [Dependency] private readonly TagSystem _tag = default!;
-    [Dependency] private readonly StunSystem _stun = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physicsSystem = default!;
+    private static readonly Robust.Shared.Prototypes.ProtoId<Content.Shared.Tag.TagPrototype> ForceUserTag = "ForceUser";
+
+    [Dependency] private ActionsSystem _actionsSystem = default!;
+    [Dependency] private TagSystem _tag = default!;
+    [Dependency] private StunSystem _stun = default!;
+    [Dependency] private SharedPhysicsSystem _physicsSystem = default!;
 
     public override void Initialize()
     {
@@ -37,14 +39,14 @@ public sealed class SWPushAbilitySystem : EntitySystem
 
     private void OnTryPush(Entity<SWPushAbilityComponent> ent, ref ForceTryPushAbilityEvent args)
     {
-        if (_tag.HasTag(args.Target, "ForceUser"))
+        if (_tag.HasTag(args.Target, ForceUserTag))
         {
             return;
         }
 
         
-        var userTransform = EntityManager.GetComponent<TransformComponent>(ent.Owner);
-        var victimTransform = EntityManager.GetComponent<TransformComponent>(args.Target);
+        var userTransform = Comp<TransformComponent>(ent.Owner);
+        var victimTransform = Comp<TransformComponent>(args.Target);
         
         // Direction from the Jedi to the victim
         var direction = (victimTransform.WorldPosition - userTransform.WorldPosition).Normalized();
@@ -53,13 +55,13 @@ public sealed class SWPushAbilitySystem : EntitySystem
         var flightTime = ent.Comp.PushDistance / ent.Comp.PushSpeed;
         
         // 1. Spawn the initial effect at the victim's position.
-        var initialEffect = EntityManager.SpawnEntity("EffectChronoField", victimTransform.Coordinates);
+        var initialEffect = Spawn("EffectChronoField", victimTransform.Coordinates);
         
         //  We remove the initial effect after 0.5 seconds
         Timer.Spawn(TimeSpan.FromSeconds(0.5), () =>
         {
             if (initialEffect.IsValid())
-                EntityManager.DeleteEntity(initialEffect);
+                Del(initialEffect);
         });
         
         // 2. Apply velocity to the victim (knockback)
@@ -95,14 +97,14 @@ public sealed class SWPushAbilitySystem : EntitySystem
             _stun.TryAddParalyzeDuration(target, TimeSpan.FromSeconds(knockedDownDuration));
             
             // 5. Спавним эффект пыли в точке приземления
-            var landTransform = EntityManager.GetComponent<TransformComponent>(target);
-            var finalFog = EntityManager.SpawnEntity("EffectFog", landTransform.Coordinates);
+            var landTransform = Comp<TransformComponent>(target);
+            var finalFog = Spawn("EffectFog", landTransform.Coordinates);
             
             //  remove the final dust effect after 1.0 second
             Timer.Spawn(TimeSpan.FromSeconds(1.0), () =>
             {
                 if (finalFog.IsValid())
-                    EntityManager.DeleteEntity(finalFog);
+                    Del(finalFog);
             });
         });
         
@@ -128,7 +130,7 @@ public sealed class SWPushAbilitySystem : EntitySystem
                 Timer.Spawn(TimeSpan.FromSeconds(0.2), () =>
                 {
                     if (effect.IsValid())
-                        EntityManager.DeleteEntity(effect);
+                        Del(effect);
                 });
             });
         }

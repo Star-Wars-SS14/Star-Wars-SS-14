@@ -13,13 +13,13 @@ using System.Linq;
 
 namespace Content.Server._SW.EndRound;
 
-public sealed class SWEndRoundGameruleSystem : GameRuleSystem<SWEndRoundGameruleComponent>
+public sealed partial class SWEndRoundGameruleSystem : GameRuleSystem<SWEndRoundGameruleComponent>
 {
-    [Dependency] private readonly ServerGameTicker _gameTicker = default!;
-    [Dependency] private readonly IChatManager _chatManager = default!;
-    [Dependency] private readonly RoundEndSystem _roundEndSystem = default!;
-    [Dependency] private readonly IVoteManager _voteManager = default!;
-    [Dependency] private readonly SWTimerSpeedupSystem _timerSpeedup = default!;
+    [Dependency] private ServerGameTicker _gameTicker = default!;
+    [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private RoundEndSystem _roundEndSystem = default!;
+    [Dependency] private IVoteManager _voteManager = default!;
+    [Dependency] private SWTimerSpeedupSystem _timerSpeedup = default!;
 
     public override void Initialize()
     {

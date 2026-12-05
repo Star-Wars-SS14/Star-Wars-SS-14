@@ -1,6 +1,5 @@
 using Content.Server.Administration.Managers;
 using Content.Server._SW.GlobalWar;
-using Content.Server._SW.GlobalWar; //SW
 using Content.Server.Station.Systems;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;

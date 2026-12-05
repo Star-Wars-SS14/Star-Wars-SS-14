@@ -14,8 +14,8 @@ namespace Content.Server._SW.GlobalWar.Politics;
 
 public sealed partial class SWGlobalWarAssignmentsSystem
 {
-    [Dependency] private readonly IBanManager _bans = default!;
-    [Dependency] private readonly UserDbDataManager _userData = default!;
+    [Dependency] private IBanManager _bans = default!;
+    [Dependency] private UserDbDataManager _userData = default!;
 
     /// <summary>Evaluates the selected campaign job for the current owned body with loaded server-side restrictions.</summary>
     public bool CanAssumeCampaignJob(ICommonSession session, EntityUid body, ProtoId<JobPrototype> job)

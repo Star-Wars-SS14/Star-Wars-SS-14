@@ -40,6 +40,8 @@ namespace Content.Server._SW.Cultist;
 
 public sealed partial class SWCultistGameRuleSystem
 {
+    private static readonly Robust.Shared.Prototypes.ProtoId<Content.Shared.Antag.AntagSpecifierPrototype> CultSpecifierManual = "SWCultistSpecifier";
+
     public bool TryStartManual(IReadOnlyList<ICommonSession> players, EntityUid target, bool itemObjective, out string error)
     {
         if (!TryPrepareManual(players, target, itemObjective, out var ruleUid, out var rule, out var chosen,
@@ -50,7 +52,7 @@ public sealed partial class SWCultistGameRuleSystem
         try
         {
             if (!TryComp<AntagSelectionComponent>(template, out var selection) ||
-                !ProtoMan.TryIndex<AntagSpecifierPrototype>("SWCultistSpecifier", out var definition))
+                !ProtoMan.TryIndex<AntagSpecifierPrototype>(CultSpecifierManual, out var definition))
             {
                 error = Loc.GetString("sw-cultist-test-selection-unavailable");
                 return false;
@@ -258,7 +260,7 @@ public sealed partial class SWCultistGameRuleSystem
             return null;
         foreach (var role in mind.MindRoleContainer.ContainedEntities)
         {
-            if (!TerminatingOrDeleted(role) && TryComp<MetaDataComponent>(role, out var meta) &&
+            if (!TerminatingOrDeleted(role) && TryComp(role, out MetaDataComponent? meta) &&
                 meta.EntityPrototype?.ID == rule.MindRole.Id)
                 return true;
         }

@@ -29,11 +29,11 @@ public sealed partial class SWGlobalWarSpawnSystem
     private static readonly TimeSpan RespawnSyncPeriod = TimeSpan.FromSeconds(2);
     private static readonly ProtoId<TagPrototype> ForceUserTag = "ForceUser";
 
-    [Dependency] private readonly ServerGameTicker _ticker = default!;
-    [Dependency] private readonly SWGlobalWarAssignmentsSystem _assignments = default!;
-    [Dependency] private readonly ForceAbilityDistanceInteractSystem _forceInteract = default!;
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly TagSystem _tags = default!;
+    [Dependency] private ServerGameTicker _ticker = default!;
+    [Dependency] private SWGlobalWarAssignmentsSystem _assignments = default!;
+    [Dependency] private ForceAbilityDistanceInteractSystem _forceInteract = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private TagSystem _tags = default!;
 
     private readonly Dictionary<NetUserId, (Guid Life, TimeSpan ReadyAt, string? Civilian, bool Carrier, string? Force)>
         _lastRespawnStates = new();

@@ -14,15 +14,15 @@ using Robust.Server.GameObjects;
 namespace Content.Server._SW.GlobalWar.Combat;
 
 /// <summary>Uses current appointments and physical ship property for both manual helm and interplanetary control.</summary>
-public sealed class SWGlobalWarShipControlSystem : EntitySystem
+public sealed partial class SWGlobalWarShipControlSystem : EntitySystem
 {
-    [Dependency] private readonly SWGlobalWarCampaignSystem _campaign = default!;
-    [Dependency] private readonly SWGlobalWarCoachSystem _coach = default!;
-    [Dependency] private readonly SWGlobalWarPlanetSystem _planets = default!;
-    [Dependency] private readonly SWGlobalWarAssignmentsSystem _assignments = default!;
-    [Dependency] private readonly SWGlobalWarShipOwnershipSystem _ownership = default!;
-    [Dependency] private readonly ShuttleConsoleSystem _consoles = default!;
-    [Dependency] private readonly IChatManager _chat = default!;
+    [Dependency] private SWGlobalWarCampaignSystem _campaign = default!;
+    [Dependency] private SWGlobalWarCoachSystem _coach = default!;
+    [Dependency] private SWGlobalWarPlanetSystem _planets = default!;
+    [Dependency] private SWGlobalWarAssignmentsSystem _assignments = default!;
+    [Dependency] private SWGlobalWarShipOwnershipSystem _ownership = default!;
+    [Dependency] private ShuttleConsoleSystem _consoles = default!;
+    [Dependency] private IChatManager _chat = default!;
 
     public override void Initialize()
     {
@@ -40,13 +40,13 @@ public sealed class SWGlobalWarShipControlSystem : EntitySystem
         if (!_campaign.TryGetCampaign(out var campaign)) return true;
         // Private training maps retain ordinary local helm behavior. They do not acquire campaign travel rights.
         if (!_planets.TryGetPhysicalLocation(console, out _, out _) &&
-            !(TryComp<TransformComponent>(console, out var context) && context.GridUid is { } flying &&
+            !(TryComp(console, out TransformComponent? context) && context.GridUid is { } flying &&
               HasComp<FTLComponent>(flying))) return true;
         if (campaign.Comp.Phase != SWGlobalWarCampaignPhase.Running || body is not { } actor ||
             !TryComp<ActorComponent>(actor, out var player) ||
             !_assignments.TryGetAssignment(player.PlayerSession.UserId, out var assignment) ||
             !_assignments.TryGetActor(player.PlayerSession, campaign.Comp.Generation, assignment.Revision, out assignment) ||
-            !TryComp<TransformComponent>(console, out var transform) || transform.GridUid is not { } ship ||
+            !TryComp(console, out TransformComponent? transform) || transform.GridUid is not { } ship ||
             Transform(actor).GridUid != ship ||
             !_ownership.TryGetOwner(ship, campaign.Comp.Generation, out var owner, out _) ||
             owner != assignment.Faction) return false;

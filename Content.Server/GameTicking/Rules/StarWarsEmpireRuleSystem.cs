@@ -14,12 +14,12 @@ namespace Content.Server.GameTicking.Rules;
 /// <summary>
 /// This handles...
 /// </summary>
-public sealed class StarWarsEmpireRuleSystem : GameRuleSystem<StarWarsEmpireRuleComponent>
+public sealed partial class StarWarsEmpireRuleSystem : GameRuleSystem<StarWarsEmpireRuleComponent>
 {
-    [Dependency] private readonly RoundEndSystem _roundEnd = default!;
-    [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly ServerStationSystem _station = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private RoundEndSystem _roundEnd = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private ServerStationSystem _station = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     /// <inheritdoc/>
 
@@ -73,7 +73,7 @@ public sealed class StarWarsEmpireRuleSystem : GameRuleSystem<StarWarsEmpireRule
 
     private void OnDestructuion(EntityUid uid, SWShieldGuardComponent component, DestructionEventArgs args)
     {
-        if (EntityManager.HasComponent<SWShieldGuardComponent>(uid))
+        if (HasComp<SWShieldGuardComponent>(uid))
         {
             _roundEnd.EndRound();
         }

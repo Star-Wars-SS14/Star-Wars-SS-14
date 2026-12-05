@@ -9,10 +9,10 @@ using Robust.Shared.Audio;
 
 namespace Content.Server._SW.Reinforcements;
 
-public sealed class ReinforcementsSystem : EntitySystem
+public sealed partial class ReinforcementsSystem : EntitySystem
 {
-    [Dependency] private readonly ChatSystem _chatSystem = default!;
-    [Dependency] private readonly PopupSystem _popupSystem = default!;
+    [Dependency] private ChatSystem _chatSystem = default!;
+    [Dependency] private PopupSystem _popupSystem = default!;
 
     public override void Initialize()
     {

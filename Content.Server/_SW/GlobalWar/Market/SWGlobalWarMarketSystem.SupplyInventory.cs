@@ -11,9 +11,9 @@ namespace Content.Server._SW.GlobalWar.Market;
 
 public sealed partial class SWGlobalWarMarketSystem
 {
-    [Dependency] private readonly SharedContainerSystem _supplyContainers = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _supplySolutions = default!;
-    [Dependency] private readonly MetaDataSystem _supplyMetadata = default!;
+    [Dependency] private SharedContainerSystem _supplyContainers = default!;
+    [Dependency] private SharedSolutionContainerSystem _supplySolutions = default!;
+    [Dependency] private MetaDataSystem _supplyMetadata = default!;
     private const string SupplyContainer = "sw-program-supply";
     private readonly Dictionary<EntityUid, SWGlobalWarSupplyStore> _supplyStores = new();
     private readonly Dictionary<EntityUid, SWGlobalWarSupplyItem> _supplyItems = new();

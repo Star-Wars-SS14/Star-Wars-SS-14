@@ -22,8 +22,8 @@ namespace Content.Server._SW.TaskSystem.KillRandomOfFaction;
 
 public sealed partial class SWKillRandomJobSystem : EntitySystem
 {
-    [Dependency] private readonly SWTasksGameRuleSystem _sWTasks = default!;
-    [Dependency] private readonly SWTargetSelectorSystem _swTargetSelector = default!;
+    [Dependency] private SWTasksGameRuleSystem _sWTasks = default!;
+    [Dependency] private SWTargetSelectorSystem _swTargetSelector = default!;
     ISawmill _s = default!;
     public override void Initialize()
     {

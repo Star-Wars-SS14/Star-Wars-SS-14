@@ -25,11 +25,11 @@ namespace Content.Server._SW.GlobalWar.Politics;
 /// </summary>
 public sealed partial class SWGlobalWarAssignmentsSystem
 {
-    [Dependency] private readonly IAdminManager _admins = default!;
-    [Dependency] private readonly SWGlobalWarPlanetSystem _planets = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IAdminManager _admins = default!;
+    [Dependency] private SWGlobalWarPlanetSystem _planets = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private const long AdminActorRevision = 0;
     private static readonly TimeSpan AdminNoticeInterval = TimeSpan.FromSeconds(10);

@@ -48,7 +48,7 @@ public sealed partial class SWCultistGameRuleSystem
         AntagSelectionComponent selection, ICommonSession session, AntagSpecifierPrototype definition, bool checkPref = true)
     {
         var before = definition.Components.Values.ToDictionary(entry => entry.Component.GetType(),
-            entry => EntityManager.TryGetComponent(body, entry.Component.GetType(), out var comp) ? comp : null);
+            entry => TryComp(body, entry.Component.GetType(), out var comp) ? comp : null);
         try
         {
             return _antags.TryMakeAntag((template, selection), definition, session, checkPref: checkPref);
@@ -56,7 +56,7 @@ public sealed partial class SWCultistGameRuleSystem
         finally
         {
             if (!TerminatingOrDeleted(body) && before.Any(pair =>
-                !ReferenceEquals(pair.Value, EntityManager.TryGetComponent(body, pair.Key, out var current) ? current : null)))
+                !ReferenceEquals(pair.Value, TryComp(body, pair.Key, out var current) ? current : null)))
                 rule.PartiallyModifiedBodies.Add(body);
         }
     }

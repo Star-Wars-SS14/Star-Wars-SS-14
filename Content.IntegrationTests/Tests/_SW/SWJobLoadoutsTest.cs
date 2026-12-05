@@ -379,11 +379,13 @@ public sealed class SWJobLoadoutsTest
             mando.SelectedLoadouts["SWMandoRecruit"].Clear();
             var stale = profile.WithLoadout(role).WithLoadout(mando);
 
-            entMan.EventBus.RaiseEvent(EventSource.Local, new PlayerBeforeSpawnEvent(session, stale, Soldier, true, EntityUid.Invalid));
+            var soldierSpawn = new Content.Server._SW.GlobalWar.Spawning.SWGlobalWarBeforeSpawnEvent(session, stale, Soldier, true, EntityUid.Invalid);
+            entMan.EventBus.RaiseEvent(EventSource.Local, ref soldierSpawn);
             Assert.That(stale.Loadouts[SoldierRole].SelectedLoadouts[Weapons], Is.Empty, "A closed weapon survived the spawn check.");
 
             // A required group gets its default back, not nothing.
-            entMan.EventBus.RaiseEvent(EventSource.Local, new PlayerBeforeSpawnEvent(session, stale, "SWMandalorianRecruit", true, EntityUid.Invalid));
+            var mandoSpawn = new Content.Server._SW.GlobalWar.Spawning.SWGlobalWarBeforeSpawnEvent(session, stale, "SWMandalorianRecruit", true, EntityUid.Invalid);
+            entMan.EventBus.RaiseEvent(EventSource.Local, ref mandoSpawn);
             Assert.That(stale.Loadouts["JobSWMandalorianRecruit"].SelectedLoadouts["SWMandoRecruit"].Select(l => l.Prototype.Id), Is.EqualTo(new[] { "SWMandRecruit1" }));
         });
 

@@ -23,7 +23,7 @@
         - DoorBumpOpener
         - WhitelistChameleon
     - type: StealTarget
-      stealGroup: IDCard
+      stealGroup: [IDCard]
 
 #Sobrik
 - type: entity

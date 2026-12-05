@@ -55,13 +55,6 @@ public abstract partial class SharedBatterySystem : EntitySystem
         SetCharge(ent.AsNullable(), ent.Comp.MaxCharge);
     }
 
-    protected void OnGetCharge(Entity<BatteryComponent> entity, ref GetChargeEvent args)
-    {
-        args.CurrentCharge += entity.Comp.CurrentCharge;
-        args.MaxCharge += entity.Comp.MaxCharge;
-    }
-    //SW end
-
     private void OnEmpPulse(Entity<BatteryComponent> ent, ref EmpPulseEvent args)
     {
         args.Affected = true;

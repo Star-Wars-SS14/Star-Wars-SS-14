@@ -44,8 +44,8 @@
     - map: [ "id" ]
     # - map: [ "outerClothing" ] # Corvax-Shit-Fix
     - map: [ "back" ]
+    - map: [ "suitstorage" ] # SW: below the cloak and helmet.
     - map: [ "neck" ]
-    - map: [ "suitstorage" ]
 
     # Stuff that goes in front of equipment
     - map: [ "enum.HumanoidVisualLayers.SnoutCover" ]

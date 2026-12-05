@@ -158,6 +158,7 @@
     - FootstepSound
     - DoorBumpOpener
     - AnomalyHost
+  - type: SWDamageableLimit # SW
 
 - type: entity
   abstract: true

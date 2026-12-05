@@ -84,6 +84,12 @@ public sealed class SWBattlePassTopButton : ContainerButton
     {
         _badge.Visible = count > 0;
         _badgeText.Text = count.ToString();
-        StyleBoxOverride = SWTerminalStyle.Box(SWTerminalStyle.ButtonFill, Ice, count > 0 ? 2 : 1);
+        RestoreFrame();
+    }
+
+    /// <summary>Restores the native frame for the current reward state after HUD decoration.</summary>
+    internal void RestoreFrame()
+    {
+        StyleBoxOverride = SWTerminalStyle.Box(SWTerminalStyle.ButtonFill, Ice, _badge.Visible ? 2 : 1);
     }
 }

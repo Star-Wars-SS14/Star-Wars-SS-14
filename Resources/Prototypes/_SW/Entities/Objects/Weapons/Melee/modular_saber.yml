@@ -52,6 +52,17 @@
   - type: Construction
     graph: SWSaberDoubleHilt
     node: finished
+  - type: SWModularSaber
+    activatedDamageBonus:
+      types:
+        Slash: -3
+        Heat: -5
+    baseAttackRate: 1.15
+  - type: MeleeWeapon
+    range: 1.60
+  - type: SWWeaponBlock
+    blockDuration: 4.5
+    delayBetweenBlocks: 0.9
   - type: SWSwordThrowable
     returnToAnyHand: true
   - type: Sprite
@@ -70,16 +81,12 @@
   parent: SWModularSaber
   id: SWModularSaberDualPhase
   name: modular dual-phase lightsaber
-  description: A modular hilt for a longer, more powerful blade with slower swings.
+  description: A modular hilt for a longer blade with slower swings.
   components:
   - type: Construction
     deconstructionTarget: null
   - type: SWModularSaber
-    activatedDamageBonus:
-      types:
-        Slash: 8
-        Heat: 10
-    baseAttackRate: 0.65
+    baseAttackRate: 0.90
   - type: MeleeWeapon
     range: 1.80
   - type: SWWeaponBlock
@@ -100,21 +107,21 @@
   parent: SWModularSaber
   id: SWModularSaberLongHilt
   name: modular long-hilt lightsaber
-  description: An elongated modular hilt designed for reach and a longer guard.
+  description: An elongated modular hilt designed for reach and powerful strikes.
   components:
   - type: Construction
     deconstructionTarget: null
   - type: SWModularSaber
     activatedDamageBonus:
       types:
-        Slash: 3
-        Heat: 2
-    baseAttackRate: 0.85
+        Slash: 5
+        Heat: 7
+    baseAttackRate: 0.80
   - type: MeleeWeapon
-    range: 1.65
+    range: 1.55
   - type: SWWeaponBlock
-    blockDuration: 6.5
-    delayBetweenBlocks: 0.8
+    blockDuration: 4.75
+    delayBetweenBlocks: 1.4
   - type: Sprite
     sprite: _SW/Objects/Weapons/Melee/long_hilt_saber.rsi
     layers:

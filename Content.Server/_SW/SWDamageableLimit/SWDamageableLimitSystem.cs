@@ -1,6 +1,7 @@
 using Content.Shared._SW;
 using Content.Shared.Armor;
 using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
@@ -8,6 +9,8 @@ using Content.Shared.Mobs.Components;
 namespace Content.Server._SW.SWDamageableLimit;
 public sealed class SWDamageableLimitSystem : EntitySystem
 {
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -44,9 +47,10 @@ public sealed class SWDamageableLimitSystem : EntitySystem
         }
 
         var maxDamage = damageToDeath + ent.Comp.TotalDamageToDeadAdd;
-        var curDamage = damageable.Damage.GetTotal();
+        var currentDamage = _damageable.GetAllDamage((ent.Owner, damageable));
+        var curDamage = currentDamage.GetTotal();
 
-        if (damageable.Damage.DamageDict.TryGetValue("Structural", out var value2))
+        if (currentDamage.DamageDict.TryGetValue("Structural", out var value2))
         {
             curDamage -= value2;
         }

@@ -15,7 +15,7 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Examine;
 using Content.Shared.Fluids.Components;
-using Content.Shared.Body.Components;
+using Content.Shared.Body;
 using Content.Shared.Humanoid;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs;
@@ -413,7 +413,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                         return config.TargetUnconfiguredJobs ? 0f : 1f;
                     }
 
-                    if (HasComp<HumanoidAppearanceComponent>(targetUid))
+                    if (HasComp<HumanoidProfileComponent>(targetUid))
                         return config.TargetHumanoidsWithoutId ? 0f : 1f;
 
                     if (HasComp<BodyComponent>(targetUid) && !HasComp<BorgChassisComponent>(targetUid))

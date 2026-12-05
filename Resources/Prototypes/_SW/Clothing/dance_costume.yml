@@ -25,3 +25,23 @@
   # to prevent storage open spam
   - type: UseDelay
     delay: 0.5
+
+- type: entity
+  parent: SWDanceCostume
+  id: SWDanceCostumeNoChest
+  name: dance costume without top
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/dance_costume_nochest.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/dance_costume_nochest.rsi
+
+- type: entity
+  parent: SWDanceCostume
+  id: SWBunnySuit
+  name: bunny suit
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/bunny_suit.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/bunny_suit.rsi

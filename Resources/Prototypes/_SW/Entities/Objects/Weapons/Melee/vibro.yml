@@ -5,6 +5,13 @@
   components:
   - type: Sprite
     sprite: _SW/Objects/Weapons/Melee/vibro_sword.rsi
+    layers:
+    - state: icon
+    # Animated blade overlay, toggled by ToggleableVisuals via the "blade" layer.
+    - state: icon-blade
+      shader: unshaded
+      visible: false
+      map: [ "blade" ]
   - type: Clothing
     sprite: _SW/Objects/Weapons/Melee/vibro_sword.rsi
     slots:
@@ -51,9 +58,19 @@
     activatedSize: Huge
   - type: SWItemToggleNoPocket
   - type: SWItemToggleNoFootwearSlot
+  - type: SWItemToggleBlockedSlots
   - type: ItemToggle
     soundActivate:
       path: /Audio/_SW/Weapons/Melee/vibro.ogg
+  - type: ToggleableVisuals
+    spriteLayer: blade
+    inhandVisuals:
+      left:
+      - state: inhand-left-blade
+        shader: unshaded
+      right:
+      - state: inhand-right-blade
+        shader: unshaded
   - type: UseDelay
     delay: 1.0
   - type: Appearance
@@ -65,7 +82,7 @@
   name: vibro dagger
   components:
   - type: Sprite
-    sprite: _SW/Objects/Weapons/Melee/vibro_dagger.rsi  
+    sprite: _SW/Objects/Weapons/Melee/vibro_dagger.rsi
   - type: ItemToggleMeleeWeapon
     activatedSoundOnHit:
       path: /Audio/Weapons/bladeslice.ogg
@@ -99,5 +116,3 @@
   - type: Tag
     tags:
     - Sidearm
-
-

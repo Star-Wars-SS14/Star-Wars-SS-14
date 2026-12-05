@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Client.Gameplay;
 using Content.Shared.CCVar;
+using Content.Shared._SW.ForceAbilities.SWMeleeWeaponSystem;
 using Content.Shared.Effects;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Weapons.Melee;

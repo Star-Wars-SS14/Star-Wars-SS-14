@@ -28,7 +28,7 @@ public sealed partial class SWGlobalWarSpawnSystem
     private static readonly TimeSpan RespawnSyncPeriod = TimeSpan.FromSeconds(2);
     private static readonly ProtoId<TagPrototype> ForceUserTag = "ForceUser";
 
-    [Dependency] private readonly GameTicker _ticker = default!;
+    [Dependency] private readonly ServerGameTicker _ticker = default!;
     [Dependency] private readonly SWGlobalWarAssignmentsSystem _assignments = default!;
     [Dependency] private readonly ForceAbilityDistanceInteractSystem _forceInteract = default!;
     [Dependency] private readonly SharedActionsSystem _actions = default!;

@@ -25,7 +25,7 @@ public sealed partial class SWGlobalWarAssignmentsSystem : EntitySystem
     [Dependency] private readonly SWGlobalWarCampaignSystem _campaign = default!;
     [Dependency] private readonly SWGlobalWarIdentitySystem _identity = default!;
     [Dependency] private readonly SWGlobalWarSpawnSystem _spawn = default!;
-    [Dependency] private readonly StationJobsSystem _jobs = default!;
+    [Dependency] private readonly ServerStationJobsSystem _jobs = default!;
     [Dependency] private readonly SharedMindSystem _minds = default!;
     [Dependency] private readonly MobStateSystem _mobs = default!;
     [Dependency] private readonly IPlayerManager _players = default!;

@@ -18,6 +18,7 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
+using Content.Shared.Station.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
@@ -34,8 +35,8 @@ public sealed partial class SWGlobalWarSpawnSystem : EntitySystem
     [Dependency] private readonly SWGlobalWarPlanetSystem _planets = default!;
     [Dependency] private readonly SWGlobalWarMapAnchorSystem _anchors = default!;
     [Dependency] private readonly SWGlobalWarIdentitySystem _identity = default!;
-    [Dependency] private readonly StationSystem _stations = default!;
-    [Dependency] private readonly StationJobsSystem _jobs = default!;
+    [Dependency] private readonly ServerStationSystem _stations = default!;
+    [Dependency] private readonly ServerStationJobsSystem _jobs = default!;
     [Dependency] private readonly StationSpawningSystem _spawning = default!;
     [Dependency] private readonly SharedMindSystem _minds = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;

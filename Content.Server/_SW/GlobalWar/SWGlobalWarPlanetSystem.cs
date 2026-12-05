@@ -34,11 +34,11 @@ namespace Content.Server._SW.GlobalWar;
 /// </summary>
 public sealed class SWGlobalWarPlanetSystem : EntitySystem
 {
-    [Dependency] private readonly GameTicker _ticker = default!;
+    [Dependency] private readonly ServerGameTicker _ticker = default!;
     [Dependency] private readonly SWGlobalWarGameruleSystem _globalWarGamerule = default!;
     [Dependency] private readonly MapSystem _maps = default!;
     [Dependency] private readonly MetaDataSystem _metadata = default!;
-    [Dependency] private readonly StationSystem _stations = default!;
+    [Dependency] private readonly ServerStationSystem _stations = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly IPlayerManager _players = default!;
     [Dependency] private readonly IGameTiming _timing = default!;

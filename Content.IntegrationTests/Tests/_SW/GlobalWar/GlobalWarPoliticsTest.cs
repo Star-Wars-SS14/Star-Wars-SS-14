@@ -1108,7 +1108,7 @@ public sealed class SWPoliticsNotificationProbeSystem : EntitySystem
         SubscribeLocalEvent<SWGlobalWarPoliticsChangedEvent>((ref SWGlobalWarPoliticsChangedEvent args) => PoliticsChanged?.Invoke());
         SubscribeLocalEvent<SWGlobalWarOwnershipChangedEvent>((ref SWGlobalWarOwnershipChangedEvent args) => OwnershipChanged?.Invoke(args));
         SubscribeLocalEvent<SWGlobalWarCampaignOutcomeEvent>((ref SWGlobalWarCampaignOutcomeEvent args) => Outcome?.Invoke(args));
-        SubscribeLocalEvent<RoundEndTextAppendEvent>(_ => RoundEnd?.Invoke());
+        SubscribeLocalEvent<RoundEndTextAppendEvent>((ref RoundEndTextAppendEvent _) => RoundEnd?.Invoke());
         SubscribeLocalEvent<SWWithdrawalFtlProbeComponent, Content.Server.Shuttles.Events.FTLCompletedEvent>((uid, _, _) => FtlCompleted?.Invoke(uid));
         SubscribeLocalEvent<SWWithdrawalDoorProbeComponent, Content.Shared.Doors.BeforeDoorOpenedEvent>((uid, _, _) => DoorChecked?.Invoke(uid));
         SubscribeLocalEvent<SWGlobalWarValidateSpawnEvent>((ref SWGlobalWarValidateSpawnEvent args) =>

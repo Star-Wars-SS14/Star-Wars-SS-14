@@ -1,6 +1,8 @@
 using System.Linq;
 using Content.Server._SW.ModularSaber;
 using Content.Server.Antag;
+using Content.Shared.Antag;
+using Content.Shared.Antag.Components;
 using Content.Server.Antag.Components;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
@@ -9,9 +11,10 @@ using Content.Shared._SW.ModularSaber;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Body.Events;
+using Content.Shared.Gibbing;
 using Content.Shared.GameTicking;
-using static Content.Shared.GameTicking.SharedGameTicker;
 using Content.Shared.GameTicking.Components;
+using Content.Shared.GameTicking.Rules;
 using Content.Shared.Ghost;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -41,9 +44,10 @@ namespace Content.Server._SW.Cultist;
 public sealed partial class SWCultistGameRuleSystem : GameRuleSystem<SWCultistGameRuleComponent>
 {
     [Dependency] private readonly IPlayerManager _players = default!;
+    [Dependency] private readonly ServerGameTicker _serverTicker = default!;
     [Dependency] private readonly MindSystem _minds = default!;
     [Dependency] private readonly SharedJobSystem _jobs = default!;
-    [Dependency] private readonly AntagSelectionSystem _antags = default!;
+    [Dependency] private readonly ServerAntagSelectionSystem _antags = default!;
     [Dependency] private readonly InventorySystem _inventory = default!;
     [Dependency] private readonly SharedIdCardSystem _idCards = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
@@ -74,8 +78,9 @@ public sealed partial class SWCultistGameRuleSystem : GameRuleSystem<SWCultistGa
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
     }
 
-    protected override void Started(EntityUid uid, SWCultistGameRuleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
+    protected override void Started(Entity<SWCultistGameRuleComponent, GameRuleComponent> rule, ref GameRuleStartedEvent args)
     {
+        var component = rule.Comp1;
         component.SelectionAt = TimeSpan.FromSeconds(RobustRandom.Next(component.SelectionMinSeconds, component.SelectionMaxSeconds + 1));
     }
 
@@ -149,10 +154,10 @@ public sealed partial class SWCultistGameRuleSystem : GameRuleSystem<SWCultistGa
         TryDeliver(component, mind, body);
     }
 
-    protected override void Ended(EntityUid uid, SWCultistGameRuleComponent component, GameRuleComponent gameRule, GameRuleEndedEvent args)
+    protected override void Ended(Entity<SWCultistGameRuleComponent> rule, ref GameRuleEndedEvent args)
     {
-        CleanupObjectives(component);
-        CleanupPending(component);
+        CleanupObjectives(rule.Comp);
+        CleanupPending(rule.Comp);
     }
 
     private void OnShutdown(Entity<SWCultistGameRuleComponent> ent, ref ComponentShutdown args)

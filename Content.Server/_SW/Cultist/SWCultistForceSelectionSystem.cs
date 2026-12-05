@@ -1,4 +1,6 @@
 using Content.Server.Antag;
+using Content.Shared.Antag;
+using Content.Shared.Antag.Components;
 using Content.Shared.Tag;
 using Robust.Shared.Prototypes;
 

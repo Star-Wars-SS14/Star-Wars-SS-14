@@ -41,10 +41,6 @@ public sealed partial class LoadoutPrototype : IPrototype, IEquipmentLoadout
     [DataField]
     public List<LoadoutEffect> Effects = new();
 
-    /// <summary>Default job equipment slots removed when this choice is selected.</summary>
-    [DataField("swRemoveDefaultEquipmentSlots")]
-    public List<string> SWRemoveDefaultEquipmentSlots = new();
-
     /// <inheritdoc />
     [DataField]
     public Dictionary<string, EntProtoId> Equipment { get; set; } = new();

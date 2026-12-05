@@ -1,96 +1,80 @@
 - type: loadout
   id: SWLoadoutCivilianWrapTunic
-  swRemoveDefaultEquipmentSlots: [outerClothing]
   equipment:
     jumpsuit: SWClothingUniformCivilianWrapTunic
 
 - type: loadout
   id: SWLoadoutCivilianCargoJacket
-  swRemoveDefaultEquipmentSlots: [outerClothing]
   equipment:
     jumpsuit: SWClothingUniformCivilianCargoJacket
 
 - type: loadout
   id: SWLoadoutCivilianTravelPoncho
-  swRemoveDefaultEquipmentSlots: [outerClothing]
   equipment:
     jumpsuit: SWClothingUniformCivilianTravelPoncho
 
 - type: loadout
   id: SWLoadoutCivilianSalonDress
-  swRemoveDefaultEquipmentSlots: [outerClothing]
   equipment:
     jumpsuit: SWClothingUniformCivilianSalonDress
 
 - type: loadout
   id: SWLoadoutCivilianTravelCoat
-  swRemoveDefaultEquipmentSlots: [outerClothing]
   equipment:
     jumpsuit: SWClothingUniformCivilianTravelCoat
 
 - type: loadout
   id: SWLoadoutCivilianWrapTrousers
-  swRemoveDefaultEquipmentSlots: [outerClothing]
   equipment:
     jumpsuit: SWClothingUniformCivilianWrapTrousers
 
 - type: loadout
   id: SWLoadoutCivilianDockworker
-  swRemoveDefaultEquipmentSlots: [outerClothing]
   equipment:
     jumpsuit: SWClothingUniformCivilianDockworker
 
 - type: loadout
   id: SWLoadoutCivilianDesertGuide
-  swRemoveDefaultEquipmentSlots: [outerClothing]
   equipment:
     jumpsuit: SWClothingUniformCivilianDesertGuide
 
 - type: loadout
   id: SWLoadoutCivilianCityTailcoat
-  swRemoveDefaultEquipmentSlots: [outerClothing]
   equipment:
     jumpsuit: SWClothingUniformCivilianCityTailcoat
 
 - type: loadout
   id: SWLoadoutCivilianFreighterEngineer
-  swRemoveDefaultEquipmentSlots: [outerClothing]
   equipment:
     jumpsuit: SWClothingUniformCivilianFreighterEngineer
 
 - type: loadout
   id: SWLoadoutCivilianCantinaHost
-  swRemoveDefaultEquipmentSlots: [outerClothing]
   equipment:
     jumpsuit: SWClothingUniformCivilianCantinaHost
 
 - type: loadout
   id: SWLoadoutCivilianAtriumGown
-  swRemoveDefaultEquipmentSlots: [outerClothing]
   equipment:
     jumpsuit: SWClothingUniformCivilianAtriumGown
 
 - type: loadout
   id: SWLoadoutCivilianExpeditionSuit
-  swRemoveDefaultEquipmentSlots: [outerClothing]
   equipment:
     jumpsuit: SWClothingUniformCivilianExpeditionSuit
 
 - type: loadout
   id: SWLoadoutCivilianMarketVest
-  swRemoveDefaultEquipmentSlots: [outerClothing]
   equipment:
     jumpsuit: SWClothingUniformCivilianMarketVest
 
 - type: loadout
   id: SWLoadoutCivilianCourierSet
-  swRemoveDefaultEquipmentSlots: [outerClothing]
   equipment:
     jumpsuit: SWClothingUniformCivilianCourierSet
 
 - type: loadout
   id: SWLoadoutCivilianDuneDress
-  swRemoveDefaultEquipmentSlots: [outerClothing]
   equipment:
     jumpsuit: SWClothingUniformCivilianDuneDress
 

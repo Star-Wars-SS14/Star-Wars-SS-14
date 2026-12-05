@@ -454,8 +454,6 @@
 
 - type: roleLoadout
   id: JobSWNeutralBartender
-  swLegacyGroups:
-    SWUniformFighter: SWBartenderWardrobe
   groups:
   - SWBartenderWardrobe
   - SWHeadFree

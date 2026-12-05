@@ -32,9 +32,6 @@ public sealed class SWMergedGear : IEquipmentLoadout
     {
         var merged = new SWMergedGear();
         merged.Add(jobGear);
-        var defaultSlots = jobGear == null
-            ? new HashSet<string>()
-            : new HashSet<string>(jobGear.Equipment.Keys);
 
         if (loadout == null || role == null)
             return merged;
@@ -52,17 +49,10 @@ public sealed class SWMergedGear : IEquipmentLoadout
                 if (!protoMan.TryIndex(item.Prototype, out var proto))
                     continue;
 
-                foreach (var slot in proto.SWRemoveDefaultEquipmentSlots)
-                {
-                    if (defaultSlots.Remove(slot))
-                        merged.Equipment.Remove(slot);
-                }
-
                 if (protoMan.TryIndex(proto.StartingGear, out var gear))
                 {
                     if (groupProto?.SWSaberKit == true)
                         merged.PreserveOverwrittenPockets(gear, inventorySlots);
-                    defaultSlots.ExceptWith(gear.Equipment.Keys);
                     merged.Add(gear);
                     if (groupProto?.SWSaberKit == true)
                         (merged.SaberKit ??= new SWMergedGear()).Add(gear);
@@ -70,7 +60,6 @@ public sealed class SWMergedGear : IEquipmentLoadout
 
                 if (groupProto?.SWSaberKit == true)
                     merged.PreserveOverwrittenPockets(proto, inventorySlots);
-                defaultSlots.ExceptWith(proto.Equipment.Keys);
                 merged.Add(proto);
                 if (groupProto?.SWSaberKit == true)
                     (merged.SaberKit ??= new SWMergedGear()).Add(proto);

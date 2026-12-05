@@ -408,7 +408,7 @@ public sealed partial class SWTutorialSystem
 
     private float TotalDamage(EntityUid body)
     {
-        return TryComp<DamageableComponent>(body, out var damageable) ? damageable.TotalDamage.Float() : 0f;
+        return TryComp<DamageableComponent>(body, out var damageable) ? _damageable.GetTotalDamage((body, damageable)).Float() : 0f;
     }
 
     private void RunActions(Student student, List<SWTutorialAction> actions)

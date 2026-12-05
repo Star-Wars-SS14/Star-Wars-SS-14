@@ -38,14 +38,21 @@ public sealed partial class SWSpawnRandomGameruleSystem : StationEventSystem<SWS
 
         base.Started(rule, ref args);
 
-        if (!TryGetRandomStation(out var chosenStation))
+        // Preserve the old station-event selection: choose first, then require station data.
+        var stations = new List<EntityUid>();
+        var stationQuery = AllEntityQuery<StationEventEligibleComponent>();
+        while (stationQuery.MoveNext(out var station, out _))
+            stations.Add(station);
+
+        if (stations.Count == 0)
             return;
 
+        var chosenStation = stations[_random.Next(stations.Count)];
         if (!TryComp<StationDataComponent>(chosenStation, out var stationData))
             return;
 
         var grid = _stationSystem.GetLargestGrid(new Entity<StationDataComponent?>(
-            chosenStation.Value, stationData));
+            chosenStation, stationData));
 
         if (grid is null)
             return;

@@ -26,3 +26,35 @@
   components:
   - type: Sprite
     state: empire_flag_red
+
+- type: entity
+  parent: SWBaseFlag
+  id: SWExchangeFlag
+  name: exchange flag
+  components:
+  - type: Sprite
+    state: exchange_flag
+
+- type: entity
+  parent: SWBaseFlag
+  id: SWExchangeFlagRed
+  name: exchange flag red
+  components:
+  - type: Sprite
+    state: exchange_flag_red
+
+- type: entity
+  parent: SWBaseFlag
+  id: SWBlackSunFlag
+  name: black sun flag
+  components:
+  - type: Sprite
+    state: blacksun_flag
+
+- type: entity
+  parent: SWBaseFlag
+  id: SWMandalorianFlag
+  name: mandalorian flag
+  components:
+  - type: Sprite
+    state: mandalorian_flag

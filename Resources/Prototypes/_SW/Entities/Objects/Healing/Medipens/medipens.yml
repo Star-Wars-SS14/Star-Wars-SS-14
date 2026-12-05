@@ -5,7 +5,7 @@
   description: Medipen with kolto.
   components:
   - type: Item
-    sprite:  _SW/Objects/Chemistry/bacta_medipen.rsi
+    sprite: _SW/Objects/Chemistry/kolto_medipen.rsi
     inhandVisuals:
       left:
       - state: medipen-inhand-left
@@ -28,7 +28,6 @@
     changeColor: false
     emptySpriteName: medipen_empty
 
-
 - type: entity
   name: медипен с бактой
   parent: ChemicalMedipen
@@ -36,7 +35,7 @@
   description: Medipen with bacta.
   components:
   - type: Item
-    sprite:  _SW/Objects/Chemistry/bacta_medipen.rsi
+    sprite: _SW/Objects/Chemistry/bacta_medipen.rsi
     inhandVisuals:
       left:
       - state: medipen-inhand-left

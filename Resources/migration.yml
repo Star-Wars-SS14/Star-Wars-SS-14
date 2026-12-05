@@ -1250,3 +1250,21 @@ ShardCrystalRandom: CrystalShardSpawner
 
 # 2026-11-24 Corvax upstream
 DrinkShakeEmpty: DrinkShakeWhite
+
+# SW and earlier map migrations retained during the Corvax sync
+SpawnVehicleWheelchair: null
+VehicleWheelchair: null
+VehicleKeyJanicart: null
+SpawnVehicleJanicart: null
+VehicleJanicart: null
+SWMobEmpiдтнааreIntelligenceAgent: SWMobEmpireIntelligenceAgent
+RedCartridgeBlast: null
+SWZ1RedCartridgeBlast: null
+SWGreenCartridgeBlast: null
+SWH206GreenCartridgeBlast: null
+SWBlueCartridgeBlast: null
+SWCannonBlueCartridgeBlast: null
+SWSniperRifleBlueCartridgeBlast: null
+SWYellowCartridgeBlast: null
+SWCannonYellowCartridgeBlast: null
+SWSniperRifleYellowCartridgeBlast: null

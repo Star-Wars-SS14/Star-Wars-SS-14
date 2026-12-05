@@ -118,9 +118,27 @@ namespace Content.Server.Doors.Systems
         }
 
         public (bool Pressure, bool Fire) CheckPressureAndFire(
-        EntityUid uid,
-        FirelockComponent firelock,
-        AirtightComponent airtight)
+            EntityUid uid,
+            FirelockComponent firelock,
+            AirtightComponent airtight)
+        {
+            return CheckPressureAndFire(uid, airtight, firelock.PressureThreshold, firelock.TemperatureThreshold, false);
+        }
+
+        /// <summary>Checks an airtight door, including docked doors, using firelock thresholds where present.</summary>
+        public (bool Pressure, bool Fire) CheckDoorPressureAndFire(EntityUid uid)
+        {
+            if (!_airtightQuery.TryGetComponent(uid, out var airtight))
+                return (false, false);
+
+            var firelock = CompOrNull<FirelockComponent>(uid);
+            return CheckPressureAndFire(uid, airtight,
+                firelock?.PressureThreshold ?? FirelockComponent.DefaultPressureThreshold,
+                firelock?.TemperatureThreshold ?? FirelockComponent.DefaultTemperatureThreshold, true);
+        }
+
+        private (bool Pressure, bool Fire) CheckPressureAndFire(
+            EntityUid uid, AirtightComponent airtight, float pressureThreshold, float temperatureThreshold, bool includeDocked)
         {
             if (!airtight.AirBlocked)
                 return (false, false);

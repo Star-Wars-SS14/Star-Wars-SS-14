@@ -11,6 +11,9 @@ namespace Content.Shared.Doors.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class FirelockComponent : Component
 {
+    public const float DefaultPressureThreshold = 20;
+    public const float DefaultTemperatureThreshold = 330;
+
     #region Settings
 
     /// <summary>
@@ -23,13 +26,13 @@ public sealed partial class FirelockComponent : Component
     /// Maximum pressure difference before the firelock will refuse to open, in kPa.
     /// </summary>
     [DataField, GuidebookData]
-    public float PressureThreshold = 20;
+    public float PressureThreshold = DefaultPressureThreshold;
 
     /// <summary>
     /// Maximum temperature difference before the firelock will refuse to open, in k.
     /// </summary>
     [DataField, GuidebookData]
-    public float TemperatureThreshold = 330;
+    public float TemperatureThreshold = DefaultTemperatureThreshold;
     // this used to check for hot-spots, but because accessing that data is a a mess this now just checks
     // temperature. This does mean a cold room will trigger hot-air pop-ups
 

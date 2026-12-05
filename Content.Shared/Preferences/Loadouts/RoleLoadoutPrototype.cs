@@ -35,6 +35,10 @@ public sealed partial class RoleLoadoutPrototype : IPrototype
     [DataField]
     public List<ProtoId<LoadoutGroupPrototype>> Groups = new();
 
+    /// <summary>Old group IDs to migrate to replacement groups for this role.</summary>
+    [DataField("swLegacyGroups")]
+    public Dictionary<ProtoId<LoadoutGroupPrototype>, ProtoId<LoadoutGroupPrototype>> SWLegacyGroups = new();
+
     /// <summary>
     /// How many points are allotted for this role loadout prototype.
     /// </summary>

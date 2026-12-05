@@ -99,6 +99,8 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
             }
         }
 
+        MigrateLegacyGroups(roleProto, protoManager);
+
         // In some instances we might not have picked up a new group for existing data.
         foreach (var groupProto in roleProto.Groups)
         {
@@ -215,6 +217,24 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
         }
     }
 
+    // Run before missing groups are created. An existing target key, even empty, is a player choice.
+    private void MigrateLegacyGroups(RoleLoadoutPrototype roleProto, IPrototypeManager protoManager)
+    {
+        foreach (var (oldGroup, newGroup) in roleProto.SWLegacyGroups)
+        {
+            if (SelectedLoadouts.ContainsKey(newGroup) ||
+                !SelectedLoadouts.TryGetValue(oldGroup, out var oldLoadouts) ||
+                !roleProto.Groups.Contains(newGroup) ||
+                !protoManager.TryIndex(newGroup, out var target))
+                continue;
+
+            // Normal EnsureValid still enforces the target's limits and effects.
+            SelectedLoadouts[newGroup] = oldLoadouts
+                .Where(loadout => target.Loadouts.Contains(loadout.Prototype))
+                .ToList();
+        }
+    }
+
     private void Apply(LoadoutPrototype loadoutProto)
     {
         foreach (var effect in loadoutProto.Effects)
@@ -236,6 +256,7 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
 
         var collection = IoCManager.Instance!;
         var roleProto = protoManager.Index(Role);
+        MigrateLegacyGroups(roleProto, protoManager);
 
         for (var i = roleProto.Groups.Count - 1; i >= 0; i--)
         {

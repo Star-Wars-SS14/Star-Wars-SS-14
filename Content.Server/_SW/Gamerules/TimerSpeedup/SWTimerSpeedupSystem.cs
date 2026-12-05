@@ -31,7 +31,7 @@ public sealed class SWTimerSpeedupSystem : GameRuleSystem<SWTimerSpeedupGamerule
     {
         var speedup = _cvarSpeedup;
         var query = QueryActiveRules();
-        while (query.MoveNext(out _, out _, out var comp, out _))
+        while (query.MoveNext(out _, out var comp, out _, out _))
         {
             speedup *= comp.Speedup;
         }

@@ -27,7 +27,7 @@ public sealed class SWFactionArrivalRadioSystem : GameRuleSystem<SWFactionArriva
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent args)
     {
         var rules = QueryActiveRules();
-        while (rules.MoveNext(out _, out _, out var component, out _))
+        while (rules.MoveNext(out _, out var component, out _, out _))
         {
             if (component.SkipSilent && args.Silent)
                 continue;

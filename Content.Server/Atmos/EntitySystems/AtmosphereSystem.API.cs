@@ -44,7 +44,7 @@ public partial class AtmosphereSystem
         pressureMovement = false;
         difference = 0;
         direction = AtmosDirection.Invalid;
-        if (!_atmosQuery.TryGetComponent(gridUid, out var grid) || !grid.Simulated || grid.ProcessingPaused ||
+        if (!_gridAtmosQuery.TryGetComponent(gridUid, out var grid) || !grid.Simulated || grid.ProcessingPaused ||
             !grid.Tiles.TryGetValue(indices, out var tile))
             return false;
         // A nearby topology change can change this tile's connectivity before the next atmospheric pass.

@@ -86,7 +86,7 @@ public sealed class StarHelmetSystem : EntitySystem
         {
             return;
         }
-        WearingStarHelmetComponent comp = EnsureComp<WearingStarHelmetComponent>(args.Equipee);
+        WearingStarHelmetComponent comp = EnsureComp<WearingStarHelmetComponent>(args.EquipTarget);
         if (!comp.ObjectsWithStarComponent.Contains(helmet))
         {
             comp.ObjectsWithStarComponent.Add(helmet);
@@ -106,7 +106,7 @@ public sealed class StarHelmetSystem : EntitySystem
     private void OnGotUnequipped(EntityUid helmet, StarHelmetComponent component, GotUnequippedEvent args)
     {
         RemComp<ActiveRadioComponent>(helmet);
-        if (!TryComp<WearingStarHelmetComponent>(args.Equipee, out var wearingComponent))
+        if (!TryComp<WearingStarHelmetComponent>(args.EquipTarget, out var wearingComponent))
         {
             return;
         }
@@ -114,7 +114,7 @@ public sealed class StarHelmetSystem : EntitySystem
         wearingComponent.ObjectsWithStarComponent.Remove(helmet);
         if (wearingComponent.ObjectsWithStarComponent.Count == 0)
         {
-            RemComp<WearingStarHelmetComponent>(args.Equipee);
+            RemComp<WearingStarHelmetComponent>(args.EquipTarget);
         }
 
         if (!TryComp<RadioSpeakerComponent>(helmet, out var radioSpeakerComponent))

@@ -200,7 +200,7 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
         if (!_tracking.TryGetTrackerTimes(player, out var playTimes))
             return false;
         return jobs.All(job => JobRequirements.TryRequirementsMet(_roles.GetRoleRequirements(job), playTimes,
-            out _, EntityManager, _prototypes, character));
+            out _, EntityManager, ProtoMan, character));
     }
     //SW end
 

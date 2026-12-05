@@ -84,7 +84,10 @@ public sealed partial class MicrowaveBoundUserInterface(EntityUid owner, Enum ui
             _menu.CurrentCooktimeEnd = activeComp.CookTimeEnd;
 
         // Set the "microwave light" panel color
-        _menu.SetIngredientPanelLight(isActive && !isEmpty);
+        _menu.IngredientsPanel.PanelOverride = new StyleBoxFlat
+        {
+            BackgroundColor = Color.FromHex(isActive && !isEmpty ? "#947300" : "#16181C")
+        };
     }
 
     /// <summary>

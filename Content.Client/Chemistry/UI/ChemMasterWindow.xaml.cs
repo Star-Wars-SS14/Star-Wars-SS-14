@@ -13,6 +13,7 @@ using System.Numerics;
 using Content.Shared.FixedPoint;
 using static Robust.Client.UserInterface.Controls.BoxContainer;
 using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
 
 namespace Content.Client.Chemistry.UI
 {
@@ -320,6 +321,7 @@ namespace Content.Client.Chemistry.UI
                 BufferInfo.AddReagent(reagent.reagentId, reagent.quantity,
                     CreateReagentTransferButtons(reagent.reagentId, true, true));
             }
+            ApplySwRowBackground(BufferInfo);
         }
 
         private void BuildContainerUI(ReagentDisplayControl control, ContainerInfo? info, bool addReagentButtons)
@@ -364,6 +366,13 @@ namespace Content.Client.Chemistry.UI
                         CreateReagentTransferButtons(reagent.Reagent, false, addReagentButtons));
                 }
             }
+            ApplySwRowBackground(control);
+        }
+
+        private static void ApplySwRowBackground(ReagentDisplayControl control)
+        {
+            foreach (var row in control.Children.OfType<PanelContainer>())
+                row.PanelOverride = new StyleBoxFlat(Color.FromHex("#16181C"));
         }
 
         public string LabelLine

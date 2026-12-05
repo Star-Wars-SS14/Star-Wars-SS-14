@@ -4,8 +4,6 @@
   name: Urist McNautolan
   abstract: true
   components:
-  - type: Hunger
-  - type: Thirst
   - type: Butcherable
     butcheringType: Spike
     spawned:

@@ -1,5 +1,3 @@
-using System.Numerics;
-using Content.Shared.Maps;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Physics;
@@ -19,12 +17,21 @@ namespace Content.Shared.Trigger.Systems;
 
 public sealed partial class ScramOnTriggerSystem : XOnTriggerSystem<ScramOnTriggerComponent>
 {
-    [Dependency] private PullingSystem _pulling = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private TurfSystem _turfSystem = default!;
+    [Dependency] private readonly PullingSystem _pulling = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly SharedMapSystem _map = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly INetManager _net = default!;
+
+    private EntityQuery<PhysicsComponent> _physicsQuery;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        _physicsQuery = GetEntityQuery<PhysicsComponent>();
+    }
 
     protected override void OnTrigger(Entity<ScramOnTriggerComponent> ent, EntityUid target, ref TriggerEvent args)
     {
@@ -52,26 +59,16 @@ public sealed partial class ScramOnTriggerSystem : XOnTriggerSystem<ScramOnTrigg
             args.Handled = true;
         }
     }
-    /// <summary>
-    /// Method to find a random empty tile within a certain radius. Will not select off-grid tiles. Returns
-    /// null if no tile is found within a certain number of tries.
-    /// </summary>
-    /// <remarks> Trends towards the outer radius. Compensates for small grids. </remarks>
-    private EntityCoordinates? SelectRandomTileInRange(EntityUid uid, Vector2 radius, int tries = 40, PhysicsComponent? physicsComponent = null)
+    //SW start
+    private EntityCoordinates? SelectRandomTileInRange(EntityUid uid, TransformComponent userXform, Vector2 radius)
     {
         if (userXform.GridUid == null)
         {
-            // distance = r * sq(x) * i
-            // r = the radius of the search area.
-            // sq(x) = the square root of [0 - 1]. Gives a number trending to the
-            // upper range of [0, 1] so that you tend to teleport further.
-            // i = A percentage based on the current try count, which results in each
-            // subsequent try landing closer and closer towards the entity.
-            // Beneficial for smaller maps, especially when the radius is large.
-            var distance = (radius.Y - radius.X) * MathF.Sqrt(_random.NextFloat()) * (1 - (float)i / tries) + radius.X;
+            return null;
+        }
 
-        float maxRadius = radius;
-        float minRadius = radius - 1.0f;
+        var maxRadius = radius.Y;
+        var minRadius = radius.X;
 
         EntityUid gridUid = userXform.GridUid.Value;
         if (!TryComp<MapGridComponent>(userXform.GridUid, out var grid))
@@ -79,10 +76,10 @@ public sealed partial class ScramOnTriggerSystem : XOnTriggerSystem<ScramOnTrigg
         Vector2 tmp = new Vector2(maxRadius, maxRadius);
         Vector2 tmp2 = new Vector2(minRadius, minRadius);
         var shapeMin = new Box2(userXform.LocalPosition - tmp, userXform.LocalPosition + tmp);
-        IEnumerable<TileRef> tilesInMaxRange = _map.GetLocalTilesIntersecting(uid, grid, shapeMin, false);
+        IEnumerable<TileRef> tilesInMaxRange = _map.GetLocalTilesIntersecting(gridUid, grid, shapeMin, false);
 
         var shapeMax = new Box2(userXform.LocalPosition - tmp2, userXform.LocalPosition + tmp2);
-        IEnumerable<TileRef> tilesInMinRange = _map.GetLocalTilesIntersecting(uid, grid, shapeMax, false);
+        IEnumerable<TileRef> tilesInMinRange = _map.GetLocalTilesIntersecting(gridUid, grid, shapeMax, false);
 
         IEnumerable<TileRef> tilesInRange = tilesInMaxRange.Except(tilesInMinRange);
 

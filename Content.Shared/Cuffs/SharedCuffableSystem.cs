@@ -746,6 +746,7 @@ public abstract partial class SharedCuffableSystem : EntitySystem
         {
             if (user != null)
             {
+                RaiseLocalEvent(target.Owner, new OnTargetGetFullyUnCuffed(target.Owner, user.Value)); // SW
                 if (shoved)
                 {
                     _popup.PopupEntity(Loc.GetString("cuffable-component-remove-cuffs-push-success-message",

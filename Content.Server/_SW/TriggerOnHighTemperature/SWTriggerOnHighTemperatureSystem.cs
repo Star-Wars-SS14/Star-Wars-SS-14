@@ -13,10 +13,10 @@ public sealed class SWTriggerOnHighTemperatureSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<SWTriggerOnHighTemperatureComponent, OnTemperatureChangeEvent>(OnTempChange);
+        SubscribeLocalEvent<SWTriggerOnHighTemperatureComponent, TemperatureChangedEvent>(OnTempChange);
     }
 
-    private void OnTempChange(Entity<SWTriggerOnHighTemperatureComponent> ent, ref OnTemperatureChangeEvent args)
+    private void OnTempChange(Entity<SWTriggerOnHighTemperatureComponent> ent, ref TemperatureChangedEvent args)
     {
         if (args.CurrentTemperature > ent.Comp.TriggerThreshold)
         {

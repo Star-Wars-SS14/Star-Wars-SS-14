@@ -1,3 +1,4 @@
+using Content.Server._SW.GlobalWar.GhostWarp;
 using System.Linq;
 using System.Numerics;
 using Content.Server.Administration.Logs;
@@ -49,6 +50,7 @@ namespace Content.Server.Ghost
     /// </summary>
     public sealed partial class GhostSystem : SharedGhostSystem
     {
+        [Dependency] private SWGlobalWarGhostWarpSystem _campaignWarp = default!;
         [Dependency] private SharedActionsSystem _actions = default!;
         [Dependency] private IAdminLogManager _adminLog = default!;
         [Dependency] private SharedEyeSystem _eye = default!;
@@ -276,6 +278,7 @@ namespace Content.Server.Ghost
                 return;
             }
 
+            _campaignWarp.EnsureBeacons();
             var response = new GhostWarpsResponseEvent(GetPlayerWarps(player).Concat(GetLocationWarps()).ToList());
             RaiseNetworkEvent(response, args.SenderSession.Channel);
         }
@@ -295,6 +298,9 @@ namespace Content.Server.Ghost
                 Log.Warning($"User {args.SenderSession.Name} tried to warp to an invalid entity id: {msg.Target}");
                 return;
             }
+
+            if (HasComp<SWGlobalWarGhostWarpComponent>(target) && !_campaignWarp.PrepareWarp(args.SenderSession, player, target))
+                return;
 
             WarpTo(player, target);
         }
@@ -380,6 +386,8 @@ namespace Content.Server.Ghost
 
             while (allQuery.MoveNext(out var uid, out var warp))
             {
+                if (HasComp<SWGlobalWarGhostWarpComponent>(uid) && !_campaignWarp.IsCampaignBeacon(uid))
+                    continue;
                 yield return new GhostWarp(GetNetEntity(uid), warp.Location == null ? Name(uid) : Loc.GetString(warp.Location), true);
             }
         }

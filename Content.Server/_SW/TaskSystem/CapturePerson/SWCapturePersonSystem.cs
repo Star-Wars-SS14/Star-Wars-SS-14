@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Content.Shared.Cuffs;
+using static Content.Shared.Cuffs.SharedCuffableSystem;
 using Content.Shared._SW.TaskSystem;
 using Content.Server._SW.TaskSystem.TargetSelector;
 using Content.Shared.Roles;
@@ -19,12 +20,12 @@ public sealed partial class SWCapturePersonSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<CuffableComponent, OnTargetGetCuffed>(OnCuffed);
+        SubscribeLocalEvent<CuffableComponent, TargetHandcuffedEvent>(OnCuffed);
         SubscribeLocalEvent<CuffableComponent, OnTargetGetFullyUnCuffed>(OnUnCuffed);
         SubscribeLocalEvent<SWCapturePersonComponent, SWGetProgressEvent>(OnGetProgress);
     }
 
-    private void OnCuffed(Entity<CuffableComponent> ent, ref OnTargetGetCuffed args)
+    private void OnCuffed(Entity<CuffableComponent> ent, ref TargetHandcuffedEvent args)
     {
         if (!TryComp<SWFactionMemberComponent>(args.User, out var factionComp))
         {

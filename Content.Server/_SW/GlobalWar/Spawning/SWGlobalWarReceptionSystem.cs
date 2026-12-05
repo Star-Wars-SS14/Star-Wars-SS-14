@@ -13,6 +13,7 @@ using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Body;
 using Content.Shared.Body.Components;
 using Content.Shared.Doors.Components;
 using Content.Shared.Doors.Systems;
@@ -285,10 +286,11 @@ public sealed class SWGlobalWarReceptionSystem : EntitySystem
             (_pressure.GetFeltLowPressure(body, pressure, gas.Pressure) <= Atmospherics.HazardLowPressure ||
              _pressure.GetFeltHighPressure(body, pressure, gas.Pressure) >= Atmospherics.HazardHighPressure))
             return false;
-        if (TryComp<TemperatureComponent>(body, out var temperature) &&
-            (gas.Temperature <= temperature.ColdDamageThreshold || gas.Temperature >= temperature.HeatDamageThreshold))
+        if (TryComp<TemperatureDamageComponent>(body, out var temperatureDamage) &&
+            (gas.Temperature <= temperatureDamage.ColdDamageThreshold || gas.Temperature >= temperatureDamage.HeatDamageThreshold))
             return false;
-        return droid || HasComp<BarotraumaComponent>(body) && HasComp<TemperatureComponent>(body);
+        return droid || HasComp<BarotraumaComponent>(body) && HasComp<TemperatureComponent>(body) &&
+            HasComp<TemperatureDamageComponent>(body);
     }
 
     private static bool FiniteArea(Box2 area)

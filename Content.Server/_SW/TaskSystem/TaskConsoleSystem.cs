@@ -7,7 +7,7 @@ using Content.Shared._SW.Economy.Prototypes;
 using Content.Shared._SW.TaskSystem;
 using Content.Shared.Administration;
 using Content.Shared.Communications;
-using Content.Shared.Ghost;
+using Content.Shared.Ghost.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -85,7 +85,7 @@ public sealed partial class TaskConsoleSystem : EntitySystem
 
     private bool CanAdminGhostView(EntityUid user)
     {
-        return Prototype(user)?.ID == GameTicker.AdminObserverPrototypeName.Id
+        return Prototype(user)?.ID == ServerGameTicker.AdminObserverPrototypeName.Id
             && TryComp<GhostComponent>(user, out var ghost) && ghost.CanGhostInteract
             && TryComp<ActorComponent>(user, out var actor) && actor.PlayerSession.AttachedEntity == user
             && _admins.HasAdminFlag(actor.PlayerSession, AdminFlags.Admin);

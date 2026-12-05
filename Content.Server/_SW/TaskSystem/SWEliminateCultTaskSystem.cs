@@ -33,7 +33,7 @@ public sealed class SWEliminateCultTaskSystem : EntitySystem
     [Dependency] private readonly SWCultistGameRuleSystem _cult = default!;
     [Dependency] private readonly SWFactionGameruleSystem _factions = default!;
     [Dependency] private readonly SWTasksGameRuleSystem _tasks = default!;
-    [Dependency] private readonly GameTicker _ticker = default!;
+    [Dependency] private readonly ServerGameTicker _ticker = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
 
     public override void Initialize()
@@ -45,8 +45,8 @@ public sealed class SWEliminateCultTaskSystem : EntitySystem
 
     private void OnTasksStarted(ref GameRuleStartedEvent args)
     {
-        if (TryComp<SWTaskGameruleComponent>(args.RuleEntity, out var rule) && !rule.ManualTasksOnly)
-            EnsureComp<SWEliminateCultEnabledComponent>(args.RuleEntity);
+        if (TryComp<SWTaskGameruleComponent>(args.Rule.Owner, out var rule) && !rule.ManualTasksOnly)
+            EnsureComp<SWEliminateCultEnabledComponent>(args.Rule.Owner);
     }
 
     private bool Enabled()

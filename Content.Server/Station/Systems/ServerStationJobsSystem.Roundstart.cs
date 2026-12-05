@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server.Administration.Managers;
+using Content.Server._SW.GlobalWar.Spawning;
 using Content.Server.Station.Components;
 using Content.Server.Station.Events;
 using Content.Shared.Antag;
@@ -83,12 +84,18 @@ public sealed partial class ServerStationJobsSystem
     public Dictionary<NetUserId, (ProtoId<JobPrototype>?, EntityUid)> AssignJobs(
         Dictionary<NetUserId, HumanoidCharacterProfile> profiles,
         IReadOnlyList<EntityUid> stations,
-        bool useRoundStartJobs = true)
+        bool useRoundStartJobs = true,
+        IReadOnlyDictionary<NetUserId, (ProtoId<JobPrototype>?, EntityUid)>? reservedJobs = null)
     {
         DebugTools.Assert(stations.Count > 0);
 
         if (profiles.Count == 0)
             return new();
+
+        var allocation = new SWGlobalWarJobAllocationEvent(stations) { PriorAllocations = reservedJobs };
+        RaiseLocalEvent(ref allocation);
+        if (!allocation.BalanceStations)
+            return AssignCampaignJobs(profiles, stations, useRoundStartJobs, reservedJobs, allocation);
 
         // We need to modify this collection later, so make a copy of it.
         profiles = profiles.ShallowClone();
@@ -159,6 +166,73 @@ public sealed partial class ServerStationJobsSystem
             }
         }
 
+        return assigned;
+    }
+
+    /// <summary>
+    /// Campaign factions are separate admission pools. Process job weight, then player priority,
+    /// with a fresh random station order for each weight/priority pass as in the SW allocator.
+    /// </summary>
+    private Dictionary<NetUserId, (ProtoId<JobPrototype>?, EntityUid)> AssignCampaignJobs(
+        Dictionary<NetUserId, HumanoidCharacterProfile> profiles,
+        IReadOnlyList<EntityUid> stations,
+        bool useRoundStartJobs,
+        IReadOnlyDictionary<NetUserId, (ProtoId<JobPrototype>?, EntityUid)>? reservedJobs,
+        SWGlobalWarJobAllocationEvent allocation)
+    {
+        profiles = profiles.ShallowClone();
+        var assigned = new Dictionary<NetUserId, (ProtoId<JobPrototype>?, EntityUid)>();
+        var stationJobs = stations.ToDictionary(station => station,
+            station => (useRoundStartJobs ? GetRoundStartJobs(station) : GetJobs(station))
+                .ToDictionary(pair => pair.Key, pair => pair.Value));
+
+        if (reservedJobs != null)
+        {
+            foreach (var (user, (job, station)) in reservedJobs)
+            {
+                if (!allocation.AlreadyCounted.Contains(user) && job is { } id &&
+                    stationJobs.TryGetValue(station, out var slots) &&
+                    slots.TryGetValue(id, out var available) && available is { } amount)
+                    slots[id] = Math.Max(0, amount - 1);
+            }
+        }
+
+        var candidates = GetJobCandidates(profiles);
+        var playerCandidates = GetPlayerCandidates(candidates);
+        var weightedJobs = stationJobs.SelectMany(entry => entry.Value.Keys
+            .Where(id => ProtoMan.HasIndex(id))
+            .Select(id => (Station: entry.Key, Job: id, Weight: GetJobWeight(entry.Key, ProtoMan.Index(id)))))
+            .ToArray();
+        var weights = weightedJobs.Select(entry => entry.Weight).Distinct().OrderByDescending(weight => weight);
+        var selectionOrder = stations.ToList();
+        foreach (var weight in weights)
+        {
+            for (var priority = JobPriority.High; priority > JobPriority.Never; priority--)
+            {
+                _random.Shuffle(selectionOrder);
+                foreach (var station in selectionOrder)
+                {
+                    var jobs = weightedJobs.Where(entry => entry.Station == station && entry.Weight == weight)
+                        .Select(entry => entry.Job).ToList();
+                    _random.Shuffle(jobs);
+                    var changed = true;
+                    while (changed)
+                    {
+                        changed = false;
+                        foreach (var job in jobs)
+                        {
+                            if (stationJobs[station][job] is <= 0 ||
+                                !candidates.TryGetValue(job, out var byPriority) ||
+                                !byPriority.TryGetValue(priority, out var players) || players.Count == 0)
+                                continue;
+                            var player = _random.Pick(players);
+                            AssignPlayer(player, job, station, stationJobs, candidates, playerCandidates, profiles, assigned);
+                            changed = true;
+                        }
+                    }
+                }
+            }
+        }
         return assigned;
     }
 
@@ -265,6 +339,11 @@ public sealed partial class ServerStationJobsSystem
         IReadOnlyDictionary<NetUserId, HumanoidCharacterProfile> profiles,
         IReadOnlyList<EntityUid> stations)
     {
+        var overflow = new SWGlobalWarOverflowJobsEvent(assignedJobs, allPlayersToAssign, profiles);
+        RaiseLocalEvent(ref overflow);
+        if (overflow.Handled)
+            return;
+
         var givenStations = stations.ToList();
         if (givenStations.Count == 0)
             return; // Don't attempt to assign them if there are no stations.

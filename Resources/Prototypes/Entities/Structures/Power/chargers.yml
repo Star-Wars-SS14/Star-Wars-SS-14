@@ -168,8 +168,6 @@
           components:
           - BatteryAmmoProvider
           - PowerCell
-          tags:
-          - MagazineBlast # SW: charge blaster magazines
         blacklist:
           tags:
           - PotatoBattery

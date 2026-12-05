@@ -21,6 +21,9 @@ public sealed partial class NPCCombatSystem
 {
     [Dependency] private SharedCombatModeSystem _combat = default!;
     [Dependency] private RotateToFaceSystem _rotate = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private SharedBorgSystem _borg = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
 
     [Dependency] private EntityQuery<CombatModeComponent> _combatQuery = default!;
     [Dependency] private EntityQuery<NPCSteeringComponent> _steeringQuery = default!;
@@ -98,7 +101,8 @@ public sealed partial class NPCCombatSystem
                 _combat.SetInCombatMode(uid, true, combatMode);
             }
 
-            if (!_gun.TryGetGun(uid, out var gun))
+            if (!_gun.TryGetGun(uid, out var gun) &&
+                (!TrySelectBorgRangedModule(uid) || !_gun.TryGetGun(uid, out gun)))
             {
                 comp.Status = CombatStatus.NoWeapon;
                 comp.ShootAccumulator = 0f;

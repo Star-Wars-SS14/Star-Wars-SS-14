@@ -19,7 +19,6 @@ using Robust.Shared.Physics;
 using Robust.Shared.Physics.Dynamics;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
-using System.Numerics;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using TimedDespawnComponent = Robust.Shared.Spawners.TimedDespawnComponent;
@@ -476,7 +475,7 @@ public sealed partial class ExplosionSystem
                     continue;
 
                 // TODO EXPLOSIONS turn explosions into entities, and pass the the entity in as the damage origin.
-                _damageableSystem.ChangeDamage((entity, damageable), damage);
+                _damageableSystem.ChangeDamage((entity, damageable), damage, ignoreResistances: true, ignoreGlobalModifiers: true);
 
                 if (_actorQuery.HasComp(entity))
                 {
@@ -512,6 +511,8 @@ public sealed partial class ExplosionSystem
         var dir = pos - epicenter.Position;
         if (dir.IsLengthZero())
             dir = _robustRandom.NextVector2().Normalized();
+        if (TryComp<SWExplosionThrowModifierComponent>(uid, out var modifier))
+            throwForce *= MathF.Max(0f, modifier.ThrowMultiplier);
         _throwingSystem.TryThrow(
             uid,
             dir,
@@ -533,7 +534,8 @@ public sealed partial class ExplosionSystem
         TileHistoryComponent? history,
         ref (TileHistoryChunk? Chunk, Vector2i Indices)? chunk)
     {
-        if (_tileDefinitionManager[tileRef.Tile.TypeId] is not ContentTileDefinition tileDef || tileDef.Indestructible)
+        if (_tileDefinitionManager[tileRef.Tile.TypeId] is not ContentTileDefinition tileDef || tileDef.Indestructible
+            || HasComp<SWMakeTilesOfGridIndestructibleComponent>(tileRef.GridUid))
             return;
 
         if (!CanCreateVacuum)

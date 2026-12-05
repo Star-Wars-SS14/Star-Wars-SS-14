@@ -293,6 +293,12 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         if (totalIntensity <= 0 || slope <= 0)
             return;
 
+        var authorization = new SWExplosionAttemptEvent(epicenter, cause, user);
+        RaiseLocalEvent(ref authorization);
+        if (authorization.Cancelled)
+            return;
+        user = authorization.User;
+
         if (!ProtoMan.TryIndex<ExplosionPrototype>(typeId, out var type))
         {
             Log.Error($"Attempted to spawn unknown explosion prototype: {type}");

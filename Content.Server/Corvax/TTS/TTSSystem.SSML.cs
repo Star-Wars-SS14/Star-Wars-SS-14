@@ -34,15 +34,8 @@ public sealed partial class TTSSystem
     /// </summary>
     private string ToSsmlText(string text, SoundTraits traits = SoundTraits.None)
     {
-        text = XmlEscape(text);
-        text = InsertPauses(text);
-        text = InsertEmphasis(text);
-
-        var prosodyAttrs = BuildProsodyAttributes(traits);
-
-        return !string.IsNullOrEmpty(prosodyAttrs)
-            ? $"<speak><prosody {prosodyAttrs}>{text}</prosody></speak>"
-            : $"<speak>{text}</speak>";
+        // SW TTS backend receives plain text with ssml=false.
+        return text;
     }
 
     private string XmlEscape(string text)

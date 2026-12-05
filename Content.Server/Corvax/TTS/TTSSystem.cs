@@ -100,10 +100,6 @@ public sealed partial class TTSSystem : EntitySystem
         RegisterRateLimits();
     }
 
-    [SubscribeLocalEvent]
-    private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
-        => _ttsManager.ResetCache();
-
     [SubscribeNetworkEvent]
     private async void OnRequestPreviewTTS(RequestPreviewTTSEvent ev, EntitySessionEventArgs args)
     {
@@ -214,7 +210,7 @@ public sealed partial class TTSSystem : EntitySystem
 
         if (args.ObfuscatedMessage != null)
         {
-            HandleWhisper(ent, args.Message, protoVoice.Speaker, args.Channel);
+            HandleWhisper(ent, args.Message, args.ObfuscatedMessage, protoVoice.Speaker, args.Channel);
             return;
         }
 
@@ -244,23 +240,36 @@ public sealed partial class TTSSystem : EntitySystem
     private async void HandleWhisper(
         EntityUid uid,
         string message,
+        string obfuscatedMessage,
         string speaker,
         RadioChannelPrototype? channel)
     {
         var fullSoundData = await GenerateTTS(message, speaker, true);
-        if (fullSoundData is null)
+        if (fullSoundData is null || TerminatingOrDeleted(uid))
             return;
 
         var fullTtsEvent = new PlayTTSEvent(fullSoundData, GetNetEntity(uid), true);
 
         // TODO: Check obstacles
-        var filter = GetReceiversFilter(uid, SharedChatSystem.WhisperClearRange);
+        var filter = GetReceiversFilter(uid, SharedChatSystem.WhisperClearRange, inclusiveUpper: true);
         if (filter.Recipients.Any())
         {
             RaiseNetworkEvent(fullTtsEvent, filter, recordReplay: false);
         }
 
-        if (channel != null)
+        // Listeners outside clear whisper range hear only the obfuscated text.
+        if (GetReceiversFilter(uid, SharedChatSystem.WhisperMuffledRange, SharedChatSystem.WhisperClearRange, inclusiveUpper: true).Recipients.Any())
+        {
+            var muffledSoundData = await GenerateTTS(obfuscatedMessage, speaker, true);
+            if (muffledSoundData != null && !TerminatingOrDeleted(uid))
+            {
+                var muffled = GetReceiversFilter(uid, SharedChatSystem.WhisperMuffledRange, SharedChatSystem.WhisperClearRange, inclusiveUpper: true);
+                if (muffled.Recipients.Any())
+                    RaiseNetworkEvent(new PlayTTSEvent(muffledSoundData, GetNetEntity(uid), true), muffled, recordReplay: false);
+            }
+        }
+
+        if (channel != null && !TerminatingOrDeleted(uid))
         {
             SendTTSToRadio(fullSoundData, uid, channel);
         }
@@ -397,7 +406,7 @@ public sealed partial class TTSSystem : EntitySystem
     }
 
     // TODO: Check obstacles
-    private Filter GetReceiversFilter(EntityUid sourceUid, float range)
+    private Filter GetReceiversFilter(EntityUid sourceUid, float range, float minimumRange = -1, bool inclusiveUpper = false)
     {
         var pvs = Filter.Pvs(sourceUid);
         var filter = Filter.Empty();
@@ -413,7 +422,7 @@ public sealed partial class TTSSystem : EntitySystem
                 continue;
 
             if (!Transform(sourceUid).Coordinates.TryDistance(EntityManager, transformEntity.Coordinates, out var distance)
-                || distance >= range)
+                || (inclusiveUpper ? distance > range : distance >= range) || distance <= minimumRange)
                 continue;
 
             filter.AddPlayer(player);

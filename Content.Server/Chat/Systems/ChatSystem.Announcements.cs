@@ -9,8 +9,8 @@ namespace Content.Server.Chat.Systems;
 
 public sealed partial class ChatSystem
 {
-    public new readonly SoundSpecifier DefaultAnnouncementSound = new SoundPathSpecifier("/Audio/Corvax/Announcements/announce.ogg"); // Corvax-Announcements
-    public const string CentComAnnouncementSound = "/Audio/Corvax/Announcements/centcomm.ogg"; // Corvax-Announcements
+    public new readonly SoundSpecifier DefaultAnnouncementSound = new SoundPathSpecifier("/Audio/Misc/siren.ogg"); // Corvax-Announcements
+    public const string CentComAnnouncementSound = "/Audio/Misc/siren.ogg"; // Corvax-Announcements
     /// <inheritdoc />
     public override void DispatchGlobalAnnouncement(
         string message,

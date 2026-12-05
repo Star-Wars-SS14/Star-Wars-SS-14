@@ -1,5 +1,5 @@
 ﻿- type: entity
-  parent: hydroponicsTray
+  parent: HydroponicsTray
   name: лоток для гидропоники
   id: CMHydroponicsTray
   description: ""

@@ -1,0 +1,175 @@
+- type: entity
+  parent: ClothingUniformBase
+  id: SWClothingUniformCivilianWrapTunic
+  name: sand wrap tunic
+  description: A light sand-colored tunic with a wrapped front.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/wrap-tunic.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/wrap-tunic.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWClothingUniformCivilianCargoJacket
+  name: freighter pilot jacket
+  description: A practical jacket for a freighter pilot.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/cargo-jacket.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/cargo-jacket.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWClothingUniformCivilianTravelPoncho
+  name: travel poncho
+  description: A comfortable poncho for long journeys.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/travel-poncho.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/travel-poncho.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWClothingUniformCivilianSalonDress
+  name: wine-colored dress with cape
+  description: An elegant wine-colored dress with a short cape.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/salon-dress.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/salon-dress.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWClothingUniformCivilianTravelCoat
+  name: blue travel coat
+  description: A blue coat made for a long journey.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/travel-coat.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/travel-coat.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWClothingUniformCivilianWrapTrousers
+  name: ochre tunic and wide trousers
+  description: An ochre wrap tunic paired with loose trousers.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/wrap-trousers.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/wrap-trousers.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWClothingUniformCivilianDockworker
+  name: dockworker outfit
+  description: Sturdy work clothes for a long shift at the docks.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/dockworker.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/dockworker.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWClothingUniformCivilianDesertGuide
+  name: wasteland guide outfit
+  description: Practical layers for guiding travelers across the wastes.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/desert-guide.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/desert-guide.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWClothingUniformCivilianCityTailcoat
+  name: city tailcoat
+  description: A tailored coat suited to a day in the city.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/city-tailcoat.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/city-tailcoat.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWClothingUniformCivilianFreighterEngineer
+  name: freighter engineer coveralls
+  description: Hard-wearing coveralls for work aboard a freighter.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/freighter-engineer.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/freighter-engineer.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWClothingUniformCivilianCantinaHost
+  name: cantina host outfit
+  description: A presentable outfit for welcoming guests to a cantina.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/cantina-host.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/cantina-host.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWClothingUniformCivilianAtriumGown
+  name: gown with blue sash
+  description: A flowing gown accented with a blue sash.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/atrium-gown.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/atrium-gown.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWClothingUniformCivilianExpeditionSuit
+  name: expedition suit
+  description: A practical suit for exploring unfamiliar places.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/expedition-suit.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/expedition-suit.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWClothingUniformCivilianMarketVest
+  name: vest and split skirt
+  description: A fitted vest worn with a split skirt.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/market-vest.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/market-vest.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWClothingUniformCivilianCourierSet
+  name: courier outfit
+  description: Comfortable clothes for a courier on the move.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/courier-set.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/courier-set.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWClothingUniformCivilianDuneDress
+  name: linen dress with bronze belt
+  description: A linen dress gathered with a bronze belt.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/dune-dress.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/CivilianWardrobe/dune-dress.rsi

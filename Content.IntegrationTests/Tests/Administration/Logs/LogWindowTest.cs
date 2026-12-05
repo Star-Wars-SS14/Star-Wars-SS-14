@@ -50,15 +50,24 @@ public sealed class LogWindowTest : InteractionTest
         async Task<AdminLogLabel[]> SearchForLog(Guid logGuid)
         {
             await Client.WaitPost(() => search.Text = logGuid.ToString());
-            await ClickControl(refresh);
+            // The database worker can finish after client/server ticks have synchronised.
+            for (var attempt = 0; attempt < 20; attempt++)
+            {
+                await ClickControl(refresh);
+                await RunUntilSynced();
+                await RunTicks(5);
+                await Task.Delay(100);
+                await RunTicks(5);
 
-            await RunUntilSynced();
-            await RunTicks(10);
+                var result = cont.Children
+                    .Where(x => x.Visible && x is AdminLogLabel)
+                    .Cast<AdminLogLabel>()
+                    .ToArray();
+                if (result.Length > 0)
+                    return result;
+            }
 
-            return cont.Children
-                .Where(x => x.Visible && x is AdminLogLabel)
-                .Cast<AdminLogLabel>()
-                .ToArray();
+            return Array.Empty<AdminLogLabel>();
         }
 
         // Search for the log we added earlier.

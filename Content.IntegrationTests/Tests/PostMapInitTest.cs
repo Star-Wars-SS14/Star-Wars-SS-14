@@ -424,6 +424,10 @@ namespace Content.IntegrationTests.Tests
             var cfg = server.ResolveDependency<IConfigurationManager>();
 
             // Corvax-Tests-start
+            // A vessel's game map configures a purchased ship, rather than a round-start map.
+            if (protoManager.EnumeratePrototypes<VesselPrototype>().Any(vessel => vessel.ID == mapProto))
+                return;
+
             var gameMapProto = protoManager.Index<GameMapPrototype>(mapProto);
             if (MatchesAnyPrefix(gameMapProto.MapPath, prefixes) != customOnly)
                 return;

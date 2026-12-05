@@ -171,6 +171,19 @@ stack-conveyor-belt = { $amount ->
     *[other] конвейерные ленты
 }
 
+
+stack-sw-electronics =
+    { $amount ->
+        [1] блок
+        [few] блока
+       *[other] блоков
+    } электроники
+stack-sw-advanced-cables =
+    { $amount ->
+        [1] пучок
+        [few] пучка
+       *[other] пучков
+    } проводов высокого класса
 # best materials
 stack-ground-tobacco = { $amount ->
     [1] измельчённый табак

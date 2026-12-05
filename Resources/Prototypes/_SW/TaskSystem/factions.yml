@@ -137,7 +137,7 @@
     spireScreenSuffix: blacksun
     spireGlowColor: "#8a3ad6"
     spireRadioChannel: SWBlackSun
-    spireMonitorIcon: JobIconBlacksun
+    spireMonitorIcon: JobIconBlackSun
     relatedJobs:
     - SWBlackSun
     - SWBlackSunMercenary

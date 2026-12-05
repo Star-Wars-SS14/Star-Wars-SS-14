@@ -1,5 +1,4 @@
-name: "Labels: PR"
-
+﻿name: "Labels: PR"
 on:
   workflow_dispatch:
 

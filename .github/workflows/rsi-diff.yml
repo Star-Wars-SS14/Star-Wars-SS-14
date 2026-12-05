@@ -1,13 +1,6 @@
 name: Diff RSIs
 on:
-  pull_request_target:
-    types: [ opened, reopened, synchronize, ready_for_review ]
-    paths:
-      - '**.rsi/**.png'
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  workflow_dispatch:
 
 jobs:
   diff:
@@ -15,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4.2.2
 
       - name: Get changed files
         id: files

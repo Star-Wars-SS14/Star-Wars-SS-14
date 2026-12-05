@@ -1,4 +1,5 @@
 using Content.Server.Administration;
+using Content.Server._SW.EndRound;
 using Content.Server.RoundEnd;
 using Content.Shared.Administration;
 using Content.Shared.GameTicking;
@@ -12,6 +13,7 @@ public sealed partial class RestartRoundCommand : LocalizedEntityCommands
 {
     [Dependency] private ServerGameTicker _gameTicker = default!;
     [Dependency] private RoundEndSystem _roundEndSystem = default!;
+    [Dependency] private SWEndRoundGameruleSystem _swEnd = default!;
 
     public override string Command => "restartround";
 
@@ -22,6 +24,7 @@ public sealed partial class RestartRoundCommand : LocalizedEntityCommands
             shell.WriteLine(Loc.GetString("shell-can-only-run-while-round-is-active"));
             return;
         }
+        _swEnd.DispatchEndByCommandMessage();
         _swEnd.DispatchEndByCommandMessage();
         _roundEndSystem.EndRound();
     }

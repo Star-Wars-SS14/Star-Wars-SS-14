@@ -9,7 +9,7 @@ using Content.Server.GameTicking.Presets;
 // ReSharper disable once CheckNamespace
 namespace Content.Server.GameTicking;
 
-public sealed partial class GameTicker
+public sealed partial class ServerGameTicker
 {
     private SWLobbyFactsEvent GetSWLobbyFacts()
     {
@@ -36,7 +36,7 @@ public sealed partial class GameTicker
         var campaignName = EntityManager.ComponentFactory.GetComponentName<SWGlobalWarGameruleComponent>();
         foreach (var rule in preset?.Rules ?? [])
         {
-            if (!_prototypeManager.TryIndex(rule, out var proto)
+            if (!ProtoMan.TryIndex(rule, out var proto)
                 || !proto.Components.TryGetValue(campaignName, out var entry)
                 || entry.Component is not SWGlobalWarGameruleComponent campaign)
             {
@@ -44,7 +44,7 @@ public sealed partial class GameTicker
             }
 
             var capitals = campaign.Planets
-                .Select(id => _prototypeManager.Index(id))
+                .Select(id => ProtoMan.Index(id))
                 .Where(world => world.Kind == SWGlobalWarSectorKind.Capital && world.InitialOwner != SWGlobalWarFaction.Neutral)
                 .OrderBy(world => world.InitialOwner)
                 .Select(world => world.Name)

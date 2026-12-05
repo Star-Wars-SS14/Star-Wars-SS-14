@@ -37,6 +37,7 @@ public sealed partial class ServerGameTicker
 
     public void UpdateInfoText()
     {
+        RaiseNetworkEvent(GetSWLobbyFacts(), Filter.Empty().AddPlayers(_playerManager.NetworkedSessions)); // SW
         RaiseNetworkEvent(GetInfoMsg(), Filter.Empty().AddPlayers(_playerManager.NetworkedSessions));
     }
 
@@ -54,26 +55,8 @@ public sealed partial class ServerGameTicker
         var playerCount = $"{_playerManager.PlayerCount}";
         var readyCount = _playerGameStatuses.Values.Count(x => x == PlayerGameStatus.ReadyToPlay);
 
-        var stationNames = new StringBuilder();
-        var query =
-            EntityQueryEnumerator<StationJobsComponent, StationSpawningComponent, MetaDataComponent>();
-
-        var foundOne = false;
-
-        while (query.MoveNext(out _, out _, out var meta))
-        {
-            foundOne = true;
-            if (stationNames.Length > 0)
-                stationNames.Append('\n');
-
-            stationNames.Append(meta.EntityName);
-        }
-
-        if (!foundOne)
-        {
-            stationNames.Append(_gameMapManager.GetSelectedMap()?.MapName ??
-                                Loc.GetString("game-ticker-no-map-selected"));
-        }
+        var mapName = _gameMapManager.GetSelectedMap()?.MapName ??
+                      Loc.GetString("game-ticker-no-map-selected"); // SW
 
         var gmTitle = (Decoy == null) ? Loc.GetString(preset.ModeTitle) : Loc.GetString(Decoy.ModeTitle);
         var desc = (Decoy == null) ? Loc.GetString(preset.Description) : Loc.GetString(Decoy.Description);
@@ -84,7 +67,7 @@ public sealed partial class ServerGameTicker
             ("roundId", RoundId),
             ("playerCount", playerCount),
             ("readyCount", readyCount),
-            ("mapName", stationNames.ToString()),
+            ("mapName", mapName),
             ("gmTitle", gmTitle),
             ("desc", desc));
     }

@@ -1,4 +1,5 @@
 using Content.Server.Administration.Managers;
+using Content.Server._SW.GlobalWar;
 using Content.Server._SW.GlobalWar; //SW
 using Content.Server.Station.Systems;
 using Content.Shared.Administration;
@@ -72,7 +73,9 @@ namespace Content.Server.GameTicking.Commands
 
             var station = _entManager.GetEntity(new NetEntity(sid));
             var jobPrototype = _prototypeManager.Index<JobPrototype>(id);
-            if (stationJobs.TryGetJobSlot(station, jobPrototype, out var slots) == false || slots == 0)
+            // The campaign selects its consented fallback before checking the actual job slot.
+            var campaign = _entManager.System<SWGlobalWarGameruleSystem>().TryGetGlobalWarGamerule(out _);
+            if (!campaign && (!stationJobs.TryGetJobSlot(station, jobPrototype, out var slots) || slots == 0))
             {
                 shell.WriteLine($"{jobPrototype.LocalizedName} has no available slots.");
                 return;

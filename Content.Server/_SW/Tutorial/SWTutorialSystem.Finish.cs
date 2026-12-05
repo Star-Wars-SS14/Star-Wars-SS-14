@@ -24,7 +24,7 @@ public sealed partial class SWTutorialSystem
 {
     [Dependency] private readonly SWGlobalWarGameruleSystem _globalWar = default!;
     [Dependency] private readonly SWGlobalWarSpawnSystem _campaignSpawning = default!;
-    [Dependency] private readonly StationJobsSystem _stationJobs = default!;
+    [Dependency] private readonly ServerStationJobsSystem _stationJobs = default!;
     [Dependency] private readonly SWAutobalanceGameruleSystem _autobalance = default!;
 
     private const string RepublicFaction = "RepublicFaction";

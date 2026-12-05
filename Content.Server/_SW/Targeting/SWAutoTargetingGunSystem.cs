@@ -25,7 +25,6 @@ public sealed class SWAutoTargetingGunSystem : EntitySystem
     [Dependency] private readonly GunSystem _gun = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly InteractionSystem _interaction = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
     [Dependency] private readonly SharedBorgSystem _borg = default!;
     [Dependency] private readonly SharedMapSystem _map = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
@@ -211,7 +210,7 @@ public sealed class SWAutoTargetingGunSystem : EntitySystem
         if (component.Target is { } target)
             blackboard.SetValue("Target", target);
 
-        var result = _utility.GetEntities(blackboard, component.UtilityQuery, false);
+        var result = _utility.GetEntities(blackboard, component.UtilityQuery.Id, false);
         foreach (var (candidate, _) in result.Entities.OrderByDescending(x => x.Value))
         {
             if (!candidate.IsValid() ||
@@ -252,7 +251,7 @@ public sealed class SWAutoTargetingGunSystem : EntitySystem
 
     private EntityCoordinates GetTargetCoordinates(TransformComponent xform, Vector2 targetPos, Vector2 targetSpot)
     {
-        if (_mapManager.TryFindGridAt(xform.MapID, targetPos, out var gridUid, out var mapGrid))
+        if (_map.TryFindGridAt(xform.MapID, targetPos, out var gridUid, out var mapGrid))
             return new EntityCoordinates(gridUid, _map.WorldToLocal(gridUid, mapGrid, targetSpot));
 
         return new EntityCoordinates(xform.MapUid!.Value, targetSpot);

@@ -30,5 +30,25 @@
   </ItemGroup>
   <Import Project="..\RobustToolbox\MSBuild\Robust.Properties.targets" />
   <Import Project="..\RobustToolbox\MSBuild\XamlIL.targets" />
+  <ItemGroup>
+    <AdditionalFiles Remove="_SW\TurretConsole\UI\Новая папка1\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Remove="_SW\TurretConsole\SWTurretConsoleMenu.xaml" />
+    <EmbeddedResource Remove="_SW\TurretConsole\UI\SWTurretConsoleControl.xaml" />
+  </ItemGroup>
+  <ItemGroup>
+    <AdditionalFiles Update="_SW\TurretConsole\UI\TurretControl\SWTurretConsoleControl.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </AdditionalFiles>
+    <AdditionalFiles Update="_SW\TurretConsole\UI\SWTurretConsoleMenu.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </AdditionalFiles>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="_SW\TurretConsole\UI\SWTurretConsoleMenu.xaml.cs">
+      <DependentUpon>SWTurretConsoleMenu.xaml</DependentUpon>
+    </Compile>
+  </ItemGroup>
   <Import Project="..\RobustToolbox\MSBuild\Robust.EntitySystemSubscriptionsGenerator.targets" />
 </Project>

@@ -135,6 +135,7 @@ namespace Content.Server.Communications
             _uiSystem.SetUiState(uid, CommunicationsConsoleUiKey.Key, new CommunicationsConsoleInterfaceState(
                 CanAnnounce((uid, comp)),
                 CanCallOrRecall(comp),
+                CanReinforcements(comp),
                 _roundEndSystem.ExpectedCountdownEnd
             ));
         }

@@ -23,6 +23,7 @@ namespace Content.Shared.Communications
         public CommunicationsConsoleInterfaceState(
             bool canAnnounce,
             bool canCall,
+            bool canReinforcements,
             TimeSpan? expectedCountdownEnd = null)
         {
             CanAnnounce = canAnnounce;

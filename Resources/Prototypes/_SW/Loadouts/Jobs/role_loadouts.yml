@@ -443,6 +443,7 @@
 - type: roleLoadout
   id: JobSWCivialian
   groups:
+  - SWCivilianWardrobe
   - SWUniformCivilian
   - SWNewYearCitizenSuit
   - SWHeadFree
@@ -454,7 +455,7 @@
 - type: roleLoadout
   id: JobSWNeutralBartender
   groups:
-  - SWUniformFighter
+  - SWBartenderWardrobe
   - SWHeadFree
   - SWCosmeticsNeck
   - SWNewYearCloakNeutral

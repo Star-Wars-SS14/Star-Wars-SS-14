@@ -1,0 +1,108 @@
+- type: loadout
+  id: SWLoadoutCivilianWrapTunic
+  equipment:
+    jumpsuit: SWClothingUniformCivilianWrapTunic
+
+- type: loadout
+  id: SWLoadoutCivilianCargoJacket
+  equipment:
+    jumpsuit: SWClothingUniformCivilianCargoJacket
+
+- type: loadout
+  id: SWLoadoutCivilianTravelPoncho
+  equipment:
+    jumpsuit: SWClothingUniformCivilianTravelPoncho
+
+- type: loadout
+  id: SWLoadoutCivilianSalonDress
+  equipment:
+    jumpsuit: SWClothingUniformCivilianSalonDress
+
+- type: loadout
+  id: SWLoadoutCivilianTravelCoat
+  equipment:
+    jumpsuit: SWClothingUniformCivilianTravelCoat
+
+- type: loadout
+  id: SWLoadoutCivilianWrapTrousers
+  equipment:
+    jumpsuit: SWClothingUniformCivilianWrapTrousers
+
+- type: loadout
+  id: SWLoadoutCivilianDockworker
+  equipment:
+    jumpsuit: SWClothingUniformCivilianDockworker
+
+- type: loadout
+  id: SWLoadoutCivilianDesertGuide
+  equipment:
+    jumpsuit: SWClothingUniformCivilianDesertGuide
+
+- type: loadout
+  id: SWLoadoutCivilianCityTailcoat
+  equipment:
+    jumpsuit: SWClothingUniformCivilianCityTailcoat
+
+- type: loadout
+  id: SWLoadoutCivilianFreighterEngineer
+  equipment:
+    jumpsuit: SWClothingUniformCivilianFreighterEngineer
+
+- type: loadout
+  id: SWLoadoutCivilianCantinaHost
+  equipment:
+    jumpsuit: SWClothingUniformCivilianCantinaHost
+
+- type: loadout
+  id: SWLoadoutCivilianAtriumGown
+  equipment:
+    jumpsuit: SWClothingUniformCivilianAtriumGown
+
+- type: loadout
+  id: SWLoadoutCivilianExpeditionSuit
+  equipment:
+    jumpsuit: SWClothingUniformCivilianExpeditionSuit
+
+- type: loadout
+  id: SWLoadoutCivilianMarketVest
+  equipment:
+    jumpsuit: SWClothingUniformCivilianMarketVest
+
+- type: loadout
+  id: SWLoadoutCivilianCourierSet
+  equipment:
+    jumpsuit: SWClothingUniformCivilianCourierSet
+
+- type: loadout
+  id: SWLoadoutCivilianDuneDress
+  equipment:
+    jumpsuit: SWClothingUniformCivilianDuneDress
+
+- type: loadoutGroup
+  id: SWCivilianWardrobe
+  name: sw-loadout-group-civilian-wardrobe
+  minLimit: 0
+  maxLimit: 1
+  loadouts:
+  - SWLoadoutCivilianWrapTunic
+  - SWLoadoutCivilianCargoJacket
+  - SWLoadoutCivilianTravelPoncho
+  - SWLoadoutCivilianSalonDress
+  - SWLoadoutCivilianTravelCoat
+  - SWLoadoutCivilianWrapTrousers
+  - SWLoadoutCivilianDockworker
+  - SWLoadoutCivilianDesertGuide
+  - SWLoadoutCivilianCityTailcoat
+  - SWLoadoutCivilianFreighterEngineer
+  - SWLoadoutCivilianCantinaHost
+  - SWLoadoutCivilianAtriumGown
+  - SWLoadoutCivilianExpeditionSuit
+  - SWLoadoutCivilianMarketVest
+  - SWLoadoutCivilianCourierSet
+  - SWLoadoutCivilianDuneDress
+
+- type: loadoutGroup
+  id: SWBartenderWardrobe
+  parent: SWCivilianWardrobe
+  loadouts:
+  - SWLoadoutClothingUniformJumpsuitRebel

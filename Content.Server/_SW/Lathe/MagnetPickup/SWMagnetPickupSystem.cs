@@ -20,7 +20,6 @@ public sealed class SWMagnetPickupSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SharedStorageSystem _storage = default!;
     [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
-    [Dependency] private readonly PowerChargeSystem _chargeSystem = default!;
 
     private static readonly TimeSpan ScanDelay = TimeSpan.FromSeconds(1);
 
@@ -36,7 +35,7 @@ public sealed class SWMagnetPickupSystem : EntitySystem
 
     private void OnCollide(Entity<SWMagnetPickupComponent> ent, ref StartCollideEvent args)
     {
-        if (!_chargeSystem.IsPowered(ent, EntityManager))
+        if (!this.IsPowered(ent, EntityManager))
             return;
 
         if (args.OurFixtureId != ent.Comp.InputFixtureId)

@@ -25,7 +25,6 @@ public sealed class SWLatheSystem : EntitySystem
 {
     [Dependency] private readonly IPrototypeManager _prototype = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly PowerChargeSystem _chargeSystem = default!;
     [Dependency] private readonly EntityLookupSystem _entityLookupSystem = default!;
     [Dependency] private readonly FixtureSystem _fixturesChangeSystem = default!;
     [Dependency] private readonly SharedPhysicsSystem _physicsSystem = default!;
@@ -78,7 +77,7 @@ public sealed class SWLatheSystem : EntitySystem
 
     //private void OnStartCollide(Entity<SWLatheComponent> ent, ref StartCollideEvent args)
     //{
-    //    if (!_chargeSystem.IsPowered(ent, EntityManager))
+    //    if (!this.IsPowered(ent, EntityManager))
     //    {
     //        return;
     //    }
@@ -120,7 +119,7 @@ public sealed class SWLatheSystem : EntitySystem
         {
             if (_campaignProduction.IsCampaignProductionLocation(uid))
                 continue;
-            if (!_chargeSystem.IsPowered(uid, EntityManager))
+            if (!this.IsPowered(uid, EntityManager))
             {
                 continue;
             }

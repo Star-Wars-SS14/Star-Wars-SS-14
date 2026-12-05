@@ -25,7 +25,6 @@ public sealed class SWOreDispenserSystem : EntitySystem
     [Dependency] private readonly TransformSystem _transformSystem = default!;
     [Dependency] private readonly StackSystem _stackSystem = default!;
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly PowerChargeSystem _chargeSystem = default!;
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -33,7 +32,7 @@ public sealed class SWOreDispenserSystem : EntitySystem
         var query = EntityQueryEnumerator<SWOreDispenserComponent, ContainerManagerComponent>();
 
         while (query.MoveNext(out var uid, out var comp, out var containerComp)) {
-            if (!_chargeSystem.IsPowered(uid, EntityManager))
+            if (!this.IsPowered(uid, EntityManager))
             {
                 continue;
             }

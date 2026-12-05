@@ -2,6 +2,23 @@
 - type: vendingMachineInventory
   id: ClothesMateInventory
   startingInventory:
+    # SW civilian wardrobe
+    SWClothingUniformCivilianWrapTunic: 2
+    SWClothingUniformCivilianCargoJacket: 2
+    SWClothingUniformCivilianTravelPoncho: 2
+    SWClothingUniformCivilianSalonDress: 2
+    SWClothingUniformCivilianTravelCoat: 2
+    SWClothingUniformCivilianWrapTrousers: 2
+    SWClothingUniformCivilianDockworker: 2
+    SWClothingUniformCivilianDesertGuide: 2
+    SWClothingUniformCivilianCityTailcoat: 2
+    SWClothingUniformCivilianFreighterEngineer: 2
+    SWClothingUniformCivilianCantinaHost: 2
+    SWClothingUniformCivilianAtriumGown: 2
+    SWClothingUniformCivilianExpeditionSuit: 2
+    SWClothingUniformCivilianMarketVest: 2
+    SWClothingUniformCivilianCourierSet: 2
+    SWClothingUniformCivilianDuneDress: 2
     ClothingBackpack: 5
     ClothingBackpackDuffel: 5
     ClothingBackpackSatchel: 3

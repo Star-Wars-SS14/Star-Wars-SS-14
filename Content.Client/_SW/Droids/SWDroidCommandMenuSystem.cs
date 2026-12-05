@@ -71,7 +71,7 @@ public sealed class SWDroidCommandMenuSystem : EntitySystem
 
             buttons.Add(new RadialMenuActionOption<EntityUid>(HandleOrderAction, action.Owner)
             {
-                IconSpecifier = RadialMenuIconSpecifier.With(action.Comp.Icon),
+                IconSpecifier = RadialMenuIconSpecifier.With(action.Owner),
                 ToolTip = GetActionName(action.Owner)
             });
         }

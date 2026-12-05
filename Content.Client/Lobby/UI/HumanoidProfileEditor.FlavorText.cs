@@ -5,7 +5,7 @@ namespace Content.Client.Lobby.UI;
 
 public sealed partial class HumanoidProfileEditor
 {
-    private bool _allowFlavorText;
+    private bool _allowFlavorText = false;
 
     private FlavorText.FlavorText? _flavorText;
     private TextEdit? _flavorTextEdit;

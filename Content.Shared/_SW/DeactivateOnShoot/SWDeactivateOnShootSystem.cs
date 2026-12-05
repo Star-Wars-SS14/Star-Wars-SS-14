@@ -10,9 +10,9 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Content.Shared._SW.DeactivateOnShoot;
-public sealed class SWDeactivateOnShootSystem : EntitySystem
+public sealed partial class SWDeactivateOnShootSystem : EntitySystem
 {
-    [Dependency] private readonly ItemToggleSystem _toggle = default!;
+    [Dependency] private ItemToggleSystem _toggle = default!;
     public override void Initialize()
     {
         base.Initialize();

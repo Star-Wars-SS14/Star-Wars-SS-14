@@ -12,12 +12,12 @@ using Robust.Shared.Graphics.RSI;
 
 namespace Content.Client._SW;
 
-public sealed class SWActiveAbilityIndicatorSystem : EntitySystem
+public sealed partial class SWActiveAbilityIndicatorSystem : EntitySystem
 {
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IInputManager _input = default!;
-    [Dependency] private readonly IUserInterfaceManager _ui = default!;
-    [Dependency] private readonly IOverlayManager _overlayManager = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IInputManager _input = default!;
+    [Dependency] private IUserInterfaceManager _ui = default!;
+    [Dependency] private IOverlayManager _overlayManager = default!;
 
     private const float IconOffsetX = 25f;
     private const float IconOffsetY = -25f;

@@ -7,10 +7,8 @@ using Content.Client.Popups;
 
 namespace Content.Client._SW.Artillery.UI
 {
-    public sealed class ArtilleryConsoleBoundUserInterface : BoundUserInterface
+    public sealed partial class ArtilleryConsoleBoundUserInterface : BoundUserInterface
     {
-        [Dependency] private readonly IGameTiming _gameTiming = default!;
-        [Dependency] private readonly IConfigurationManager _cfg = default!;
 
         [ViewVariables]
         private ArtilleryConsoleMenu? _menu;

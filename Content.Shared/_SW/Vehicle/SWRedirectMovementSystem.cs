@@ -12,11 +12,10 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Content.Shared._SW.Vehicle;
-public sealed class SWRedirectMovementSystem : EntitySystem
+public sealed partial class SWRedirectMovementSystem : EntitySystem
 {
-    [Dependency] private readonly SharedMoverController _mover = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _movementSpeedModifierSystem = default!;
+    [Dependency] private SharedMoverController _mover = default!;
+    [Dependency] private MovementSpeedModifierSystem _movementSpeedModifierSystem = default!;
 
     public override void Initialize()
     {

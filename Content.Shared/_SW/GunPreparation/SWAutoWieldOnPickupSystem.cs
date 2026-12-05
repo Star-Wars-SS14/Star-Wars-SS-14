@@ -13,12 +13,12 @@ namespace Content.Shared._SW.GunPreparation;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class SWAutoWieldOnPickupComponent : Component;
 
-public sealed class SWAutoWieldOnPickupSystem : EntitySystem
+public sealed partial class SWAutoWieldOnPickupSystem : EntitySystem
 {
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedWieldableSystem _wieldable = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedWieldableSystem _wieldable = default!;
 
     public override void Initialize()
     {

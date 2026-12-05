@@ -26,7 +26,7 @@ public sealed class TargetMeleeHitEvent : HandledEntityEventArgs
     {
         User = user;
         Weapon = weapon;
-    } 
+    }
 }
 
 //SW end
@@ -36,6 +36,7 @@ public sealed class TargetMeleeHitEvent : HandledEntityEventArgs
 ///     Raised directed on the melee weapon entity used to attack something in combat mode,
 ///     whether through a click attack or wide attack.
 /// </summary>
+[Virtual]
 public class MeleeHitEvent : HandledEntityEventArgs
 {
     /// <summary>

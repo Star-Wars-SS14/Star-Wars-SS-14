@@ -39,18 +39,18 @@ namespace Content.Client._SW.BattlePass;
 /// <summary>
 /// The client side of the battle pass: the lobby button, the button after F1, the window, and wearing items.
 /// </summary>
-public sealed class SWBattlePassUIController : UIController, IOnStateEntered<LobbyState>, IOnStateExited<LobbyState>
+public sealed partial class SWBattlePassUIController : UIController, IOnStateEntered<LobbyState>, IOnStateExited<LobbyState>
 {
     private static readonly Color Ice = Color.FromHex("#9BE7FF");
     private static readonly ProtoId<StartingGearPrototype> PreviewGear = "CitizenGear";
     private static readonly TimeSpan SaveDelay = TimeSpan.FromSeconds(1.5);
 
-    [Dependency] private readonly IClientPreferencesManager _prefs = default!;
-    [Dependency] private readonly JobRequirementsManager _playTime = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IStateManager _state = default!;
+    [Dependency] private IClientPreferencesManager _prefs = default!;
+    [Dependency] private JobRequirementsManager _playTime = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IStateManager _state = default!;
 
     private SWBattlePassWindow? _window;
     private Button? _lobbyButton;

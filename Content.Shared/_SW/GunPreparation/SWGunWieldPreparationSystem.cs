@@ -20,12 +20,9 @@ using System.Threading.Tasks;
 
 namespace Content.Server._SW.GunPreparation;
 
-public sealed class SWGunWieldPreparationSystem : EntitySystem
+public sealed partial class SWGunWieldPreparationSystem : EntitySystem
 {
-    [Dependency] ActionContainerSystem _action = default!;
-    [Dependency] SharedActionsSystem _actions = default!;
     [Dependency] SharedDoAfterSystem _doAfterSystem = default!;
-    [Dependency] SharedHandsSystem _handsSystem = default!;
     [Dependency] SharedPopupSystem _popupSystem = default!;
     [Dependency] SharedWieldableSystem _wieldableSystem = default!;
     public override void Initialize()

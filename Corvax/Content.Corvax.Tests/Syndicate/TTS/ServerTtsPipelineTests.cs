@@ -51,35 +51,42 @@ public sealed class TtsSanitizeTest : GameTest
 }
 
 [TestFixture]
-public sealed class TtsSsmlTest : GameTest
+public sealed class TtsPlainTextTest : GameTest
 {
     [Test]
-    public async Task WrapsInSpeakTags()
+    public void RequestDisablesSsml()
+    {
+        var type = typeof(Content.Server.Corvax.TTS.TTSManager).GetNestedType(
+            "GenerateVoiceRequest", System.Reflection.BindingFlags.NonPublic);
+        Assert.That(type, Is.Not.Null);
+        var request = System.Activator.CreateInstance(type!);
+        var json = System.Text.Json.JsonSerializer.Serialize(request, type!);
+        using var document = System.Text.Json.JsonDocument.Parse(json);
+        Assert.That(document.RootElement.GetProperty("ssml").GetBoolean(), Is.False);
+    }
+
+    [Test]
+    public async Task PreservesPlainText()
     {
         var server = Pair.Server;
         var tts = server.System<ServerTTS>();
 
         await server.WaitPost(() =>
         {
-            // Traits value here is irrelevant for the wrapping check; use 0.
-            var ssml = TtsReflection.CallToSsml(tts, "Hello world", 0);
-            Assert.That(ssml, Does.StartWith("<speak>"));
-            Assert.That(ssml, Does.EndWith("</speak>"));
+            Assert.That(TtsReflection.CallToSsml(tts, "Hello world", 0), Is.EqualTo("Hello world"));
+            Assert.That(TtsReflection.CallToSsml(tts, "Hello world", 1), Is.EqualTo("Hello world"));
         });
     }
 
     [Test]
-    public async Task EscapesXml()
+    public async Task PreservesXmlCharactersInPlainText()
     {
         var server = Pair.Server;
         var tts = server.System<ServerTTS>();
 
         await server.WaitPost(() =>
         {
-            var ssml = TtsReflection.CallToSsml(tts, "<test> & \"q\"", 0);
-            Assert.That(ssml, Does.Contain("&lt;test&gt;"));
-            Assert.That(ssml, Does.Contain("&amp;"));
-            Assert.That(ssml, Does.Contain("&quot;"));
+            Assert.That(TtsReflection.CallToSsml(tts, "<test> & \"q\"", 0), Is.EqualTo("<test> & \"q\""));
         });
     }
 }

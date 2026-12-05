@@ -32,8 +32,8 @@ public sealed class SWRedirectMovementSystem : EntitySystem
         //var comp2 = EnsureComp<InteractionRelayComponent>(ent);
         //_interaction.SetRelay(ent, args.Vehicle, comp2);
 
-        _movementSpeedModifierSystem.RefreshWeightlessModifiers(args.Vehicle);
-        _movementSpeedModifierSystem.RefreshWeightlessModifiers(ent);
+        _movementSpeedModifierSystem.RefreshWeightlessModifiers(args.Vehicle.Owner);
+        _movementSpeedModifierSystem.RefreshWeightlessModifiers(ent.Owner);
     }
 
 
@@ -41,8 +41,8 @@ public sealed class SWRedirectMovementSystem : EntitySystem
     {
         RemComp<RelayInputMoverComponent>(ent);
         //RemComp<InteractionRelayComponent>(ent);
-        _movementSpeedModifierSystem.RefreshWeightlessModifiers(args.Vehicle);
-        _movementSpeedModifierSystem.RefreshWeightlessModifiers(ent);
+        _movementSpeedModifierSystem.RefreshWeightlessModifiers(args.Vehicle.Owner);
+        _movementSpeedModifierSystem.RefreshWeightlessModifiers(ent.Owner);
     }
 }
 

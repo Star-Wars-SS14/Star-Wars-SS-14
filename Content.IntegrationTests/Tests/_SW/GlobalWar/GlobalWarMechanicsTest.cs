@@ -45,7 +45,7 @@ using Robust.UnitTesting;
 namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 /// <summary>Force transport, the intelligence datapad and ordered defence droids, on the real campaign and real maps.</summary>
-[TestFixture]
+[TestFixture]
 // Client windows render text, and the client font cache is not safe for two clients at once.
 [NonParallelizable]
 public sealed partial class GlobalWarMechanicsTest
@@ -505,7 +505,7 @@ public sealed partial class GlobalWarMechanicsTest
                     inventory.TryEquip(body, suit, "outerClothing", silent: true, force: true);
                     var rifle = entities.SpawnEntity("SWE1BlasterRifle", firing[i * firing.Count / soldierCount]);
                     Assert.That(hands.TryPickupAnyHand(body, rifle), Is.True);
-                    server.System<SharedWieldableSystem>().TryWield(rifle, entities.GetComponent<WieldableComponent>(rifle), body);
+                    server.System<SharedWieldableSystem>().TryWield((rifle, entities.GetComponent<WieldableComponent>(rifle)), body);
                     soldiers.Add((body, rifle));
                 }
             });

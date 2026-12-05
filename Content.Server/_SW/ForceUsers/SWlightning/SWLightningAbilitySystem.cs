@@ -64,7 +64,7 @@ public sealed class SWLightningAbilitySystem : EntitySystem
             if (!ev.Cancelled)
             {
                 _damageable.TryChangeDamage(args.Target, ent.Comp.Damage, true);
-                _stunSystem.TryAddStunDuration(args.Target, TimeSpan.FromSeconds(ent.Comp.StunTimeInSeconds), false);
+                _stunSystem.TryAddStunDuration(args.Target, TimeSpan.FromSeconds(ent.Comp.StunTimeInSeconds), dropHeldItems: false);
                 
                 // Add an electricity effect for the duration of the stun.
                 _electrifiedEffect.AddElectrifiedEffect(args.Target, ent.Comp.StunTimeInSeconds);

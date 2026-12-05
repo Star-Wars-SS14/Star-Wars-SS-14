@@ -547,7 +547,7 @@ public sealed partial class SWTutorialSystem
             return;
 
         if (TryComp<WieldableComponent>(gun, out var wieldable) && !wieldable.Wielded)
-            _wieldable.TryWield(gun, wieldable, student.Body);
+            _wieldable.TryWield((gun, wieldable), student.Body);
     }
 
     private void FreeHand(EntityUid body)
@@ -555,7 +555,7 @@ public sealed partial class SWTutorialSystem
         foreach (var item in _hands.EnumerateHeld(body).ToArray())
         {
             if (TryComp<WieldableComponent>(item, out var wieldable) && wieldable.Wielded)
-                _wieldable.TryUnwield(item, wieldable, body, force: true);
+                _wieldable.TryUnwield((item, wieldable), body, force: true);
         }
 
         // The placeholder item of the wielded gun is only deleted at the end of the tick, so it counts as empty here.

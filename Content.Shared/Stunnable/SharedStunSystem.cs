@@ -128,12 +128,12 @@ public abstract partial class SharedStunSystem : EntitySystem
     }
 
     // TODO STUN: Make events for different things. (Getting modifiers, attempt events, informative events...)
-    public bool TryAddStunDuration(EntityUid uid, TimeSpan duration, bool visualized = false)
+    public bool TryAddStunDuration(EntityUid uid, TimeSpan duration, bool visualized = false, bool dropHeldItems = true)
     {
         if (!_status.TryAddStatusEffectDuration(uid, StunId, duration))
             return false;
 
-        OnStunnedSuccessfully(uid, duration, visualized);
+        OnStunnedSuccessfully(uid, duration, visualized, dropHeldItems);
         return true;
     }
 
@@ -146,7 +146,7 @@ public abstract partial class SharedStunSystem : EntitySystem
         return true;
     }
 
-    private void OnStunnedSuccessfully(EntityUid uid, TimeSpan? duration, bool visualized)
+    private void OnStunnedSuccessfully(EntityUid uid, TimeSpan? duration, bool visualized, bool dropHeldItems = true)
     {
         var ev = new StunnedEvent(); // todo: rename event or change how it is raised - this event is raised each time duration of stun was externally changed
         RaiseLocalEvent(uid, ref ev);

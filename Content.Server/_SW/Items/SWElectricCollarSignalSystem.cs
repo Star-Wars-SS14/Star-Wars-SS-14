@@ -70,7 +70,7 @@ public sealed class SWElectricCollarSignalSystem : EntitySystem
             : ent.Comp.Damage;
         _damageable.TryChangeDamage(wearer, damage, true);
 
-        _stun.TryAddStunDuration(wearer, ent.Comp.StunTime, false);
+        _stun.TryAddStunDuration(wearer, ent.Comp.StunTime, dropHeldItems: false);
         _stun.TryKnockdown(wearer, ent.Comp.StunTime, true);
     }
 }

@@ -104,7 +104,7 @@ public sealed class SWCombatBotSystem : EntitySystem
 
             ent.Comp.Gun = item;
             if (TryComp<WieldableComponent>(item, out var wieldable))
-                _wieldable.TryWield(item, wieldable, ent);
+                _wieldable.TryWield((item, wieldable), ent);
 
             if (_container.TryGetContainer(item, MagazineSlot, out var magazines)
                 && magazines.ContainedEntities.FirstOrDefault() is { Valid: true } magazine

@@ -284,12 +284,12 @@ public abstract partial class SharedWieldableSystem : EntitySystem
     ///     Attempts to wield an item, starting a UseDelay after.
     /// </summary>
     /// <returns>True if the attempt wasn't blocked.</returns>
-    public bool TryWield(Entity<WieldableComponent?> wieldable, EntityUid user)
+    public bool TryWield(Entity<WieldableComponent?> wieldable, EntityUid user, bool dropOthers = true, bool quiet = false)
     {
         if (!Resolve(wieldable, ref wieldable.Comp, false))
             return false;
 
-        if (!CanWield(wieldable, user))
+        if (!CanWield(wieldable, user, quiet))
             return false;
 
         if (TryComp(wieldable, out UseDelayComponent? useDelay) && wieldable.Comp.UseDelayOnWield)
@@ -303,7 +303,7 @@ public abstract partial class SharedWieldableSystem : EntitySystem
 
         if (attemptEv.Cancelled)
         {
-            if (attemptEv.Message != null)
+            if (!quiet && attemptEv.Message != null)
                 _popup.PopupEntity(attemptEv.Message, user, user);
             return false;
         }
@@ -324,7 +324,7 @@ public abstract partial class SharedWieldableSystem : EntitySystem
         for (var i = 0; i < wieldable.Comp.FreeHandsRequired; i++)
         {
             // don't show a popup when dropping items because it will overlap with the popup for wielding
-            if (_virtualItem.TrySpawnVirtualItemInHand(wieldable.Owner, user, out var virtualItem, true, silent: true))
+            if (_virtualItem.TrySpawnVirtualItemInHand(wieldable.Owner, user, out var virtualItem, dropOthers, silent: true))
             {
                 virtuals.Add(virtualItem.Value);
                 continue;
@@ -339,8 +339,7 @@ public abstract partial class SharedWieldableSystem : EntitySystem
         }
 
         var selfMessage = Loc.GetString("wieldable-component-successful-wield", ("item", wieldable.Owner));
-        var othersMessage = Loc.GetString("wieldable-component-successful-wield-other", ("user", Identity.Entity(user, EntityManager)), ("item", wieldable.Owner));
-        _popup.PopupEntity(selfMessage, othersMessage, user, user);
+        _popup.PopupEntity(selfMessage, user, user);
 
         var ev = new ItemWieldedEvent(user);
         RaiseLocalEvent(wieldable.Owner, ref ev);
@@ -416,8 +415,7 @@ public abstract partial class SharedWieldableSystem : EntitySystem
                 _audio.PlayPredicted(component.UnwieldSound, uid, user);
 
             var selfMessage = Loc.GetString("wieldable-component-failed-wield", ("item", uid));
-            var othersMessage = Loc.GetString("wieldable-component-failed-wield-other", ("user", Identity.Entity(args.User, EntityManager)), ("item", uid));
-            _popup.PopupEntity(selfMessage, othersMessage, user, user);
+            _popup.PopupEntity(selfMessage, user, user);
         }
     }
 

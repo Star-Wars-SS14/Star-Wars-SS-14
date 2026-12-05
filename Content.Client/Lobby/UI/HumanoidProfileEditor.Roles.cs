@@ -1,6 +1,6 @@
 using System.Linq;
 using System.Numerics;
-using Content.Client.Lobby.UI.Loadouts;
+using Content.Client._SW.Loadouts;
 using Content.Client.Lobby.UI.Roles;
 using Content.Shared.Clothing;
 using Content.Shared.Preferences;
@@ -22,7 +22,7 @@ public sealed partial class HumanoidProfileEditor
     public JobPrototype? JobOverride;
 
     // One at a time.
-    private LoadoutWindow? _loadoutWindow;
+    private SWLoadoutWindow? _loadoutWindow;
 
     private List<(string, RequirementsSelector)> _jobPriorities = new();
 
@@ -60,37 +60,15 @@ public sealed partial class HumanoidProfileEditor
         JobOverride = jobProto;
         var session = _playerManager.LocalSession;
 
-        _loadoutWindow = new LoadoutWindow(Profile, roleLoadout, roleLoadoutProto, _playerManager.LocalSession, collection)
+        _loadoutWindow = new SWLoadoutWindow(Profile, roleLoadout, roleLoadoutProto, jobProto,
+            "sw-loadout-hint-editor", session, collection);
+        _loadoutWindow.OnLoadoutChanged += changed =>
         {
-            Title = Loc.GetString("loadout-window-title-loadout", ("job", $"{jobProto?.LocalizedName}")),
-        };
-
-        // Refresh the buttons etc.
-        _loadoutWindow.RefreshLoadouts(roleLoadout, session, collection);
-        _loadoutWindow.OpenCenteredLeft();
-
-        _loadoutWindow.OnNameChanged += name =>
-        {
-            roleLoadout.EntityName = name;
-            Profile = Profile.WithLoadout(roleLoadout);
+            Profile = Profile?.WithLoadout(changed.Clone());
             SetDirty();
-        };
-
-        _loadoutWindow.OnLoadoutPressed += (loadoutGroup, loadoutProto) =>
-        {
-            roleLoadout.AddLoadout(loadoutGroup, loadoutProto, _prototypeManager);
-            _loadoutWindow.RefreshLoadouts(roleLoadout, session, collection);
-            Profile = Profile?.WithLoadout(roleLoadout);
             ReloadPreview();
         };
-
-        _loadoutWindow.OnLoadoutUnpressed += (loadoutGroup, loadoutProto) =>
-        {
-            roleLoadout.RemoveLoadout(loadoutGroup, loadoutProto, _prototypeManager);
-            _loadoutWindow.RefreshLoadouts(roleLoadout, session, collection);
-            Profile = Profile?.WithLoadout(roleLoadout);
-            ReloadPreview();
-        };
+        _loadoutWindow.OpenCentered();
 
         JobOverride = jobProto;
         ReloadPreview();

@@ -7,5 +7,5 @@ namespace Content.Shared.Construction.Prototypes;
 public sealed partial class ConstructionPrototype : IInheritingPrototype, ICMSpecific
 {
     [DataField]
-    public bool IsCM { get; }
+    public bool IsCM { get; private set; }
 }

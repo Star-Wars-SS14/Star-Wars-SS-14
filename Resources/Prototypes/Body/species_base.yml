@@ -221,6 +221,7 @@
     thermalRegulationTemperatureThreshold: 2
   - type: Perishable
   - type: Butcherable
+    butcheringType: Spike # SW: retain direct-butchering eligibility from the old species base
     spawned:
     - id: FoodMeat
       amount: 5

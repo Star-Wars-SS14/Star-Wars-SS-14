@@ -294,6 +294,11 @@ public sealed partial class SharedKitchenSpikeSystem : EntitySystem
         if (args.Handled || args.Cancelled || !args.Target.HasValue || !args.Used.HasValue || !TryComp<ButcherableComponent>(args.Target, out var butcherable))
             return;
 
+        // A switchable tool may have lost its slicing quality during the do-after.
+        if (!TryComp<ToolComponent>(args.Used, out var tool) ||
+            !_toolSystem.HasQuality(args.Used.Value, ent.Comp.RequiredToolQuality, tool))
+            return;
+
         var victimIdentity = Identity.Entity(args.Target.Value, EntityManager);
 
         _popupSystem.PopupEntity(Loc.GetString("comp-kitchen-spike-butcher-self", ("victim", victimIdentity)),

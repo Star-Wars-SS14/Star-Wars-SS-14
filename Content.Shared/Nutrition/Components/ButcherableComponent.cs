@@ -24,4 +24,15 @@ public sealed partial class ButcherableComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public float ButcherDelay = 8.0f;
+
+    // SW: preserve the old direct-butchering eligibility; the spike still uses its own rules.
+    [DataField("butcheringType"), AutoNetworkedField]
+    public ButcheringType Type = ButcheringType.Knife;
+}
+
+public enum ButcheringType : byte
+{
+    Knife,
+    Spike,
+    Gibber,
 }

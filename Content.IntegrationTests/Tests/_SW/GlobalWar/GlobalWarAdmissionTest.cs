@@ -39,7 +39,6 @@ public sealed class GlobalWarAdmissionTest
   name: job-name-passenger
   playTimeTracker: SWAdmission{id}Tracker
   setPreference: true
-  weight: {(id == "WeightedR" ? 20 : 0)}
   startingGear: CaptainGear
   icon: JobIconCaptain
 {(id.StartsWith("Restricted", System.StringComparison.Ordinal) ? "  requirements:\n  - !type:OverallPlaytimeRequirement\n    time: 999h" : "")}
@@ -168,10 +167,20 @@ public sealed class GlobalWarAdmissionTest
             scenario is "stay" or "civilian" ? PreferenceUnavailableMode.StayInLobby : PreferenceUnavailableMode.SpawnAsOverflow);
         await server.WaitPost(() => prefs.SetProfile(player.UserId, 0, profile).Wait());
         var oldTimers = server.CfgMan.GetCVar(CCVars.GameRoleTimers);
+        var weights = server.ProtoMan.Index(JobWeightPrototype.Default).Weights;
+        var weightedJob = new ProtoId<JobPrototype>("SWAdmissionWeightedR");
+        var hadWeight = weights.TryGetValue(weightedJob, out var oldWeight);
         try
         {
             await server.WaitAssertion(() =>
             {
+                if (scenario == "weight")
+                {
+                    weights[weightedJob] = 20;
+                    Assert.That(server.System<ServerStationJobsSystem>().TryGetJobWeight(
+                        server.ProtoMan.Index(weightedJob), null, out var weight), Is.True);
+                    Assert.That(weight, Is.EqualTo(20));
+                }
                 Assert.That(((HumanoidCharacterProfile)prefs.GetPreferences(player.UserId).SelectedCharacter).JobPriorities,
                     Is.EquivalentTo(priorities));
                 probe.DeleteSpawnAnchors = scenario == "no-point";
@@ -219,6 +228,13 @@ public sealed class GlobalWarAdmissionTest
             {
                 probe.BeforeRound = null;
                 probe.DeleteSpawnAnchors = false;
+                if (scenario == "weight")
+                {
+                    if (hadWeight)
+                        weights[weightedJob] = oldWeight;
+                    else
+                        weights.Remove(weightedJob);
+                }
                 server.CfgMan.SetCVar(CCVars.GameRoleTimers, oldTimers);
                 ticker.RestartRound();
                 prefs.SetProfile(player.UserId, 0, originalProfile).Wait();

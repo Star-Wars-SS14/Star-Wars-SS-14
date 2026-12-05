@@ -215,12 +215,7 @@ public sealed partial class AtmosphereSystem
 
         // TODO ATMOS stuns?
 
-        var maxForce = MathF.Sqrt(pressureDifference) * 2.25f;
-        var moveProb = 100f;
-
-        if (component.PressureResistance > 0)
-            moveProb = MathF.Abs((pressureDifference / component.PressureResistance * MovedByPressureComponent.ProbabilityBasePercent) -
-                                 MovedByPressureComponent.ProbabilityOffset);
+        var (maxForce, moveProb) = GetPressureMovementStrength(component, pressureDifference);
 
         // Can we yeet the thing (due to probability, strength, etc.)
         if (moveProb > MovedByPressureComponent.ProbabilityOffset && _random.Prob(MathF.Min(moveProb / 100f, 1f))
@@ -263,8 +258,10 @@ public sealed partial class AtmosphereSystem
             }
         }
 
-        //SW start
-        /// <summary>
+    }
+
+    //SW start
+    /// <summary>
         /// Checks whether a solver pressure difference can affect this body's physics using the same resistance
         /// calculation as pressure movement. Does not roll chance, change the body or predict future gas flow.
         /// </summary>
@@ -294,5 +291,4 @@ public sealed partial class AtmosphereSystem
             return (force, probability);
         }
         //SW end
-    }
 }

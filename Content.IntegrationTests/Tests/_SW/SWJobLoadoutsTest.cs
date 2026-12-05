@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Server._SW.BattlePass;
+using Content.Server._SW.ModularSaber;
 using Content.Server.Cargo.Systems;
 using Content.Server.Players.PlayTimeTracking;
 using Content.Server.Preferences.Managers;
@@ -145,7 +146,26 @@ public sealed class SWJobLoadoutsTest
                                 .ToList();
                             foreach (var one in wanted)
                             {
-                                Assert.That(stored, Does.Contain(one.Id), $"{job.ID} with {item.ID}");
+                                if (!group.SWSaberKit)
+                                {
+                                    Assert.That(stored, Does.Contain(one.Id), $"{job.ID} with {item.ID}");
+                                    continue;
+                                }
+
+                                // Starting saber parts are assembled into the hilt before gear is equipped.
+                                var candidates = new List<EntityUid>();
+                                foreach (var pocket in new[] { "pocket1", "pocket2" })
+                                {
+                                    if (inventory.TryGetSlotEntity(mob, pocket, out var equipped))
+                                        candidates.Add(equipped!.Value);
+                                }
+                                candidates.AddRange(hands.EnumerateHeld(mob));
+                                var saberEntity = candidates.Single(e => entMan.HasComponent<SWModularSaberComponent>(e));
+                                var saber = entMan.GetComponent<SWModularSaberComponent>(saberEntity);
+                                var installed = new[] { saber.Emitter?.Item, saber.Focus?.Item, saber.Crystal?.Item }
+                                    .Where(part => part != null)
+                                    .Select(part => entMan.GetComponent<MetaDataComponent>(part!.Value).EntityPrototype?.ID);
+                                Assert.That(installed, Does.Contain(one.Id), $"{job.ID} with {item.ID}");
                             }
                         }
 

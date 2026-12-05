@@ -7,30 +7,29 @@ concurrency:
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
+    if: github.repository == 'Star-Wars-SS14/Star-Wars-SS-14' && github.ref == 'refs/heads/master' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    outputs:
+      artifact-id: ${{ steps.artifact.outputs.artifact-id }}
     steps:
-    - name: Fail if we are attempting to run on the master branch
-      if: ${{GITHUB.REF_NAME == 'master' && github.repository == 'space-wizards/space-station-14'}}
-      run: exit 1
-
-#    - name: Install dependencies
-#      run: sudo apt-get install -y python3-paramiko python3-lxml
-
-    - uses: actions/checkout@v4.2.2
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       with:
-        submodules: 'recursive'
+        ref: ${{ github.sha }}
+        submodules: recursive
+        persist-credentials: false
 
     - name: Setup .NET Core
-      uses: actions/setup-dotnet@v4
+      uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
       with:
         dotnet-version: 9.0.112
 
     - name: Get Engine Tag
-      run: |
-        cd RobustToolbox
-        git fetch --depth=1
+      run: git -C RobustToolbox fetch --depth=1
 
     - name: Install dependencies
       run: dotnet restore
@@ -44,23 +43,70 @@ jobs:
     - name: Package client
       run: dotnet run --project Content.Packaging client --no-wipe-release
 
-    - name: Publish version
-      run: Tools/publish_multi_request.py
+    - name: Upload packages
+      id: artifact
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      with:
+        name: cdn-packages-${{ github.run_id }}-${{ github.run_attempt }}
+        path: release/*.zip
+        if-no-files-found: error
+        retention-days: 1
+
+  publish:
+    needs: build
+    if: github.repository == 'Star-Wars-SS14/Star-Wars-SS-14' && github.ref == 'refs/heads/master' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: sw14-cdn
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      with:
+        ref: ${{ github.sha }}
+        path: source
+        submodules: recursive
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Validate artifact ID
+      env:
+        ARTIFACT_ID: ${{ needs.build.outputs.artifact-id }}
+      shell: bash
+      run: '[[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]'
+
+    - name: Download packages from this run
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      with:
+        artifact-ids: ${{ needs.build.outputs.artifact-id }}
+        path: ${{ runner.temp }}/cdn-packages
+        merge-multiple: true
+
+    - name: Validate publication inputs
       env:
         ROBUST_CDN_URL: ${{ vars.ROBUST_CDN_URL }}
-        PUBLISH_TOKEN: ${{ secrets.SW14_CDN_PUBLISH_TOKEN }}
-        GITHUB_REPOSITORY: ${{ vars.GITHUB_REPOSITORY }}
         FORK_ID: ${{ vars.FORK_ID }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        [[ "$ROBUST_CDN_URL" == 'https://starwars14.fun/cdn/' ]]
+        [[ "$FORK_ID" == 'CorvaxStarWars' ]]
+        python3 -c 'import requests'
+        git -C source/RobustToolbox describe --tags --abbrev=0 | grep -q '^v'
+        mkdir "$RUNNER_TEMP/cdn-publish"
+        mkdir "$RUNNER_TEMP/cdn-publish/release"
+        shopt -s nullglob dotglob
+        files=("$RUNNER_TEMP"/cdn-packages/*)
+        expected=(SS14.Client.zip SS14.Server_win-x64.zip SS14.Server_win-arm64.zip SS14.Server_linux-x64.zip SS14.Server_linux-arm64.zip SS14.Server_osx-x64.zip SS14.Server_osx-arm64.zip)
+        (( ${#files[@]} == ${#expected[@]} ))
+        for name in "${expected[@]}"; do
+          file="$RUNNER_TEMP/cdn-packages/$name"
+          [[ -f "$file" && ! -L "$file" ]]
+          cp -- "$file" "$RUNNER_TEMP/cdn-publish/release/"
+        done
+        ln -s "$GITHUB_WORKSPACE/source/RobustToolbox" "$RUNNER_TEMP/cdn-publish/RobustToolbox"
 
-    #    - name: Publish changelog (Discord)
-    #      continue-on-error: true
-    #      run: Tools/actions_changelogs_since_last_run.py
-    #      env:
-    #        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    #        DISCORD_WEBHOOK_URL: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK }}
-
-    #    - name: Publish changelog (RSS)
-    #      continue-on-error: true
-    #      run: Tools/actions_changelog_rss.py
-    #      env:
-    #        CHANGELOG_RSS_KEY: ${{ secrets.CHANGELOG_RSS_KEY }}
+    - name: Publish version
+      working-directory: ${{ runner.temp }}/cdn-publish
+      run: python3 "$GITHUB_WORKSPACE/source/Tools/publish_multi_request.py"
+      env:
+        ROBUST_CDN_URL: https://starwars14.fun/cdn/
+        PUBLISH_TOKEN: ${{ secrets.SW14_CDN_PUBLISH_TOKEN }}
+        FORK_ID: CorvaxStarWars

@@ -1,3 +1,4 @@
+using Content.Shared.Ghost.Components;
 using System.Linq;
 using Content.Server.Administration.Managers;
 using Content.Server.Popups;

@@ -1,3 +1,4 @@
+using Content.Shared.GameTicking;
 using Content.Server.Administration;
 using Content.Server.RoundEnd;
 using Content.Shared.Administration;
@@ -19,7 +20,7 @@ namespace Content.Server._SW.EndRound
 
         public void Execute(IConsoleShell shell, string argStr, string[] args)
         {
-            var ticker = _e.System<GameTicker>();
+            var ticker = _e.System<ServerGameTicker>();
             if (args.Length is not 1)
             {
                 shell.WriteLine(Loc.GetString("shell-wrong-arguments-number"));

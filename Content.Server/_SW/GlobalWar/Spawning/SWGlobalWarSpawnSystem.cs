@@ -1,3 +1,6 @@
+using Content.Shared.Shuttles.Systems;
+using Content.Shared.Spawners.EntitySystems;
+using Content.Shared.Ghost.Components;
 using System.Linq;
 using System.Numerics;
 using Content.Server._SW.GlobalWar.Identity;
@@ -64,7 +67,7 @@ public sealed partial class SWGlobalWarSpawnSystem : EntitySystem
         InitializeAdmission();
         InitializeRespawn();
         SubscribeLocalEvent<PlayerSpawningEvent>(OnSpawning,
-            before: [typeof(ContainerSpawnPointSystem), typeof(ArrivalsSystem), typeof(SpawnPointSystem)]);
+            before: [typeof(ContainerSpawnPointSystem), typeof(ServerArrivalsSystem), typeof(SpawnPointSystem)]);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnSpawnComplete);
         SubscribeLocalEvent<MobStateChangedEvent>(OnMobStateChanged);
         SubscribeLocalEvent<SWGlobalWarPlanetStoppedEvent>(OnStopped);

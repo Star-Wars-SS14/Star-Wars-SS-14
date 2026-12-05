@@ -1,3 +1,4 @@
+using Content.Shared.Ghost.Components;
 using Content.Shared.GameTicking.Rules;
 using Content.Server._SW.Gamerules.TimerSpeedup;
 using Content.Server._SW.TaskSystem;
@@ -130,7 +131,7 @@ public sealed partial class SWRespawnGameruleSystem : GameRuleSystem<SWRespawnGa
     /// </summary>
     private bool IsDeadPlayerGhost(EntityUid ghost)
     {
-        if (Prototype(ghost)?.ID == GameTicker.AdminObserverPrototypeName.Id)
+        if (Prototype(ghost)?.ID == ServerGameTicker.AdminObserverPrototypeName.Id)
         {
             return false;
         }

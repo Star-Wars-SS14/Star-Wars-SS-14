@@ -1,3 +1,4 @@
+using Content.Shared.Ghost.Components;
 using Content.Server.Administration.Managers;
 using Content.Server.Ghost;
 using Robust.Shared.Player;

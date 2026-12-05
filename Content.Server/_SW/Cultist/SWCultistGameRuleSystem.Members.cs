@@ -1,3 +1,4 @@
+using Content.Shared.Ghost.Components;
 using System.Linq;
 using Content.Server._SW.ModularSaber;
 using Content.Server.Antag;

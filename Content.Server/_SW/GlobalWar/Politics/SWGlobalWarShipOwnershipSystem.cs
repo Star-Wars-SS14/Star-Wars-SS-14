@@ -1,3 +1,4 @@
+using Content.Shared.Shuttles.Components;
 using Content.Shared._SW.GlobalWar;
 using Content.Shared._SW.GlobalWar.Politics;
 using Content.Server.Shuttles.Components;

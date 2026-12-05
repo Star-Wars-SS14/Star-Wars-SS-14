@@ -1,3 +1,4 @@
+using Content.Shared.Spawners.Components;
 using System.Linq;
 using System.Numerics;
 using Content.Server._SW.Targeting;

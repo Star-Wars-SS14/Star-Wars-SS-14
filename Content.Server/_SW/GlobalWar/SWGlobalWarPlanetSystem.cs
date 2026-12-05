@@ -1,3 +1,4 @@
+using Content.Shared.Ghost.Components;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;

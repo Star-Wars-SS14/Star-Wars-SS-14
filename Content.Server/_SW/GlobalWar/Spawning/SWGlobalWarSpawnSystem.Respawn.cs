@@ -1,3 +1,4 @@
+using Content.Shared.Ghost.Components;
 using System.Linq;
 using Content.Server._SW;
 using Content.Server._SW.ForceUsers.SendMessageAbility;

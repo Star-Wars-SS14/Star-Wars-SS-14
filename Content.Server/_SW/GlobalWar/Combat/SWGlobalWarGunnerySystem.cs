@@ -292,7 +292,7 @@ public sealed class SWGlobalWarGunnerySystem : EntitySystem
                 _remoteShooter = mount.Operator;
                 try
                 {
-                    _guns.AttemptShoot(mount.Operator!.Value, gun, weapon,
+                    _guns.AttemptShoot(mount.Operator!.Value, (gun, weapon),
                         new EntityCoordinates(mount.AimMap!.Value, mount.Aim));
                 }
                 finally

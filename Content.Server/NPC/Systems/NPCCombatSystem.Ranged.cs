@@ -259,7 +259,7 @@ public sealed partial class NPCCombatSystem
                 continue;
             }
 
-            if (prototype.HasComponent<GunComponent>(EntityManager.ComponentFactory))
+            if (prototype.Components.ContainsKey(EntityManager.ComponentFactory.GetComponentName<GunComponent>()))
                 return true;
         }
 

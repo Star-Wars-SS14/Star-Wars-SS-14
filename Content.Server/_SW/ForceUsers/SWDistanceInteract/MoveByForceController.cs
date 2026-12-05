@@ -213,9 +213,10 @@ public sealed partial class MoveByForceController : VirtualController
         }
 
         //Check if entity is mob. Alive mobs cant be moved by force.
-        if (TryComp<MobThresholdsComponent>(obj, out var tComp))
+        if (HasComp<MobThresholdsComponent>(obj))
         {
-            if (tComp.CurrentThresholdState == MobState.Alive || tComp.CurrentThresholdState == MobState.Invalid)
+            if (!TryComp<MobStateComponent>(obj, out var mobState) ||
+                mobState.CurrentState == MobState.Alive || mobState.CurrentState == MobState.Invalid)
             {
                 return false;
             }

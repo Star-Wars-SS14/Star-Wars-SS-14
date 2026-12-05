@@ -1,5 +1,5 @@
 using Content.Shared._SW.TaskSystem;
-using Content.Shared.Ghost;
+using Content.Shared.Ghost.Components;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
 using Robust.Shared.Player;

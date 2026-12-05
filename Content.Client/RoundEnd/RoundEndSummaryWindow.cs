@@ -70,6 +70,7 @@ public sealed partial class RoundEndSummaryWindow : DefaultWindow
 
         var roundEndSummaryContainerScrollbox = new ScrollContainer
         {
+            HScrollEnabled = false, // SW: wrap long task lines
             VerticalExpand = true,
             Margin = new Thickness(10)
         };
@@ -190,6 +191,7 @@ public sealed partial class RoundEndSummaryWindow : DefaultWindow
 
         var scrollContainer = new ScrollContainer
         {
+            HScrollEnabled = false, // SW
             VerticalExpand = true,
             Margin = new Thickness(10, 0, 10, 10),
         };

@@ -5,6 +5,7 @@ using Content.Shared._SW.TaskSystem;
 using Content.Shared.Atmos.Components;
 using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking.Components;
+using Content.Shared.GameTicking.Rules;
 using Content.Shared.GameTicking;
 using Content.Shared.Random;
 using Content.Shared.Random.Helpers;
@@ -197,8 +198,10 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
         return taskComp.TimeOfBlocking == null || _timing.CurTime <= taskComp.TimeOfBlocking;
     }
 
-    protected override void AppendRoundEndText(EntityUid uid, SWTaskGameruleComponent component, GameRuleComponent gameRule, ref RoundEndTextAppendEvent args)
+    protected override void AppendRoundEndText(Entity<SWTaskGameruleComponent> rule, ref RoundEndTextAppendEvent args)
     {
+        if (!HasComp<GameRuleComponent>(rule))
+            return;
         var query = EntityQueryEnumerator<SWFactionComponent>();
         while (query.MoveNext(out var fuid, out var factionComp))
         {

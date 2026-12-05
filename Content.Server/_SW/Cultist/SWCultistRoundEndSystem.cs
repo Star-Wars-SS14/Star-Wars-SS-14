@@ -16,7 +16,7 @@ public sealed class SWCultistRoundEndSystem : EntitySystem
         SubscribeLocalEvent<RoundEndTextAppendEvent>(OnRoundEndText, before: [typeof(SWTasksGameRuleSystem)]);
     }
 
-    private void OnRoundEndText(RoundEndTextAppendEvent args)
+    private void OnRoundEndText(ref RoundEndTextAppendEvent args)
     {
         if (_ticker.RunLevel != GameRunLevel.PostRound)
             return;
@@ -24,7 +24,7 @@ public sealed class SWCultistRoundEndSystem : EntitySystem
         while (rules.MoveNext(out var uid, out var rule))
         {
             if (HasComp<GameRuleComponent>(uid))
-                _cultists.AppendCultistRoundEndText(uid, rule, args);
+                _cultists.AppendCultistRoundEndText(uid, rule, ref args);
         }
     }
 }

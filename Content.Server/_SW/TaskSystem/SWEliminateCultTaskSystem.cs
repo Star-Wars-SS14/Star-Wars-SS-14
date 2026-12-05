@@ -67,7 +67,7 @@ public sealed class SWEliminateCultTaskSystem : EntitySystem
         return (task.Name, task.Description);
     }
 
-    private void OnRoundEnd(RoundEndTextAppendEvent args)
+    private void OnRoundEnd(ref RoundEndTextAppendEvent args)
     {
         if (_ticker.RunLevel != GameRunLevel.PostRound || !Enabled())
             return;

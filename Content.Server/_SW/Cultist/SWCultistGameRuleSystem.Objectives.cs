@@ -299,7 +299,7 @@ public sealed partial class SWCultistGameRuleSystem
             args.Progress = TryComp<SWCultistGameRuleComponent>(objective.Comp.Rule, out var rule) && Survival(rule) ? 1 : 0;
     }
 
-    internal void AppendCultistRoundEndText(EntityUid ruleUid, SWCultistGameRuleComponent component, RoundEndTextAppendEvent args)
+    internal void AppendCultistRoundEndText(EntityUid ruleUid, SWCultistGameRuleComponent component, ref RoundEndTextAppendEvent args)
     {
         if (component.Members.Count == 0) return;
         var seen = new HashSet<EntityUid>();

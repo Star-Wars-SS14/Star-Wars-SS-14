@@ -15,6 +15,7 @@ using Content.Shared._SW.TaskSystem;
 using Content.Shared.Echo.GameTicking.Components;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
+using Content.Shared.GameTicking.Rules;
 using Content.Shared.Maps;
 using Content.Shared.Station.Components;
 using Robust.Server.Audio;
@@ -42,12 +43,13 @@ public sealed class SectorWarRuleSystem : GameRuleSystem<SectorWarRuleComponent>
 
     public SectorWarRuleComponent? GameRuleSingleton;
 
-    protected override void AppendRoundEndText(EntityUid uid,
-        SectorWarRuleComponent component,
-        GameRuleComponent gameRule,
-        ref RoundEndTextAppendEvent args)
+    protected override void AppendRoundEndText(Entity<SectorWarRuleComponent> rule, ref RoundEndTextAppendEvent args)
     {
-        base.AppendRoundEndText(uid, component, gameRule, ref args);
+        if (!HasComp<GameRuleComponent>(rule))
+            return;
+
+        var component = rule.Comp;
+        base.AppendRoundEndText(rule, ref args);
         if (GameRuleSingleton == null)
             return;
 

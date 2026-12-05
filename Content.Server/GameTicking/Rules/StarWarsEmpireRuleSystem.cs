@@ -4,7 +4,9 @@ using Content.Server.Nuke;
 using Content.Server.RoundEnd;
 using Content.Server.Station.Systems;
 using Content.Shared.Destructible;
+using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
+using Content.Shared.GameTicking.Rules;
 using Robust.Shared.Timing;
 
 namespace Content.Server.GameTicking.Rules;
@@ -72,10 +74,12 @@ public sealed class StarWarsEmpireRuleSystem : GameRuleSystem<StarWarsEmpireRule
         }
     }
 
-    protected override void AppendRoundEndText(EntityUid uid, StarWarsEmpireRuleComponent component, GameRuleComponent gameRule,
-        ref RoundEndTextAppendEvent args)
+    protected override void AppendRoundEndText(Entity<StarWarsEmpireRuleComponent> rule, ref RoundEndTextAppendEvent args)
     {
-        base.AppendRoundEndText(uid, component, gameRule, ref args);
+        if (!HasComp<GameRuleComponent>(rule))
+            return;
+
+        base.AppendRoundEndText(rule, ref args);
 
         args.AddLine(Loc.GetString(" "));
     }

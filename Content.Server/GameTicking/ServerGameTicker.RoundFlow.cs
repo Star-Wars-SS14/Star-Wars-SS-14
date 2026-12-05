@@ -501,6 +501,8 @@ public sealed partial class ServerGameTicker
         var pvsOverride = Cfg.GetCVar(CCVars.RoundEndPVSOverrides);
         while (allMinds.MoveNext(out var mindId, out var mind))
         {
+            if (HasComp<Content.Server._SW.Tutorial.SWTutorialPlayerComponent>(mind.CurrentEntity))
+                continue; // SW
             // TODO don't list redundant observer roles?
             // I.e., if a player was an observer ghost, then a hamster ghost role, maybe just list hamster and not
             // the observer role?
@@ -575,6 +577,7 @@ public sealed partial class ServerGameTicker
         );
         RaiseNetworkEvent(roundEndMessageEvent);
         RaiseLocalEvent(roundEndMessageEvent);
+        RaiseLocalEvent(new RoundEndedEvent(RoundId, roundDuration)); // Corvax: SW cleanup and round rewards
 
         _replayRoundPlayerInfo = listOfPlayerInfoFinal;
         _replayRoundText = roundEndText;

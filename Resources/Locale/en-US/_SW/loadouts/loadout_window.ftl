@@ -26,3 +26,4 @@ sw-loadout-saber-hilt = Lightsaber hilt
 sw-loadout-saber-emitter = Lightsaber emitter
 sw-loadout-saber-focus = Lightsaber focusing assembly
 sw-loadout-saber-crystal = Kyber crystal
+sw-loadout-group-civilian-wardrobe = Civilian outfit

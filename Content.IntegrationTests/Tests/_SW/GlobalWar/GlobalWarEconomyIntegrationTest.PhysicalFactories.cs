@@ -22,7 +22,7 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 public sealed partial class GlobalWarEconomyIntegrationTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWEPhysicalRule = "SWEPhysicalRule";
+    private static global::Robust.Shared.Prototypes.EntProtoId TestProtoSWEPhysicalRule => "SWEPhysicalRule";
 
     [TestPrototypes]
     private const string PhysicalFactoryPrototypes = """

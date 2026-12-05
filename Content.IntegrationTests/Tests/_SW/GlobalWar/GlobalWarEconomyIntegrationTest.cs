@@ -17,7 +17,7 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [NonParallelizable]
 public sealed partial class GlobalWarEconomyIntegrationTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWDEconomyTestRule = "SWDEconomyTestRule";
+    private static global::Robust.Shared.Prototypes.EntProtoId TestProtoSWDEconomyTestRule => "SWDEconomyTestRule";
     private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWGlobalWarCampaign = "SWGlobalWarCampaign";
 
     [TestPrototypes]

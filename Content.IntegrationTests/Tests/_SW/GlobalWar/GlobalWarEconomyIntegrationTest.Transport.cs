@@ -13,7 +13,7 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 public sealed partial class GlobalWarEconomyIntegrationTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWDEconomyTransportRule = "SWDEconomyTransportRule";
+    private static global::Robust.Shared.Prototypes.EntProtoId TestProtoSWDEconomyTransportRule => "SWDEconomyTransportRule";
 
     [TestPrototypes]
     private const string TransportPrototypes = """

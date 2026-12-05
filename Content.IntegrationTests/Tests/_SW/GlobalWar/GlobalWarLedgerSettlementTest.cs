@@ -11,7 +11,7 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [TestFixture]
 public sealed class GlobalWarLedgerSettlementTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWCampaignClockTestRule = "SWCampaignClockTestRule";
+    private static global::Robust.Shared.Prototypes.EntProtoId TestProtoSWCampaignClockTestRule => "SWCampaignClockTestRule";
 
     [Test]
     public async Task SettlementsAreAtomicReplayExactAndPublishOnlyCompletedAccounting()

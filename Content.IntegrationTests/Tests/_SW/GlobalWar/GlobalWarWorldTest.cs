@@ -27,7 +27,7 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [TestFixture]
 public sealed class GlobalWarWorldTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoWorldTestRule = "WorldTestRule";
+    private static global::Robust.Shared.Prototypes.EntProtoId TestProtoWorldTestRule => "WorldTestRule";
     private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWGlobalWarCampaign = "SWGlobalWarCampaign";
     private static readonly global::Robust.Shared.Prototypes.ProtoId<SWGlobalWarPlanetPrototype> TestProtoSWGlobalWarN1 = "SWGlobalWarN1";
 

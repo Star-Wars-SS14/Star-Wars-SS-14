@@ -16,8 +16,8 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [NonParallelizable]
 public sealed class GlobalWarPlanetTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoTestGlobalWar = "TestGlobalWar";
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoTestGlobalWarInvalid = "TestGlobalWarInvalid";
+    private static global::Robust.Shared.Prototypes.EntProtoId TestProtoTestGlobalWar => "TestGlobalWar";
+    private static global::Robust.Shared.Prototypes.EntProtoId TestProtoTestGlobalWarInvalid => "TestGlobalWarInvalid";
 
     [TestPrototypes]
     private const string Prototypes = """

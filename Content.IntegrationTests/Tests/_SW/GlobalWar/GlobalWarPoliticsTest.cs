@@ -46,9 +46,9 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [NonParallelizable]
 public sealed class GlobalWarPoliticsTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWPoliticsTestRule = "SWPoliticsTestRule";
-    private static readonly global::Robust.Shared.Prototypes.ProtoId<JobPrototype> TestProtoSWPoliticsTestLogistics = "SWPoliticsTestLogistics";
-    private static readonly global::Robust.Shared.Prototypes.ProtoId<JobPrototype> TestProtoSWPoliticsTestIndustry = "SWPoliticsTestIndustry";
+    private static global::Robust.Shared.Prototypes.EntProtoId TestProtoSWPoliticsTestRule => "SWPoliticsTestRule";
+    private static global::Robust.Shared.Prototypes.ProtoId<JobPrototype> TestProtoSWPoliticsTestLogistics => "SWPoliticsTestLogistics";
+    private static global::Robust.Shared.Prototypes.ProtoId<JobPrototype> TestProtoSWPoliticsTestIndustry => "SWPoliticsTestIndustry";
 
     [TestPrototypes]
     private const string Prototypes = """

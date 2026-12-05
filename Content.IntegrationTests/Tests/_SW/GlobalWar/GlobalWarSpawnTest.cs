@@ -41,7 +41,7 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [NonParallelizable]
 public sealed class GlobalWarSpawnTest
 {
-    private static readonly global::Robust.Shared.Prototypes.ProtoId<GameMapPrototype> TestProtoSWSpawnTestMap = "SWSpawnTestMap";
+    private static global::Robust.Shared.Prototypes.ProtoId<GameMapPrototype> TestProtoSWSpawnTestMap => "SWSpawnTestMap";
 
     [TestPrototypes]
     private const string Prototypes = """

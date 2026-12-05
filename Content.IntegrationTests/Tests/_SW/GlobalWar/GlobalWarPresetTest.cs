@@ -17,7 +17,7 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [TestFixture]
 public sealed class GlobalWarPresetTest
 {
-    private static readonly global::Robust.Shared.Prototypes.ProtoId<GamePresetPrototype> TestProtoSWGlobalWar = "SWGlobalWar";
+    private static global::Robust.Shared.Prototypes.ProtoId<GamePresetPrototype> TestProtoSWGlobalWar => "SWGlobalWar";
     private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWGlobalWar_a78f63 = "SWGlobalWar";
 
     [Test]

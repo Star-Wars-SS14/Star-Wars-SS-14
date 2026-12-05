@@ -15,7 +15,7 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [TestFixture]
 public sealed class GlobalWarGhostWarpTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoGhostWarpTestRule = "GhostWarpTestRule";
+    private static global::Robust.Shared.Prototypes.EntProtoId TestProtoGhostWarpTestRule => "GhostWarpTestRule";
 
     [TestPrototypes]
     private const string Prototypes = """

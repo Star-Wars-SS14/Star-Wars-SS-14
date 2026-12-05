@@ -23,7 +23,7 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 public sealed class GlobalWarPortalTest : MovementTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoWorldTestRule = "WorldTestRule";
+    private static global::Robust.Shared.Prototypes.EntProtoId TestProtoWorldTestRule => "WorldTestRule";
 
     protected override int Tiles => 6;
 

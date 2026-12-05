@@ -29,7 +29,7 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 public sealed partial class GlobalWarEconomyIntegrationTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWSpawnTestSupplyTransportRule = "SWSpawnTestSupplyTransportRule";
+    private static global::Robust.Shared.Prototypes.EntProtoId TestProtoSWSpawnTestSupplyTransportRule => "SWSpawnTestSupplyTransportRule";
 
     [TestPrototypes]
     private const string PhysicalFreightPrototypes = """

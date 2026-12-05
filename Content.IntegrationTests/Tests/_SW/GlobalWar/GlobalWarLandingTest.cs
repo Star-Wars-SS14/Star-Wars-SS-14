@@ -25,7 +25,7 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [NonParallelizable]
 public sealed class GlobalWarLandingTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoLandingTestRule = "LandingTestRule";
+    private static global::Robust.Shared.Prototypes.EntProtoId TestProtoLandingTestRule => "LandingTestRule";
 
     [TestPrototypes]
     private const string Prototypes = """

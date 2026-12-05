@@ -17,7 +17,7 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [NonParallelizable]
 public sealed class GlobalWarAccessTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoAccessTestRule = "AccessTestRule";
+    private static global::Robust.Shared.Prototypes.EntProtoId TestProtoAccessTestRule => "AccessTestRule";
 
     [TestPrototypes]
     private const string Prototypes = """

@@ -31,7 +31,7 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [NonParallelizable]
 public sealed class GlobalWarTravelTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoTravelTestRule = "TravelTestRule";
+    private static global::Robust.Shared.Prototypes.EntProtoId TestProtoTravelTestRule => "TravelTestRule";
 
     [TestPrototypes]
     private const string Prototypes = """

@@ -13,7 +13,7 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [TestFixture]
 public sealed class GlobalWarCampaignClockTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWCampaignClockTestRule = "SWCampaignClockTestRule";
+    private static global::Robust.Shared.Prototypes.EntProtoId TestProtoSWCampaignClockTestRule => "SWCampaignClockTestRule";
 
     [TestPrototypes]
     private const string Prototypes = """

@@ -203,7 +203,10 @@ public sealed partial class StoreSystem
 
         if (listing.ProductEvent != null)
         {
-            RaiseLocalEvent(buyer, listing.ProductEvent);
+            if (listing.RaiseProductEventOnUser)
+                RaiseLocalEvent(buyer, listing.ProductEvent);
+            else
+                RaiseLocalEvent(listing.ProductEvent);
         }
 
         if (listing.DisableRefund)

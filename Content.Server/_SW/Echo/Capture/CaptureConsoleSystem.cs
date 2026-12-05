@@ -19,7 +19,6 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Robust.Shared.Map;
-using Microsoft.CodeAnalysis.Elfie.Model;
 using System;
 using Content.Server.Echo.GameTicking.Systems;
 using Content.Server._SW.Economy.BankSystem;
@@ -30,7 +29,7 @@ public sealed class CaptureConsoleSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly ServerStationSystem _station = default!;
     [Dependency] private readonly ChatSystem _chat = default!;
     [Dependency] private readonly AccessReaderSystem _accessReader = default!;
     [Dependency] private readonly SWFactionGameruleSystem _sWFaction = default!;

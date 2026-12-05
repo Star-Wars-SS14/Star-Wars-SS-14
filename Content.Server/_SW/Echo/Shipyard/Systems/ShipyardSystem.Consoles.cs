@@ -8,7 +8,7 @@ using Content.Server.Mind;
 using Content.Server.Popups;
 using Content.Server.Radio.EntitySystems;
 using Content.Server.StationRecords;
-using Content.Server.StationRecords.Systems;
+using Content.Shared.StationRecords.Systems;
 using Content.Shared._SW.Economy.BankSystem;
 using Content.Shared._SW.Economy.Prototypes;
 using Content.Shared._SW.TaskSystem;

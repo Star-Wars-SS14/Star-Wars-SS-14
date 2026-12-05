@@ -23,18 +23,19 @@ using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.Utility;
 using Content.Shared.Station.Components;
+using Content.Shared.Shuttles.Components;
 
 namespace Content.Server.Echo.Shipyard.Systems;
 
 public sealed partial class ShipyardSystem : SharedShipyardSystem
 {
     [Dependency] private readonly IConfigurationManager _configManager = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
+    [Dependency] private readonly SharedMapSystem _mapManager = default!;
     [Dependency] private readonly CargoSystem _cargo = default!;
     [Dependency] private readonly DockingSystem _docking = default!;
     [Dependency] private readonly PricingSystem _pricing = default!;
     [Dependency] private readonly ShuttleSystem _shuttle = default!;
-    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly ServerStationSystem _station = default!;
     [Dependency] private readonly MapLoaderSystem _map = default!;
     [Dependency] private readonly MetaDataSystem _metaData = default!;
     [Dependency] private readonly SectorWarRuleSystem _sectorWarRuleSystem = default!;
@@ -111,7 +112,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
 
         if (targetGrid == null) //how are we even here with no station grid
         {
-            _mapManager.DeleteGrid((EntityUid) shuttleGrid);
+            Del((EntityUid) shuttleGrid);
             shuttle = null;
             return false;
         }
@@ -216,7 +217,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         }
 
         bill = (int) _pricing.AppraiseGrid(shuttleUid);
-        _mapManager.DeleteGrid(shuttleUid);
+        Del(shuttleUid);
         _sawmill.Info($"Sold shuttle {shuttleUid} for {bill}");
         result.Error = ShipyardSaleError.Success;
         return result;
@@ -238,9 +239,10 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         if (ShipyardMap != null && _mapManager.MapExists(ShipyardMap.Value))
             return;
 
-        ShipyardMap = _mapManager.CreateMap();
+        _mapManager.CreateMap(out var mapId);
+        ShipyardMap = mapId;
 
-        _mapManager.SetMapPaused(ShipyardMap.Value, false);
+        _mapManager.SetPaused(ShipyardMap.Value, false);
     }
 
     // <summary>

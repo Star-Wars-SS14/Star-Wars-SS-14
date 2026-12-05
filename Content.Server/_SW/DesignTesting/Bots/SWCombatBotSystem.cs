@@ -11,6 +11,7 @@ using Content.Shared.Inventory;
 using Content.Shared.Maps;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Physics;
+using Content.Shared.Station.Systems;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Wieldable;
@@ -26,7 +27,6 @@ namespace Content.Server._SW.DesignTesting.Bots;
 public sealed class SWCombatBotSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly StationSpawningSystem _spawning = default!;
@@ -170,7 +170,7 @@ public sealed class SWCombatBotSystem : EntitySystem
     private EntityCoordinates FindFreeSpot(MapCoordinates at)
     {
         const int maxRadius = 6;
-        if (!_mapManager.TryFindGridAt(at, out var gridUid, out var grid))
+        if (!_map.TryFindGridAt(at, out var gridUid, out var grid))
             return _transform.ToCoordinates(at);
 
         var centre = _map.TileIndicesFor(gridUid, grid, at);

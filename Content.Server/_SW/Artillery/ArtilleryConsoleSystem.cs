@@ -38,7 +38,7 @@ namespace Content.Server._SW.Artillery
         [Dependency] private readonly ChatSystem _chatSystem = default!;
         [Dependency] private readonly AccessReaderSystem _accessReaderSystem = default!;
         [Dependency] private readonly PopupSystem _popupSystem = default!;
-        [Dependency] private readonly IMapManager _mapManager = default!;
+        [Dependency] private readonly SharedMapSystem _mapManager = default!;
         [Dependency] private readonly IGameTiming _timing = default!;
 
         private static readonly TimeSpan UIUpdateInterval = TimeSpan.FromSeconds(1);

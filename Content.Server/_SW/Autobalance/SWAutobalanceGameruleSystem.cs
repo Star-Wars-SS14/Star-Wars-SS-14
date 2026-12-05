@@ -1,3 +1,4 @@
+using Content.Shared.GameTicking.Rules;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
 using Content.Server.Station.Components;
@@ -21,7 +22,7 @@ using System.Threading.Tasks;
 namespace Content.Server._SW.Autobalance;
 public sealed class SWAutobalanceGameruleSystem : GameRuleSystem<SWAutoBalanceGameruleComponent>
 {
-    [Dependency] private readonly StationJobsSystem _stationJobsSystem = default!;
+    [Dependency] private readonly ServerStationJobsSystem _stationJobsSystem = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
@@ -267,14 +268,21 @@ public sealed class SWAutobalanceGameruleSystem : GameRuleSystem<SWAutoBalanceGa
         }
     }
 
-    protected override void Started(EntityUid uid, SWAutoBalanceGameruleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
+    protected override void Started(Entity<SWAutoBalanceGameruleComponent, GameRuleComponent> rule, ref GameRuleStartedEvent args)
     {
-        base.Started(uid, component, gameRule, args);
+        var uid = rule.Owner;
+        var component = rule.Comp1;
+        var gameRule = rule.Comp2;
+
+        base.Started(rule, ref args);
 
     }
 
-    protected override void Ended(EntityUid uid, SWAutoBalanceGameruleComponent component, GameRuleComponent gameRule, GameRuleEndedEvent args)
+    protected override void Ended(Entity<SWAutoBalanceGameruleComponent> rule, ref GameRuleEndedEvent args)
     {
+        var uid = rule.Owner;
+        var component = rule.Comp;
+
 
     }
 

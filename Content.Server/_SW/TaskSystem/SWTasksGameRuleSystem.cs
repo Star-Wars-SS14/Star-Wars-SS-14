@@ -90,8 +90,12 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
         }
     }
 
-    protected override void Started(EntityUid uid, SWTaskGameruleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
+    protected override void Started(Entity<SWTaskGameruleComponent, GameRuleComponent> rule, ref GameRuleStartedEvent args)
     {
+        var uid = rule.Owner;
+        var component = rule.Comp1;
+        var gameRule = rule.Comp2;
+
         component.TimeToAddStartTasks = _timing.CurTime
             + TimeSpan.FromSeconds(_timerSpeedup.Scale(component.DelayBeforeAddingStartTasksInSeconds));
         var factions = _swFaction.GetFactions();

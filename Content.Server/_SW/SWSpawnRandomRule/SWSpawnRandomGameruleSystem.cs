@@ -1,3 +1,4 @@
+using Content.Shared.GameTicking.Rules;
 using Content.Server.Anomaly.Components;
 using Content.Server.GameTicking.Rules;
 using Content.Server.Station.Components;
@@ -23,15 +24,19 @@ namespace Content.Server._SW.SWSpawnRandomRule;
 
 public sealed partial class SWSpawnRandomGameruleSystem : StationEventSystem<SWSpawnRandomGameruleComponent>
 {
-    [Dependency] private readonly StationSystem _stationSystem = default!;
+    [Dependency] private readonly ServerStationSystem _stationSystem = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
     [Dependency] private readonly SharedMapSystem _mapSystem = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly EntityLookupSystem _lookupSystem = default!;
-    protected override void Started(EntityUid uid, SWSpawnRandomGameruleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
+    protected override void Started(Entity<SWSpawnRandomGameruleComponent, GameRuleComponent> rule, ref GameRuleStartedEvent args)
     {
-        base.Started(uid, component, gameRule, args);
+        var uid = rule.Owner;
+        var component = rule.Comp1;
+        var gameRule = rule.Comp2;
+
+        base.Started(rule, ref args);
 
         if (!TryGetRandomStation(out var chosenStation))
             return;

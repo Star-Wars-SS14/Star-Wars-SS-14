@@ -18,20 +18,25 @@ public sealed class StarWarsEmpireRuleSystem : GameRuleSystem<StarWarsEmpireRule
 {
     [Dependency] private readonly RoundEndSystem _roundEnd = default!;
     [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly ServerStationSystem _station = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
     /// <inheritdoc/>
 
     public override void Initialize()
     {
+        base.Initialize();
         SubscribeLocalEvent<SWShieldGuardComponent, DestructionEventArgs>(OnDestructuion);
         SubscribeLocalEvent<NukeExplodedEvent>(OnExploded);
     }
 
-    protected override void Started(EntityUid uid, StarWarsEmpireRuleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
+    protected override void Started(Entity<StarWarsEmpireRuleComponent, GameRuleComponent> rule, ref GameRuleStartedEvent args)
     {
-        base.Started(uid, component, gameRule, args);
+        var uid = rule.Owner;
+        var component = rule.Comp1;
+        var gameRule = rule.Comp2;
+
+        base.Started(rule, ref args);
 
         Console.WriteLine("Started");
 

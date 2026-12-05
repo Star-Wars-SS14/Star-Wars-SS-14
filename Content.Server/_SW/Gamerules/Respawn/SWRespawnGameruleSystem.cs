@@ -1,3 +1,4 @@
+using Content.Shared.GameTicking.Rules;
 using Content.Server._SW.Gamerules.TimerSpeedup;
 using Content.Server._SW.TaskSystem;
 using Content.Server.Actions;
@@ -31,7 +32,7 @@ public sealed partial class SWRespawnGameruleSystem : GameRuleSystem<SWRespawnGa
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly ActionsSystem _actions = default!;
     [Dependency] private readonly ISharedPlayerManager _player = default!;
-    [Dependency] private readonly GameTicker _gameTicker = default!;
+    [Dependency] private readonly ServerGameTicker _gameTicker = default!;
     [Dependency] private readonly MindSystem _mind = default!;
     [Dependency] private readonly RoleSystem _roles = default!;
     [Dependency] private readonly SWTimerSpeedupSystem _timerSpeedup = default!;
@@ -71,9 +72,13 @@ public sealed partial class SWRespawnGameruleSystem : GameRuleSystem<SWRespawnGa
         _chatManager.DispatchServerMessage(session, message);
     }
 
-    protected override void Started(EntityUid uid, SWRespawnGameruleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
+    protected override void Started(Entity<SWRespawnGameruleComponent, GameRuleComponent> rule, ref GameRuleStartedEvent args)
     {
-        base.Started(uid, component, gameRule, args);
+        var uid = rule.Owner;
+        var component = rule.Comp1;
+        var gameRule = rule.Comp2;
+
+        base.Started(rule, ref args);
 
         if (GameRuleSingleton == null)
         {

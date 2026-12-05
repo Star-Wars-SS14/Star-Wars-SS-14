@@ -1,3 +1,4 @@
+using Content.Shared.GameTicking.Rules;
 using Content.Server._SW.Gamerules.Respawn;
 using Content.Server._SW.Gamerules.TimerSpeedup;
 using Content.Server.Chat.Managers;
@@ -30,9 +31,13 @@ public sealed class SWRespawnEntitiesGameruleSystem : GameRuleSystem<SWRespawnEn
     /// </summary>
     private const float MobClearance = 0.71f;
 
-    protected override void Started(EntityUid uid, SWRespawnEntitiesGameruleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
+    protected override void Started(Entity<SWRespawnEntitiesGameruleComponent, GameRuleComponent> rule, ref GameRuleStartedEvent args)
     {
-        base.Started(uid, component, gameRule, args);
+        var uid = rule.Owner;
+        var component = rule.Comp1;
+        var gameRule = rule.Comp2;
+
+        base.Started(rule, ref args);
         component.NextSpawn = _gameTiming.CurTime + _timerSpeedup.Scale(component.Delay);
         component.NextWarning = component.NextSpawn - _timerSpeedup.Scale(component.DelayBeforeSpawn);
         component.WarningDispatched = false;

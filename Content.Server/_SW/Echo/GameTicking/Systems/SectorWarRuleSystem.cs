@@ -37,9 +37,9 @@ public sealed class SectorWarRuleSystem : GameRuleSystem<SectorWarRuleComponent>
     [Dependency] private readonly ChatSystem _chat = default!;
     [Dependency] private readonly AudioSystem _audio = default!;
     [Dependency] private readonly IGameTiming _gameTiming = default!;
-    [Dependency] private readonly SharedGameTicker _sharedGameTicker = default!;
+    [Dependency] private readonly ServerGameTicker _sharedGameTicker = default!;
     [Dependency] private readonly SWFactionGameruleSystem _sWFaction = default!;
-    [Dependency] private readonly StationSystem _stationSystem = default!;
+    [Dependency] private readonly ServerStationSystem _stationSystem = default!;
 
     public SectorWarRuleComponent? GameRuleSingleton;
 
@@ -137,11 +137,12 @@ public sealed class SectorWarRuleSystem : GameRuleSystem<SectorWarRuleComponent>
                     colorOverride: comp.EmpireAnnouncementColor);
     }
 
-    protected override void Added(EntityUid uid,
-        SectorWarRuleComponent component,
-        GameRuleComponent gameRule,
-        GameRuleAddedEvent args)
+    protected override void Added(Entity<SectorWarRuleComponent, GameRuleComponent> rule, ref GameRuleAddedEvent args)
     {
+        var uid = rule.Owner;
+        var component = rule.Comp1;
+        var gameRule = rule.Comp2;
+
         GameRuleSingleton = component;
         var maps = new List<GameMapPrototype>();
 
@@ -182,9 +183,13 @@ public sealed class SectorWarRuleSystem : GameRuleSystem<SectorWarRuleComponent>
         //}
     }
 
-    protected override void Started(EntityUid uid, SectorWarRuleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
+    protected override void Started(Entity<SectorWarRuleComponent, GameRuleComponent> rule, ref GameRuleStartedEvent args)
     {
-        base.Started(uid, component, gameRule, args);
+        var uid = rule.Owner;
+        var component = rule.Comp1;
+        var gameRule = rule.Comp2;
+
+        base.Started(rule, ref args);
         var factions = _sWFaction.GetFactions();
         foreach (var (id, faction) in factions)
         {

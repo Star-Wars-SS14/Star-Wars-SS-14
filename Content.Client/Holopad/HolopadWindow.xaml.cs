@@ -63,7 +63,6 @@ public sealed partial class HolopadWindow : FancyWindow
         // XML formatting
         AnswerCallButton.AddStyleClass(StyleClass.Positive);
         EndCallButton.AddStyleClass(StyleClass.Negative);
-        StartBroadcastButton.AddStyleClass(StyleClass.Negative);
 
         HolopadContactListPanel.PanelOverride = new StyleBoxFlat
         {
@@ -252,16 +251,6 @@ public sealed partial class HolopadWindow : FancyWindow
         }
 
         // Update timers
-        if (ControlsContainer.Visible)
-        {
-            var cooldown = _holopadSystem.GetHolopadBroadcastCoolDown((_owner.Value, holopad));
-            var cooldownString = $"{cooldown.Minutes:00}:{cooldown.Seconds:00}";
-
-            StartBroadcastButton.Text = broadcastOnCooldown
-                ? Loc.GetString("holopad-window-emergency-broadcast-with-countdown", ("countdown", cooldownString))
-                : Loc.GetString("holopad-window-emergency-broadcast");
-        }
-
         if (ControlsLockOutContainer.Visible)
         {
             var lockout = _holopadSystem.GetHolopadControlLockedPeriod((_owner.Value, holopad));
@@ -297,9 +286,6 @@ public sealed partial class HolopadWindow : FancyWindow
         // Update control disability
         AnswerCallButton.Disabled = telephone.CurrentState is not TelephoneState.Ringing;
         EndCallButton.Disabled = telephone.CurrentState is TelephoneState.Idle or TelephoneState.EndingCall;
-        StartBroadcastButton.Disabled = telephone.CurrentState is not TelephoneState.Idle || broadcastOnCooldown;
-        RequestStationAiButton.Disabled = telephone.CurrentState is not TelephoneState.Idle;
-        ActivateProjectorButton.Disabled = telephone.CurrentState is not TelephoneState.Idle;
 
         // Update control visibility
         FetchingAvailableHolopadsContainer.Visible = ContactsList.ChildCount == 0;

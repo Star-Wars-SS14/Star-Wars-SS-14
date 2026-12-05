@@ -284,10 +284,18 @@ public sealed partial class MarkingsViewModel
         var newMarking = new Marking(markingId, colors) { Forced = AnyEnforcementsLifted };
 
         var limits = groupPrototype.Limits.GetValueOrDefault(layer);
+        var shared = _marking.GetSharedLimit(organData.Group, layer);
+        var replacesSingle = limits is { Limit: 1 } && layerMarkings.Count == 1;
+        if (EnforceLimits && shared is not null && !replacesSingle &&
+            _marking.CountSharedMarkings(_markings, _organData, organData.Group, shared) >= shared.Limit)
+            return false;
+
         if (limits is null || !EnforceLimits)
         {
             layerMarkings.Add(newMarking);
             MarkingsChanged?.Invoke(organ, layer);
+            if (shared is not null)
+                MarkingsReset?.Invoke();
             return true;
         }
 
@@ -296,6 +304,8 @@ public sealed partial class MarkingsViewModel
             layerMarkings.Clear();
             layerMarkings.Add(newMarking);
             MarkingsChanged?.Invoke(organ, layer);
+            if (shared is not null)
+                MarkingsReset?.Invoke();
             return true;
         }
 
@@ -303,6 +313,8 @@ public sealed partial class MarkingsViewModel
         {
             layerMarkings.Add(newMarking);
             MarkingsChanged?.Invoke(organ, layer);
+            if (shared is not null)
+                MarkingsReset?.Invoke();
             return true;
         }
 
@@ -361,6 +373,8 @@ public sealed partial class MarkingsViewModel
         }
         layerMarkings.RemoveAll(marking => marking.MarkingId == markingId);
         MarkingsChanged?.Invoke(organ, layer);
+        if (_marking.GetSharedLimit(organData.Group, layer) is not null)
+            MarkingsReset?.Invoke();
 
         return true;
     }
@@ -419,6 +433,7 @@ public sealed partial class MarkingsViewModel
             _markings[organ] = actualMarkings;
         }
 
+        _marking.EnsureSharedLimits(_markings, _organData);
         MarkingsReset?.Invoke();
     }
 
@@ -450,6 +465,13 @@ public sealed partial class MarkingsViewModel
 
         isRequired = limits.Required;
         count = limits.Limit;
+        var shared = _marking.GetSharedLimit(organData.Group, layer);
+        if (shared is not null)
+        {
+            count = shared.Limit;
+            selected = _marking.CountSharedMarkings(_markings, _organData, organData.Group, shared);
+            return;
+        }
 
         if (!_markings.TryGetValue(organ, out var organMarkings))
             return;

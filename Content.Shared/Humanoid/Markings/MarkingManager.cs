@@ -360,6 +360,59 @@ public sealed partial class MarkingManager
         return true;
     }
 
+    /// <summary>Returns the shared quota for a layer, if the group defines one.</summary>
+    public SharedMarkingLimit? GetSharedLimit(ProtoId<MarkingsGroupPrototype> group, HumanoidVisualLayers layer)
+    {
+        return _prototype.Index(group).SharedLimits.FirstOrDefault(limit => limit.Layers.Contains(layer));
+    }
+
+    /// <summary>Counts markings in a quota across all organs of the same group.</summary>
+    public int CountSharedMarkings(
+        Dictionary<ProtoId<OrganCategoryPrototype>, Dictionary<HumanoidVisualLayers, List<Marking>>> markings,
+        Dictionary<ProtoId<OrganCategoryPrototype>, OrganMarkingData> organData,
+        ProtoId<MarkingsGroupPrototype> group,
+        SharedMarkingLimit limit)
+    {
+        var count = 0;
+        foreach (var (organ, layers) in markings)
+        {
+            if (!organData.TryGetValue(organ, out var data) || data.Group != group)
+                continue;
+            foreach (var (layer, values) in layers)
+                if (limit.Layers.Contains(layer))
+                    count += values.Count;
+        }
+        return count;
+    }
+
+    /// <summary>Trims overfilled shared quotas in deterministic organ/layer order.</summary>
+    public void EnsureSharedLimits(
+        Dictionary<ProtoId<OrganCategoryPrototype>, Dictionary<HumanoidVisualLayers, List<Marking>>> markings,
+        Dictionary<ProtoId<OrganCategoryPrototype>, OrganMarkingData> organData)
+    {
+        foreach (var group in organData.Values.Select(data => data.Group).Distinct())
+        {
+            foreach (var limit in _prototype.Index(group).SharedLimits)
+            {
+                var remaining = Math.Max(0, limit.Limit);
+                foreach (var (organ, layers) in markings.OrderBy(pair => pair.Key.Id, StringComparer.Ordinal))
+                {
+                    if (!organData.TryGetValue(organ, out var data) || data.Group != group)
+                        continue;
+                    foreach (var (layer, values) in layers.OrderBy(pair => pair.Key))
+                    {
+                        if (!limit.Layers.Contains(layer))
+                            continue;
+                        var keep = Math.Min(remaining, values.Count);
+                        if (keep < values.Count)
+                            values.RemoveRange(keep, values.Count - keep);
+                        remaining -= keep;
+                    }
+                }
+            }
+        }
+    }
+
     /// <summary>
     /// Converts a legacy flat list of markings to a structured markings dictionary for a given species
     /// </summary>

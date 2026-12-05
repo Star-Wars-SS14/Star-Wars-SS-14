@@ -36,6 +36,22 @@ public sealed partial class MarkingsGroupPrototype : IPrototype, IInheritingProt
     [DataField]
     [AlwaysPushInheritance]
     public Dictionary<Enum, MarkingsAppearance> Appearances = new();
+
+    /// <summary>Limits shared across the listed visual layers and their organs.</summary>
+    [DataField]
+    public List<SharedMarkingLimit> SharedLimits = new();
+}
+
+
+[DataDefinition]
+[Serializable, NetSerializable]
+public sealed partial class SharedMarkingLimit
+{
+    [DataField(required: true)]
+    public HashSet<HumanoidVisualLayers> Layers = new();
+
+    [DataField(required: true)]
+    public int Limit;
 }
 
 [DataDefinition]

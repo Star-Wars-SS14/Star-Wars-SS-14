@@ -220,6 +220,8 @@ public sealed partial class HumanoidCharacterAppearance : IEquatable<HumanoidCha
 
                 validatedMarkings[organ] = actualMarkings;
             }
+
+            markingManager.EnsureSharedLimits(validatedMarkings, markingManager.GetMarkingData(species));
         }
 
         return new HumanoidCharacterAppearance(

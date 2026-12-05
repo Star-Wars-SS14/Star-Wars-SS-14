@@ -40,6 +40,7 @@
   - type: ExplodeOnTrigger
     keysIn:
     - timer
+    - signal # SW: detonate on device signal
 
 - type: entity
   abstract: true

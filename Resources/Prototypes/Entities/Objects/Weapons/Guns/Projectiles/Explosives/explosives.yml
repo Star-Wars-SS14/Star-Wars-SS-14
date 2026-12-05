@@ -68,16 +68,16 @@
   name: blast grenade
   components:
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    sprite: _SW/Objects/Weapons/Guns/Ammunition/Casings/cannon_projectiles.rsi
     layers:
-    - state: grenade
+    - state: projectile_green
+    scale: 2.2, 2.2
   - type: ExplodeOnTrigger
   - type: Explosive
-    explosionType: Clake
-    totalIntensity: 150 # a ~3 tile radius
-    intensitySlope: 5
-    maxIntensity: 20
-    canCreateVacuum: false
+    explosionType: Default
+    totalIntensity: 890 # SW
+    intensitySlope: 40
+    maxIntensity: 90
 
 - type: entity
   parent: BaseBulletTrigger

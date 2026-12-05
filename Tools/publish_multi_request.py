@@ -6,37 +6,40 @@ import os
 import subprocess
 from typing import Iterable
 
-from publish_cdn_config import get_cdn_url
+PUBLISH_TOKEN = os.environ["PUBLISH_TOKEN"]
+VERSION = os.environ["GITHUB_SHA"]
+FORK_ID = os.environ['FORK_ID']
 
 RELEASE_DIR = "release"
 
+#
+# CONFIGURATION PARAMETERS
+# Forks should change these to publish to their own infrastructure.
+#
+ROBUST_CDN_URL = "https://starwars14.fun/cdn/"
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--fork-id", default=os.environ.get("FORK_ID"))
+    parser.add_argument("--fork-id", default=FORK_ID)
 
     args = parser.parse_args()
     fork_id = args.fork_id
-    if not fork_id:
-        parser.error("--fork-id or FORK_ID is required")
-    cdn_url = get_cdn_url()
-    publish_token = os.environ["PUBLISH_TOKEN"]
-    version = os.environ["GITHUB_SHA"]
 
     session = requests.Session()
     session.headers = {
-        "Authorization": f"Bearer {publish_token}",
+        "Authorization": f"Bearer {PUBLISH_TOKEN}",
     }
 
-    print(f"Starting publish on Robust.Cdn for version {version}")
+    print(f"Starting publish on Robust.Cdn for version {VERSION}")
 
     data = {
-        "version": version,
+        "version": VERSION,
         "engineVersion": get_engine_version(),
     }
     headers = {
         "Content-Type": "application/json"
     }
-    resp = session.post(f"{cdn_url}fork/{fork_id}/publish/start", json=data, headers=headers)
+    resp = session.post(f"{ROBUST_CDN_URL}fork/{fork_id}/publish/start", json=data, headers=headers)
     resp.raise_for_status()
     print("Publish successfully started, adding files...")
 
@@ -46,21 +49,21 @@ def main():
             headers = {
                 "Content-Type": "application/octet-stream",
                 "Robust-Cdn-Publish-File": os.path.basename(file),
-                "Robust-Cdn-Publish-Version": version
+                "Robust-Cdn-Publish-Version": VERSION
             }
-            resp = session.post(f"{cdn_url}fork/{fork_id}/publish/file", data=f, headers=headers)
+            resp = session.post(f"{ROBUST_CDN_URL}fork/{fork_id}/publish/file", data=f, headers=headers)
 
         resp.raise_for_status()
 
     print("Successfully pushed files, finishing publish...")
 
     data = {
-        "version": version
+        "version": VERSION
     }
     headers = {
         "Content-Type": "application/json"
     }
-    resp = session.post(f"{cdn_url}fork/{fork_id}/publish/finish", json=data, headers=headers)
+    resp = session.post(f"{ROBUST_CDN_URL}fork/{fork_id}/publish/finish", json=data, headers=headers)
     resp.raise_for_status()
 
     print("SUCCESS!")

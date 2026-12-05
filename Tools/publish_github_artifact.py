@@ -1,24 +1,26 @@
 #!/usr/bin/env python3
 
-import argparse
 import requests
 import os
 import subprocess
 
-from publish_cdn_config import get_cdn_url
+GITHUB_TOKEN = os.environ["GITHUB_TOKEN"]
+PUBLISH_TOKEN = os.environ["PUBLISH_TOKEN"]
+ARTIFACT_ID = os.environ["ARTIFACT_ID"]
+GITHUB_REPOSITORY = os.environ["GITHUB_REPOSITORY"]
+VERSION = os.environ['GITHUB_SHA']
+FORK_ID = os.environ['FORK_ID']
+
+#
+# CONFIGURATION PARAMETERS
+# Forks should change these to publish to their own infrastructure.
+#
+ROBUST_CDN_URL = "https://cdn.corvaxforce.space/"
 
 def main():
-    argparse.ArgumentParser().parse_args()
-    cdn_url = get_cdn_url()
-    GITHUB_TOKEN = os.environ["GITHUB_TOKEN"]
-    PUBLISH_TOKEN = os.environ["PUBLISH_TOKEN"]
-    ARTIFACT_ID = os.environ["ARTIFACT_ID"]
-    GITHUB_REPOSITORY = os.environ["GITHUB_REPOSITORY"]
-    VERSION = os.environ["GITHUB_SHA"]
-    FORK_ID = os.environ["FORK_ID"]
     print("Fetching artifact URL from API...")
-    artifact_url = get_artifact_url(GITHUB_TOKEN, GITHUB_REPOSITORY, ARTIFACT_ID)
-    print("Publishing artifact to Robust.Cdn")
+    artifact_url = get_artifact_url()
+    print(f"Artifact URL is {artifact_url}, publishing to Robust.Cdn")
 
     data = {
         "version": VERSION,
@@ -29,16 +31,16 @@ def main():
         "Authorization": f"Bearer {PUBLISH_TOKEN}",
         "Content-Type": "application/json"
     }
-    resp = requests.post(f"{cdn_url}fork/{FORK_ID}/publish", json=data, headers=headers)
+    resp = requests.post(f"{ROBUST_CDN_URL}fork/{FORK_ID}/publish", json=data, headers=headers)
     resp.raise_for_status()
     print("Publish succeeded!")
 
-def get_artifact_url(github_token: str, repository: str, artifact_id: str) -> str:
+def get_artifact_url() -> str:
     headers = {
-        "Authorization": f"Bearer {github_token}",
+        "Authorization": f"Bearer {GITHUB_TOKEN}",
         "X-GitHub-Api-Version": "2022-11-28"
     }
-    resp = requests.get(f"https://api.github.com/repos/{repository}/actions/artifacts/{artifact_id}/zip", allow_redirects=False, headers=headers)
+    resp = requests.get(f"https://api.github.com/repos/{GITHUB_REPOSITORY}/actions/artifacts/{ARTIFACT_ID}/zip", allow_redirects=False, headers=headers)
     resp.raise_for_status()
 
     return resp.headers["Location"]

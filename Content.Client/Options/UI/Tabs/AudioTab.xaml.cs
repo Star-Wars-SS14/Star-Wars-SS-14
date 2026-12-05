@@ -16,6 +16,7 @@ public sealed partial class AudioTab : Control
     [Dependency] private IAudioManager _audio = default!;
     [Dependency] private IClientAdminManager _admin = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IEntityManager _entities = default!; // SW: live lobby volume preview.
 
     public AudioTab()
     {

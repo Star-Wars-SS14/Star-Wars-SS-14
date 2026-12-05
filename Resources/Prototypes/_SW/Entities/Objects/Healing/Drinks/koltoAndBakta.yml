@@ -3,6 +3,13 @@
   parent: BaseBeaker
   id: SWkoltoBeaker
   components:
+  - type: Item
+    sprite: _SW/Objects/Chemistry/kolto_beaker.rsi
+    inhandVisuals:
+      left:
+      - state: inhand-left
+      right:
+      - state: inhand-right
   - type: Spillable
     solution: beaker
   - type: StaticPrice
@@ -64,6 +71,13 @@
   description: Used to contain a moderate amount of chemicals and solutions.
   id: SWbactaBeaker
   components:
+  - type: Item
+    sprite: _SW/Objects/Chemistry/bacta_beaker.rsi
+    inhandVisuals:
+      left:
+      - state: inhand-left
+      right:
+      - state: inhand-right
   - type: Spillable
     solution: beaker
   - type: StaticPrice
@@ -118,4 +132,3 @@
         reagents:
         - ReagentId: SWBacta
           Quantity: 30
-

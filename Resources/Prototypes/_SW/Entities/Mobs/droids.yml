@@ -15,6 +15,12 @@
     - map: [ "enum.BorgVisualLayers.Light" ]
       state: base
       visible: false
+    # Animated visor overlay; unshaded so it stays visible in darkness.
+    # Kept LAST so the borg Light layer (state: base) cannot cover it.
+    - map: [ "visor" ]
+      sprite: _SW/Mobs/Droids/droid_visor_overlay.rsi
+      state: visor
+      shader: unshaded
   - type: DamageStateVisuals
     states:
       Alive:

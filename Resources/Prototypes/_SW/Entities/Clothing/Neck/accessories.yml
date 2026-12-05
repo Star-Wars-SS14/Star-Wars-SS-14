@@ -1,7 +1,7 @@
 - type: entity
   parent: ClothingNeckBase
   id: SWCapeForest
-  name: cape forest  
+  name: cape forest
   components:
   - type: Sprite
     sprite: _SW/Clothing/Neck/Accessories/cape_forest.rsi
@@ -67,3 +67,73 @@
     sprite: _SW/Clothing/Neck/Accessories/сape_black.rsi
   - type: Clothing
     sprite: _SW/Clothing/Neck/Accessories/сape_black.rsi
+
+- type: entity
+  parent: ClothingNeckBase
+  id: SWCapeBlue
+  name: cape blue
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Neck/Accessories/cape_blue.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Neck/Accessories/cape_blue.rsi
+
+- type: entity
+  parent: ClothingNeckBase
+  id: SWCapeBrown
+  name: cape brown
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Neck/Accessories/cape_brown.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Neck/Accessories/cape_brown.rsi
+
+- type: entity
+  parent: ClothingNeckBase
+  id: SWCapeOrange
+  name: cape orange
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Neck/Accessories/cape_orange.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Neck/Accessories/cape_orange.rsi
+
+- type: entity
+  parent: ClothingNeckBase
+  id: SWCapeRed
+  name: cape red
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Neck/Accessories/cape_red.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Neck/Accessories/cape_red.rsi
+
+- type: entity
+  parent: ClothingNeckBase
+  id: SWKamaBlue
+  name: kama blue
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Neck/Accessories/kama_blue.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Neck/Accessories/kama_blue.rsi
+
+- type: entity
+  parent: ClothingNeckBase
+  id: SWKamaOrange
+  name: kama orange
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Neck/Accessories/kama_orange.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Neck/Accessories/kama_orange.rsi
+
+- type: entity
+  parent: ClothingNeckBase
+  id: SWKamaRed
+  name: kama red
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Neck/Accessories/kama_red.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Neck/Accessories/kama_red.rsi

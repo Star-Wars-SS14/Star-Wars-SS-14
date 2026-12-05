@@ -156,42 +156,53 @@ public static partial class GameDataScrounger
         if (NoScrounging)
             return;
 
-        var resDir = ContentResources();
-        Assert.That(Directory.Exists($"{resDir}/Prototypes"));
-
-        var ignoreList = GetIgnoredPrototypes(resDir);
-
-        // Start with our root directory. We use this as a stack of directories to traverse.
-        var explorationStack = new List<string>() { $"{resDir}/Prototypes" };
-
-        while (explorationStack.Count > 0)
+        try
         {
-            // Take a directory off the stack.
-            var dir = explorationStack.Pop();
+            var resDir = ContentResources();
+            Assert.That(Directory.Exists($"{resDir}/Prototypes"));
 
-            var ignoredDir = ignoreList.Contains(Path.GetFullPath(dir));
+            var ignoreList = GetIgnoredPrototypes(resDir);
 
-            explorationStack.AddRange(Directory.EnumerateDirectories(dir));
+            // Start with our root directory. We use this as a stack of directories to traverse.
+            var explorationStack = new List<string>() { $"{resDir}/Prototypes" };
 
-            foreach (var file in Directory.EnumerateFiles(dir, "*.yml"))
+            while (explorationStack.Count > 0)
             {
-                var ignored = ignoredDir || ignoreList.Contains(Path.GetFullPath(file));
+                // Take a directory off the stack.
+                var dir = explorationStack.Pop();
 
-                foreach (var (kind, id) in IndexPrototypesIn(file, ignored))
+                var ignoredDir = ignoreList.Contains(Path.GetFullPath(dir));
+
+                explorationStack.AddRange(Directory.EnumerateDirectories(dir));
+
+                foreach (var file in Directory.EnumerateFiles(dir, "*.yml"))
                 {
-                    // alternate universe where .net has rust's Entry api.
-                    if (!_prototypeIndex.TryGetValue(kind, out var list))
-                    {
-                        _prototypeIndex[kind] = new();
-                        list = _prototypeIndex[kind];
-                    }
+                    var ignored = ignoredDir || ignoreList.Contains(Path.GetFullPath(file));
 
-                    list.Add(id);
+                    foreach (var (kind, id) in IndexPrototypesIn(file, ignored))
+                    {
+                        // alternate universe where .net has rust's Entry api.
+                        if (!_prototypeIndex.TryGetValue(kind, out var list))
+                        {
+                            _prototypeIndex[kind] = new();
+                            list = _prototypeIndex[kind];
+                        }
+
+                        list.Add(id);
+                    }
                 }
             }
-        }
 
-        PushInheritanceAndIndex();
+            PushInheritanceAndIndex();
+        }
+        catch
+        {
+            // Never retain an incomplete index after an invalid prototype or missing parent.
+            _prototypeIndex = null;
+            _entitiesWithComponentIndex = null;
+            _entitiesMetaIndex = null;
+            throw;
+        }
     }
 
     private static readonly YamlScalarNode IdNode = new("id");
@@ -220,67 +231,109 @@ public static partial class GameDataScrounger
                 Assert.That(entry, Is.AssignableTo<YamlMappingNode>());
                 var entryMapping = (YamlMappingNode)entry;
 
-                var id = entryMapping[IdNode];
+                var idNode = entryMapping[IdNode];
+                // The prototype manager expands a CreateVariants ID and applies the same
+                // variant index to parent and component data before indexing inheritance.
+                var ids = idNode is YamlMappingNode idVariants
+                    ? VariantValues(idVariants)
+                    : new List<string> { idNode.AsString() };
+                if (idNode is YamlMappingNode)
+                    ValidateVariants(entryMapping, ids.Count);
+                var type = entryMapping[TypeNode].AsString();
+                var isAbstract = ignored;
+                if (entryMapping.TryGetNode("abstract", out YamlScalarNode? abstractNode) && abstractNode.Value == "true")
+                    isAbstract = true;
 
-                // TODO: Add handling for prototype variants
-                if (id is YamlMappingNode)
-                    continue;
-
-                var type = entryMapping[TypeNode];
-                var @abstract = ignored;
-                if (entryMapping.TryGetNode("abstract", out YamlScalarNode? abstractNode))
+                for (var index = 0; index < ids.Count; index++)
                 {
-                    // TODO: This technically will exclude prototypes that use the abstract field for their own stuff,
-                    //       and not for parenting. However no such prototype exists in the game as of writing and solving
-                    //       this is mildly nontrivial.
+                    var id = ids[index];
+                    if (!isAbstract)
+                        yield return (type, id);
 
-                    // We use exact equality to match what serialization does.
-                    if (abstractNode.Value == "true")
-                        @abstract = true;
-                }
+                    if (type != "entity")
+                        continue;
 
-                if (!@abstract)
-                    yield return (((YamlScalarNode)type).Value!, ((YamlScalarNode)id).Value!);
-
-                // If we're an entity prototype..
-                if (type is not YamlScalarNode { Value: "entity" })
-                    continue;
-
-                // then do some metadata indexing that's feasible w/o serializationmanager.
-
-                entryMapping.TryGetNode("components", out YamlSequenceNode? components);
-
-                var parents = new List<string>();
-
-                if (entryMapping.TryGetNode("parent", out var parentNode))
-                {
-                    switch (parentNode)
+                    var parents = new List<string>();
+                    if (entryMapping.TryGetNode("parent", out var parentNode))
                     {
-                        case YamlScalarNode scalar:
+                        parentNode = ResolveVariant(parentNode, index);
+                        switch (parentNode)
                         {
-                            parents.Add(scalar.Value!);
-                            break;
-                        }
-                        case YamlSequenceNode seq:
-                        {
-                            parents.AddRange(seq.Children.Select(x => x.AsString()));
-                            break;
+                            case YamlScalarNode scalar:
+                                parents.Add(scalar.Value!);
+                                break;
+                            case YamlSequenceNode seq:
+                                parents.AddRange(seq.Children.Select(x => ResolveVariant(x, index).AsString()));
+                                break;
+                            default:
+                                throw new InvalidOperationException($"Unexpected parent node for {id} in {file}.");
                         }
                     }
+
+                    entryMapping.TryGetNode("components", out var componentsNode);
+                    var components = componentsNode == null
+                        ? new HashSet<string>()
+                        : ((YamlSequenceNode) ResolveVariant(componentsNode, index)).Children
+                            .Select(x => ResolveVariant(x["type"], index).AsString()).ToHashSet();
+
+                    _entitiesMetaIndex![id] = new EntityMetadata
+                    {
+                        Abstract = isAbstract,
+                        Components = components,
+                        Parents = parents,
+                        Id = id,
+                    };
                 }
-
-
-                // Assemble metadata for this entity prototype w/o needing serializationmanager.
-                var entity = new EntityMetadata()
-                {
-                    Abstract = @abstract,
-                    Components = components?.Children.Select(x => x["type"].ToString()).ToHashSet() ?? new(),
-                    Parents = parents,
-                    Id = id.AsString(),
-                };
-
-                _entitiesMetaIndex![id.AsString()] = entity;
             }
+        }
+    }
+
+    private static List<string> VariantValues(YamlMappingNode node)
+    {
+        if (node.Tag.ToString() != "!type:CreateVariants" ||
+            !node.TryGetNode("values", out YamlSequenceNode? values))
+            throw new InvalidOperationException("Prototype ID must be a scalar or CreateVariants with values.");
+
+        if (values.Children.Count == 0)
+            throw new InvalidOperationException("CreateVariants prototype ID must contain at least one value.");
+
+        return values.Children.Select(value => value.AsString()).ToList();
+    }
+
+    private static YamlNode ResolveVariant(YamlNode node, int index)
+    {
+        if (node is not YamlMappingNode mapping || mapping.Tag.ToString() != "!type:CreateVariants")
+            return node;
+
+        if (!mapping.TryGetNode("sequences", out YamlSequenceNode? variants) &&
+            !mapping.TryGetNode("values", out variants))
+            throw new InvalidOperationException("CreateVariants must contain values or sequences.");
+
+        if (index >= variants.Children.Count)
+            throw new InvalidOperationException($"CreateVariants has no value for index {index}.");
+
+        return variants.Children[index];
+    }
+
+    private static void ValidateVariants(YamlNode node, int count)
+    {
+        switch (node)
+        {
+            case YamlMappingNode mapping when mapping.Tag.ToString() == "!type:CreateVariants":
+                if (!mapping.TryGetNode("sequences", out YamlSequenceNode? variants) &&
+                    !mapping.TryGetNode("values", out variants))
+                    throw new InvalidOperationException("CreateVariants must contain values or sequences.");
+                if (variants.Children.Count < count)
+                    throw new InvalidOperationException($"CreateVariants has {variants.Children.Count} entries for {count} IDs.");
+                break;
+            case YamlMappingNode mapping:
+                foreach (var child in mapping.Children.Values)
+                    ValidateVariants(child, count);
+                break;
+            case YamlSequenceNode sequence:
+                foreach (var child in sequence.Children)
+                    ValidateVariants(child, count);
+                break;
         }
     }
 

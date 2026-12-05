@@ -10,6 +10,7 @@ using Content.Shared.PowerCell;
 using Robust.Server.GameObjects;
 using Robust.Shared.Map;
 using Content.Server.Popups;
+using Content.Server.Power.EntitySystems;
 using Content.Shared.Popups;
 
 namespace Content.Server._SW.Droids;
@@ -17,7 +18,7 @@ namespace Content.Server._SW.Droids;
 public sealed class SWDroidControlDatapadUISystem : EntitySystem
 {
     [Dependency] private readonly PowerCellSystem _powerCell = default!;
-    [Dependency] private readonly PredictedBatterySystem _battery = default!;
+    [Dependency] private readonly BatterySystem _battery = default!;
     [Dependency] private readonly SWFactionGameruleSystem _factions = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly UserInterfaceSystem _ui = default!;

@@ -17,5 +17,5 @@
 - type: entity
   save: false
   name: Urist McTwilek
-  parent: [ AppearanceTwilek, BaseSpeciesMobOrganic ]
+  parent: BaseMobTwilek
   id: MobTwilek

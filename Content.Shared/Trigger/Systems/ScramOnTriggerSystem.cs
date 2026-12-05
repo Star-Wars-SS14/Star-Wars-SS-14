@@ -129,4 +129,3 @@ public sealed partial class ScramOnTriggerSystem : XOnTriggerSystem<ScramOnTrigg
     }
     //SW end
 }
-

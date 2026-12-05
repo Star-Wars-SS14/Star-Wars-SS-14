@@ -1,4 +1,4 @@
-﻿using Content.Server._SW.Reinforcements.Components;
+using Content.Server._SW.Reinforcements.Components;
 using Content.Server.Chat.Systems;
 using Content.Server.Communications;
 using Content.Server.Popups;

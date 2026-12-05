@@ -175,7 +175,7 @@ public sealed partial class SWHealAbilitySystem : EntitySystem
                 BreakOnMove = true,
                 BreakOnWeightlessMove = false,
             };
-        
+
         return _doAfter.TryStartDoAfter(doAfterEventArgs);
     }
 

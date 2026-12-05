@@ -44,5 +44,3 @@ public sealed partial class SWRedirectMovementSystem : EntitySystem
         _movementSpeedModifierSystem.RefreshWeightlessModifiers(ent.Owner);
     }
 }
-
-

@@ -124,7 +124,7 @@
       - state: electronics
         rotation: 90
       - state: up_arrow
-      - state: down_arrow  
+      - state: down_arrow
   - type: Construction
     graph: SWLatheGraph
     node: electronicsLathe
@@ -170,7 +170,7 @@
       - state: blaster
         rotation: 90
       - state: up_arrow
-      - state: down_arrow   
+      - state: down_arrow
   - type: Construction
     graph: SWLatheGraph
     node: blasterLathe
@@ -217,7 +217,7 @@
       - state: fire
         rotation: 90
       - state: up_arrow
-      - state: down_arrow   
+      - state: down_arrow
   - type: Construction
     graph: SWLatheGraph
     node: smeltLathe

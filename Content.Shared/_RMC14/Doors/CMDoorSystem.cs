@@ -1,4 +1,4 @@
-﻿using Content.Shared.Directions;
+using Content.Shared.Directions;
 using Content.Shared.Doors;
 using Content.Shared.Doors.Components;
 using Content.Shared.Doors.Systems;

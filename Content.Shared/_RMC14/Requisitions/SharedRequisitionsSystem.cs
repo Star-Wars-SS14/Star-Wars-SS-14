@@ -1,4 +1,4 @@
-﻿using Content.Shared._RMC14.Requisitions.Components;
+using Content.Shared._RMC14.Requisitions.Components;
 using Content.Shared.Climbing.Components;
 using Content.Shared.StepTrigger.Systems;
 using Robust.Shared.Physics;

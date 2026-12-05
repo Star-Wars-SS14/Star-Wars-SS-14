@@ -65,7 +65,7 @@ public sealed partial class SectorWarRuleSystem : GameRuleSystem<SectorWarRuleCo
     protected override void ActiveTick(EntityUid uid, SectorWarRuleComponent comp, GameRuleComponent gameRule, float frameTime)
     {
         base.ActiveTick(uid, comp, gameRule, frameTime);
-        
+
         if (_gameTiming.CurTime >= _sharedGameTicker.RoundStartTimeSpan
                                     + TimeSpan.FromSeconds(comp.StatesEndTimes[comp.CurState])
                                     && comp.CurState != SWSpaceWarGameState.AttackingFull) {

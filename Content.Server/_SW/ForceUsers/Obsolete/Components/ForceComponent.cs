@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Content.Shared.Alert;
 using Content.Shared.Store;
 using Content.Shared.Store.Components;

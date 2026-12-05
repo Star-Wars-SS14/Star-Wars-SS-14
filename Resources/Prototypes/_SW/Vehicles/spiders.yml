@@ -118,7 +118,7 @@
         buckleCoords: "0.0, 0.35"
       passenger1_seat:
         entProto: SWVehicleSeat
-        buckleCoords: "0.0, 0.7"        
+        buckleCoords: "0.0, 0.7"
 
 - type: swVehicleRole
   id: SWVehicleRoleDriver
@@ -160,8 +160,8 @@
     size: Large
   - type: Clothing
     sprite: Objects/Weapons/Guns/Battery/laser_gun.rsi
-    quickEquip: false     
-    slots:                
+    quickEquip: false
+    slots:
     - Back
     - suitStorage
   - type: AmmoCounter

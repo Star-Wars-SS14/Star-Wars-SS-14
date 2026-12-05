@@ -17,7 +17,8 @@ using Robust.Shared.Network;
 namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 /// <summary>Exercises the real ServerGameTicker and network command before adding campaign-specific spawn selection.</summary>
-[TestFixture]
+[TestFixture]
+
 // Client windows render text, and the client font cache is not safe for two clients at once.
 [NonParallelizable]
 public sealed class GlobalWarSpawnHookTest

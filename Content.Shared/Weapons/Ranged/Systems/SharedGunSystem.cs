@@ -360,7 +360,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         {
             fromCoordinates = evGetCoords.Coords;
         }
-        
+
         //SW end
 
         // Remove ammo

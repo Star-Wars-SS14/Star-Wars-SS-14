@@ -22,4 +22,3 @@ public sealed partial class SWLatheRecipePrototype : IPrototype
     [DataField]
     public float ProduceTime = 0.1f;
 }
-

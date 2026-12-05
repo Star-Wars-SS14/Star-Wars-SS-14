@@ -36,7 +36,8 @@ using Robust.Shared.Network;
 
 namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
-[TestFixture]// Client windows render text, and the client font cache is not safe for two clients at once.
+[TestFixture]
+// Client windows render text, and the client font cache is not safe for two clients at once.
 [NonParallelizable]
 public sealed class GlobalWarSpawnTest
 {

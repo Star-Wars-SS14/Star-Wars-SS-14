@@ -21,4 +21,3 @@ public sealed partial class SWColorLimitsPrototype : IPrototype
     [DataField]
     public SWNumberIntervalSet ValueLimit = new SWNumberIntervalSet(0, 1);
 }
-

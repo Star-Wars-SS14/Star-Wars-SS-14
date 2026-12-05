@@ -115,7 +115,7 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
         var notFilledFactions = _swFaction.GetFactions();
         var factionsNames = notFilledFactions.Keys.ToList();
         bool anyTaskAdded = true;
-        //we use it to avoid adding the same task multiple times 
+        //we use it to avoid adding the same task multiple times
         Dictionary<string, List<string>> addedTasksProtos =
             factionsNames.ToDictionary(key => key, key => new List<string>());
         while (anyTaskAdded && notFilledFactions.Count() > 0)
@@ -682,5 +682,3 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
         RaiseLocalEvent(taskGameruleUid, new SWTaskProgressUpdateEvent(task, progress));
     }
 }
-
-

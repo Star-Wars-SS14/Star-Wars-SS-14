@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Content.Server._SW.Force.Components;
 using Content.Server.Actions;
 using Content.Server.Hands.Systems;

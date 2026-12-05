@@ -37,7 +37,8 @@ using Robust.UnitTesting;
 namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 /// <summary>Fleet on the real campaign rule, real orbit maps, and a connected client that reports joint state errors.</summary>
-[TestFixture]
+[TestFixture]
+
 // Client windows render text, and the client font cache is not safe for two clients at once.
 [NonParallelizable]
 public sealed class GlobalWarFleetCampaignTest

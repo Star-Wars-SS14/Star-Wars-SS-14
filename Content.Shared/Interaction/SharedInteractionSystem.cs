@@ -338,7 +338,7 @@ namespace Content.Shared.Interaction
                 Log.Info($"Use input validation failed");
                 return true;
             }
-           
+
             UserInteraction(userEntity.Value, coords, !Deleted(uid) ? uid : null, checkAccess: ShouldCheckAccess(userEntity.Value));
 
             return false;
@@ -398,7 +398,7 @@ namespace Content.Shared.Interaction
             bool checkAccess = true,
             bool checkCanUse = true)
         {
-            
+
             if (_relayQuery.TryComp(user, out var relay) && relay.RelayEntity is not null)
             {
                 // TODO this needs to be handled better. This probably bypasses many complex can-interact checks in weird roundabout ways.
@@ -443,7 +443,7 @@ namespace Content.Shared.Interaction
             if (checkAccess && target != null && !IsAccessible(user, target.Value))
                 return;
 
-           
+
 
             var inRangeUnobstructed = target == null
                 ? !checkAccess || InRangeUnobstructed(user, coordinates)
@@ -464,7 +464,7 @@ namespace Content.Shared.Interaction
                 UseInHandInteraction(user, target.Value, checkCanUse: false, checkCanInteract: false);
                 return;
             }
-            
+
             if (inRangeUnobstructed && target != null)
             {
                 InteractUsing(

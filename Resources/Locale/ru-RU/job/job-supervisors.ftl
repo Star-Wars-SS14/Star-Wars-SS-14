@@ -38,4 +38,3 @@ job-supervisors-gen-rep = генералу сил республики
 job-supervisors-sobrik-captain = капитану корпуса
 job-supervisors-black-council = Темному Совету
 job-supervisors-jedi-council = Совету Джедаев
-

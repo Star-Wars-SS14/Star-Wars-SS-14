@@ -158,7 +158,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
                 ClientDisarm(entity, mousePos, coordinates);
                 return;
             }
-            ClientHeavyAttack(entity, coordinates, weaponUid, weapon);            
+            ClientHeavyAttack(entity, coordinates, weaponUid, weapon);
             return;
         }
 

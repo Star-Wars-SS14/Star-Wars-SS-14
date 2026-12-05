@@ -20,7 +20,7 @@ public sealed partial class SWTransferPalletSystem : EntitySystem
 
     private void OnStartCollide(Entity<SWTransferPalletComponent> ent, ref StartCollideEvent args)
     {
-        
+
     }
 
     public override void Update(float frameTime)

@@ -18,15 +18,15 @@ public sealed class SWElectrifiedEffectSystem : EntitySystem
 
         var transform = Comp<TransformComponent>(target);
         var effect = Spawn("EffectElectrified", transform.Coordinates);
-        
+
         // Attach the effect to the target
         var effectTransform = Comp<TransformComponent>(effect);
         effectTransform.AttachParent(target);
-        
+
         // Adding a tracking component
         var comp = EnsureComp<SWElectrifiedEffectComponent>(target);
         comp.EffectEntity = effect;
-        
+
         // Remove the effect after a specified time
         Timer.Spawn(TimeSpan.FromSeconds(duration), () =>
         {

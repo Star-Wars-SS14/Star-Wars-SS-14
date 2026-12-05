@@ -21,7 +21,7 @@ namespace Content.Client._SW.Artillery.UI
 
         public ArtilleryConsoleBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
         {
-           
+
         }
 
         protected override void UpdateState(BoundUserInterfaceState state)
@@ -59,7 +59,7 @@ namespace Content.Client._SW.Artillery.UI
             SendMessage(new ArtilleryConsoleCallArtileryMessage(x, y));
         }
 
-        
+
         protected override void Dispose(bool disposing)
         {
             base.Dispose(disposing);

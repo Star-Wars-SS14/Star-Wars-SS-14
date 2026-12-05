@@ -153,6 +153,3 @@ public sealed partial class SWStrangulateAbilitySystem : EntitySystem
         return true;
     }
 }
-
-
-

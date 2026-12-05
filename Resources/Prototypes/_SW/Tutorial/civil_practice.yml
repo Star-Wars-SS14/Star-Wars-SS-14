@@ -384,4 +384,3 @@
   completion: !type:SWTutorialContainedCondition
     tag: product
     containerTag: box
-

@@ -1,4 +1,4 @@
-﻿namespace Content.Server._SW.Force.Components;
+namespace Content.Server._SW.Force.Components;
 
 [RegisterComponent]
 public sealed partial class SaberComponent : Component

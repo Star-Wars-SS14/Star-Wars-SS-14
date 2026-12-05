@@ -234,4 +234,3 @@ public sealed class SWGetAccountEvent : HandledEntityEventArgs
 {
     public Entity<SWBankAccountContainerComponent> Account;
 }
-

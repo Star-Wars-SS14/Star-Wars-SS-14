@@ -19,7 +19,8 @@ using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
-[TestFixture]
+[TestFixture]
+
 // Client windows render text, and the client font cache is not safe for two clients at once.
 [NonParallelizable]
 public sealed class GlobalWarLandingTest

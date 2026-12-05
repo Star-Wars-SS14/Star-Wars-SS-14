@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace Content.Server._SW.TaskSystem.AcquireMoneyAmount;
 public sealed partial class SWAcquireMoneyAmountSystem : EntitySystem
-{    
+{
     [Dependency] private SWBankSystem _bankSystem = default!;
     public override void Initialize()
     {

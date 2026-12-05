@@ -139,5 +139,3 @@ public sealed partial class SWRespawnGameruleSystem : GameRuleSystem<SWRespawnGa
         return _mind.TryGetMind(ghost, out var mind, out _) && !_roles.MindHasRole<ObserverRoleComponent>(mind);
     }
 }
-
-

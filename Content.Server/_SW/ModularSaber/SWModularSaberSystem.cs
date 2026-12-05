@@ -261,8 +261,3 @@ public sealed partial class SWModularSaberSystem : EntitySystem
             _toggle.TryDeactivate(ent.Owner, predicted: false);
     }
 }
-
-
-
-
-

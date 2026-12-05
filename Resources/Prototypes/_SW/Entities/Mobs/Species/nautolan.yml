@@ -10,7 +10,7 @@
     - id: FoodMeatHuman
       amount: 5
   - type: SWDisableSlot
-  - type: Icon 
+  - type: Icon
     sprite: _SW/Mobs/Species/Nautolan/parts.rsi
     state: full
 - type: entity

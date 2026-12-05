@@ -53,7 +53,7 @@ public sealed partial class SWBattlePassSystem : EntitySystem
     [Dependency] private readonly PlayTimeTrackingManager _playTime = default!;
     [Dependency] private readonly UserDbDataManager _userDb = default!;
     [Dependency] private readonly ITaskManager _task = default!;
-    [Dependency] private readonly GameTicker _ticker = default!;
+    [Dependency] private readonly ServerGameTicker _ticker = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly SharedJobSystem _jobs = default!;
     [Dependency] private readonly SharedMindSystem _mind = default!;

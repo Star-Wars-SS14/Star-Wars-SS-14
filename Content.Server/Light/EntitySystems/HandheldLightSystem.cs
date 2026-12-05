@@ -1,5 +1,6 @@
 using Content.Server.Actions;
 using Content.Server.Popups;
+using Content.Server.Power.EntitySystems;
 using Content.Shared.Actions;
 using Content.Shared.Interaction;
 using Content.Shared.Light;
@@ -22,7 +23,7 @@ namespace Content.Server.Light.EntitySystems
         [Dependency] private ActionContainerSystem _actionContainer = default!;
         [Dependency] private PopupSystem _popup = default!;
         [Dependency] private PowerCellSystem _powerCell = default!;
-        [Dependency] private SharedBatterySystem _battery = default!;
+        [Dependency] private BatterySystem _battery = default!;
         [Dependency] private SharedAppearanceSystem _appearance = default!;
         [Dependency] private SharedAudioSystem _audio = default!;
         [Dependency] private SharedPointLightSystem _lights = default!;
@@ -107,7 +108,7 @@ namespace Content.Server.Light.EntitySystems
             if (!_powerCell.TryGetBatteryFromSlotOrEntity(ent.Owner, out var battery))
                 return null;
 
-            var currentCharge = _battery.GetCharge(battery.Value.AsNullable());
+            var currentCharge = _battery.GetCharge(battery.Value.Owner).Charge;
 
             if (MathHelper.CloseToPercent(currentCharge, 0) || ent.Comp.Wattage > currentCharge)
                 return 0;
@@ -189,7 +190,7 @@ namespace Content.Server.Light.EntitySystems
             {
                 return false;
             }
-            Entity<PredictedBatteryComponent>? battery = null; //SW
+            Entity<BatteryComponent>? battery = null; //SW
             if (component.NeedsBattery && !_powerCell.TryGetBatteryFromSlot(uid.Owner, out battery)) //SW
             {
                 _audio.PlayPvs(_audio.ResolveSound(component.TurnOnFailSound), uid);
@@ -199,8 +200,7 @@ namespace Content.Server.Light.EntitySystems
             // To prevent having to worry about frame time in here.
             // Let's just say you need a whole second of charge before you can turn it on.
             // Simple enough.
-            if (battery != null && TryComp<BatteryComponent>(battery, out var batComp)
-                && component.Wattage > batComp.CurrentCharge) //SW
+            if (battery != null && component.Wattage > _battery.GetCharge(battery.Value.Owner).Charge) //SW
             {
                 _audio.PlayPvs(_audio.ResolveSound(component.TurnOnFailSound), uid);
                 _popup.PopupEntity(Loc.GetString("handheld-light-component-cell-dead-message"), uid, user);

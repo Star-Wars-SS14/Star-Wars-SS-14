@@ -16,7 +16,6 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 public sealed partial class GlobalWarEconomyIntegrationTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWSpawnTestSupplyRule = "SWSpawnTestSupplyRule";
 
     [TestCase(SWGlobalWarSupplyKind.Medicine, 4, 10, 20, 2, 900, "SWKoltoMedipen")]
     [TestCase(SWGlobalWarSupplyKind.Ration, 3, 4, 4, 0, 60, "SWBoxMRE")]

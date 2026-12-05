@@ -12,7 +12,6 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 public sealed partial class GlobalWarEconomyIntegrationTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWGlobalWarCampaign = "SWGlobalWarCampaign";
 
     /// <summary>The real manifest and ownership commit: nobody edits a contract, and each joined world stays supplied.</summary>
     [Test]

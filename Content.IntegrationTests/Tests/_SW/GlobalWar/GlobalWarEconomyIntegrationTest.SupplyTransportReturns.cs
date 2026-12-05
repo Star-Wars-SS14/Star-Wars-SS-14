@@ -18,7 +18,6 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 public sealed partial class GlobalWarEconomyIntegrationTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWSpawnTestSupplyTransportRule = "SWSpawnTestSupplyTransportRule";
 
     [TestCase(false)]
     [TestCase(true)]

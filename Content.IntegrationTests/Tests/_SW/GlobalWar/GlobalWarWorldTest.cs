@@ -318,7 +318,6 @@ public sealed class GlobalWarWorldTest
 /// <summary>Injects an exception after station creation but before LoadGameMap returns to its caller.</summary>
 public sealed class SWGlobalWarLoadFailureTestSystem : EntitySystem
 {
-    [Dependency] private readonly ServerStationSystem _stations = default!;
     public bool FailNext;
     public EntityUid? FailedStation;
     public readonly List<SWGlobalWarOwnershipChangedEvent> OwnershipChanges = new();
@@ -339,7 +338,8 @@ public sealed class SWGlobalWarLoadFailureTestSystem : EntitySystem
         if (!FailNext)
             return;
         FailNext = false;
-        FailedStation = args.Grids.Select(grid => _stations.GetOwningStation(grid)).FirstOrDefault(s => s != null);
+        var stations = EntityManager.System<ServerStationSystem>();
+        FailedStation = args.Grids.Select(grid => stations.GetOwningStation(grid)).FirstOrDefault(s => s != null);
         throw new InvalidOperationException("Deliberate GlobalWar load failure after station creation.");
     }
 }

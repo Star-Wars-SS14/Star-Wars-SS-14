@@ -33,7 +33,7 @@
                           MinWidth="175">
                 <Label Text="{Loc 'research-console-available-text'}" HorizontalAlignment="Center"/>
                 <controls:Separator StyleClasses="LowDivider" Margin="0 0 0 10"/>
-                <PanelContainer VerticalExpand="True" StyleClasses="PanelDeep">
+                <PanelContainer VerticalExpand="True" StyleClasses="PanelLight">
                     <ScrollContainer
                         HScrollEnabled="False"
                         HorizontalExpand="True"
@@ -48,7 +48,7 @@
                 <Control MinHeight="10"/>
                 <Label Text="{Loc 'research-console-unlocked-text'}" HorizontalAlignment="Center"/>
                 <controls:Separator StyleClasses="LowDivider" Margin="0 0 0 10"/>
-                <PanelContainer VerticalExpand="True" StyleClasses="PanelDeep">
+                <PanelContainer VerticalExpand="True" StyleClasses="PanelLight">
                     <ScrollContainer
                         HScrollEnabled="False"
                         HorizontalExpand="True"
@@ -66,7 +66,7 @@
                           HorizontalExpand="True"
                           SizeFlagsStretchRatio="3"
                           Margin="0 0 10 10">
-                <PanelContainer VerticalExpand="True" MinSize="0 200" StyleClasses="PanelDeep">
+                <PanelContainer VerticalExpand="True" MinSize="0 200" StyleClasses="PanelLight">
                     <ScrollContainer
                         HScrollEnabled="False"
                         HorizontalExpand="True"
@@ -85,4 +85,3 @@
         </BoxContainer>
     </BoxContainer>
 </controls:FancyWindow>
-<!-- #SW: terminal colours -->

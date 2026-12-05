@@ -11,7 +11,7 @@
             <BoxContainer VerticalExpand="True" HorizontalExpand="True" Orientation="Vertical" MinWidth="225" Margin="20 15 20 20">
 
                 <!-- AI panel -->
-                <PanelContainer StyleClasses="PanelDeep">
+                <PanelContainer StyleClasses="PanelLight">
 
                     <BoxContainer Orientation="Vertical">
                         <!-- AI name -->
@@ -167,4 +167,3 @@
         </BoxContainer>
     </BoxContainer>
 </controls:FancyWindow>
-<!-- #SW: terminal colours -->

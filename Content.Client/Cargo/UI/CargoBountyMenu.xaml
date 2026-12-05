@@ -6,7 +6,7 @@
     <BoxContainer Orientation="Vertical"
                   VerticalExpand="True"
                   HorizontalExpand="True">
-        <PanelContainer VerticalExpand="True" HorizontalExpand="True" Margin="10" StyleClasses="PanelDeep">
+        <PanelContainer VerticalExpand="True" HorizontalExpand="True" Margin="10" StyleClasses="PanelLight">
             <TabContainer Name="MasterTabContainer" VerticalExpand="True" HorizontalExpand="True">
                 <ScrollContainer HScrollEnabled="False"
                                  HorizontalExpand="True"
@@ -43,4 +43,3 @@
         </BoxContainer>
     </BoxContainer>
 </controls:FancyWindow>
-<!-- #SW: terminal colours -->

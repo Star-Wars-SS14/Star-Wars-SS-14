@@ -37,7 +37,7 @@
                     VerticalExpand="True"
                     HorizontalExpand="True"
                     SizeFlagsStretchRatio="4">
-                    <PanelContainer VerticalExpand="True" StyleClasses="PanelDeep">
+                    <PanelContainer VerticalExpand="True" StyleClasses="PanelLight">
                         <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                             <BoxContainer
                                 Name="RecipeList"
@@ -133,7 +133,7 @@
             HorizontalExpand="True"
             Orientation="Vertical">
             <Label Text="{Loc 'lathe-menu-materials-title'}" Margin="5 5 5 5" HorizontalAlignment="Center"/>
-            <PanelContainer VerticalExpand="True" StyleClasses="PanelDeep">
+            <PanelContainer VerticalExpand="True" StyleClasses="PanelLight">
                 <BoxContainer
                     Orientation="Vertical"
                     VerticalExpand="True"

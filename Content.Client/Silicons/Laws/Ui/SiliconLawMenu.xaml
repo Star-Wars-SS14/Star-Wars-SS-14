@@ -25,7 +25,7 @@
                 MaxSize="256 64"
                 StyleClasses="OpenLeft" />
         </BoxContainer>
-        <PanelContainer VerticalExpand="True" Margin="10 10 10 5" StyleClasses="PanelDeep">
+        <PanelContainer VerticalExpand="True" Margin="10 10 10 5" StyleClasses="PanelLight">
             <ScrollContainer
                 HScrollEnabled="False"
                 HorizontalExpand="True"

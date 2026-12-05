@@ -444,8 +444,6 @@
   id: JobSWCivialian
   groups:
   - SWCivilianWardrobe
-  - SWUniformCivilian
-  - SWNewYearCitizenSuit
   - SWHeadFree
   - SWNewYearCitizenHead
   - SWCosmeticsHead

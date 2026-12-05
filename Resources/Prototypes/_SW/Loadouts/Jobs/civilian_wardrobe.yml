@@ -78,8 +78,43 @@
   equipment:
     jumpsuit: SWClothingUniformCivilianDuneDress
 
+- type: loadout
+  id: SWLoadoutCivilianDefaultCoat
+  equipment:
+    outerClothing: SWCitizenClothing
+
 - type: loadoutGroup
   id: SWCivilianWardrobe
+  name: sw-loadout-group-civilian-wardrobe
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - SWLoadoutCivilianDefaultCoat
+  - SWLoadoutCosmeticCoatAsh
+  - SWLoadoutCosmeticCoatSand
+  - SWNewYearDedMorozSuit
+  - SWNewYearSweater
+  - SWNewYearCourierSuit
+  - SWNewYearSnowmanSuit
+  - SWLoadoutCivilianWrapTunic
+  - SWLoadoutCivilianCargoJacket
+  - SWLoadoutCivilianTravelPoncho
+  - SWLoadoutCivilianSalonDress
+  - SWLoadoutCivilianTravelCoat
+  - SWLoadoutCivilianWrapTrousers
+  - SWLoadoutCivilianDockworker
+  - SWLoadoutCivilianDesertGuide
+  - SWLoadoutCivilianCityTailcoat
+  - SWLoadoutCivilianFreighterEngineer
+  - SWLoadoutCivilianCantinaHost
+  - SWLoadoutCivilianAtriumGown
+  - SWLoadoutCivilianExpeditionSuit
+  - SWLoadoutCivilianMarketVest
+  - SWLoadoutCivilianCourierSet
+  - SWLoadoutCivilianDuneDress
+
+- type: loadoutGroup
+  id: SWBartenderWardrobe
   name: sw-loadout-group-civilian-wardrobe
   minLimit: 0
   maxLimit: 1
@@ -100,9 +135,4 @@
   - SWLoadoutCivilianMarketVest
   - SWLoadoutCivilianCourierSet
   - SWLoadoutCivilianDuneDress
-
-- type: loadoutGroup
-  id: SWBartenderWardrobe
-  parent: SWCivilianWardrobe
-  loadouts:
   - SWLoadoutClothingUniformJumpsuitRebel

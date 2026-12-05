@@ -7,6 +7,7 @@ using Content.Shared._SW.GlobalWar.Combat;
 using Content.Shared._SW.GlobalWar.Politics;
 using Robust.Shared.Player;
 using Content.Shared.Shuttles.Components;
+using Content.Shared.Shuttles.Systems;
 using Content.Shared.UserInterface;
 using Robust.Server.GameObjects;
 
@@ -57,9 +58,13 @@ public sealed class SWGlobalWarShipControlSystem : EntitySystem
     {
         if (!_campaign.TryGetCampaign(out var campaign) || args.Limit <= 0 ||
             !_ownership.TryGetOwner(ent.Owner, campaign.Comp.Generation, out _, out _)) return;
-        // Compact heavy hulls have real measured masses of roughly 830-1150. This never changes their physics.
+        // Preserve the old class thresholds after the grid fixture density changed from 0.5 to 800.
         if (ent.Comp.Class is SWGlobalWarShipClass.Cruiser or SWGlobalWarShipClass.Battleship)
-            args.Limit = Math.Max(args.Limit, ent.Comp.Class == SWGlobalWarShipClass.Cruiser ? 1200 : 1600);
+        {
+            var densityScale = SharedShuttleSystem.TileDensityMultiplier / 0.5f;
+            var oldLimit = ent.Comp.Class == SWGlobalWarShipClass.Cruiser ? 1200f : 1600f;
+            args.Limit = Math.Max(args.Limit, oldLimit * densityScale);
+        }
     }
 
     private void OnOpen(Entity<ShuttleConsoleComponent> ent, ref ActivatableUIOpenAttemptEvent args)

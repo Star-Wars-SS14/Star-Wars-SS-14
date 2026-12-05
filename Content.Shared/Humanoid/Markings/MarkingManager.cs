@@ -221,7 +221,7 @@ public sealed partial class MarkingManager
     /// <summary>
     /// Ensures the list of <see cref="markingSets"/> is valid per the limits of the <see cref="group"/>
     /// </summary>
-    public void EnsureValidLimits(Dictionary<HumanoidVisualLayers, List<Marking>> markingSets, ProtoId<MarkingsGroupPrototype> group, HashSet<HumanoidVisualLayers> layers, Color? skinColor, Color? eyeColor)
+    public void EnsureValidLimits(Dictionary<HumanoidVisualLayers, List<Marking>> markingSets, ProtoId<MarkingsGroupPrototype> group, HashSet<HumanoidVisualLayers> layers, Color? skinColor, Color? eyeColor, bool fillRequired = true)
     {
         var groupProto = _prototype.Index(group);
         var counts = new Dictionary<HumanoidVisualLayers, int>();
@@ -249,6 +249,9 @@ public sealed partial class MarkingManager
                 counts[marking.BodyPart] = count + 1;
             }
         }
+
+        if (!fillRequired)
+            return;
 
         foreach (var layer in layers)
         {

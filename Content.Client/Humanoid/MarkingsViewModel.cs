@@ -15,6 +15,9 @@ public sealed partial class MarkingsViewModel
     [Dependency] private MarkingManager _marking = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
 
+    // The character editor can leave a required layer empty until the player chooses it.
+    public bool RequirePlayerSelection { get; set; }
+
     private bool _enforceLimits = true;
 
     /// <summary>
@@ -349,7 +352,7 @@ public sealed partial class MarkingsViewModel
         if (count == 0)
             return false;
 
-        if (EnforceLimits && limits is not null && limits.Required && (layerMarkings.Count - count) <= 0)
+        if (EnforceLimits && !RequirePlayerSelection && limits is not null && limits.Required && (layerMarkings.Count - count) <= 0)
             return false;
 
         if (layerMarkings.Find(marking => marking.MarkingId == markingId) is { } removingMarking)
@@ -411,7 +414,7 @@ public sealed partial class MarkingsViewModel
             _marking.EnsureValidColors(actualMarkings);
             _marking.EnsureValidGroupAndSex(actualMarkings, organData.Group, organProfileData.Sex);
             _marking.EnsureValidLayers(actualMarkings, organData.Layers);
-            _marking.EnsureValidLimits(actualMarkings, organData.Group, organData.Layers, organProfileData.SkinColor, organProfileData.EyeColor);
+            _marking.EnsureValidLimits(actualMarkings, organData.Group, organData.Layers, organProfileData.SkinColor, organProfileData.EyeColor, fillRequired: !RequirePlayerSelection);
 
             _markings[organ] = actualMarkings;
         }

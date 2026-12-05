@@ -220,6 +220,8 @@ public sealed partial class HumanoidProfileEditor
         Profile = Profile?.WithSpecies(newSpecies);
         OnSkinColorOnValueChanged(); // Species may have special color prefs, make sure to update it.
         _markingsModel.OrganData = _markingManager.GetMarkingData(newSpecies);
+        if (Profile != null)
+            _markingsModel.OrganProfileData = _markingManager.GetProfileData(newSpecies, Profile.Sex, Profile.Appearance.SkinColor, Profile.Appearance.EyeColor);
         _markingsModel.ValidateMarkings();
         // In case there's job restrictions for the species
         RefreshJobs();

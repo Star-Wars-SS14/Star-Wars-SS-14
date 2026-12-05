@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared.Body;
+using Content.Shared._SW.Loadouts;
 using Content.Shared.Clothing;
 using Content.Shared.GameTicking;
 using Content.Shared.Inventory;
@@ -44,6 +45,7 @@ public sealed partial class ProfilePreviewSpriteView
         {
             // Special type like borg or AI, do not spawn a human just spawn the entity.
             PreviewDummy = EntMan.SpawnEntity(previewEntity, MapCoordinates.Nullspace);
+            return;
         }
         else if (humanoid is not null)
         {
@@ -60,13 +62,7 @@ public sealed partial class ProfilePreviewSpriteView
         {
             DebugTools.Assert(job != null);
 
-            GiveDummyJobClothes(humanoid, job);
-
-            if (_prototypeManager.HasIndex<RoleLoadoutPrototype>(LoadoutSystem.GetJobPrototype(job.ID)))
-            {
-                var loadout = humanoid.GetLoadoutOrDefault(LoadoutSystem.GetJobPrototype(job.ID), _playerManager.LocalSession, humanoid.Species, EntMan, _prototypeManager);
-                GiveDummyLoadout(loadout);
-            }
+            SWDressDummy(humanoid, job);
         }
     }
 
@@ -80,100 +76,29 @@ public sealed partial class ProfilePreviewSpriteView
         return _prototypeManager.Index<JobPrototype>(highPriorityJob.Id ?? GameTicker.FallbackOverflowJob);
     }
 
-    private void GiveDummyLoadout(RoleLoadout? roleLoadout)
+    private void SWDressDummy(HumanoidCharacterProfile profile, JobPrototype job)
     {
-        if (roleLoadout == null)
+        var inventory = EntMan.System<InventorySystem>();
+        if (!inventory.TryGetSlots(PreviewDummy, out var slots))
             return;
 
-        var spawnSys = EntMan.System<StationSpawningSystem>();
-
-        foreach (var group in roleLoadout.SelectedLoadouts.Values)
-        {
-            foreach (var loadout in group)
-            {
-                if (!_prototypeManager.Resolve(loadout.Prototype, out var loadoutProto))
-                    continue;
-
-                spawnSys.EquipStartingGear(PreviewDummy, loadoutProto);
-            }
-        }
-    }
-
-    /// <summary>
-    /// Applies the specified job's clothes to the dummy.
-    /// </summary>
-    private void GiveDummyJobClothes(HumanoidCharacterProfile profile, JobPrototype job)
-    {
-        var inventorySys = EntMan.System<InventorySystem>();
-        if (!inventorySys.TryGetSlots(PreviewDummy, out var slots))
-            return;
-
-        // Apply loadout
-        if (profile.Loadouts.TryGetValue(job.ID, out var jobLoadout))
-        {
-            foreach (var loadouts in jobLoadout.SelectedLoadouts.Values)
-            {
-                foreach (var loadout in loadouts)
-                {
-                    if (!_prototypeManager.Resolve(loadout.Prototype, out var loadoutProto))
-                        continue;
-
-                    // TODO: Need some way to apply starting gear to an entity and replace existing stuff coz holy fucking shit dude.
-                    foreach (var slot in slots)
-                    {
-                        // Try startinggear first
-                        if (_prototypeManager.Resolve(loadoutProto.StartingGear, out var loadoutGear))
-                        {
-                            var itemType = ((IEquipmentLoadout) loadoutGear).GetGear(slot.Name);
-
-                            if (inventorySys.TryUnequip(PreviewDummy, slot.Name, out var unequippedItem, silent: true, force: true, reparent: false))
-                            {
-                                EntMan.DeleteEntity(unequippedItem.Value);
-                            }
-
-                            if (itemType != string.Empty)
-                            {
-                                var item = EntMan.SpawnEntity(itemType, MapCoordinates.Nullspace);
-                                inventorySys.TryEquip(PreviewDummy, item, slot.Name, true, true);
-                            }
-                        }
-                        else
-                        {
-                            var itemType = ((IEquipmentLoadout) loadoutProto).GetGear(slot.Name);
-
-                            if (inventorySys.TryUnequip(PreviewDummy, slot.Name, out var unequippedItem, silent: true, force: true, reparent: false))
-                            {
-                                EntMan.DeleteEntity(unequippedItem.Value);
-                            }
-
-                            if (itemType != string.Empty)
-                            {
-                                var item = EntMan.SpawnEntity(itemType, MapCoordinates.Nullspace);
-                                inventorySys.TryEquip(PreviewDummy, item, slot.Name, true, true);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        if (!_prototypeManager.Resolve(job.StartingGear, out var gear))
-            return;
+        var roleId = LoadoutSystem.GetJobPrototype(job.ID);
+        _prototypeManager.TryIndex<RoleLoadoutPrototype>(roleId, out var role);
+        var loadout = role == null
+            ? null
+            : profile.GetLoadoutOrDefault(roleId, _playerManager.LocalSession, profile.Species, EntMan, _prototypeManager);
+        _prototypeManager.Resolve(job.StartingGear, out var jobGear);
+        IEquipmentLoadout gear = SWMergedGear.Build(jobGear, loadout, role, _prototypeManager);
 
         foreach (var slot in slots)
         {
-            var itemType = ((IEquipmentLoadout) gear).GetGear(slot.Name);
+            var itemType = gear.GetGear(slot.Name);
+            if (itemType == string.Empty || !SWSpeciesSlots.CanWear(profile.Species, slot.Name, _prototypeManager, EntMan.ComponentFactory))
+                continue;
 
-            if (inventorySys.TryUnequip(PreviewDummy, slot.Name, out var unequippedItem, silent: true, force: true, reparent: false))
-            {
-                EntMan.DeleteEntity(unequippedItem.Value);
-            }
-
-            if (itemType != string.Empty)
-            {
-                var item = EntMan.SpawnEntity(itemType, MapCoordinates.Nullspace);
-                inventorySys.TryEquip(PreviewDummy, item, slot.Name, true, true);
-            }
+            var item = EntMan.SpawnEntity(itemType, MapCoordinates.Nullspace);
+            if (!inventory.TryEquip(PreviewDummy, item, slot.Name, silent: true))
+                EntMan.DeleteEntity(item);
         }
     }
 }

@@ -172,13 +172,15 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         if (!_preferencesManager.ServerDataLoaded ||
             _preferencesManager.Preferences?.SelectedCharacter is not HumanoidCharacterProfile humanoid)
         {
-            PreviewPanel.ProfilePreviewSpriteView.ClearPreview();
-            PreviewPanel.SetSummaryText(string.Empty);
+            panel.ProfilePreviewSpriteView.ClearPreview();
+            panel.SetCharacterDetails(null, null);
             return;
         }
 
-        PreviewPanel.ProfilePreviewSpriteView.LoadPreview(humanoid);
-        PreviewPanel.SetSummaryText(humanoid.Summary);
+        var jobId = humanoid.JobPriorities.FirstOrDefault(p => p.Value == JobPriority.High).Key;
+        var priorityJob = !string.IsNullOrEmpty(jobId.Id) && _prototypeManager.TryIndex(jobId, out var job) ? job : null;
+        panel.ProfilePreviewSpriteView.LoadPreview(humanoid, priorityJob);
+        panel.SetCharacterDetails(humanoid.Name, priorityJob?.LocalizedName);
     }
 
     private void RefreshProfileEditor()
@@ -214,62 +216,33 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
     private bool CheckMarkings()
     {
         if (EditedProfile == null)
-        {
             return true;
-        }
-        var pointsId = _prototypeManager.Index(EditedProfile.Species).MarkingPoints;
-        var points = _prototypeManager.Index(pointsId).Points;
-        foreach (var (category, point) in points)
+
+        foreach (var (organ, data) in _markings.GetMarkingData(EditedProfile.Species))
         {
-            if (point.Required)
+            var group = _prototypeManager.Index(data.Group);
+            EditedProfile.Appearance.Markings.TryGetValue(organ, out var selectedLayers);
+            foreach (var layer in data.Layers)
             {
-                if (!ContainsMarkingOfCategory(EditedProfile.Appearance.Markings, category))
-                {
-                    //SW start
-                    UIManager.Popup(
-                        Loc.GetString(
-                            "sw-profile-save-required-marking",
-                            ("category", Loc.GetString($"markings-category-{category}"))),
-                        Loc.GetString("sw-profile-save-refused-title"),
-                        clipboardButton: false);
-                    //SW end
-                    return false;
-                }
+                if (!group.Limits.TryGetValue(layer, out var limit) || !limit.Required)
+                    continue;
+
+                if (selectedLayers != null && selectedLayers.TryGetValue(layer, out var selected) &&
+                    selected.Any(marking => _markings.TryGetMarking(marking, out var proto) &&
+                                            proto.BodyPart == layer &&
+                                            _markings.CanBeApplied(data.Group, EditedProfile.Sex, proto)))
+                    continue;
+
+                UIManager.Popup(
+                    Loc.GetString("sw-profile-save-required-marking",
+                        ("category", Loc.GetString($"markings-layer-{layer}"))),
+                    Loc.GetString("sw-profile-save-refused-title"),
+                    clipboardButton: false);
+                return false;
             }
         }
 
         return true;
-    }
-
-    private bool ContainsMarkingOfCategory(List<Marking> markings, MarkingCategories category)
-    {
-        if (EditedProfile == null)
-        {
-            return true;
-        }
-
-        if (category == MarkingCategories.Hair)
-        {
-            return EditedProfile.Appearance.HairStyleId != HairStyles.DefaultHairStyle;
-        }
-
-        if (category == MarkingCategories.FacialHair)
-        {
-            return EditedProfile.Appearance.FacialHairStyleId != HairStyles.DefaultFacialHairStyle;
-        }
-
-        foreach (var marking in markings)
-        {
-            var markingProto = _prototypeManager.Index<MarkingPrototype>(marking.MarkingId);
-
-            if (markingProto.MarkingCategory == category)
-            {
-                //Requirement satisfied
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private void CloseProfileEditor()

@@ -75,7 +75,7 @@ namespace Content.Client.Lobby.UI
 
         private ISawmill _sawmill;
 
-        private MarkingsViewModel _markingsModel = new();
+        private MarkingsViewModel _markingsModel = new() { RequirePlayerSelection = true };
 
         public HumanoidProfileEditor(
             IClientPreferencesManager preferencesManager,

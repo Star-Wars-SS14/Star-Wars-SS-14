@@ -150,7 +150,7 @@ public sealed class SWTaskRulesTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true, Dirty = true });
         var server = pair.Server;
         var entMan = server.EntMan;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var tasks = server.System<SWTasksGameRuleSystem>();
         var storage = server.System<SharedEntityStorageSystem>();
         var map = await pair.CreateTestMap();

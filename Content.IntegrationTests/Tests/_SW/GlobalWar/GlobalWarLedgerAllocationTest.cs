@@ -15,7 +15,7 @@ public sealed class GlobalWarLedgerAllocationTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
         var ledger = server.System<SWGlobalWarLedgerSystem>();
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         await server.WaitAssertion(() =>
         {
             Assert.That(ticker.StartGameRule("SWCampaignClockTestRule"), Is.True);

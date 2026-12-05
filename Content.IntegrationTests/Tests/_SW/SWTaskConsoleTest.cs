@@ -84,7 +84,7 @@ public sealed class SWTaskConsoleTest
         var server = pair.Server;
         var map = await pair.CreateTestMap();
         var entMan = server.EntMan;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var ui = server.System<UserInterfaceSystem>();
         var tasks = server.System<SWTasksGameRuleSystem>();
         var console = EntityUid.Invalid;

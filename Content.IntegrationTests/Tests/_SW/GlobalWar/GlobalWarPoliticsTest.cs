@@ -1,3 +1,4 @@
+using Content.Shared.Station.Systems;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -199,7 +200,7 @@ public sealed class GlobalWarPoliticsTest
             DummyTicker = false, Connected = true, InLobby = true, Dirty = true,
         });
         var server = pair.Server;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var preset = ticker.Preset;
         var registry = server.System<SWGlobalWarAssignmentsSystem>();
         var ledger = server.System<SWGlobalWarLedgerSystem>();
@@ -285,11 +286,11 @@ public sealed class GlobalWarPoliticsTest
             DummyTicker = false, Connected = true, InLobby = true, Dirty = true,
         });
         var server = pair.Server;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var originalPreset = ticker.Preset;
         var registry = server.System<SWGlobalWarAssignmentsSystem>();
         var ledger = server.System<SWGlobalWarLedgerSystem>();
-        var jobs = server.System<StationJobsSystem>();
+        var jobs = server.System<ServerStationJobsSystem>();
         var spawn = server.System<SWGlobalWarSpawnSystem>();
         var entities = server.EntMan;
         var networkUser = server.PlayerMan.Sessions.Single().UserId;
@@ -907,7 +908,7 @@ public sealed class GlobalWarPoliticsTest
             void Access()
             {
                 var bans = server.ResolveDependency<IBanManager>();
-                var cache = (Dictionary<ICommonSession, List<ServerRoleBanDef>>) typeof(BanManager)
+                var cache = (Dictionary<ICommonSession, List<BanDef>>) typeof(BanManager)
                     .GetField("_cachedRoleBans", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(bans)!;
                 var originals = sessions.ToDictionary(s => s, s => cache[s].ToList());
                 var prefs = server.ResolveDependency<IServerPreferencesManager>();
@@ -919,9 +920,9 @@ public sealed class GlobalWarPoliticsTest
                 var whitelist = server.CfgMan.GetCVar(CCVars.GameRoleWhitelist);
                 void Ban(int index, string job)
                 {
-                    cache[sessions[index]].Add(new ServerRoleBanDef(null, sessions[index].UserId, null, null,
-                        DateTimeOffset.UtcNow, null, null, TimeSpan.Zero, "Campaign eligibility test", NoteSeverity.High,
-                        null, null, "Job:SWPoliticsTest" + job));
+                    cache[sessions[index]].Add(new BanDef(null, BanType.Role, [sessions[index].UserId], [], [],
+                        DateTimeOffset.UtcNow, null, [], TimeSpan.Zero, "Campaign eligibility test", NoteSeverity.High,
+                        null, null, roles: [new BanRoleDef(BanManager.DbTypeJob, "SWPoliticsTest" + job)]));
                 }
                 try
                 {
@@ -939,8 +940,12 @@ public sealed class GlobalWarPoliticsTest
 
                     server.CfgMan.SetCVar(CCVars.GameRoleTimers, true);
                     var body = sessions[1].AttachedEntity!.Value;
-                    var appearance = server.System<SharedHumanoidAppearanceSystem>();
-                    appearance.SetSpecies(body, "Human");
+                    var appearance = server.System<HumanoidProfileSystem>();
+                    var bodyProfile = server.EntMan.GetComponent<HumanoidProfileComponent>(body);
+                    var physicalProfile = originalProfile.WithAge(bodyProfile.Age).WithSex(bodyProfile.Sex)
+                        .WithGender(bodyProfile.Gender).WithVoice(bodyProfile.Voice);
+                    physicalProfile.TTSVoice = bodyProfile.TTSVoice.Id;
+                    appearance.ApplyProfileTo((body, bodyProfile), physicalProfile.WithSpecies("Human"));
                     prefs.SetProfile(sessions[1].UserId, 0, originalProfile.WithSpecies("Zeltron")).Wait();
                     Assert.That(registry.CanAssumeCampaignJob(sessions[1], body, "SWPoliticsTestLogistics"), Is.True);
                     Assert.That(registry.TryExecute(sessions[0], Command(0, SWGlobalWarAppointmentAction.Offer,
@@ -949,14 +954,14 @@ public sealed class GlobalWarPoliticsTest
                         offer: humanOffer), out _), Is.True);
                     Assert.That(registry.TryExecute(sessions[1], Command(1, SWGlobalWarAppointmentAction.Resign), out _), Is.True);
                     prefs.SetProfile(sessions[1].UserId, 0, originalProfile.WithSpecies("Human")).Wait();
-                    appearance.SetSpecies(body, "Zeltron");
+                    appearance.ApplyProfileTo((body, bodyProfile), physicalProfile.WithSpecies("Zeltron"));
                     Assert.That(registry.CanAssumeCampaignJob(sessions[1], body, "SWPoliticsTestLogistics"), Is.False);
                     Assert.That(registry.CanAssumeCampaignJob(sessions[1], body, "SWPoliticsTestIndustry"), Is.True,
                         "A job without a species gate must not inherit one from another role.");
                     server.CfgMan.SetCVar(CCVars.GameRoleWhitelist, true);
                     industry.Whitelisted = true;
                     Assert.That(registry.CanAssumeCampaignJob(sessions[1], body, "SWPoliticsTestIndustry"), Is.False);
-                    appearance.SetSpecies(body, "Human");
+                    appearance.ApplyProfileTo((body, bodyProfile), physicalProfile.WithSpecies("Human"));
 
                     Ban(4, "Head");
                     Ban(1, "Head");

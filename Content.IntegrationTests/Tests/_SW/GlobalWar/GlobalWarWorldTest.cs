@@ -1,3 +1,5 @@
+using Content.Shared.Station.Systems;
+using Content.Shared.Atmos.Components;
 using System;
 using System.Linq;
 using System.Numerics;
@@ -182,7 +184,7 @@ public sealed class GlobalWarWorldTest
         await server.WaitAssertion(() =>
         {
             Assert.That(server.System<ServerGameTicker>().StartGameRule("SWGlobalWarCampaign", out var rule), Is.True);
-            var registry = server.EntMan.GetComponent<SWGlobalWarGameruleComponent>(rule);
+            var registry = server.EntMan.GetComponent<SWGlobalWarGameruleComponent>(rule!.Value);
             var expected = Enumerable.Range(0, 10).Select(i => $"SWGlobalWarR{i}")
                 .Concat(Enumerable.Range(0, 10).Select(i => $"SWGlobalWarE{i}"))
                 .Concat(new[] { "SWGlobalWarN0", "SWGlobalWarN1" }).ToArray();
@@ -229,7 +231,7 @@ public sealed class GlobalWarWorldTest
             Assert.That(ticker.StartGameRule("WorldTestRule", out var rule), Is.True);
             Assert.That(planets.TryGetPlanet("WorldTestHome", out var uid), Is.True);
             var planet = server.EntMan.GetComponent<SWGlobalWarPlanetComponent>(uid!.Value);
-            var generation = server.EntMan.GetComponent<SWGlobalWarGameruleComponent>(rule).Generation;
+            var generation = server.EntMan.GetComponent<SWGlobalWarGameruleComponent>(rule!.Value).Generation;
             var operation = Guid.NewGuid();
             var listener = server.System<SWGlobalWarLoadFailureTestSystem>();
             listener.OwnershipChanges.Clear();
@@ -250,7 +252,7 @@ public sealed class GlobalWarWorldTest
             Assert.That(planets.TryChangeOwnership(uid.Value, SWGlobalWarPlanetLocation.Surface,
                 SWGlobalWarFaction.Empire, 0, generation, Guid.NewGuid(), out _), Is.False);
             Assert.That(planet.SurfaceOwner, Is.EqualTo(SWGlobalWarFaction.Republic));
-            Assert.That(ticker.EndGameRule(rule), Is.True);
+            Assert.That(ticker.EndGameRule(rule!.Value), Is.True);
             Assert.That(planets.TryChangeOwnership(uid.Value, SWGlobalWarPlanetLocation.Surface,
                 SWGlobalWarFaction.Empire, 1, generation, Guid.NewGuid(), out _), Is.False);
             Assert.That(planet.OrbitOwner, Is.EqualTo(SWGlobalWarFaction.Empire));

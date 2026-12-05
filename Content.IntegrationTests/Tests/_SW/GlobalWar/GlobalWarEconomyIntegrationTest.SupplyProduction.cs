@@ -53,7 +53,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var markets = server.System<SWGlobalWarMarketSystem>();
         var clock = server.System<SWGlobalWarCampaignSystem>();
         var planets = server.System<SWGlobalWarPlanetSystem>();

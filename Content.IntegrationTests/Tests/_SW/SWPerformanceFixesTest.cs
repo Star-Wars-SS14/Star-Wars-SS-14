@@ -1,3 +1,4 @@
+using Content.Shared.Temperature.Components;
 #nullable enable
 using System.Linq;
 using Content.Server._SW.Artillery;
@@ -29,7 +30,7 @@ public sealed class SWPerformanceFixesTest
   id: {Barrel}
   components:
   - type: Temperature
-    currentTemperature: 200
+    temperature: 200
   - type: SWTriggerOnHighTemperature
     threshold: 270
   - type: DeleteOnTrigger
@@ -42,7 +43,7 @@ public sealed class SWPerformanceFixesTest
         var server = pair.Server;
         var map = await pair.CreateTestMap();
         var entMan = server.EntMan;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var ghosts = server.System<GhostSystem>();
         var minds = server.System<MindSystem>();
         var roles = server.System<RoleSystem>();
@@ -52,8 +53,9 @@ public sealed class SWPerformanceFixesTest
 
         await server.WaitAssertion(() =>
         {
-            ticker.StartGameRule("SWRespawnGamerule", out var rule);
-            entMan.GetComponent<SWRespawnGameruleComponent>(rule).DelayBeforeCanRespawn = 0;
+            Assert.That(ticker.StartGameRule("SWRespawnGamerule", out var rule), Is.True);
+            Assert.That(rule, Is.Not.Null);
+            entMan.GetComponent<SWRespawnGameruleComponent>(rule!.Value.Owner).DelayBeforeCanRespawn = 0;
 
             var playerMind = minds.CreateMind(null);
             player = ghosts.SpawnGhost((playerMind.Owner, playerMind.Comp), map.GridCoords)!.Value;
@@ -62,7 +64,7 @@ public sealed class SWPerformanceFixesTest
             observer = ghosts.SpawnGhost((observerMind.Owner, observerMind.Comp), map.GridCoords)!.Value;
             roles.MindAddRole(observerMind.Owner, "MindRoleObserver");
 
-            admin = entMan.SpawnEntity(GameTicker.AdminObserverPrototypeName, map.GridCoords);
+            admin = entMan.SpawnEntity(ServerGameTicker.AdminObserverPrototypeName, map.GridCoords);
             var adminMind = minds.CreateMind(null);
             minds.TransferTo(adminMind.Owner, admin);
         });
@@ -103,13 +105,18 @@ public sealed class SWPerformanceFixesTest
         await server.WaitAssertion(() =>
         {
             barrel = entMan.SpawnEntity(Barrel, map.GridCoords);
-            temperature.ForceChangeTemperature(barrel, 260);
+            var current = entMan.GetComponent<TemperatureComponent>(barrel);
+            temperature.ChangeHeat((barrel, current), (260f - current.Temperature) * current.HeatCapacity, ignoreHeatResistance: true);
         });
 
         await pair.RunTicksSync(2);
         Assert.That(entMan.Deleted(barrel), Is.False);
 
-        await server.WaitPost(() => temperature.ForceChangeTemperature(barrel, 280));
+        await server.WaitPost(() =>
+        {
+            var current = entMan.GetComponent<TemperatureComponent>(barrel);
+            temperature.ChangeHeat((barrel, current), (280f - current.Temperature) * current.HeatCapacity, ignoreHeatResistance: true);
+        });
         await pair.RunTicksSync(2);
         Assert.That(entMan.Deleted(barrel), Is.True);
 

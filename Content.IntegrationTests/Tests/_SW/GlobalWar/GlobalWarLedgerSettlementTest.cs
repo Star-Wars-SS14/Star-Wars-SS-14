@@ -16,7 +16,7 @@ public sealed class GlobalWarLedgerSettlementTest
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var campaigns = server.System<SWGlobalWarCampaignSystem>();
         var ledger = server.System<SWGlobalWarLedgerSystem>();
         var probe = server.System<SWPoliticsNotificationProbeSystem>();

@@ -63,7 +63,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var clock = server.System<SWGlobalWarCampaignSystem>();
         var market = server.System<SWGlobalWarMarketSystem>();
         var planets = server.System<SWGlobalWarPlanetSystem>();
@@ -135,7 +135,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var clock = server.System<SWGlobalWarCampaignSystem>();
         var market = server.System<SWGlobalWarMarketSystem>();
         var probe = server.System<SWPoliticsNotificationProbeSystem>();
@@ -194,7 +194,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var markets = server.System<SWGlobalWarMarketSystem>();
         await server.WaitAssertion(() =>
         {
@@ -249,7 +249,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var clock = server.System<SWGlobalWarCampaignSystem>();
         var market = server.System<SWGlobalWarMarketSystem>();
         var ledger = server.System<SWGlobalWarLedgerSystem>();
@@ -339,7 +339,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var market = server.System<SWGlobalWarMarketSystem>();
         var ledger = server.System<SWGlobalWarLedgerSystem>();
         var probe = server.System<SWPoliticsNotificationProbeSystem>();

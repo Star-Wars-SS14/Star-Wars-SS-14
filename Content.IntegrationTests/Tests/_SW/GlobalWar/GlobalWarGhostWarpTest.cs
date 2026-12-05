@@ -1,3 +1,4 @@
+using Content.Shared.Ghost.Systems;
 using System.Linq;
 using Content.Server.Administration.Managers;
 using Content.Server._SW.GlobalWar;
@@ -52,7 +53,7 @@ public sealed class GlobalWarGhostWarpTest
         EntityUid surface = default;
         await server.WaitAssertion(() =>
         {
-            server.System<GameTicker>().StartGameRule("GhostWarpTestRule", out _);
+            server.System<ServerGameTicker>().StartGameRule("GhostWarpTestRule", out _);
             Assert.That(planets.TryGetPlanet("GhostWarpTestHome", out var home), Is.True);
             planet = home!.Value;
             Assert.That(planets.TryEnsureLocation(planet, SWGlobalWarPlanetLocation.Surface, out var map, out _), Is.True);

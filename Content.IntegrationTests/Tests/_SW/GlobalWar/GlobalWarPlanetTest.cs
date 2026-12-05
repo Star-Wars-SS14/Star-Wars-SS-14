@@ -53,7 +53,7 @@ public sealed class GlobalWarPlanetTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
         var entities = server.EntMan;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var globalWarGamerules = server.System<SWGlobalWarGameruleSystem>();
         var planets = server.System<SWGlobalWarPlanetSystem>();
         var maps = server.System<MapSystem>();
@@ -67,7 +67,8 @@ public sealed class GlobalWarPlanetTest
             Assert.That(globalWarGamerules.TryGetGlobalWarGamerule(out _), Is.False);
             Assert.That(planets.TryGetPlanet("TestGlobalWarAlpha", out _), Is.False);
             var pending = ticker.AddGameRule("TestGlobalWar");
-            Assert.That(ticker.StartGameRule("TestGlobalWar", out first), Is.True);
+            Assert.That(ticker.StartGameRule("TestGlobalWar", out var firstEntity), Is.True);
+            first = firstEntity!.Value.Owner;
             Assert.That(globalWarGamerules.TryGetGlobalWarGamerule(out var globalWarGamerule), Is.True);
             Assert.That(globalWarGamerule.Owner, Is.EqualTo(first));
             Assert.That(planets.TryGetPlanet("TestGlobalWarAlpha", out var planet), Is.True);
@@ -77,12 +78,12 @@ public sealed class GlobalWarPlanetTest
             firstOrbit = orbit!.Value;
 
             Assert.That(ticker.StartGameRule("TestGlobalWar", out var duplicate), Is.False);
-            Assert.That(ticker.IsGameRuleActive(duplicate), Is.False);
-            Assert.That(entities.GetComponent<SWGlobalWarGameruleComponent>(duplicate).PlanetEntities, Is.Empty);
+            Assert.That(ticker.IsGameRuleActive(duplicate!.Value.AsNullable()), Is.False);
+            Assert.That(entities.GetComponent<SWGlobalWarGameruleComponent>(duplicate!.Value.Owner).PlanetEntities, Is.Empty);
             // This one was added before the singleton existed; the Started guard must also reject it.
-            ticker.StartGameRule(pending);
-            Assert.That(ticker.IsGameRuleActive(pending), Is.False);
-            Assert.That(entities.GetComponent<SWGlobalWarGameruleComponent>(pending).PlanetEntities, Is.Empty);
+            ticker.StartGameRule(pending!.Value.AsNullable());
+            Assert.That(ticker.IsGameRuleActive(pending!.Value.AsNullable()), Is.False);
+            Assert.That(entities.GetComponent<SWGlobalWarGameruleComponent>(pending!.Value.Owner).PlanetEntities, Is.Empty);
             Assert.That(globalWarGamerules.GlobalWarGamerule?.Owner, Is.EqualTo(first));
         });
 
@@ -97,7 +98,8 @@ public sealed class GlobalWarPlanetTest
 
             Assert.Throws<ArgumentException>(() => ticker.StartGameRule("TestGlobalWarInvalid"));
             Assert.That(globalWarGamerules.GlobalWarGamerule, Is.Null, "A failed start must release the singleton.");
-            Assert.That(ticker.StartGameRule("TestGlobalWar", out replacement), Is.True);
+            Assert.That(ticker.StartGameRule("TestGlobalWar", out var replacementEntity), Is.True);
+            replacement = replacementEntity!.Value.Owner;
             Assert.That(globalWarGamerules.GlobalWarGamerule?.Owner, Is.EqualTo(replacement));
             Assert.That(planets.TryGetPlanet("TestGlobalWarAlpha", out var newPlanet), Is.True);
             Assert.That(newPlanet, Is.Not.EqualTo(firstPlanet));
@@ -114,8 +116,8 @@ public sealed class GlobalWarPlanetTest
             Assert.That(globalWarGamerules.TryGetGlobalWarGamerule(out _), Is.False);
             Assert.That(globalWarGamerules.GlobalWarGamerule, Is.Null);
             Assert.That(ticker.StartGameRule("TestGlobalWar", out var last), Is.True);
-            Assert.That(globalWarGamerules.GlobalWarGamerule?.Owner, Is.EqualTo(last));
-            ticker.EndGameRule(last);
+            Assert.That(globalWarGamerules.GlobalWarGamerule?.Owner, Is.EqualTo(last!.Value.Owner));
+            ticker.EndGameRule(last!.Value.AsNullable());
         });
         await pair.CleanReturnAsync();
     }
@@ -126,7 +128,7 @@ public sealed class GlobalWarPlanetTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
         var entities = server.EntMan;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var planets = server.System<SWGlobalWarPlanetSystem>();
         var maps = server.System<MapSystem>();
         EntityUid rule = default;
@@ -136,7 +138,8 @@ public sealed class GlobalWarPlanetTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(ticker.StartGameRule("TestGlobalWar", out rule), Is.True);
+            Assert.That(ticker.StartGameRule("TestGlobalWar", out var ruleEntity), Is.True);
+            rule = ruleEntity!.Value.Owner;
             Assert.That(planets.TryGetPlanet("TestGlobalWarAlpha", out var planet), Is.True);
             alpha = planet!.Value;
             Assert.That(server.Transform(alpha).MapID, Is.EqualTo(MapId.Nullspace));
@@ -189,7 +192,7 @@ public sealed class GlobalWarPlanetTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true, Connected = true });
         var server = pair.Server;
         var entities = server.EntMan;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var planets = server.System<SWGlobalWarPlanetSystem>();
         var maps = server.System<MapSystem>();
         var session = server.PlayerMan.Sessions.Single();
@@ -201,7 +204,8 @@ public sealed class GlobalWarPlanetTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(ticker.StartGameRule("TestGlobalWar", out rule), Is.True);
+            Assert.That(ticker.StartGameRule("TestGlobalWar", out var ruleEntity), Is.True);
+            rule = ruleEntity!.Value.Owner;
             Assert.That(planets.TryGetPlanet("TestGlobalWarAlpha", out var planet), Is.True);
             Assert.That(planets.TryEnsureLocation(planet!.Value, SWGlobalWarPlanetLocation.Surface, out var surfaceMap, out _), Is.True);
             Assert.That(planets.TryEnsureLocation(planet.Value, SWGlobalWarPlanetLocation.Orbit, out var orbitMap, out _), Is.True);

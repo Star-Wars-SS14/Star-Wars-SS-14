@@ -65,14 +65,14 @@ public sealed partial class GlobalWarEconomyIntegrationTest
         Guid generation = default;
         await server.WaitAssertion(() =>
         {
-            Assert.That(server.System<GameTicker>().StartGameRule("SWEPhysicalMiningRule"), Is.True);
+            Assert.That(server.System<ServerGameTicker>().StartGameRule("SWEPhysicalMiningRule"), Is.True);
             Assert.That(clock.TryGetCampaign(out var campaign), Is.True);
             rule = campaign.Owner;
             generation = campaign.Comp.Generation;
             Assert.That(planets.TryGetPlanet("SWEPhysicalMine", out var world), Is.True);
             planet = world!.Value;
             Assert.That(planets.TryEnsureLocation(planet, SWGlobalWarPlanetLocation.Surface, out var map, out _), Is.True);
-            var grid = server.ResolveDependency<IMapManager>().CreateGridEntity(
+            var grid = server.System<SharedMapSystem>().CreateGridEntity(
                 server.EntMan.GetComponent<MapComponent>(map!.Value).MapId);
             var maps = server.System<SharedMapSystem>();
             for (var x = -2; x <= 5; x++)

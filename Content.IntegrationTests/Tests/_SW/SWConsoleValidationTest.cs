@@ -193,7 +193,7 @@ public sealed class SWConsoleValidationTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
         var map = await pair.CreateTestMap();
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var bank = server.System<SWSharedBankSystem>();
 
         await server.WaitAssertion(() =>
@@ -295,7 +295,7 @@ public sealed class SWConsoleValidationTest
         var server = pair.Server;
         var map = await pair.CreateTestMap();
         var entMan = server.EntMan;
-        var stations = server.System<StationSystem>();
+        var stations = server.System<ServerStationSystem>();
 
         await server.WaitAssertion(() =>
         {

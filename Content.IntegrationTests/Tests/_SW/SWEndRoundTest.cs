@@ -1,3 +1,4 @@
+using Content.Shared.GameTicking;
 using Content.Server._SW.EndRound;
 using Content.Server.GameTicking;
 using Content.Shared._SW.TaskSystem;
@@ -20,14 +21,15 @@ public sealed class SWEndRoundTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true, Dirty = true });
         var server = pair.Server;
         var entMan = server.EntMan;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var mobState = server.System<MobStateSystem>();
         var map = await pair.CreateTestMap();
 
         await server.WaitAssertion(() =>
         {
-            ticker.StartGameRule("SWEndRoundGamerule", out var rule);
-            entMan.GetComponent<SWEndRoundGameruleComponent>(rule).DelayBeforeFirstCheck = TimeSpan.Zero;
+            Assert.That(ticker.StartGameRule("SWEndRoundGamerule", out var rule), Is.True);
+            Assert.That(rule, Is.Not.Null);
+            entMan.GetComponent<SWEndRoundGameruleComponent>(rule!.Value.Owner).DelayBeforeFirstCheck = TimeSpan.Zero;
             ticker.StartRound();
         });
 

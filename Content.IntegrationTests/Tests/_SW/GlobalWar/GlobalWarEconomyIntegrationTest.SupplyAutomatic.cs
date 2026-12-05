@@ -24,7 +24,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
         var server = pair.Server;
         await server.WaitAssertion(() =>
         {
-            var ticker = server.System<GameTicker>();
+            var ticker = server.System<ServerGameTicker>();
             var markets = server.System<SWGlobalWarMarketSystem>();
             var ledger = server.System<SWGlobalWarLedgerSystem>();
             var clock = server.System<SWGlobalWarCampaignSystem>();
@@ -119,7 +119,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
         var server = pair.Server;
         await server.WaitAssertion(() =>
         {
-            var ticker = server.System<GameTicker>();
+            var ticker = server.System<ServerGameTicker>();
             var markets = server.System<SWGlobalWarMarketSystem>();
             var ledger = server.System<SWGlobalWarLedgerSystem>();
             var clock = server.System<SWGlobalWarCampaignSystem>();
@@ -215,7 +215,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
         var server = pair.Server;
         await server.WaitAssertion(() =>
         {
-            var ticker = server.System<GameTicker>();
+            var ticker = server.System<ServerGameTicker>();
             var markets = server.System<SWGlobalWarMarketSystem>();
             var ledger = server.System<SWGlobalWarLedgerSystem>();
             var clock = server.System<SWGlobalWarCampaignSystem>();

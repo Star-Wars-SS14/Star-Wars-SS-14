@@ -149,7 +149,7 @@ public sealed partial class GlobalWarMechanicsTest
                 .Append(((ProtoId<JobPrototype>) jobs[i], JobPriority.High)).ToArray());
         }
         var campaign = new Campaign { Pair = pair, Sessions = sessions };
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         await server.WaitAssertion(() =>
         {
             server.CfgMan.SetCVar(CCVars.GameMap, "Empty");
@@ -524,7 +524,7 @@ public sealed partial class GlobalWarMechanicsTest
                     {
                         var from = transform.GetWorldPosition(body);
                         var target = targets.OrderBy(t => (transform.GetWorldPosition(t) - from).LengthSquared()).First();
-                        guns.AttemptShoot(body, rifle, entities.GetComponent<GunComponent>(rifle),
+                        guns.AttemptShoot(body, (rifle, entities.GetComponent<GunComponent>(rifle)),
                             entities.GetComponent<TransformComponent>(target).Coordinates, target);
                     }
                 });
@@ -544,7 +544,7 @@ public sealed partial class GlobalWarMechanicsTest
                     wins++;
                     lossesInWins.Add(soldierCount - soldiersLeft);
                 }
-                var hurt = string.Join("/", soldiers.Select(q => entities.TryGetComponent<DamageableComponent>(q.Body, out var d) ? d.TotalDamage.Int() : -1));
+                var hurt = string.Join("/", soldiers.Select(q => entities.TryGetComponent<DamageableComponent>(q.Body, out var d) ? server.System<DamageableSystem>().GetTotalDamage((q.Body, d)).Int() : -1));
                 var aim = string.Join("/", soldiers.Select(q => !entities.EntityExists(q.Body) ? -1 : (int) (transform.GetWorldPosition(q.Body) -
                     transform.GetWorldPosition(campaign.Anchor(world, location, "capturePrimary"))).Length()));
                 log.Add($"MODEL {soldierCount} soldiers, {droidCount} droids, attempt {attempt} {world}: droids left {droidsLeft}, soldiers left {soldiersLeft}, {elapsed / 30} s, soldier damage {hurt}, distance {aim}");
@@ -605,7 +605,7 @@ public sealed partial class GlobalWarMechanicsTest
         await pair.RunSeconds(6);
         await server.WaitAssertion(() =>
         {
-            Assert.That(entities.GetComponent<DamageableComponent>(stranger).TotalDamage.Int(), Is.GreaterThan(0),
+            Assert.That(server.System<DamageableSystem>().GetTotalDamage((stranger, entities.GetComponent<DamageableComponent>(stranger))).Int(), Is.GreaterThan(0),
                 "It fires on a stranger with no operator.");
             Assert.That(entities.HasComponent<Content.Shared.PowerCell.Components.PowerCellDrawComponent>(droid), Is.False);
             Assert.That(entities.HasComponent<Content.Server._SW.Targeting.SWTargetingConfigComponent>(built), Is.True,

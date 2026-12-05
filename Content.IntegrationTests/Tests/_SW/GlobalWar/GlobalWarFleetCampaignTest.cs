@@ -61,7 +61,7 @@ public sealed class GlobalWarFleetCampaignTest
             var anchors = server.System<SWGlobalWarMapAnchorSystem>();
             var loader = server.System<MapLoaderSystem>();
             var maps = server.System<SharedMapSystem>();
-            Assert.That(server.System<GameTicker>().StartGameRule("SWGlobalWarCampaignProduction"), Is.True);
+            Assert.That(server.System<ServerGameTicker>().StartGameRule("SWGlobalWarCampaignProduction"), Is.True);
             Assert.That(planets.TryGetPlanet(sector, out var planet), Is.True);
             Assert.That(planets.TryEnsureLocation(planet!.Value, SWGlobalWarPlanetLocation.Orbit, out _, out _), Is.True);
             var console = Anchor(anchors, sector, "shipyardPrimary");
@@ -122,7 +122,7 @@ public sealed class GlobalWarFleetCampaignTest
         await server.WaitAssertion(() =>
         {
             server.CfgMan.SetCVar(CCVars.GameMap, "Empty");
-            var ticker = server.System<GameTicker>();
+            var ticker = server.System<ServerGameTicker>();
             ticker.SetGamePreset("SWGlobalWar");
             ticker.ToggleReadyAll(true);
             ticker.StartRound();
@@ -196,7 +196,7 @@ public sealed class GlobalWarFleetCampaignTest
         });
         var server = pair.Server;
         var entities = server.EntMan;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var registry = server.System<SWGlobalWarAssignmentsSystem>();
         var politics = server.System<SWGlobalWarPoliticsSystem>();
         var planets = server.System<SWGlobalWarPlanetSystem>();

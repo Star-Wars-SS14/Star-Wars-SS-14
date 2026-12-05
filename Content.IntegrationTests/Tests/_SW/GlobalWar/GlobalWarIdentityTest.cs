@@ -23,12 +23,12 @@ public sealed class GlobalWarIdentityTest
         await server.WaitAssertion(() =>
         {
             var entities = server.EntMan;
-            var ticker = server.System<GameTicker>();
+            var ticker = server.System<ServerGameTicker>();
             var minds = server.System<SharedMindSystem>();
             var identity = server.System<SWGlobalWarIdentitySystem>();
             var session = server.PlayerMan.Sessions.Single();
             Assert.That(ticker.StartGameRule("SWGlobalWarCampaign", out var rule), Is.True);
-            var generation = entities.GetComponent<SWGlobalWarGameruleComponent>(rule).Generation;
+            var generation = entities.GetComponent<SWGlobalWarGameruleComponent>(rule!.Value.Owner).Generation;
             var body = entities.SpawnEntity(null, MapCoordinates.Nullspace);
             var forged = entities.AddComponent<SWFactionMemberComponent>(body);
             forged.Faction = "EmpireFaction";
@@ -72,10 +72,10 @@ public sealed class GlobalWarIdentityTest
             Assert.That(identity.TryEnroll(replacementMind, SWGlobalWarFaction.Republic, generation), Is.True);
 
             // Restarting a rule is not a new round and must not reset a user's lock.
-            ticker.EndGameRule(rule);
+            ticker.EndGameRule(rule!.Value.AsNullable());
             Assert.That(identity.TryGetIdentity(replacementBody, out _, out _), Is.False);
             Assert.That(ticker.StartGameRule("SWGlobalWarCampaign", out var nextRule), Is.True);
-            var nextGeneration = entities.GetComponent<SWGlobalWarGameruleComponent>(nextRule).Generation;
+            var nextGeneration = entities.GetComponent<SWGlobalWarGameruleComponent>(nextRule!.Value.Owner).Generation;
             Assert.That(identity.TryEnroll(replacementMind, SWGlobalWarFaction.Republic, generation), Is.False);
             Assert.That(identity.TryEnroll(replacementMind, SWGlobalWarFaction.Empire, nextGeneration), Is.False);
             Assert.That(identity.TryEnroll(replacementMind, SWGlobalWarFaction.Republic, nextGeneration), Is.True);

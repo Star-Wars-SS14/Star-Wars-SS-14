@@ -1,3 +1,4 @@
+using Content.Shared.Damage.Systems;
 using Content.Shared.Station.Systems;
 #nullable enable
 using Content.Shared._SW.Loadouts;
@@ -268,7 +269,7 @@ public sealed class SWWinterCosmeticsTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entMan.Deleted(snowball), "The snowball did not vanish after landing.");
-            Assert.That(entMan.GetComponent<DamageableComponent>(target).TotalDamage.Float(), Is.EqualTo(0f), "The snowball hurt its target.");
+            Assert.That(server.System<DamageableSystem>().GetTotalDamage(target).Float(), Is.EqualTo(0f), "The snowball hurt its target.");
         });
 
         await pair.CleanReturnAsync();

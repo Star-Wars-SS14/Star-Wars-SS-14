@@ -32,7 +32,7 @@ public sealed class GlobalWarEconomyLongRunTest
         var taxes = new Dictionary<string, int>();
         await server.WaitAssertion(() =>
         {
-            Assert.That(server.System<GameTicker>().StartGameRule("SWGlobalWarCampaign"), Is.True);
+            Assert.That(server.System<ServerGameTicker>().StartGameRule("SWGlobalWarCampaign"), Is.True);
             var model = server.System<SWGlobalWarMarketSystem>().Simulation!;
             var prototypes = server.ResolveDependency<IPrototypeManager>();
             Assert.That(model.Time, Is.EqualTo(TimeSpan.Zero));

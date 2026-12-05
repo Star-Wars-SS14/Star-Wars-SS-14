@@ -34,7 +34,7 @@ public sealed class GlobalWarCampaignClockTest
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var clock = server.System<SWGlobalWarCampaignSystem>();
         var planets = server.System<SWGlobalWarPlanetSystem>();
         var maps = server.System<MapSystem>();

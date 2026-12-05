@@ -35,7 +35,7 @@ public sealed class GlobalWarPresetTest
             Assert.That(prototypes.Index<GameMapPoolPrototype>(preset.MapPool!).Maps, Contains.Item("Empty"));
             Assert.That(preset.Rules, Contains.Item(new EntProtoId("SWGlobalWarCampaignProduction")));
             var ruleUid = ticker.AddGameRule("SWGlobalWar");
-            var globalWarGamerule = entities.GetComponent<SWGlobalWarGameruleComponent>(ruleUid);
+            var globalWarGamerule = entities.GetComponent<SWGlobalWarGameruleComponent>(ruleUid!.Value);
             Assert.That(globalWarGamerule.Planets.Count, Is.EqualTo(3));
             var locationMaps = new HashSet<EntityUid>();
             foreach (var id in globalWarGamerule.Planets)

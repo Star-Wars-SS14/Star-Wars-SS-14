@@ -283012,7 +283012,7 @@ entities:
           showEnts: False
           occludes: False
           ent: 6893
-    - type: NightVision
+    - type: RMCNightVision
   - uid: 6897
     components:
     - type: Transform
@@ -283052,7 +283052,7 @@ entities:
           showEnts: False
           occludes: False
           ent: 6900
-    - type: NightVision
+    - type: RMCNightVision
   - uid: 45042
     components:
     - type: Transform

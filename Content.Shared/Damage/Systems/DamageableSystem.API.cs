@@ -1,3 +1,4 @@
+using Content.Shared._SW;
 using System.Linq;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
@@ -158,6 +159,10 @@ public sealed partial class DamageableSystem
 
         if (!ignoreGlobalModifiers)
             damage = ApplyUniversalAllModifiers(damage);
+
+        var swDamage = new SWAfterAllModifiersAppliedDamageModifyEvent(damage);
+        RaiseLocalEvent(ent, swDamage);
+        damage = swDamage.Damage;
 
         var evt = new DamageDealtEvent(damage, origin, interruptsDoAfters);
         RaiseLocalEvent(ent, ref evt);

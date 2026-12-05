@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   abstract: true
   parent: BaseStructure
   id: CMBaseDoor
@@ -126,7 +126,7 @@
     key: walls
   - type: IconSmooth
     key: walls
-    mode: NoSprite
+    states: []
   - type: Paintable
     group: AirlockStandard
   - type: AccessReader

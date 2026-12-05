@@ -150,7 +150,7 @@ public sealed class GlobalWarRespawnTest
 
     private sealed record Round(
         TestPair Pair,
-        GameTicker Ticker,
+        ServerGameTicker Ticker,
         SWGlobalWarSpawnSystem Spawn,
         SWGlobalWarAssignmentsSystem Registry,
         MobStateSystem Mobs,
@@ -160,7 +160,7 @@ public sealed class GlobalWarRespawnTest
     private static async Task<Round> StartRound(TestPair pair, string preset = "SWRespawnTestPreset")
     {
         var server = pair.Server;
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var spawn = server.System<SWGlobalWarSpawnSystem>();
         var player = server.PlayerMan.Sessions.Single();
         EntityUid station = default;

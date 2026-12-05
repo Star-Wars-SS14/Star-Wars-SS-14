@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using Content.Server._SW.GlobalWar;
 using Content.Server.GameTicking;
-using Content.Server.GameTicking.Presets;
+using Content.Shared.GameTicking.Prototypes;
 using Content.Server.Maps;
 using Content.Server.Station.Systems;
 using Content.Shared._SW.GlobalWar;
@@ -24,8 +24,8 @@ public sealed class GlobalWarPresetTest
         var server = pair.Server;
         var entities = server.EntMan;
         var prototypes = server.ResolveDependency<IPrototypeManager>();
-        var ticker = server.System<GameTicker>();
-        var stations = server.System<StationSystem>();
+        var ticker = server.System<ServerGameTicker>();
+        var stations = server.System<ServerStationSystem>();
         var maps = server.System<MapSystem>();
 
         await server.WaitAssertion(() =>

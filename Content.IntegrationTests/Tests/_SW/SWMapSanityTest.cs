@@ -7,7 +7,7 @@ using Content.Server._SW.TaskSystem.StealObjectTask;
 using Content.Server._SW.TaskSystem.Subtask;
 using Content.Server._SW.TaskSystem.TaskItemsContainer;
 using Content.Server._SW.TransferSystem;
-using Content.Server.GameTicking.Presets;
+using Content.Shared.GameTicking.Prototypes;
 using Content.Server.Maps;
 using Content.Server.Station.Components;
 using Content.Shared._SW.TaskSystem;

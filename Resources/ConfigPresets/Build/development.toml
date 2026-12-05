@@ -1,4 +1,4 @@
-﻿[game]
+[game]
 # Straight in-game baby
 lobbyenabled = false
 # Dev map for faster loading & convenience
@@ -48,15 +48,10 @@ random_characters = false #SW: a random character wears no loadout, so the battl
 random_species_weights = ""
 ssd_sleep_time = 3600
 
-[database]
-# Change to postgres if needed
-engine = "sqlite"
-pg_host = "localhost"
-pg_port = 5432
-pg_database = "ss14"
-pg_username = "postgres"
-pg_password = "postgres"
+# SW development defaults.
+[sw]
+battlepass_preseason_open = true
+battlepass_min_players = 1
 
-[net]
-max_rapid_connections = 413
-max_ip_connections = 413
+[database]
+engine = "sqlite"

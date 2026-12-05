@@ -39,6 +39,11 @@ namespace Content.IntegrationTests.Tests._SW;
 [TestOf(typeof(SWMergedGear))]
 public sealed class SWJobLoadoutsTest
 {
+    private static readonly global::Robust.Shared.Prototypes.ProtoId<SWBattlePassSeasonPrototype> TestProtoSWSeasonColdWar = "SWSeasonColdWar";
+    private static readonly global::Robust.Shared.Prototypes.ProtoId<LoadoutGroupPrototype> TestProtoSWKit = "SWKit";
+    private static readonly global::Robust.Shared.Prototypes.ProtoId<LoadoutPrototype> TestProtoSWLoadoutKitKolto = "SWLoadoutKitKolto";
+    private static readonly global::Robust.Shared.Prototypes.ProtoId<StartingGearPrototype> TestProtoRepublicSoldierGear = "RepublicSoldierGear";
+
     private const string Soldier = "SWRepublicSoldier";
     private const string SoldierRole = "JobSWRepublicSoldier";
     private const string Weapons = "SWWeaponsRepublic";
@@ -77,7 +82,12 @@ public sealed class SWJobLoadoutsTest
                 var groups = role!.Groups.Select(g => protos.Index(g)).ToList();
                 var slots = groups.SelectMany(g => g.Loadouts).Select(l => protos.Index(l)).SelectMany(l => l.Equipment.Keys).ToHashSet();
 
-                Assert.That(slots, Does.Contain("head"), $"{job.ID} offers nothing for the head.");
+                // Imperial command headwear was deliberately removed in #446; Sith armour has no head choice.
+                // Every other playable role must still offer a head-slot selection.
+                if (job.ID is not ("SWEmpireMoff" or "SWEmpireMajor" or "SWEmpireLieutenant" or
+                    "SWEmpireMedic" or "SWEmpirePilot" or "SWEmpireIntelligenceAgent" or
+                    "SWEmpireIntelligenceCaretaker" or "SWSith"))
+                    Assert.That(slots, Does.Contain("head"), $"{job.ID} offers nothing for the head.");
                 Assert.That(slots.Overlaps(["outerClothing", "jumpsuit"]), $"{job.ID} offers no uniform.");
 
                 foreach (var group in groups)
@@ -434,7 +444,7 @@ public sealed class SWJobLoadoutsTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true, Connected = true });
         var server = pair.Server;
         var cfg = server.ResolveDependency<IConfigurationManager>();
-        var season = server.ProtoMan.Index<SWBattlePassSeasonPrototype>("SWSeasonColdWar");
+        var season = server.ProtoMan.Index<SWBattlePassSeasonPrototype>(TestProtoSWSeasonColdWar);
         var pass = server.System<SWBattlePassSystem>();
         var inventory = server.System<InventorySystem>();
         var spawning = server.System<StationSpawningSystem>();
@@ -506,7 +516,7 @@ public sealed class SWJobLoadoutsTest
         {
             var profile = new HumanoidCharacterProfile();
             var role = protos.Index<RoleLoadoutPrototype>(SoldierRole);
-            var loadout = Choose(role, protos.Index<LoadoutGroupPrototype>("SWKit"), protos.Index<LoadoutPrototype>("SWLoadoutKitKolto"), profile, protos);
+            var loadout = Choose(role, protos.Index<LoadoutGroupPrototype>(TestProtoSWKit), protos.Index<LoadoutPrototype>(TestProtoSWLoadoutKitKolto), profile, protos);
             var mob = spawning.SpawnPlayerMob(map.GridCoords, Soldier, profile.WithLoadout(loadout), null);
 
             Assert.That(inventory.TryGetSlotEntity(mob, "suitstorage", out var rifle));
@@ -555,7 +565,7 @@ public sealed class SWJobLoadoutsTest
             loadout.SelectedLoadouts["SWHeadRepublic"].Add(new Loadout { Prototype = "SWLoadoutCapRepublic" });
             loadout.SelectedLoadouts["SWNewYearRepublicSoldierHead"].Add(new Loadout { Prototype = "SWNewYearRepublicCap" });
 
-            IEquipmentLoadout merged = SWMergedGear.Build(protos.Index<StartingGearPrototype>("RepublicSoldierGear"), loadout, role, protos);
+            IEquipmentLoadout merged = SWMergedGear.Build(protos.Index<StartingGearPrototype>(TestProtoRepublicSoldierGear), loadout, role, protos);
             Assert.That(merged.GetGear("head"), Is.EqualTo("SWNewYearRepublicCap"));
         });
 

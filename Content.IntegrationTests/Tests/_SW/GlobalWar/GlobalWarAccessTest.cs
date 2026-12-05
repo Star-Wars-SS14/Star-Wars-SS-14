@@ -16,6 +16,8 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [NonParallelizable]
 public sealed class GlobalWarAccessTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoAccessTestRule = "AccessTestRule";
+
     [TestPrototypes]
     private const string Prototypes = """
 - type: swGlobalWarPlanet
@@ -58,7 +60,7 @@ public sealed class GlobalWarAccessTest
             var policy = server.System<SWGlobalWarAccessPolicySystem>();
             var political = server.System<SWGlobalWarAccessTestSystem>();
             var minds = server.System<SharedMindSystem>();
-            server.System<ServerGameTicker>().StartGameRule("AccessTestRule", out var rule);
+            server.System<ServerGameTicker>().StartGameRule(TestProtoAccessTestRule, out var rule);
             var generation = entities.GetComponent<SWGlobalWarGameruleComponent>(rule!.Value.Owner).Generation;
             Assert.That(planets.TryGetPlanet("AccessTestHome", out var home), Is.True);
             Assert.That(planets.TryGetPlanet("AccessTestEnemy", out var enemy), Is.True);

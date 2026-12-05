@@ -1,3 +1,4 @@
+#nullable enable annotations
 using Content.Shared.Blocking.Components;
 using Content.Shared.Store.Components;
 using Content.Shared.Station.Systems;

@@ -13,6 +13,8 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [TestFixture]
 public sealed class GlobalWarCampaignClockTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWCampaignClockTestRule = "SWCampaignClockTestRule";
+
     [TestPrototypes]
     private const string Prototypes = """
 - type: swGlobalWarPlanet
@@ -47,7 +49,7 @@ public sealed class GlobalWarCampaignClockTest
         TimeSpan marketStopped = default;
         await server.WaitAssertion(() =>
         {
-            Assert.That(ticker.StartGameRule("SWCampaignClockTestRule"), Is.True);
+            Assert.That(ticker.StartGameRule(TestProtoSWCampaignClockTestRule), Is.True);
             Assert.That(clock.TryGetCampaign(out first), Is.True);
             Assert.That(planets.TryGetPlanet("WorldTestHome", out var home), Is.True);
             Assert.That(planets.TryEnsureLocation(home!.Value, SWGlobalWarPlanetLocation.Surface,
@@ -79,7 +81,7 @@ public sealed class GlobalWarCampaignClockTest
             ticker.EndGameRule(first.Owner);
             Assert.That(clock.TryGetCampaign(out _), Is.False);
             Assert.That(markets.Simulation, Is.Null);
-            Assert.That(ticker.StartGameRule("SWCampaignClockTestRule"), Is.True);
+            Assert.That(ticker.StartGameRule(TestProtoSWCampaignClockTestRule), Is.True);
             Assert.That(clock.TryGetCampaign(out var second), Is.True);
             Assert.That(second.Comp.Generation, Is.Not.EqualTo(first.Comp.Generation));
             Assert.That(markets.Simulation, Is.Not.SameAs(firstMarket));

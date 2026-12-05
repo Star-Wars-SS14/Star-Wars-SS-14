@@ -15,6 +15,8 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [NonParallelizable]
 public sealed class GlobalWarIdentityTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWGlobalWarCampaign = "SWGlobalWarCampaign";
+
     [Test]
     public async Task FactionLockSurvivesMindReplacementAndRejectsBodyLabelsAndVisits()
     {
@@ -27,7 +29,7 @@ public sealed class GlobalWarIdentityTest
             var minds = server.System<SharedMindSystem>();
             var identity = server.System<SWGlobalWarIdentitySystem>();
             var session = server.PlayerMan.Sessions.Single();
-            Assert.That(ticker.StartGameRule("SWGlobalWarCampaign", out var rule), Is.True);
+            Assert.That(ticker.StartGameRule(TestProtoSWGlobalWarCampaign, out var rule), Is.True);
             var generation = entities.GetComponent<SWGlobalWarGameruleComponent>(rule!.Value.Owner).Generation;
             var body = entities.SpawnEntity(null, MapCoordinates.Nullspace);
             var forged = entities.AddComponent<SWFactionMemberComponent>(body);
@@ -74,7 +76,7 @@ public sealed class GlobalWarIdentityTest
             // Restarting a rule is not a new round and must not reset a user's lock.
             ticker.EndGameRule(rule!.Value.AsNullable());
             Assert.That(identity.TryGetIdentity(replacementBody, out _, out _), Is.False);
-            Assert.That(ticker.StartGameRule("SWGlobalWarCampaign", out var nextRule), Is.True);
+            Assert.That(ticker.StartGameRule(TestProtoSWGlobalWarCampaign, out var nextRule), Is.True);
             var nextGeneration = entities.GetComponent<SWGlobalWarGameruleComponent>(nextRule!.Value.Owner).Generation;
             Assert.That(identity.TryEnroll(replacementMind, SWGlobalWarFaction.Republic, generation), Is.False);
             Assert.That(identity.TryEnroll(replacementMind, SWGlobalWarFaction.Empire, nextGeneration), Is.False);

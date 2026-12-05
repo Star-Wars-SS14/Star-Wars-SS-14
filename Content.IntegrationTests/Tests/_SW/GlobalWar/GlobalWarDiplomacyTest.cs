@@ -1,3 +1,4 @@
+#nullable enable annotations
 using Content.Shared.Damage.Systems;
 using System;
 using System.Linq;

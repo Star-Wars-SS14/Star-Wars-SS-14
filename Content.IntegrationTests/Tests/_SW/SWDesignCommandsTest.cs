@@ -15,6 +15,8 @@ namespace Content.IntegrationTests.Tests._SW;
 [TestOf(typeof(SWMoneyCommand))]
 public sealed class SWDesignCommandsTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoTaskGamerule = "TaskGamerule";
+
     [Test]
     public async Task AddCompleteScoreAndMoney()
     {
@@ -28,7 +30,7 @@ public sealed class SWDesignCommandsTest
 
         await server.WaitAssertion(() =>
         {
-            ticker.StartGameRule("TaskGamerule");
+            ticker.StartGameRule(TestProtoTaskGamerule);
             ticker.StartRound();
         });
         await pair.RunTicksSync(5);

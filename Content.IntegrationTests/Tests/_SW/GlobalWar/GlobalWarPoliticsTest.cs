@@ -1,3 +1,4 @@
+#nullable enable annotations
 using Content.Shared.Station.Systems;
 using System;
 using System.Collections.Generic;
@@ -45,6 +46,10 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [NonParallelizable]
 public sealed class GlobalWarPoliticsTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWPoliticsTestRule = "SWPoliticsTestRule";
+    private static readonly global::Robust.Shared.Prototypes.ProtoId<JobPrototype> TestProtoSWPoliticsTestLogistics = "SWPoliticsTestLogistics";
+    private static readonly global::Robust.Shared.Prototypes.ProtoId<JobPrototype> TestProtoSWPoliticsTestIndustry = "SWPoliticsTestIndustry";
+
     [TestPrototypes]
     private const string Prototypes = """
 - type: job
@@ -242,7 +247,7 @@ public sealed class GlobalWarPoliticsTest
             Assert.That(current.Comp.Reservations, Is.Empty);
             probe.BeforeValidation = null;
             probe.ThrowDuringSpawn = false;
-            Assert.That(ticker.StartGameRule("SWPoliticsTestRule"), Is.True);
+            Assert.That(ticker.StartGameRule(TestProtoSWPoliticsTestRule), Is.True);
             Assert.That(registry.TryGetRegistry(out var next), Is.True);
             Assert.That(next.Comp.Generation, Is.Not.EqualTo(oldGeneration));
             Assert.That(registry.TryReserveEntry(next.Comp.Generation, new NetUserId(Guid.NewGuid()),
@@ -913,8 +918,8 @@ public sealed class GlobalWarPoliticsTest
                 var originals = sessions.ToDictionary(s => s, s => cache[s].ToList());
                 var prefs = server.ResolveDependency<IServerPreferencesManager>();
                 var originalProfile = (HumanoidCharacterProfile)prefs.GetPreferences(sessions[1].UserId).SelectedCharacter;
-                var logistics = server.ProtoMan.Index<JobPrototype>("SWPoliticsTestLogistics");
-                var industry = server.ProtoMan.Index<JobPrototype>("SWPoliticsTestIndustry");
+                var logistics = server.ProtoMan.Index<JobPrototype>(TestProtoSWPoliticsTestLogistics);
+                var industry = server.ProtoMan.Index<JobPrototype>(TestProtoSWPoliticsTestIndustry);
                 var oldWhitelist = industry.Whitelisted;
                 var timers = server.CfgMan.GetCVar(CCVars.GameRoleTimers);
                 var whitelist = server.CfgMan.GetCVar(CCVars.GameRoleWhitelist);

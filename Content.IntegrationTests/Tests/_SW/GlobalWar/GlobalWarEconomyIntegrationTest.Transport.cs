@@ -13,6 +13,8 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 public sealed partial class GlobalWarEconomyIntegrationTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWDEconomyTransportRule = "SWDEconomyTransportRule";
+
     [TestPrototypes]
     private const string TransportPrototypes = """
 - type: swGlobalWarEconomyProfile
@@ -82,7 +84,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
             var savedTick = timing.CurTick;
             try
             {
-                Assert.That(ticker.StartGameRule("SWDEconomyTransportRule"), Is.True);
+                Assert.That(ticker.StartGameRule(TestProtoSWDEconomyTransportRule), Is.True);
                 Assert.That(clock.TryGetCampaign(out var campaign), Is.True);
                 var model = markets.Simulation!;
                 var original = model.Markets.Values.SelectMany(m => m.Goods).GroupBy(g => g.Key)

@@ -31,6 +31,8 @@ namespace Content.IntegrationTests.Tests._SW;
 [TestFixture]
 public sealed class SWConsoleValidationTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoFactionsOnlyGamerule = "FactionsOnlyGamerule";
+
     private static readonly ProtoId<SWCurrencyPrototype> Ic = "SWEmpireCreditCurrency";
     private static readonly ProtoId<SWCurrencyPrototype> Rc = "SWRepublicCreditCurrency";
     private static readonly ProtoId<SWCurrencyPrototype> Rs = "SWReinforcementScore";
@@ -198,7 +200,7 @@ public sealed class SWConsoleValidationTest
 
         await server.WaitAssertion(() =>
         {
-            ticker.StartGameRule("FactionsOnlyGamerule");
+            ticker.StartGameRule(TestProtoFactionsOnlyGamerule);
             var console = server.EntMan.SpawnEntity("SWFinanceConsole", map.GridCoords);
             var account = server.EntMan.GetComponent<SWBankAccountAccessorComponent>(console).Account!.Value;
             var bills = server.EntMan.GetComponent<SWBillContainerComponent>(account).Bills;

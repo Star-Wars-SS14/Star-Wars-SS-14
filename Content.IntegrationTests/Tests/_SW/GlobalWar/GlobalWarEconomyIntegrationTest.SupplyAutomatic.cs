@@ -1,3 +1,4 @@
+#nullable enable annotations
 using System;
 using System.Linq;
 using System.Numerics;
@@ -16,6 +17,8 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 public sealed partial class GlobalWarEconomyIntegrationTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWSpawnTestSupplyRule = "SWSpawnTestSupplyRule";
+
     [TestCase(false)]
     [TestCase(true)]
     public async Task SupplyAutomaticStopsBeforeNextRecipeWhenReadyPurchaseCallbackEndsCampaign(bool reset)
@@ -35,7 +38,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
             EntityUid? rule = null;
             try
             {
-                Assert.That(ticker.StartGameRule("SWSpawnTestSupplyRule"), Is.True);
+                Assert.That(ticker.StartGameRule(TestProtoSWSpawnTestSupplyRule), Is.True);
                 Assert.That(clock.TryGetCampaign(out var campaign), Is.True);
                 rule = campaign.Owner;
                 var generation = campaign.Comp.Generation;
@@ -129,7 +132,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
             EntityUid? rule = null;
             try
             {
-                Assert.That(ticker.StartGameRule("SWSpawnTestSupplyRule"), Is.True);
+                Assert.That(ticker.StartGameRule(TestProtoSWSpawnTestSupplyRule), Is.True);
                 Assert.That(clock.TryGetCampaign(out var campaign), Is.True);
                 rule = campaign.Owner;
                 var generation = campaign.Comp.Generation;
@@ -226,7 +229,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
             EntityUid? rule = null;
             try
             {
-                Assert.That(ticker.StartGameRule("SWSpawnTestSupplyRule"), Is.True);
+                Assert.That(ticker.StartGameRule(TestProtoSWSpawnTestSupplyRule), Is.True);
                 Assert.That(clock.TryGetCampaign(out var campaign), Is.True);
                 rule = campaign.Owner;
                 var generation = campaign.Comp.Generation;

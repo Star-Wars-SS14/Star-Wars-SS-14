@@ -17,6 +17,9 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [TestFixture]
 public sealed class GlobalWarPresetTest
 {
+    private static readonly global::Robust.Shared.Prototypes.ProtoId<GamePresetPrototype> TestProtoSWGlobalWar = "SWGlobalWar";
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWGlobalWar_a78f63 = "SWGlobalWar";
+
     [Test]
     public async Task TestPresetConfigurationAndAsteroidStationLoading()
     {
@@ -30,11 +33,11 @@ public sealed class GlobalWarPresetTest
 
         await server.WaitAssertion(() =>
         {
-            var preset = prototypes.Index<GamePresetPrototype>("SWGlobalWar");
+            var preset = prototypes.Index<GamePresetPrototype>(TestProtoSWGlobalWar);
             Assert.That(ticker.FindGamePreset("globalwar"), Is.SameAs(preset));
             Assert.That(prototypes.Index<GameMapPoolPrototype>(preset.MapPool!).Maps, Contains.Item("Empty"));
             Assert.That(preset.Rules, Contains.Item(new EntProtoId("SWGlobalWarCampaignProduction")));
-            var ruleUid = ticker.AddGameRule("SWGlobalWar");
+            var ruleUid = ticker.AddGameRule(TestProtoSWGlobalWar_a78f63);
             var globalWarGamerule = entities.GetComponent<SWGlobalWarGameruleComponent>(ruleUid!.Value);
             Assert.That(globalWarGamerule.Planets.Count, Is.EqualTo(3));
             var locationMaps = new HashSet<EntityUid>();

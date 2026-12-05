@@ -17,6 +17,8 @@ namespace Content.IntegrationTests.Tests._SW;
 [TestOf(typeof(SWTimerSpeedupSystem))]
 public sealed class SWTimerSpeedupTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoTaskGamerule = "TaskGamerule";
+
     private const string TestPreset = "SWTestPreset";
     private const string SpeedupRule = "SWTimerSpeedupGamerule";
 
@@ -81,7 +83,7 @@ public sealed class SWTimerSpeedupTest
         await server.WaitAssertion(() =>
         {
             ticker.StartGameRule(SpeedupRule);
-            ticker.StartGameRule("TaskGamerule");
+            ticker.StartGameRule(TestProtoTaskGamerule);
             ticker.StartRound();
         });
 

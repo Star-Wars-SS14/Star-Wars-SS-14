@@ -12,6 +12,8 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 public sealed partial class GlobalWarEconomyIntegrationTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWGlobalWarCampaign = "SWGlobalWarCampaign";
+
     /// <summary>The real manifest and ownership commit: nobody edits a contract, and each joined world stays supplied.</summary>
     [Test]
     public async Task JoinedNeutralsStaySuppliedByTheirOwnersWithoutAnyEdit()
@@ -28,7 +30,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
         const string n1 = "SWGlobalWarN1";
         const string waiting = "sw-global-war-economy-wait-ownership";
 
-        await server.WaitPost(() => Assert.That(ticker.StartGameRule("SWGlobalWarCampaign"), Is.True));
+        await server.WaitPost(() => Assert.That(ticker.StartGameRule(TestProtoSWGlobalWarCampaign), Is.True));
         foreach (var location in new[] { SWGlobalWarPlanetLocation.Orbit, SWGlobalWarPlanetLocation.Surface })
         {
             await server.WaitAssertion(() =>

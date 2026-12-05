@@ -22,6 +22,8 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 public sealed partial class GlobalWarEconomyIntegrationTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWEPhysicalRule = "SWEPhysicalRule";
+
     [TestPrototypes]
     private const string PhysicalFactoryPrototypes = """
 - type: swGlobalWarPlanet
@@ -62,7 +64,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
         Guid generation = default;
         await server.WaitAssertion(() =>
         {
-            Assert.That(server.System<ServerGameTicker>().StartGameRule("SWEPhysicalRule"), Is.True);
+            Assert.That(server.System<ServerGameTicker>().StartGameRule(TestProtoSWEPhysicalRule), Is.True);
             Assert.That(clock.TryGetCampaign(out var campaign), Is.True);
             rule = campaign.Owner;
             generation = campaign.Comp.Generation;

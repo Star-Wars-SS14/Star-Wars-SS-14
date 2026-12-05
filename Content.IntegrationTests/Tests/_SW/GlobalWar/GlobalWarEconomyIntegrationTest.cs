@@ -1,3 +1,4 @@
+#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,6 +17,9 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [NonParallelizable]
 public sealed partial class GlobalWarEconomyIntegrationTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWDEconomyTestRule = "SWDEconomyTestRule";
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWGlobalWarCampaign = "SWGlobalWarCampaign";
+
     [TestPrototypes]
     private const string Prototypes = """
 - type: swGlobalWarEconomyProfile
@@ -78,7 +82,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
             {
                 (long Republic, long Empire, string Goods, string Cargo) Run(bool regular)
                 {
-                    Assert.That(ticker.StartGameRule("SWDEconomyTestRule"), Is.True);
+                    Assert.That(ticker.StartGameRule(TestProtoSWDEconomyTestRule), Is.True);
                     Assert.That(clock.TryGetCampaign(out var campaign), Is.True);
                     var simulation = market.Simulation!;
                     void At(int second, bool update)
@@ -146,7 +150,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
             var savedTick = timing.CurTick;
             try
             {
-                Assert.That(ticker.StartGameRule("SWDEconomyTestRule"), Is.True);
+                Assert.That(ticker.StartGameRule(TestProtoSWDEconomyTestRule), Is.True);
                 Assert.That(clock.TryGetCampaign(out var campaign), Is.True);
                 var simulation = market.Simulation!;
                 void At(int second)
@@ -198,7 +202,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
         var markets = server.System<SWGlobalWarMarketSystem>();
         await server.WaitAssertion(() =>
         {
-            Assert.That(ticker.StartGameRule("SWGlobalWarCampaign"), Is.True);
+            Assert.That(ticker.StartGameRule(TestProtoSWGlobalWarCampaign), Is.True);
             var model = markets.Simulation!;
             Assert.That(model.Generation, Is.Not.Null);
             Assert.That(model.Markets, Has.Count.EqualTo(22));
@@ -261,7 +265,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
             var savedTick = timing.CurTick;
             try
             {
-                Assert.That(ticker.StartGameRule("SWDEconomyTestRule"), Is.True);
+                Assert.That(ticker.StartGameRule(TestProtoSWDEconomyTestRule), Is.True);
                 Assert.That(clock.TryGetCampaign(out var campaign), Is.True);
                 Assert.That(ledger.TryGetLedger(out var accounts), Is.True);
                 var simulation = market.Simulation!;
@@ -347,7 +351,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
         var callbacks = 0;
         await server.WaitAssertion(() =>
         {
-            Assert.That(ticker.StartGameRule("SWDEconomyTestRule"), Is.True);
+            Assert.That(ticker.StartGameRule(TestProtoSWDEconomyTestRule), Is.True);
             simulation = market.Simulation!;
             Assert.That(simulation.Generation, Is.Not.Null);
             Assert.That(simulation.Markets["SWDEconomyTestCapital"].Goods["SWGlobalWarF"].Stock, Is.Zero);

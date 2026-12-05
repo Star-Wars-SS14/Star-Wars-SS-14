@@ -16,6 +16,9 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [NonParallelizable]
 public sealed class GlobalWarPlanetTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoTestGlobalWar = "TestGlobalWar";
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoTestGlobalWarInvalid = "TestGlobalWarInvalid";
+
     [TestPrototypes]
     private const string Prototypes = """
 - type: swGlobalWarPlanet
@@ -66,8 +69,8 @@ public sealed class GlobalWarPlanetTest
         {
             Assert.That(globalWarGamerules.TryGetGlobalWarGamerule(out _), Is.False);
             Assert.That(planets.TryGetPlanet("TestGlobalWarAlpha", out _), Is.False);
-            var pending = ticker.AddGameRule("TestGlobalWar");
-            Assert.That(ticker.StartGameRule("TestGlobalWar", out var firstEntity), Is.True);
+            var pending = ticker.AddGameRule(TestProtoTestGlobalWar);
+            Assert.That(ticker.StartGameRule(TestProtoTestGlobalWar, out var firstEntity), Is.True);
             first = firstEntity!.Value.Owner;
             Assert.That(globalWarGamerules.TryGetGlobalWarGamerule(out var globalWarGamerule), Is.True);
             Assert.That(globalWarGamerule.Owner, Is.EqualTo(first));
@@ -77,7 +80,7 @@ public sealed class GlobalWarPlanetTest
             Assert.That(planets.TryEnsureLocation(firstPlanet, SWGlobalWarPlanetLocation.Orbit, out var orbit, out _), Is.True);
             firstOrbit = orbit!.Value;
 
-            Assert.That(ticker.StartGameRule("TestGlobalWar", out var duplicate), Is.False);
+            Assert.That(ticker.StartGameRule(TestProtoTestGlobalWar, out var duplicate), Is.False);
             Assert.That(ticker.IsGameRuleActive(duplicate!.Value.AsNullable()), Is.False);
             Assert.That(entities.GetComponent<SWGlobalWarGameruleComponent>(duplicate!.Value.Owner).PlanetEntities, Is.Empty);
             // This one was added before the singleton existed; the Started guard must also reject it.
@@ -96,9 +99,9 @@ public sealed class GlobalWarPlanetTest
             Assert.That(globalWarGamerules.GlobalWarGamerule, Is.Null);
             Assert.That(maps.IsPaused(firstOrbit), Is.False);
 
-            Assert.Throws<ArgumentException>(() => ticker.StartGameRule("TestGlobalWarInvalid"));
+            Assert.Throws<ArgumentException>(() => ticker.StartGameRule(TestProtoTestGlobalWarInvalid));
             Assert.That(globalWarGamerules.GlobalWarGamerule, Is.Null, "A failed start must release the singleton.");
-            Assert.That(ticker.StartGameRule("TestGlobalWar", out var replacementEntity), Is.True);
+            Assert.That(ticker.StartGameRule(TestProtoTestGlobalWar, out var replacementEntity), Is.True);
             replacement = replacementEntity!.Value.Owner;
             Assert.That(globalWarGamerules.GlobalWarGamerule?.Owner, Is.EqualTo(replacement));
             Assert.That(planets.TryGetPlanet("TestGlobalWarAlpha", out var newPlanet), Is.True);
@@ -115,7 +118,7 @@ public sealed class GlobalWarPlanetTest
             entities.DeleteEntity(replacement);
             Assert.That(globalWarGamerules.TryGetGlobalWarGamerule(out _), Is.False);
             Assert.That(globalWarGamerules.GlobalWarGamerule, Is.Null);
-            Assert.That(ticker.StartGameRule("TestGlobalWar", out var last), Is.True);
+            Assert.That(ticker.StartGameRule(TestProtoTestGlobalWar, out var last), Is.True);
             Assert.That(globalWarGamerules.GlobalWarGamerule?.Owner, Is.EqualTo(last!.Value.Owner));
             ticker.EndGameRule(last!.Value.AsNullable());
         });
@@ -138,7 +141,7 @@ public sealed class GlobalWarPlanetTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(ticker.StartGameRule("TestGlobalWar", out var ruleEntity), Is.True);
+            Assert.That(ticker.StartGameRule(TestProtoTestGlobalWar, out var ruleEntity), Is.True);
             rule = ruleEntity!.Value.Owner;
             Assert.That(planets.TryGetPlanet("TestGlobalWarAlpha", out var planet), Is.True);
             alpha = planet!.Value;
@@ -204,7 +207,7 @@ public sealed class GlobalWarPlanetTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(ticker.StartGameRule("TestGlobalWar", out var ruleEntity), Is.True);
+            Assert.That(ticker.StartGameRule(TestProtoTestGlobalWar, out var ruleEntity), Is.True);
             rule = ruleEntity!.Value.Owner;
             Assert.That(planets.TryGetPlanet("TestGlobalWarAlpha", out var planet), Is.True);
             Assert.That(planets.TryEnsureLocation(planet!.Value, SWGlobalWarPlanetLocation.Surface, out var surfaceMap, out _), Is.True);

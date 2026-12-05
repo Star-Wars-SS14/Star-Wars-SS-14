@@ -12,6 +12,8 @@ namespace Content.IntegrationTests.Tests._SW;
 [TestOf(typeof(SWEndRoundGameruleSystem))]
 public sealed class SWEndRoundTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWEndRoundGamerule = "SWEndRoundGamerule";
+
     /// <summary>
     /// The round ends when every member of Republic or Empire is down, and not before.
     /// </summary>
@@ -27,7 +29,7 @@ public sealed class SWEndRoundTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(ticker.StartGameRule("SWEndRoundGamerule", out var rule), Is.True);
+            Assert.That(ticker.StartGameRule(TestProtoSWEndRoundGamerule, out var rule), Is.True);
             Assert.That(rule, Is.Not.Null);
             entMan.GetComponent<SWEndRoundGameruleComponent>(rule!.Value.Owner).DelayBeforeFirstCheck = TimeSpan.Zero;
             ticker.StartRound();

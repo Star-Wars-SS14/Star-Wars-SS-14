@@ -27,6 +27,10 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [TestFixture]
 public sealed class GlobalWarWorldTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoWorldTestRule = "WorldTestRule";
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWGlobalWarCampaign = "SWGlobalWarCampaign";
+    private static readonly global::Robust.Shared.Prototypes.ProtoId<SWGlobalWarPlanetPrototype> TestProtoSWGlobalWarN1 = "SWGlobalWarN1";
+
     [TestPrototypes]
     private const string Prototypes = """
 - type: swGlobalWarPlanet
@@ -58,7 +62,7 @@ public sealed class GlobalWarWorldTest
         SWGlobalWarLocationLease setup = default;
         await server.WaitAssertion(() =>
         {
-            server.System<ServerGameTicker>().StartGameRule("WorldTestRule", out _);
+            server.System<ServerGameTicker>().StartGameRule(TestProtoWorldTestRule, out _);
             Assert.That(planets.TryGetPlanet("WorldTestHome", out var planet), Is.True);
             var owner = server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
             Assert.That(planets.TryAcquireLocationLease(planet!.Value, SWGlobalWarPlanetLocation.Surface,
@@ -120,7 +124,7 @@ public sealed class GlobalWarWorldTest
             var planets = server.System<SWGlobalWarPlanetSystem>();
             var entities = server.EntMan;
             var failure = server.System<SWGlobalWarLoadFailureTestSystem>();
-            server.System<ServerGameTicker>().StartGameRule("WorldTestRule", out _);
+            server.System<ServerGameTicker>().StartGameRule(TestProtoWorldTestRule, out _);
             Assert.That(planets.TryGetPlanet("WorldTestHome", out var planet), Is.True);
             Assert.That(planets.TryEnsureLocation(planet!.Value, SWGlobalWarPlanetLocation.Surface, out var neighbor, out _), Is.True);
             var item = entities.SpawnEntity("Screwdriver", new EntityCoordinates(neighbor!.Value, 3, 4));
@@ -150,7 +154,7 @@ public sealed class GlobalWarWorldTest
         await server.WaitAssertion(() =>
         {
             var planets = server.System<SWGlobalWarPlanetSystem>();
-            server.System<ServerGameTicker>().StartGameRule("WorldTestRule", out _);
+            server.System<ServerGameTicker>().StartGameRule(TestProtoWorldTestRule, out _);
             Assert.That(planets.TryGetPlanet("WorldTestHome", out var planet), Is.True);
             Assert.That(planets.TryEnsureLocation(planet!.Value, SWGlobalWarPlanetLocation.Surface, out var map, out _), Is.True);
             surface = map!.Value;
@@ -183,7 +187,7 @@ public sealed class GlobalWarWorldTest
         var server = pair.Server;
         await server.WaitAssertion(() =>
         {
-            Assert.That(server.System<ServerGameTicker>().StartGameRule("SWGlobalWarCampaign", out var rule), Is.True);
+            Assert.That(server.System<ServerGameTicker>().StartGameRule(TestProtoSWGlobalWarCampaign, out var rule), Is.True);
             var registry = server.EntMan.GetComponent<SWGlobalWarGameruleComponent>(rule!.Value);
             var expected = Enumerable.Range(0, 10).Select(i => $"SWGlobalWarR{i}")
                 .Concat(Enumerable.Range(0, 10).Select(i => $"SWGlobalWarE{i}"))
@@ -213,7 +217,7 @@ public sealed class GlobalWarWorldTest
                 Assert.That(force.Enclave, Is.False);
                 Assert.That(force.Kind, Is.EqualTo(SWGlobalWarSectorKind.Force));
             }
-            Assert.That(prototypes.Index<SWGlobalWarPlanetPrototype>("SWGlobalWarN1").Kind,
+            Assert.That(prototypes.Index<SWGlobalWarPlanetPrototype>(TestProtoSWGlobalWarN1).Kind,
                 Is.EqualTo(SWGlobalWarSectorKind.Industry));
         });
         await pair.CleanReturnAsync();
@@ -228,7 +232,7 @@ public sealed class GlobalWarWorldTest
         {
             var ticker = server.System<ServerGameTicker>();
             var planets = server.System<SWGlobalWarPlanetSystem>();
-            Assert.That(ticker.StartGameRule("WorldTestRule", out var rule), Is.True);
+            Assert.That(ticker.StartGameRule(TestProtoWorldTestRule, out var rule), Is.True);
             Assert.That(planets.TryGetPlanet("WorldTestHome", out var uid), Is.True);
             var planet = server.EntMan.GetComponent<SWGlobalWarPlanetComponent>(uid!.Value);
             var generation = server.EntMan.GetComponent<SWGlobalWarGameruleComponent>(rule!.Value).Generation;
@@ -276,7 +280,7 @@ public sealed class GlobalWarWorldTest
         SWGlobalWarLocationLease second = default;
         await server.WaitAssertion(() =>
         {
-            server.System<ServerGameTicker>().StartGameRule("WorldTestRule", out _);
+            server.System<ServerGameTicker>().StartGameRule(TestProtoWorldTestRule, out _);
             Assert.That(planets.TryGetPlanet("WorldTestHome", out var uid), Is.True);
             planet = uid!.Value;
             Assert.That(planets.TryGetPlanetMap(planet, SWGlobalWarPlanetLocation.Surface, out _), Is.False);

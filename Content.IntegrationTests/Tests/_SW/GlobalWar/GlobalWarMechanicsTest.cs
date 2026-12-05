@@ -50,6 +50,8 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [NonParallelizable]
 public sealed partial class GlobalWarMechanicsTest
 {
+    private static readonly global::Robust.Shared.Prototypes.ProtoId<DamageTypePrototype> TestProtoHeat = "Heat";
+
     private sealed class Campaign
     {
         public required Pair.TestPair Pair;
@@ -396,7 +398,7 @@ public sealed partial class GlobalWarMechanicsTest
 
         // War: droids hold the objective with no operator until they are gone.
         await campaign.DeclareWar(1);
-        var damage = server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>("Heat");
+        var damage = server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>(TestProtoHeat);
         await server.WaitAssertion(() =>
         {
             var console = campaign.Anchor(home, location, "capturePrimary");

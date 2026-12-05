@@ -17,6 +17,8 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 public sealed partial class GlobalWarEconomyIntegrationTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWSpawnTestSupplyTransportRule = "SWSpawnTestSupplyTransportRule";
+
     [TestPrototypes]
     private const string SupplyTransportPrototypes = """
 - type: swGlobalWarPlanet
@@ -121,7 +123,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
             EntityUid? rule = null;
             try
             {
-                Assert.That(ticker.StartGameRule("SWSpawnTestSupplyTransportRule"), Is.True);
+                Assert.That(ticker.StartGameRule(TestProtoSWSpawnTestSupplyTransportRule), Is.True);
                 Assert.That(clock.TryGetCampaign(out var campaign), Is.True);
                 rule = campaign.Owner;
                 var generation = campaign.Comp.Generation;

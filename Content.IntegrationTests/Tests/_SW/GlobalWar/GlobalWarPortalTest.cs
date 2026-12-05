@@ -23,6 +23,8 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 public sealed class GlobalWarPortalTest : MovementTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoWorldTestRule = "WorldTestRule";
+
     protected override int Tiles => 6;
 
     [TestCase("PortalRed", false, false)]
@@ -40,7 +42,7 @@ public sealed class GlobalWarPortalTest : MovementTest
         await Server.WaitAssertion(() =>
         {
             var planets = Server.System<SWGlobalWarPlanetSystem>();
-            Server.System<ServerGameTicker>().StartGameRule("WorldTestRule", out var rule);
+            Server.System<ServerGameTicker>().StartGameRule(TestProtoWorldTestRule, out var rule);
             var generation = SEntMan.GetComponent<SWGlobalWarGameruleComponent>(rule!.Value.Owner).Generation;
             Assert.That(planets.TryGetPlanet("WorldTestHome", out var world), Is.True);
             Assert.That(planets.TryEnsureLocation(world!.Value, SWGlobalWarPlanetLocation.Surface, out var sm, out _), Is.True);

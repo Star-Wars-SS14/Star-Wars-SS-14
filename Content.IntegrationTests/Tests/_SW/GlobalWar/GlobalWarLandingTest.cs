@@ -24,6 +24,8 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [NonParallelizable]
 public sealed class GlobalWarLandingTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoLandingTestRule = "LandingTestRule";
+
     [TestPrototypes]
     private const string Prototypes = """
 - type: swGlobalWarPlanet
@@ -103,7 +105,7 @@ public sealed class GlobalWarLandingTest
             EntityUid? oldRule = null;
             for (var round = 0; round < 2; round++)
             {
-                Assert.That(ticker.StartGameRule("LandingTestRule", out var rule), Is.True);
+                Assert.That(ticker.StartGameRule(TestProtoLandingTestRule, out var rule), Is.True);
                 Assert.That(planets.TryGetPlanet("LandingTestHome", out var planet), Is.True);
                 Assert.That(planets.TryEnsureLocation(planet!.Value, SWGlobalWarPlanetLocation.Surface, out var surface, out _), Is.True);
                 Assert.That(planets.TryEnsureLocation(planet.Value, SWGlobalWarPlanetLocation.Orbit, out var orbit, out _), Is.True);
@@ -169,7 +171,7 @@ public sealed class GlobalWarLandingTest
             var pulling = server.System<PullingSystem>();
             var crates = server.System<SharedEntityStorageSystem>();
             var transforms = server.System<SharedTransformSystem>();
-            server.System<ServerGameTicker>().StartGameRule("LandingTestRule", out var rule);
+            server.System<ServerGameTicker>().StartGameRule(TestProtoLandingTestRule, out var rule);
             Assert.That(planets.TryGetPlanet("LandingTestHome", out var planet), Is.True);
             Assert.That(planets.TryEnsureLocation(planet!.Value, SWGlobalWarPlanetLocation.Surface, out surface, out _), Is.True);
             Assert.That(planets.TryEnsureLocation(planet.Value, SWGlobalWarPlanetLocation.Orbit, out var orbit, out _), Is.True);
@@ -245,7 +247,7 @@ public sealed class GlobalWarLandingTest
             var planets = server.System<SWGlobalWarPlanetSystem>();
             var teleporters = server.System<SWGlobalWarPlanetTeleporterSystem>();
             var anchors = server.System<SWGlobalWarMapAnchorSystem>();
-            server.System<ServerGameTicker>().StartGameRule("LandingTestRule", out var rule);
+            server.System<ServerGameTicker>().StartGameRule(TestProtoLandingTestRule, out var rule);
             Assert.That(planets.TryGetPlanet("LandingTestHome", out var planet), Is.True);
             Assert.That(planets.TryEnsureLocation(planet!.Value, SWGlobalWarPlanetLocation.Surface, out var surface, out _), Is.True);
             Assert.That(planets.TryEnsureLocation(planet.Value, SWGlobalWarPlanetLocation.Orbit, out var orbit, out _), Is.True);

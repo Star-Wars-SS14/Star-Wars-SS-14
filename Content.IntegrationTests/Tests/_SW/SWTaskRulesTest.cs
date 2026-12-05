@@ -21,6 +21,8 @@ namespace Content.IntegrationTests.Tests._SW;
 [TestOf(typeof(SWTasksGameRuleSystem))]
 public sealed class SWTaskRulesTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoTaskGamerule = "TaskGamerule";
+
     private const string Republic = "RepublicFaction";
     private const string Empire = "EmpireFaction";
     private const string Mandalorians = "MandalorianFaction";
@@ -157,7 +159,7 @@ public sealed class SWTaskRulesTest
 
         await server.WaitAssertion(() =>
         {
-            ticker.StartGameRule("TaskGamerule");
+            ticker.StartGameRule(TestProtoTaskGamerule);
             ticker.StartRound();
         });
         await pair.RunTicksSync(5);

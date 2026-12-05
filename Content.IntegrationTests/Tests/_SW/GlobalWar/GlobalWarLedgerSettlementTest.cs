@@ -11,6 +11,8 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [TestFixture]
 public sealed class GlobalWarLedgerSettlementTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWCampaignClockTestRule = "SWCampaignClockTestRule";
+
     [Test]
     public async Task SettlementsAreAtomicReplayExactAndPublishOnlyCompletedAccounting()
     {
@@ -22,7 +24,7 @@ public sealed class GlobalWarLedgerSettlementTest
         var probe = server.System<SWPoliticsNotificationProbeSystem>();
         await server.WaitAssertion(() =>
         {
-            Assert.That(ticker.StartGameRule("SWCampaignClockTestRule"), Is.True);
+            Assert.That(ticker.StartGameRule(TestProtoSWCampaignClockTestRule), Is.True);
             Assert.That(campaigns.TryGetCampaign(out var campaign), Is.True);
             Assert.That(ledger.TryGetLedger(out var accounts), Is.True);
             var generation = campaign.Comp.Generation;
@@ -114,7 +116,7 @@ public sealed class GlobalWarLedgerSettlementTest
             Assert.That(campaigns.TryAdvancePhase(generation, SWGlobalWarCampaignPhase.Ending), Is.True);
             Assert.That(ledger.TryExecuteSystemBatch(operation, plan), Is.False);
             ticker.EndGameRule(campaign.Owner);
-            Assert.That(ticker.StartGameRule("SWCampaignClockTestRule"), Is.True);
+            Assert.That(ticker.StartGameRule(TestProtoSWCampaignClockTestRule), Is.True);
             Assert.That(ledger.TryGetLedger(out var next), Is.True);
             Assert.That(next.Comp.SystemBatches, Is.Empty);
             Assert.That(Total(), Is.EqualTo(900000));

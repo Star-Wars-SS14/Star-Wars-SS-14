@@ -1,3 +1,4 @@
+#nullable enable annotations
 using Robust.Shared.Utility;
 using System;
 using System.Linq;

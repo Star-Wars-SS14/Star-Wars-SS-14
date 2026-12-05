@@ -40,6 +40,8 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [NonParallelizable]
 public sealed class GlobalWarSpawnTest
 {
+    private static readonly global::Robust.Shared.Prototypes.ProtoId<GameMapPrototype> TestProtoSWSpawnTestMap = "SWSpawnTestMap";
+
     [TestPrototypes]
     private const string Prototypes = """
 - type: job
@@ -237,7 +239,7 @@ public sealed class GlobalWarSpawnTest
                 probe.Collect = true;
                 probe.PlaceKnownObstacle = true;
                 probe.KnownObstacles.Clear();
-                ticker.LoadGameMap(server.ProtoMan.Index<GameMapPrototype>("SWSpawnTestMap"), out _);
+                ticker.LoadGameMap(server.ProtoMan.Index<GameMapPrototype>(TestProtoSWSpawnTestMap), out _);
                 Assert.That(server.EntMan.EntityQuery<StationJobsComponent>(), Is.Not.Empty,
                     "A competing physical station must exist before StartRound.");
                 server.CfgMan.SetCVar(CCVars.GameMap, "SWSpawnTestMap");
@@ -647,7 +649,7 @@ public sealed class GlobalWarSpawnTest
 }
 
 /// <summary>Creates real prepared map geometry for this test manifest after normal lazy map initialization.</summary>
-public sealed class SWGlobalWarSpawnFixtureSystem : EntitySystem
+public sealed partial class SWGlobalWarSpawnFixtureSystem : EntitySystem
 {
     public bool Collect;
     public bool DeleteSpawnAnchors;
@@ -659,8 +661,8 @@ public sealed class SWGlobalWarSpawnFixtureSystem : EntitySystem
     public readonly List<NetUserId> Assigned = new();
     public readonly List<string> Allocations = new();
     public readonly List<string> Rejections = new();
-    [Dependency] private readonly SharedMapSystem _maps = default!;
-    [Dependency] private readonly SharedTransformSystem _transforms = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SharedTransformSystem _transforms = default!;
 
     public override void Initialize()
     {

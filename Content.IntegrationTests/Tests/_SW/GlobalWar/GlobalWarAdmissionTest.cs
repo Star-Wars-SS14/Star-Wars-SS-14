@@ -191,7 +191,7 @@ public sealed class GlobalWarAdmissionTest
                         Assert.That(server.System<SWGlobalWarGameruleSystem>().TryGetGlobalWarGamerule(out var rule), Is.True);
                         var minds = server.System<SharedMindSystem>();
                         var mind = minds.CreateMind(player.UserId);
-                        Assert.That(server.System<SWGlobalWarIdentitySystem>().TryEnroll(mind,
+                        Assert.That(server.System<SWGlobalWarIdentitySystem>().TryEnroll(mind.AsNullable(),
                             SWGlobalWarFaction.Republic, rule.Comp.Generation), Is.True);
                         minds.SetUserId(mind, null);
                         server.EntMan.DeleteEntity(mind.Owner);

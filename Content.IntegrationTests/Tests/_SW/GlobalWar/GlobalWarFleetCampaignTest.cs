@@ -42,6 +42,8 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [NonParallelizable]
 public sealed class GlobalWarFleetCampaignTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWGlobalWarCampaignProduction = "SWGlobalWarCampaignProduction";
+
     private static readonly SWGlobalWarShipClass[] SmallClasses =
     [
         SWGlobalWarShipClass.Transport, SWGlobalWarShipClass.Fighter, SWGlobalWarShipClass.Bomber,
@@ -61,7 +63,7 @@ public sealed class GlobalWarFleetCampaignTest
             var anchors = server.System<SWGlobalWarMapAnchorSystem>();
             var loader = server.System<MapLoaderSystem>();
             var maps = server.System<SharedMapSystem>();
-            Assert.That(server.System<ServerGameTicker>().StartGameRule("SWGlobalWarCampaignProduction"), Is.True);
+            Assert.That(server.System<ServerGameTicker>().StartGameRule(TestProtoSWGlobalWarCampaignProduction), Is.True);
             Assert.That(planets.TryGetPlanet(sector, out var planet), Is.True);
             Assert.That(planets.TryEnsureLocation(planet!.Value, SWGlobalWarPlanetLocation.Orbit, out _, out _), Is.True);
             var console = Anchor(anchors, sector, "shipyardPrimary");
@@ -346,7 +348,7 @@ public sealed class GlobalWarFleetCampaignTest
         await server.WaitAssertion(() =>
         {
             Assert.That(politics.Execute(sessions[0], new SWGlobalWarPoliticalCommand(generation, Guid.NewGuid(), Actor(0).Revision,
-                SWGlobalWarPoliticalAction.DeclareWar, state.Comp.RelationsRevision)).Success, Is.True);
+                SWGlobalWarPoliticalAction.DeclareWar, state.Comp!.RelationsRevision)).Success, Is.True);
         });
 
         // A pilot flies the first transport through real FTL hops to Alderaan.
@@ -425,7 +427,7 @@ public sealed class GlobalWarFleetCampaignTest
             var console = Anchor(anchors, "SWGlobalWarR0", "capturePrimary");
             var view = capture.GetView(sessions[3], console);
             Assert.That(view.CanStart, Is.True,
-                $"{view} powered {server.System<Content.Server.Power.EntitySystems.PowerReceiverSystem>().IsPowered(console)} paused {entities.GetComponent<MetaDataComponent>(console).EntityPaused} relations {state.Comp.Relations} hostility {politics.CanCapture(Actor(3).Body, Planet("SWGlobalWarR0"), SWGlobalWarPlanetLocation.Orbit, generation)}");
+                $"{view} powered {server.System<Content.Server.Power.EntitySystems.PowerReceiverSystem>().IsPowered(console)} paused {entities.GetComponent<MetaDataComponent>(console).EntityPaused} relations {state.Comp!.Relations} hostility {politics.CanCapture(Actor(3).Body, Planet("SWGlobalWarR0"), SWGlobalWarPlanetLocation.Orbit, generation)}");
             Assert.That(capture.TryExecute(sessions[3], console, generation, Actor(3).Revision, Guid.NewGuid(), false), Is.True);
         });
         await pair.RunSeconds(2);

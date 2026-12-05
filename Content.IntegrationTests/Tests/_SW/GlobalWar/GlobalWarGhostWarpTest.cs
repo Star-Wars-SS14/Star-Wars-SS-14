@@ -15,6 +15,8 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [TestFixture]
 public sealed class GlobalWarGhostWarpTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoGhostWarpTestRule = "GhostWarpTestRule";
+
     [TestPrototypes]
     private const string Prototypes = """
 - type: swGlobalWarPlanet
@@ -53,7 +55,7 @@ public sealed class GlobalWarGhostWarpTest
         EntityUid surface = default;
         await server.WaitAssertion(() =>
         {
-            server.System<ServerGameTicker>().StartGameRule("GhostWarpTestRule", out _);
+            server.System<ServerGameTicker>().StartGameRule(TestProtoGhostWarpTestRule, out _);
             Assert.That(planets.TryGetPlanet("GhostWarpTestHome", out var home), Is.True);
             planet = home!.Value;
             Assert.That(planets.TryEnsureLocation(planet, SWGlobalWarPlanetLocation.Surface, out var map, out _), Is.True);

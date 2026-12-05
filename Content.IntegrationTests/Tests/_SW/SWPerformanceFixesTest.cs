@@ -22,6 +22,8 @@ namespace Content.IntegrationTests.Tests._SW;
 [TestFixture]
 public sealed class SWPerformanceFixesTest
 {
+    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWRespawnGamerule = "SWRespawnGamerule";
+
     private const string Barrel = "SWPerformanceTestBarrel";
 
     [TestPrototypes]
@@ -53,7 +55,7 @@ public sealed class SWPerformanceFixesTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(ticker.StartGameRule("SWRespawnGamerule", out var rule), Is.True);
+            Assert.That(ticker.StartGameRule(TestProtoSWRespawnGamerule, out var rule), Is.True);
             Assert.That(rule, Is.Not.Null);
             entMan.GetComponent<SWRespawnGameruleComponent>(rule!.Value.Owner).DelayBeforeCanRespawn = 0;
 
@@ -165,7 +167,7 @@ public sealed class SWPerformanceFixesTest
         await server.WaitAssertion(() =>
         {
             Assert.That(ui.TryGetUiState<ArtilleryConsoleInterfaceState>(console, ArtilleryConsoleUiKey.Key, out var state));
-            Assert.That(state!.CountDownLeft, Is.LessThan(opened!.CountDownLeft), "An open console follows the countdown");
+            Assert.That(state!.CountDownLeft, Is.LessThan(opened!.CountDownLeft!.Value), "An open console follows the countdown");
         });
 
         await pair.CleanReturnAsync();

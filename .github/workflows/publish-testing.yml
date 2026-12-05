@@ -43,5 +43,5 @@ jobs:
       run: Tools/publish_multi_request.py --fork-id wizards-testing
       env:
         ROBUST_CDN_URL: ${{ vars.ROBUST_CDN_URL }}
-        PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+        PUBLISH_TOKEN: ${{ secrets.SW14_CDN_TESTING_TOKEN }}
         GITHUB_REPOSITORY: ${{ vars.GITHUB_REPOSITORY }}

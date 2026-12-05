@@ -66,6 +66,7 @@
     price: 750
   - type: Tag
     tags:
+    - SWFirstAidLegacyInjector
     - HighRiskItem
   - type: StealTarget
     stealGroup:
@@ -81,6 +82,9 @@
   name: gorlex hypospray
   description: A sterile injector for rapid administration of drugs. Reverse-engineered from Nanotrasen designs, Cybersun produces these in limited quantities for Gorlex Marauders' corpsmen.
   components:
+  - type: Tag
+    tags:
+    - SWFirstAidLegacyInjector
   - type: Sprite
     sprite: Objects/Specific/Medical/syndihypo.rsi
     layers:
@@ -102,6 +106,9 @@
   name: borghypo
   description: A sterile injector for rapid administration of drugs to patients. This integrated model is specialized for use by medical borgs.
   components:
+  - type: Tag
+    tags:
+    - SWFirstAidLegacyInjector
   - type: Sprite
     sprite: Objects/Specific/Medical/hypospray.rsi
     layers:
@@ -195,6 +202,9 @@
   name: chemical medipen
   description: A single-dose, non-refillable medipen.
   components:
+  - type: Tag
+    tags:
+    - SWFirstAidLegacyInjector
   - type: Sprite
     sprite: Objects/Specific/Medical/medipen.rsi
     layers:
@@ -659,6 +669,9 @@
   id: Hypopen
   suffix: Hypopen
   components:
+  - type: Tag
+    tags:
+    - SWFirstAidLegacyInjector
   - type: RefillableSolution
     solution: hypospray
     refillTime: 0.75

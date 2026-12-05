@@ -4,6 +4,9 @@
   description: Sterile injector for rapid administration of medications to prisoners and security personnel.
   id: HyposprayBrigmedic
   components:
+  - type: Tag
+    tags:
+    - SWFirstAidLegacyInjector
   - type: Sprite
     sprite: Corvax/Objects/Specific/Medical/brigmedichypo.rsi
     state: hypo

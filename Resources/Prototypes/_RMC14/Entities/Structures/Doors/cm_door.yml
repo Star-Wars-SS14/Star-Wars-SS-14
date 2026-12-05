@@ -83,7 +83,7 @@
   - type: DeviceNetwork
     deviceNetId: Wireless
     receiveFrequencyId: BasicDevice
-  - type: WirelessNetworkConnection
+  - type: WirelessNetwork
     range: 200
   - type: DeviceLinkSink
     ports:
@@ -95,8 +95,13 @@
   - type: DeviceLinkSource
     ports:
     - DoorStatus
-  - type: SoundOnOverload
-  - type: SpawnOnOverload
+  - type: EntityEffectOnDeviceOverload
+    effects:
+    - !type:SpawnEntity
+      entity: PuddleSparkle
+      predicted: false
+    - !type:PlaySound
+      sound: /Audio/Items/Defib/defib_zap.ogg
   - type: UserInterface
     interfaces:
       enum.WiresUiKey.Key:

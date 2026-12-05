@@ -31,7 +31,7 @@ public sealed class SWRadioactiveStormGameruleSystem : GameRuleSystem<SWRadioact
     public void TriggerStorm(EntityUid caller)
     {
         var query = QueryActiveRules();
-        while (query.MoveNext(out var _, out var comp, out var _))
+        while (query.MoveNext(out _, out var comp, out _, out _))
         {
             if (comp.IsTriggered)
             {

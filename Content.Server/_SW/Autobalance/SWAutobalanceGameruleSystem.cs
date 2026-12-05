@@ -3,6 +3,7 @@ using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
 using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
+using Content.Shared.Station.Components;
 using Content.Shared._SW;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
@@ -63,7 +64,7 @@ public sealed class SWAutobalanceGameruleSystem : GameRuleSystem<SWAutoBalanceGa
     {
         var rules = QueryActiveRules();
 
-        if (rules.MoveNext(out var uid, out var _, out var comp, out var _))
+        if (rules.MoveNext(out var uid, out var comp, out var _, out var _))
         {
             BalanceJobs(ref ev.AssignedJobs, comp);
         }
@@ -73,7 +74,7 @@ public sealed class SWAutobalanceGameruleSystem : GameRuleSystem<SWAutoBalanceGa
     {
         var rules = QueryActiveRules();
 
-        if (rules.MoveNext(out var uid, out var _, out var comp, out var _))
+        if (rules.MoveNext(out var uid, out var comp, out var _, out var _))
         {
             ChangeAvailableJobsToFitAutoBalance();
         }
@@ -88,7 +89,7 @@ public sealed class SWAutobalanceGameruleSystem : GameRuleSystem<SWAutoBalanceGa
 
         var rules = QueryActiveRules();
 
-        if (!rules.MoveNext(out var uid, out var _, out var comp, out var _))
+        if (!rules.MoveNext(out var uid, out var comp, out var _, out var _))
         {
             return;
         }
@@ -123,7 +124,7 @@ public sealed class SWAutobalanceGameruleSystem : GameRuleSystem<SWAutoBalanceGa
     {
         var rules = QueryActiveRules();
 
-        if (!rules.MoveNext(out var uid, out var _, out var comp, out var _))
+        if (!rules.MoveNext(out var uid, out var comp, out var _, out var _))
         {
             return;
         }
@@ -158,7 +159,7 @@ public sealed class SWAutobalanceGameruleSystem : GameRuleSystem<SWAutoBalanceGa
     public void GrantExtraSlot(EntityUid station, string job)
     {
         var rules = QueryActiveRules();
-        if (rules.MoveNext(out _, out _, out var comp, out _))
+        if (rules.MoveNext(out _, out var comp, out _, out _))
         {
             comp.ExtraSlots.TryGetValue(job, out var extra);
             comp.ExtraSlots[job] = extra + 1;
@@ -290,7 +291,7 @@ public sealed class SWAutobalanceGameruleSystem : GameRuleSystem<SWAutoBalanceGa
     {
         var rules = QueryActiveRules();
 
-        if (!rules.MoveNext(out var uid, out var _, out var comp, out var _))
+        if (!rules.MoveNext(out var uid, out var comp, out var _, out var _))
         {
             return null;
         }

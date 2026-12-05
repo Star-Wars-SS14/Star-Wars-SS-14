@@ -1,4 +1,5 @@
 using Content.Shared.Chat;
+using Content.Shared.Whitelist;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
@@ -137,6 +138,10 @@ public sealed partial class TelephoneComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public TelephoneCallRecord? LastCallerId;
+
+    /// <summary>Devices omitted from this telephone's holopad directory.</summary>
+    [DataField]
+    public EntityWhitelist? Blacklist;
 }
 
 /// <summary>

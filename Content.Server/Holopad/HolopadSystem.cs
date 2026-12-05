@@ -18,6 +18,7 @@ using Content.Shared.Speech.Components;
 using Content.Shared.Tag;
 using Content.Shared.Telephone;
 using Content.Shared.UserInterface;
+using Content.Shared.Whitelist;
 using Robust.Server.GameObjects;
 using Robust.Server.GameStates;
 using Robust.Shared.Containers;
@@ -44,6 +45,9 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
     [Dependency] private PvsOverrideSystem _pvs = default!;
     [Dependency] private PowerStateSystem _powerState = default!;
     [Dependency] private MetaDataSystem _meta = default!;
+    [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
+    [Dependency] private TagSystem _tagSystem = default!;
+    [Dependency] private IChatManager _chatManager = default!;
 
     #region: Holopad UI bound user interface messages
 
@@ -68,6 +72,8 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
             return;
 
         LinkHolopadToUser(source, args.Actor);
+        if (_tagSystem.HasTag(receiver, "SWHolopadAdmin"))
+            _chatManager.SendAdminAnnouncement(Loc.GetString("admin-holopad-is-called"), null, null);
         _telephone.CallTelephone((source, sourceTelephone), (receiver, receiverTelephone), args.Actor);
     }
 

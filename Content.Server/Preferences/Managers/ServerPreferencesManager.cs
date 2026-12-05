@@ -154,7 +154,7 @@ namespace Content.Server.Preferences.Managers
                     markingsList.Add(parsed.Value);
                 }
 
-                if (Marking.ParseFromDbString($"{profile.HairName}@{profile.HairColor}") is { } facialMarking)
+                if (Marking.ParseFromDbString($"{profile.FacialHairName}@{profile.FacialHairColor}") is { } facialMarking)
                     markingsList.Add(facialMarking);
 
                 if (Marking.ParseFromDbString($"{profile.HairName}@{profile.HairColor}") is { } hairMarking)
@@ -253,8 +253,37 @@ namespace Content.Server.Preferences.Managers
                 _sawmill.Error($"User {userId} sent a {nameof(MsgUpdateCharacter)} with a null profile in slot {message.Slot}.");
             else
             {
-                await SetProfile(userId, message.Slot, message.Profile);
-                _afkManager.PlayerDidAction(message.MsgChannel);
+                try
+                {
+                    await SetProfile(userId, message.Slot, message.Profile);
+                    _afkManager.PlayerDidAction(message.MsgChannel);
+                }
+                catch (Exception e)
+                {
+                    _sawmill.Error($"Failed to update a profile of user {userId} in slot {message.Slot}: {e}");
+                }
+            }
+        }
+
+        // Serialize writes per player; a failed write is logged and does not block the next one.
+        private Task QueueWrite(NetUserId userId, Func<Task> write)
+        {
+            _pendingWrites.TryGetValue(userId, out var previous);
+            var task = RunWrite(previous ?? Task.CompletedTask, userId, write);
+            _pendingWrites[userId] = task;
+            return task;
+        }
+
+        private async Task RunWrite(Task previous, NetUserId userId, Func<Task> write)
+        {
+            await previous;
+            try
+            {
+                await write();
+            }
+            catch (Exception e)
+            {
+                _sawmill.Error($"Failed to save preferences of user {userId}: {e}");
             }
         }
 

@@ -210,8 +210,8 @@ public abstract partial class SharedShuttleSystem : EntitySystem
             return false;
         }
 
-        // Check range even if it's cross-map.
-        if ((targetPosition - ourPos).Length() > FTLRange)
+        // GlobalWar routes independently validate reachability across maps.
+        if (checkRange && (targetPosition - ourPos).Length() > FTLRange)
         {
             return false;
         }

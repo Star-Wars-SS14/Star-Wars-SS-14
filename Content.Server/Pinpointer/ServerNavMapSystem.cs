@@ -31,6 +31,7 @@ public sealed partial class ServerNavMapSystem : NavMapSystem
         RefreshGrid(ev.GridId, comp, Comp<MapGridComponent>(ev.GridId));
     }
 
+    [SubscribeLocalEvent]
     private void OnNavMapStartup(Entity<NavMapComponent> ent, ref ComponentStartup args)
     {
         if (!_gridQuery.TryComp(ent.Owner, out var mapGrid))

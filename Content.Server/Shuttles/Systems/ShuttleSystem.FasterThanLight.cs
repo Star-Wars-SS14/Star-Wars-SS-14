@@ -231,7 +231,7 @@ public sealed partial class ShuttleSystem
             var allowedMass = float.IsFinite(massLimit.Limit) ? massLimit.Limit : FTLMassLimit;
             //SW end
             // Too large to FTL
-            if (FTLMassLimit > 0 && shuttlePhysics.Mass > FTLMassLimit)
+            if (allowedMass > 0 && shuttlePhysics.Mass > allowedMass)
             {
                 reason = Loc.GetString("shuttle-console-mass");
                 return false;
@@ -274,6 +274,11 @@ public sealed partial class ShuttleSystem
             Log.Error($"Found invalid FTL destination with coordinates {coordinates} and angle {angle} for shuttle {shuttleUid}");
             return;
         }
+
+        var permission = new SWGlobalWarFtlAttemptEvent(shuttleUid, coordinates);
+        RaiseLocalEvent(ref permission);
+        if (permission.Cancelled)
+            return;
 
         if (!TrySetupFTL(shuttleUid, component, out var hyperspace))
             return;

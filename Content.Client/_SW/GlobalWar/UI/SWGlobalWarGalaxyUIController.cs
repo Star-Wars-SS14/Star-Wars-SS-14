@@ -1,5 +1,5 @@
 using System.Linq;
-using Content.Client.GameTicking.Managers;
+using Content.Client.GameTicking;
 using Content.Client.UserInterface.Systems.Gameplay;
 using Content.Client.UserInterface.Systems.MenuBar.Widgets;
 using Content.Shared._SW.GlobalWar;

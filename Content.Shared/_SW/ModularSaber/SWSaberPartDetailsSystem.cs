@@ -72,7 +72,7 @@ public sealed class SWSaberPartDetailsSystem : EntitySystem
         {
             var name = _prototypes.TryIndex<DamageTypePrototype>(damage.Key, out var type)
                 ? type.LocalizedName
-                : damage.Key;
+                : damage.Key.ToString();
             return Loc.GetString("sw-loadout-saber-emitter-damage-value",
                 ("type", name), ("amount", damage.Value.Double()));
         });

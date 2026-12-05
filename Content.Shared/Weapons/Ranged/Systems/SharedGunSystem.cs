@@ -354,7 +354,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         var fromCoordinates = Transform(user).Coordinates;
 
         //SW start
-        var evGetCoords = new SWGetFromCoordsShootEvent(user, gunUid);
+        var evGetCoords = new SWGetFromCoordsShootEvent(user, gun.Owner);
         RaiseLocalEvent(user, ref evGetCoords);
         if (evGetCoords.Handled)
         {

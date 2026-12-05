@@ -16,6 +16,7 @@ using Content.Shared.Random;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Jobs;
+using Content.Shared.Speech.Components;
 using Content.Shared.Spawners.Components;
 using Content.Shared.Station.Components;
 using Robust.Shared.Map;
@@ -191,7 +192,7 @@ namespace Content.Server.GameTicking
             if (_ghostGoLobby.IsCharacterUsed(character))
             {
                 _chatManager.DispatchServerMessage(player, Loc.GetString("ghost-go-lobby-used"));
-                return;
+                return false;
             }
 
             var originalCharacter = character;
@@ -294,11 +295,9 @@ namespace Content.Server.GameTicking
                 return false; //SW
             }
 
-            _ghostGoLobby.MarkCharacterUsed(originalCharacter); // Corvax-GoLobby
-
-            DoSpawn(player, character, station, jobId, silent, out var mob, out var jobPrototype, out var jobName);
-
-            if (lateJoin && !silent)
+            //SW start
+            var preparation = new SWGlobalWarBeforeSpawnEvent(player, character, jobId, lateJoin, station);
+            try
             {
                 //SW: the upstream body below is re-indented inside this try/finally; merge it by content.
                 RaiseLocalEvent(ref preparation);
@@ -318,6 +317,7 @@ namespace Content.Server.GameTicking
                 //SW end
 
                 DoSpawn(player, character, station, jobId, silent, out var mob, out var jobPrototype, out var jobName);
+                _ghostGoLobby.MarkCharacterUsed(originalCharacter); // Corvax-GoLobby: only after successful creation
 
                 if (lateJoin && !silent)
                 {
@@ -355,56 +355,50 @@ namespace Content.Server.GameTicking
 
                 if (lateJoin)
                 {
-                    _adminLogger.Add(LogType.LateJoin,
+                    Admin.Add(LogType.LateJoin,
                         LogImpact.Medium,
                         $"Player {player.Name} late joined as {character.Name:characterName} on station {Name(station):stationName} with {ToPrettyString(mob):entity} as a {jobName:jobName}.");
                 }
                 else
                 {
-                    _adminLogger.Add(LogType.RoundStartJoin,
+                    Admin.Add(LogType.RoundStartJoin,
                         LogImpact.Medium,
                         $"Player {player.Name} joined as {character.Name:characterName} on station {Name(station):stationName} with {ToPrettyString(mob):entity} as a {jobName:jobName}.");
                 }
 
-            _stationJobs.TryAssignJob(station, jobPrototype, player.UserId);
+                // Make sure they're aware of extended access.
+                if (Comp<StationJobsComponent>(station).ExtendedAccess
+                    && (jobPrototype.ExtendedAccess.Count > 0 || jobPrototype.ExtendedAccessGroups.Count > 0))
+                {
+                    _chatManager.DispatchServerMessage(player, Loc.GetString("job-greet-crew-shortages"));
+                }
 
-            if (lateJoin)
-            {
-                Admin.Add(LogType.LateJoin,
-                    LogImpact.Medium,
-                    $"Player {player.Name} late joined as {character.Name:characterName} on station {Name(station):stationName} with {ToPrettyString(mob):entity} as a {jobName:jobName}.");
-            }
-            else
-            {
-                Admin.Add(LogType.RoundStartJoin,
-                    LogImpact.Medium,
-                    $"Player {player.Name} joined as {character.Name:characterName} on station {Name(station):stationName} with {ToPrettyString(mob):entity} as a {jobName:jobName}.");
-            }
+                if (!silent && !IsGameRuleAdded<Content.Server._SW.GlobalWar.SWGlobalWarGameruleComponent>() && TryComp(station, out MetaDataComponent? metaData)) //SW: the campaign greets in one line of its own
+                {
+                    _chatManager.DispatchServerMessage(player,
+                        Loc.GetString("job-greet-station-name", ("stationName", metaData.EntityName)));
+                }
 
-            // Make sure they're aware of extended access.
-            if (Comp<StationJobsComponent>(station).ExtendedAccess
-                && (jobPrototype.ExtendedAccess.Count > 0 || jobPrototype.ExtendedAccessGroups.Count > 0))
-            {
-                _chatManager.DispatchServerMessage(player, Loc.GetString("job-greet-crew-shortages"));
+                // We raise this event directed to the mob, but also broadcast it so game rules can do something now.
+                PlayersJoinedRoundNormally++;
+                var aev = new PlayerSpawnCompleteEvent(mob,
+                    player,
+                    jobId,
+                    lateJoin,
+                    silent,
+                    PlayersJoinedRoundNormally,
+                    station,
+                    character);
+                RaiseLocalEvent(mob, aev, true);
+                return true; //SW
+            //SW start
             }
-
-            if (!silent && TryComp(station, out MetaDataComponent? metaData))
+            finally
             {
-                _chatManager.DispatchServerMessage(player,
-                    Loc.GetString("job-greet-station-name", ("stationName", metaData.EntityName)));
+                var finished = new SWGlobalWarSpawnFinishedEvent(player.UserId, jobId, preparation.Station);
+                RaiseLocalEvent(ref finished);
             }
-
-            // We raise this event directed to the mob, but also broadcast it so game rules can do something now.
-            PlayersJoinedRoundNormally++;
-            var aev = new PlayerSpawnCompleteEvent(mob,
-                player,
-                jobId,
-                lateJoin,
-                silent,
-                PlayersJoinedRoundNormally,
-                station,
-                character);
-            RaiseLocalEvent(mob, aev, true);
+            //SW end
         }
 
         /// <summary>

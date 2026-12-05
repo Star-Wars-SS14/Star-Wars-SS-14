@@ -7,7 +7,7 @@
   flavor: medicine
   color: "#d7fcfc"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:HealthChange
         damage:
@@ -35,7 +35,7 @@
   flavor: medicine
   color: "#12ebff"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:HealthChange
         damage:

@@ -362,7 +362,7 @@ namespace Content.Server.Database.Migrations.Sqlite
                 INSERT OR IGNORE INTO
                 	_role_ban_import_id_map
                 SELECT
-                	merge_id + (SELECT seq FROM sqlite_sequence WHERE name = 'ban'),
+                    merge_id + COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'ban'), 0),
                 	merge_id
                 FROM
                 	_role_ban_import_merge_map;

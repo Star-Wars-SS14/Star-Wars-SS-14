@@ -32,7 +32,7 @@ public sealed class SWDroidRepairableSystem : EntitySystem
         if (args.Handled ||
             !_tool.HasQuality(args.Used, ent.Comp.QualityNeeded) ||
             !TryComp<DamageableComponent>(ent.Owner, out var damageable) ||
-            damageable.TotalDamage <= 0)
+            _damageable.GetTotalDamage((ent.Owner, damageable)) <= 0)
         {
             return;
         }
@@ -61,7 +61,7 @@ public sealed class SWDroidRepairableSystem : EntitySystem
             return;
 
         if (!TryComp<DamageableComponent>(ent.Owner, out var damageable) ||
-            damageable.TotalDamage <= 0)
+            _damageable.GetTotalDamage((ent.Owner, damageable)) <= 0)
         {
             return;
         }
@@ -77,7 +77,7 @@ public sealed class SWDroidRepairableSystem : EntitySystem
         _damageable.HealEvenly(ent.Owner, ent.Comp.DamageValue, origin: args.User);
 
         args.Repeat = ent.Comp.AutoDoAfter &&
-                      damageable.TotalDamage > 0 &&
+                      _damageable.GetTotalDamage((ent.Owner, damageable)) > 0 &&
                       TryFindMaterialStack(args.User, ent.Comp, out _);
         args.Args.Event.Repeat = args.Repeat;
         args.Handled = true;

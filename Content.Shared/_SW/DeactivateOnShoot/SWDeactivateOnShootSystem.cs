@@ -26,12 +26,12 @@ public sealed class SWDeactivateOnShootSystem : EntitySystem
 
     private void OnEquip(Entity<SWDeactivateClothingOnAttackComponent> ent, ref GotEquippedEvent args)
     {
-        EnsureComp<SWDeactivateOnAttackUserComponent>(args.Equipee).Item = ent.Owner;
+        EnsureComp<SWDeactivateOnAttackUserComponent>(args.EquipTarget).Item = ent.Owner;
     }
 
     private void OnUnequip(Entity<SWDeactivateClothingOnAttackComponent> ent, ref GotUnequippedEvent args)
     {
-        RemComp<SWDeactivateOnAttackUserComponent>(args.Equipee);
+        RemComp<SWDeactivateOnAttackUserComponent>(args.EquipTarget);
     }
 
     private void OnShoot(Entity<SWDeactivateOnAttackUserComponent> ent, ref ShooterImpulseEvent args)

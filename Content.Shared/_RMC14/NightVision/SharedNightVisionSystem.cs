@@ -110,7 +110,7 @@ public abstract class SharedNightVisionSystem : EntitySystem
             return;
 
         if (ent.Comp.AutoEnable)
-            EnableNightVisionItem(ent, args.Equipee);
+            EnableNightVisionItem(ent, args.EquipTarget);
     }
 
     private void OnNightVisionItemGotUnequipped(Entity<NightVisionItemComponent> ent, ref GotUnequippedEvent args)
@@ -118,7 +118,7 @@ public abstract class SharedNightVisionSystem : EntitySystem
         if (ent.Comp.SlotFlags != args.SlotFlags)
             return;
 
-        DisableNightVisionItem(ent, args.Equipee);
+        DisableNightVisionItem(ent, args.EquipTarget);
     }
 
     private void OnNightVisionItemActionRemoved(Entity<NightVisionItemComponent> ent, ref ActionRemovedEvent args)

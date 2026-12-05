@@ -216,19 +216,19 @@ public sealed class VisorSystem : EntitySystem
             containers.TryGetValue(current.Value, out var currentContainer) &&
             currentContainer.ContainedEntity is { } newContained)
         {
-            var rev = new ActivateVisorAttemptEvent(args.Equipee);
+            var rev = new ActivateVisorAttemptEvent(args.EquipTarget);
             RaiseLocalEvent(newContained, ref rev);
 
             if (rev.Cancelled)
             {
-                DeactivateVisor(ent, newContained, args.Equipee);
+                DeactivateVisor(ent, newContained, args.EquipTarget);
 
                 current = null;
                 _item.VisualsChanged(ent);
                 if (ent.Comp.Action is { } action)
                     _actions.SetIcon(action, ent.Comp.OffIcon);
 
-                _popup.PopupClient(Loc.GetString("rmc-skills-no-training", ("target", newContained)), args.Equipee, args.Equipee, PopupType.SmallCaution);
+                _popup.PopupClient(Loc.GetString("rmc-skills-no-training", ("target", newContained)), args.EquipTarget, args.EquipTarget, PopupType.SmallCaution);
             }
         }
     }

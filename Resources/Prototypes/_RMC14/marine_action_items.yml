@@ -12,9 +12,9 @@
     layers:
     - state: sniperscope
       map: ["enum.ActionVisuals.Icon"]
-  - type: InstantAction    
+  - type: InstantAction
     event: !type:ToggleActionEvent
-    
+
 - type: entity
   parent: BaseAction
   categories: [ HideSpawnMenu ]

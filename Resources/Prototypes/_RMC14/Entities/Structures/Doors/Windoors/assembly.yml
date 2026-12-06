@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: BaseStructure
   id: CMWindoorAssembly
   name: раздвижное окно
@@ -79,4 +79,3 @@
   - type: Construction
     graph: CMWindoor
     node: assemblySecure
-

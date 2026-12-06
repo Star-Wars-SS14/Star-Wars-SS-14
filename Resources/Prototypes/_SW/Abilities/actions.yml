@@ -14,7 +14,7 @@
   - type: TargetAction
     interactOnMiss: false
     range: 7
-  - type: EntityTargetAction   
+  - type: EntityTargetAction
     event: !type:ForceLightningAbilityEvent
     canTargetSelf: false
 
@@ -34,7 +34,7 @@
   - type: TargetAction
     interactOnMiss: false
     range: 7
-  - type: EntityTargetAction    
+  - type: EntityTargetAction
     event: !type:ForceTryPushAbilityEvent
     canTargetSelf: false
 
@@ -54,7 +54,7 @@
   - type: TargetAction
     interactOnMiss: false
     range: 20
-  - type: EntityTargetAction    
+  - type: EntityTargetAction
     event: !type:AttractByForceRequestedEvent
     canTargetSelf: false
 
@@ -74,7 +74,7 @@
   - type: TargetAction
     interactOnMiss: false
     range: 8
-  - type: EntityTargetAction    
+  - type: EntityTargetAction
     event: !type:SWRequestStrangulateEvent
     canTargetSelf: false
 
@@ -90,7 +90,7 @@
     layers:
     - texture: _SW/Interface/Actions/dash.png
       map: ["enum.ActionVisuals.Icon"]
-  - type: InstantAction    
+  - type: InstantAction
     event: !type:DashRequestedEvent
 
 - type: entity
@@ -136,7 +136,7 @@
   - type: TargetAction
     interactOnMiss: false
     range: 3
-  - type: EntityTargetAction    
+  - type: EntityTargetAction
     event: !type:SWHealRequestedEvent
     canTargetSelf: false
 
@@ -155,6 +155,6 @@
   - type: TargetAction
     interactOnMiss: false
     range: 3
-  - type: EntityTargetAction    
+  - type: EntityTargetAction
     event: !type:SWRequestSendMessageEvent
     canTargetSelf: false

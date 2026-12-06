@@ -10,7 +10,7 @@
     layers:
     - state: mech_cycle_equip_off
       map: ["enum.ActionVisuals.Icon"]
-  - type: InstantAction    
+  - type: InstantAction
     event: !type:SWExitVehicleRequested
 
 - type: entity

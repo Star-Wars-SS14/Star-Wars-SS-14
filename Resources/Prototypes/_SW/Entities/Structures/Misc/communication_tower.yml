@@ -25,7 +25,7 @@
   - type: Animateable
   - type: InteractionOutline
   - type: Physics
-    bodyType: Static    
+    bodyType: Static
   - type: Injurable
     damageContainer: StructuralInorganic
   - type: Damageable
@@ -44,10 +44,10 @@
     noRot: true
     sprite: _SW/Structures/Machines/comm_tower.rsi
     layers:
-    - state: comm_tower 
+    - state: comm_tower
   - type: Construction
     graph: SWCommTowerGraph
-    node: sWCommunicationTower 
+    node: sWCommunicationTower
     deconstructionTarget: null
   - type: Destructible
     thresholds:
@@ -86,7 +86,7 @@
 - type: entity
   parent: SWCommunicationTowerBase
   id: SWCommunicationTowerBroken
-  name: сломанная вышка связи 
+  name: сломанная вышка связи
   description: Может быть починена при помощи стали и прочих материалов
   components:
   - type: Sprite

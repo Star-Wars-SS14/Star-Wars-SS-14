@@ -23,7 +23,7 @@
     sound:
       path: /Audio/_SW/Alerts/Notification.ogg
       params:
-        volume: -4 
+        volume: -4
   - type: AccessReader
     access: [[ "SWEmpireCommander" ]]
   - type: Godmode
@@ -36,7 +36,7 @@
       state: computer
     - map: ["computerLayerScreen"]
       state: reinforsments_monitor
-  
+
 
 - type: entity
   parent: SWBaseLegacyComputer

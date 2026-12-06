@@ -10,7 +10,7 @@
     layers:
     - texture: Interface/VerbIcons/refresh.svg.192dpi.png
       map: ["enum.ActionVisuals.Icon"]
-  - type: InstantAction    
+  - type: InstantAction
     event: !type:SWRequestPreparationEvent
 
 - type: entity

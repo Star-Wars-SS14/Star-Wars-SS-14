@@ -42,7 +42,7 @@
       state: task_monitor
   - type: AccessReader
     access: [["SWRepublicBase"]]
-  
+
 
 - type: entity
   parent: SWTaskConsoleEmpire

@@ -13,8 +13,9 @@
     drawdepth: Walls
   - type: PlacementReplacement
     key: walls
+  - type: Injurable
+    damageContainer: StructuralInorganic
   - type: Damageable
-    damageContainer:  StructuralInorganic
     damageModifierSet: Glass
   - type: Airtight
   - type: RadiationBlocker

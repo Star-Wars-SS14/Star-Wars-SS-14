@@ -14,8 +14,9 @@
     selectedMode: SemiAuto
     availableModes:
       - SemiAuto
-  - type: Damageable
+  - type: Injurable
     damageContainer: StructuralInorganic
+  - type: Damageable
     damageModifierSet: Electronic
   - type: DeviceNetwork
     deviceNetId: Wireless
@@ -283,8 +284,9 @@
   - type: ContainerContainer
     containers:
       ballistic-ammo: !type:Container
-  - type: Damageable
+  - type: Injurable
     damageContainer: StructuralInorganic
+  - type: Damageable
     damageModifierSet: Metallic
   - type: Destructible
     thresholds:

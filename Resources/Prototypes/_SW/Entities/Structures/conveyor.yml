@@ -52,8 +52,9 @@
   - type: Construction
     graph: SWLatheGraph
     node: conveyor
-  - type: Damageable
+  - type: Injurable
     damageContainer: StructuralInorganic
+  - type: Damageable
     damageModifierSet: Metallic
   - type: Destructible
     thresholds:

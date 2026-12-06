@@ -32,8 +32,9 @@
     trackAllDamage: true
     damageOverlay:
       sprite: _SW/Mobs/Droids/droid.rsi
-  - type: Damageable
+  - type: Injurable
     damageContainer: Inorganic
+  - type: Damageable
     damageModifierSet: Metallic
   - type: Repairable
     doAfterDelay: 8
@@ -244,8 +245,9 @@
     sprite: _SW/Mobs/Droids/droid.rsi
     layers:
     - state: broken
-  - type: Damageable
+  - type: Injurable
     damageContainer: Inorganic
+  - type: Damageable
     damageModifierSet: Metallic
   - type: Destructible
     thresholds:

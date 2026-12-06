@@ -11,8 +11,9 @@
   - type: Construction
     graph: Girder
     node: reinforcedWall
-  - type: Damageable
+  - type: Injurable
     damageContainer: StructuralInorganic
+  - type: Damageable
     damageModifierSet: StructuralMetallicStrong
   - type: Destructible
     thresholds:
@@ -202,8 +203,9 @@
   - type: Sprite
     sprite: _SW/Structures/Walls/basaultrock.rsi
     state: basault
-  - type: Damageable
+  - type: Injurable
     damageContainer: StructuralInorganic
+  - type: Damageable
     damageModifierSet: Rock
   - type: Destructible
     thresholds:
@@ -233,8 +235,9 @@
   - type: Sprite
     sprite: _SW/Structures/Walls/basaultrocksnow.rsi
     state: basaultsnow
-  - type: Damageable
+  - type: Injurable
     damageContainer: StructuralInorganic
+  - type: Damageable
     damageModifierSet: Rock
   - type: Destructible
     thresholds:

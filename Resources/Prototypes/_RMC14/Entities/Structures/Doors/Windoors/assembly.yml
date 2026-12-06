@@ -24,8 +24,9 @@
   - type: Anchorable
   - type: Pullable
   - type: Rotatable
-  - type: Damageable
+  - type: Injurable
     damageContainer: Inorganic
+  - type: Damageable
     damageModifierSet: Metallic
   - type: Destructible
     thresholds:

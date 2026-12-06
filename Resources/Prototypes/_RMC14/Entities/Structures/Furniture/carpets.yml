@@ -20,8 +20,9 @@
   - type: Physics
     canCollide: false
   - type: Fixtures
-  - type: Damageable
+  - type: Injurable
     damageContainer: Inorganic
+  - type: Damageable
   - type: Destructible
     thresholds:
       - trigger:

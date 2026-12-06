@@ -111,8 +111,9 @@
     noAirWhenFullyAirBlocked: false
   - type: RadiationBlocker
     resistance: 3
-  - type: Damageable
+  - type: Injurable
     damageContainer: Inorganic
+  - type: Damageable
     damageModifierSet: Metallic
   - type: Destructible
     thresholds:

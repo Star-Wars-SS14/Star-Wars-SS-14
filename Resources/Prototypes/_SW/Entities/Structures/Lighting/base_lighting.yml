@@ -31,8 +31,9 @@
     radius: 10
     softness: 1
     offset: "0, -0.5"
-  - type: Damageable
+  - type: Injurable
     damageContainer: Inorganic
+  - type: Damageable
     damageModifierSet: Metallic
   - type: Destructible
     thresholds:

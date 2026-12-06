@@ -38,8 +38,9 @@
   - type: InteractionOutline
   - type: Anchorable
   - type: Rotatable
-  - type: Damageable
+  - type: Injurable
     damageContainer: Inorganic
+  - type: Damageable
     damageModifierSet: Metallic
 
 - type: entity

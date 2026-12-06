@@ -26,8 +26,9 @@
   - type: InteractionOutline
   - type: Physics
     bodyType: Static    
-  - type: Damageable
+  - type: Injurable
     damageContainer: StructuralInorganic
+  - type: Damageable
     damageModifierSet: StructuralMetallic
 
 - type: entity

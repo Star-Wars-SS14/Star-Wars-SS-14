@@ -24,8 +24,9 @@
         mask: [ MachineMask ]
         layer: [ MachineLayer ]
 
-  - type: Damageable
+  - type: Injurable
     damageContainer: Inorganic
+  - type: Damageable
   - type: Destructible
     thresholds:
       - trigger:

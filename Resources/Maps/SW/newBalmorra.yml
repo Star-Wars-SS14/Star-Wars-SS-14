@@ -589394,7 +589394,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 28.5,-184.5
       parent: 2
-    - type: Timer
   - uid: 70930
     components:
     - type: Transform
@@ -591406,7 +591405,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: -207.5,-118.5
       parent: 2
-    - type: Timer
   - uid: 71281
     components:
     - type: Transform

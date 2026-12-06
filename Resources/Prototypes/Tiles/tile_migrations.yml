@@ -87,27 +87,27 @@
 
 - type: tileAlias
   id: FloorGrayConcreteOutside
-  target: FloorGrayConcrete
+  target: SWLegacyFloorGrayConcrete
 
 - type: tileAlias
   id: FloorGrayConcreteOutsideMono
-  target: FloorGrayConcreteMono
+  target: SWLegacyFloorGrayConcreteMono
 
 - type: tileAlias
   id: FloorGrayConcreteOutsideSmooth
-  target: FloorGrayConcreteSmooth
+  target: SWLegacyFloorGrayConcreteSmooth
 
 - type: tileAlias
   id: FloorOldConcreteOutside
-  target: FloorOldConcrete
+  target: SWLegacyFloorOldConcrete
 
 - type: tileAlias
   id: FloorOldConcreteOutsideMono
-  target: FloorOldConcreteMono
+  target: SWLegacyFloorOldConcreteMono
 
 - type: tileAlias
   id: FloorOldConcreteOutsideSmooth
-  target: FloorOldConcreteSmooth
+  target: SWLegacyFloorOldConcreteSmooth
 
 # 2026/07/22
 # The respritening! With this one simple trick, i give 200 mappers a collective aneurysm.
@@ -272,27 +272,27 @@
 
 - type: tileAlias
   id: FloorGrayConcrete
-  target: FloorConcrete
+  target: SWLegacyFloorGrayConcrete
 
 - type: tileAlias
   id: FloorGrayConcreteMono
-  target: FloorConcreteMono
+  target: SWLegacyFloorGrayConcreteMono
 
 - type: tileAlias
   id: FloorGrayConcreteSmooth
-  target: FloorConcreteSmooth
+  target: SWLegacyFloorGrayConcreteSmooth
 
 - type: tileAlias
   id: FloorOldConcrete
-  target: FloorConcrete
+  target: SWLegacyFloorOldConcrete
 
 - type: tileAlias
   id: FloorOldConcreteMono
-  target: FloorConcreteMono
+  target: SWLegacyFloorOldConcreteMono
 
 - type: tileAlias
   id: FloorOldConcreteSmooth
-  target: FloorConcreteSmooth
+  target: SWLegacyFloorOldConcreteSmooth
 
 - type: tileAlias
   id: IronsandPacked
@@ -380,4 +380,4 @@
 
 - type: tileAlias
   id: FloorAsphalt
-  target: FloorConcrete
+  target: SWLegacyFloorAsphalt

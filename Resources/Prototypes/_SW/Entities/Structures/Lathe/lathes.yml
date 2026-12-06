@@ -29,7 +29,7 @@
         - WallLayer
         hard: false
   - type: Sprite
-    sprite: Structures/Machines/recycling.rsi
+    sprite: _SW/Legacy/Structures/recycling.rsi
     layers:
       - state: grinder-o1
   - type: ApcPowerReceiver

@@ -70,6 +70,9 @@
   - type: FloorOccluder
   - type: Sprite
     sprite: Tiles/TileEntities/swimming-pool.rsi
+    layers:
+    - state: full
+      visible: false
   - type: IconSmooth
     key: pool
     states:

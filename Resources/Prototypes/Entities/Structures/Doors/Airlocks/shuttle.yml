@@ -21,6 +21,7 @@
     sprite: Structures/Doors/Airlocks/Standard/shuttle-base.rsi
     layers:
     - state: docking-clamp
+      sprite: Structures/Doors/Airlocks/Standard/shuttle-base.rsi
       offset: 0, -1
     - state: closed
       map: ["enum.DoorVisualLayers.Base"]

@@ -388,7 +388,11 @@ public sealed partial class DamageVisualsSystem : VisualizerSystem<DamageVisuals
             UpdateDisabledLayers(uid, spriteComponent, args, damageVisComp);
 
         if (damageVisComp.Overlay && damageVisComp.TargetLayers == null)
+        {
             CheckOverlayOrdering((uid, spriteComponent), damageVisComp);
+            if (!damageVisComp.Valid)
+                return;
+        }
 
         if (args.TryGetData<bool>(DamageVisualizerKeys.ForceUpdate, out var update) && update)
         {

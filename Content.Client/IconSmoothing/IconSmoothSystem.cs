@@ -42,6 +42,7 @@ public sealed partial class IconSmoothSystem : EntitySystem
     // Allocation!!!
     private HashSet<string> _workingKeyRing = new(4);
     private readonly HashSet<string>?[] _adjacentKeys = new HashSet<string>[Directions];
+    private readonly HashSet<string>?[] _gridAdjacentKeys = new HashSet<string>[Directions];
 
     // First free position in _toleranceData.
     // -1 indicates there are no free slots left and the storage must be expanded.
@@ -99,6 +100,7 @@ public sealed partial class IconSmoothSystem : EntitySystem
             || !EnsureComp<IconSmoothGridComponent>(grid, out var iconGrid))
         {
             Array.Clear(_adjacentKeys);
+            Array.Clear(_gridAdjacentKeys);
             ApplyStates((entity, entity.Comp, sprite));
             return;
         }
@@ -118,7 +120,7 @@ public sealed partial class IconSmoothSystem : EntitySystem
 
     private void ApplyState<T>(Entity<SpriteComponent> entity, T smoothState) where T : ISpriteSmoothState
     {
-        foreach (var (key, state) in smoothState.EnumerateStates(_adjacentKeys, entity, _sprite))
+        foreach (var (key, state) in smoothState.EnumerateStates(smoothState.RotateAdjacentKeys ? _adjacentKeys : _gridAdjacentKeys, entity, _sprite))
         {
             _sprite.LayerSetRsiState(entity.AsNullable(), key, state);
         }
@@ -236,6 +238,7 @@ public sealed partial class IconSmoothSystem : EntitySystem
     private void PopulateAdjacentKeys(Entity<IconSmoothGridComponent, MapGridComponent> grid, Angle localRot, Vector2i pos)
     {
         Array.Clear(_adjacentKeys);
+        Array.Clear(_gridAdjacentKeys);
 
         var offset = AngleToOffset(localRot);
         var bounds = new Box2i(pos + Vector2i.DownLeft, pos + Vector2i.UpRight);
@@ -261,11 +264,14 @@ public sealed partial class IconSmoothSystem : EntitySystem
                         || !cache.TryGetTileCache(SharedMapSystem.GetChunkRelative(gridCoords, ChunkSize), out var index))
                         continue;
 
-                    var i = (int)vector.AsDirection() + offset;
+                    var gridDirection = (int)vector.AsDirection();
+                    var keys = _keyCaches[(int)index].Keys;
+                    var i = gridDirection + offset;
                     if (i > 7)
                         i -= 8;
 
-                    _adjacentKeys[i] = _keyCaches[(int)index].Keys;
+                    _adjacentKeys[i] = keys;
+                    _gridAdjacentKeys[gridDirection] = keys;
                 }
             }
         }

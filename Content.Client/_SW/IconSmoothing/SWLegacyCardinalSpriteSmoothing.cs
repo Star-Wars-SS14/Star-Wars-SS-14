@@ -8,6 +8,8 @@ namespace Content.Client._SW.IconSmoothing;
 /// <summary>Preserves the north/south/east/west bit order of legacy cardinal RSI states.</summary>
 public sealed partial class SWLegacyCardinalSpriteSmoothing : ISpriteSmoothState
 {
+    public bool RotateAdjacentKeys => false;
+
     [DataField(required: true)] public string Base { get; set; } = default!;
     [DataField(required: true)] public HashSet<string> Mask { get; set; } = default!;
     [DataField] public string LayerKey { get; set; } = "direction";

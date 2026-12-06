@@ -12,6 +12,9 @@ public partial interface ISpriteSmoothState
     /// </summary>
     string Base { get; set; }
 
+    /// <summary>Whether adjacent keys are expressed in the entity's rotated coordinates.</summary>
+    bool RotateAdjacentKeys => true;
+
     /// <summary>
     /// List of keys that this sprite state smooths with.
     /// </summary>

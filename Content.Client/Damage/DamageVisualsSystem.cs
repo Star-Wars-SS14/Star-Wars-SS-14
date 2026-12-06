@@ -69,6 +69,13 @@ public sealed partial class DamageVisualsSystem : VisualizerSystem<DamageVisuals
             return;
         }
 
+        if (damageVisComp.TargetLayers is { Count: 0 } || damageVisComp.DamageOverlayGroups is { Count: 0 })
+        {
+            Log.Error($"Empty damage visualizer layers or groups on {entity}.");
+            damageVisComp.Valid = false;
+            return;
+        }
+
         if (damageVisComp.Overlay)
         {
             if (damageVisComp.DamageOverlayGroups == null && damageVisComp.DamageOverlay == null)
@@ -138,7 +145,7 @@ public sealed partial class DamageVisualsSystem : VisualizerSystem<DamageVisuals
     private void InitializeVisualizer(EntityUid entity, DamageVisualsComponent damageVisComp)
     {
         if (!TryComp(entity, out SpriteComponent? spriteComponent)
-            || !TryComp<InjurableComponent>(entity, out var injurableComponent)
+            || !HasComp<DamageableComponent>(entity)
             || !HasComp<AppearanceComponent>(entity))
             return;
 
@@ -154,7 +161,8 @@ public sealed partial class DamageVisualsSystem : VisualizerSystem<DamageVisuals
 
         // If the damage container on our entity's DamageableComponent
         // is not null, we can try to check through its groups.
-        if (injurableComponent.DamageContainer != null
+        if (TryComp<InjurableComponent>(entity, out var injurableComponent)
+            && injurableComponent.DamageContainer != null
             && ProtoMan.Resolve<DamageContainerPrototype>(injurableComponent.DamageContainer, out var damageContainer))
         {
             // Are we using damage overlay sprites by group?
@@ -445,7 +453,19 @@ public sealed partial class DamageVisualsSystem : VisualizerSystem<DamageVisuals
     /// </summary>
     private void CheckOverlayOrdering(Entity<SpriteComponent> spriteEnt, DamageVisualsComponent damageVisComp)
     {
-        if (spriteEnt.Comp[damageVisComp.TopMostLayerKey] != spriteEnt.Comp[spriteEnt.Comp.AllLayers.Count() - 1])
+        if (damageVisComp.TopMostLayerKey == null)
+        {
+            InitializeVisualizer(spriteEnt.Owner, damageVisComp);
+            if (damageVisComp.TopMostLayerKey == null)
+            {
+                Log.Error($"Failed to initialize damage overlay for entity {spriteEnt.Owner}.");
+                damageVisComp.Valid = false;
+                return;
+            }
+        }
+
+        if (!SpriteSystem.LayerMapTryGet(spriteEnt.AsNullable(), damageVisComp.TopMostLayerKey, out var topLayer, false)
+            || topLayer != spriteEnt.Comp.AllLayers.Count() - 1)
         {
             if (!damageVisComp.TrackAllDamage && damageVisComp.DamageOverlayGroups != null)
             {
@@ -474,9 +494,10 @@ public sealed partial class DamageVisualsSystem : VisualizerSystem<DamageVisuals
 
     private void ReorderOverlaySprite(Entity<SpriteComponent> spriteEnt, DamageVisualsComponent damageVisComp, DamageVisualizerSprite sprite, string key, string statePrefix, FixedPoint2 threshold)
     {
-        SpriteSystem.LayerMapTryGet(spriteEnt.AsNullable(), key, out var spriteLayer, false);
-        var visibility = spriteEnt.Comp[spriteLayer].Visible;
-        SpriteSystem.RemoveLayer(spriteEnt.AsNullable(), spriteLayer);
+        var exists = SpriteSystem.LayerMapTryGet(spriteEnt.AsNullable(), key, out var spriteLayer, false);
+        var visibility = exists ? spriteEnt.Comp[spriteLayer].Visible : threshold > FixedPoint2.Zero;
+        if (exists)
+            SpriteSystem.RemoveLayer(spriteEnt.AsNullable(), spriteLayer);
         if (threshold == FixedPoint2.Zero) // these should automatically be invisible
             threshold = damageVisComp.Thresholds[1];
         spriteLayer = SpriteSystem.AddLayer(

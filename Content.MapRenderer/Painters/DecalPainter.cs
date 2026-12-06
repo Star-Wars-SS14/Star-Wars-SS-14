@@ -103,27 +103,6 @@ public sealed class DecalPainter
         canvas.Mutate(o => o.DrawImage(image, new Point(pointX, pointY), alpha));
     }
 
-    /// <remarks>
-    /// Compares decals in the same order Client does.
-    /// <see cref="Content.Client.Decals.Overlays.DecalOverlay.CompareDecalIndex"/>
-    /// </remarks>
     private static int CompareDecals(DecalData x, DecalData y)
-    {
-        var zComp = x.Decal.ZIndex.CompareTo(y.Decal.ZIndex);
-
-        if (zComp != 0)
-            return zComp;
-
-        var chunkXComp = x.Index.Chunk.X.CompareTo(y.Index.Chunk.X);
-
-        if (chunkXComp != 0)
-            return chunkXComp;
-
-        var chunkYComp = x.Index.Chunk.Y.CompareTo(y.Index.Chunk.Y);
-
-        if (chunkYComp != 0)
-            return chunkYComp;
-
-        return x.Index.Id.CompareTo(y.Index.Id);
-    }
+        => DecalIndex.CompareDrawOrder(x.Index, x.Decal, y.Index, y.Decal);
 }

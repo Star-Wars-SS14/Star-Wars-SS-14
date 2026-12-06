@@ -273,7 +273,11 @@ public sealed partial class DecalSystem : SharedDecalSystem
         if (!RemoveDecalInternal(gridId, decalId, out var removed))
             return false;
 
-        return TryAddDecal(removed!.WithCoordinates(coordinates.Position), coordinates, out _);
+        var moved = removed!.WithCoordinates(coordinates.Position);
+        if (_transform.GetGrid(coordinates) != gridId)
+            moved = moved.WithLegacyOrder(null);
+
+        return TryAddDecal(moved, coordinates, out _);
     }
 
     private bool ModifyDecal(EntityUid gridId, DecalIndex decalId, Func<Decal, Decal> modifyDecal)

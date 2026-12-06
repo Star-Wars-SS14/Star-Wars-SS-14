@@ -73,15 +73,7 @@ namespace Content.Client.Decals.Overlays
             if (_decals.Count == 0)
                 return;
 
-            _decals.Sort((x, y) =>
-            {
-                var zComp = x.Decal.ZIndex.CompareTo(y.Decal.ZIndex);
-
-                if (zComp != 0)
-                    return zComp;
-
-                return CompareDecalIndex(x.Index, y.Index);
-            });
+            _decals.Sort((x, y) => DecalIndex.CompareDrawOrder(x.Index, x.Decal, y.Index, y.Decal));
 
             var (_, worldRot, worldMatrix) = xformSystem.GetWorldPositionRotationMatrix(xform);
             handle.SetTransform(worldMatrix);
@@ -117,19 +109,6 @@ namespace Content.Client.Decals.Overlays
             }
         }
 
-        private static int CompareDecalIndex(DecalIndex x, DecalIndex y)
-        {
-            var xCompare = x.Chunk.X.CompareTo(y.Chunk.X);
 
-            if (xCompare != 0)
-                return xCompare;
-
-            var chunkYCompare = x.Chunk.Y.CompareTo(y.Chunk.Y);
-
-            if (chunkYCompare != 0)
-                return chunkYCompare;
-
-            return x.Id.CompareTo(y.Id);
-        }
     }
 }

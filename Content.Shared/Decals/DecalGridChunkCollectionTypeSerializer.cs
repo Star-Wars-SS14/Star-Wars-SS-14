@@ -111,8 +111,9 @@ namespace Content.Shared.Decals
                     var coords = serializationManager.Read<Vector2>(decalData, hookCtx, context);
                     // V2 stores decal data once and references it by grid-wide id. Rebuild chunk-local ids from coordinates.
                     var chunkOrigin = ChunkEntitySystem.GetChunkIndices(coords);
-                    var index = RemapDecalIndex(uint.Parse(decalUidNode, CultureInfo.InvariantCulture), chunkOrigin, usedIds, ref nextIndex);
-                    var decal = new Decal(coords, data.Id, data.Color, data.Angle, data.ZIndex, data.Cleanable);
+                    var legacyId = uint.Parse(decalUidNode, CultureInfo.InvariantCulture);
+                    var index = RemapDecalIndex(legacyId, chunkOrigin, usedIds, ref nextIndex);
+                    var decal = new Decal(coords, data.Id, data.Color, data.Angle, data.ZIndex, data.Cleanable, legacyId);
 
                     AddDecal(dictionary, index, decal);
                 }
@@ -139,7 +140,7 @@ namespace Content.Shared.Decals
                     // V1 keys used 32x32 decal-grid buckets; coordinates are authoritative for current chunks.
                     var chunkOrigin = ChunkEntitySystem.GetChunkIndices(decal.Coordinates);
                     var index = RemapDecalIndex(uid, chunkOrigin, usedIds, ref nextIndex);
-                    AddDecal(dictionary, index, decal);
+                    AddDecal(dictionary, index, decal.WithLegacyOrder(uid));
                 }
             }
 

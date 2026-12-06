@@ -93,11 +93,25 @@ public sealed partial class DecalChunkDecalsSerializer : ITypeSerializer<Diction
             });
         }
 
-        return new MappingDataNode
+        var result = new MappingDataNode
         {
             { "version", VersionGroupedByData.ToString(CultureInfo.InvariantCulture) },
             { "nodes", nodes },
         };
+
+        // Keep legacy ordering separate from grouped visual data to avoid one group per decal.
+        var legacyOrder = new MappingDataNode();
+        var orderedIds = new List<ushort>(value.Keys);
+        orderedIds.Sort();
+        foreach (var id in orderedIds)
+        {
+            if (value[id].LegacyOrder is { } order)
+                legacyOrder.Add(id.ToString(CultureInfo.InvariantCulture), order.ToString(CultureInfo.InvariantCulture));
+        }
+        if (legacyOrder.Count > 0)
+            result.Add("legacyOrder", legacyOrder);
+
+        return result;
     }
 
     private static Dictionary<ushort, Decal> ReadGroupedByData(
@@ -121,6 +135,18 @@ public sealed partial class DecalChunkDecalsSerializer : ITypeSerializer<Diction
                 var id = ushort.Parse(idNode, CultureInfo.InvariantCulture);
                 var coordinates = serializationManager.Read<Vector2>(coordinatesNode, hookCtx, context);
                 dictionary[id] = new Decal(coordinates, data.Id, data.Color, data.Angle, data.ZIndex, data.Cleanable);
+            }
+        }
+
+        if (node.TryGetValue("legacyOrder", out var orderNode) && orderNode is MappingDataNode orders)
+        {
+            foreach (var (idNode, valueNode) in orders)
+            {
+                var id = ushort.Parse(idNode, CultureInfo.InvariantCulture);
+                if (!dictionary.TryGetValue(id, out var decal))
+                    throw new InvalidOperationException($"Legacy order references missing decal {id}.");
+                var order = uint.Parse(((ValueDataNode) valueNode).Value, CultureInfo.InvariantCulture);
+                dictionary[id] = decal.WithLegacyOrder(order);
             }
         }
 

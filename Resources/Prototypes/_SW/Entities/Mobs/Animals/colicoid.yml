@@ -8,7 +8,7 @@
       body_organs: !type:AllSelector
         children:
         - id: OrganHumanBrain
-        - id: OrganHumanEyes
+        - id: SWOrganColicoidEyes
         - id: OrganHumanLungs
         - id: SWOrganColicoidHeart
         - id: SWOrganColicoidStomach

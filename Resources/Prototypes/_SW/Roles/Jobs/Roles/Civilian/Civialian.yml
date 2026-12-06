@@ -6,6 +6,15 @@
   requirements:
   - !type:OverallPlaytimeRequirement
     time: 0 # 0 h
-  startingGear: CitizenGear
+  startingGear: SWCivilianWardrobeGear
   icon: "JobIconCivilian"
   supervisors: job-supervisors-empire
+
+- type: startingGear
+  id: SWCivilianWardrobeGear
+  equipment:
+    id: SWIDCardCivilian
+    shoes: SWClothingShoesBootsCitizen
+    gloves: SWClothingHandsGlovesСitizen
+    jumpsuit: SWClothingUniformJumpsuitFleece
+    pocket1: FlashlightLantern

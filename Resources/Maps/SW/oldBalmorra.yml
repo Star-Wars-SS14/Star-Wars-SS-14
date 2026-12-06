@@ -76565,7 +76565,7 @@ entities:
       pos: -13.050596,-163.96313
       parent: 2
     - type: Physics
-      bodyStatus: InAir
+      bodyStatus: OnGround
     - type: Fixtures
       fixtures:
         fix1:
@@ -76584,28 +76584,6 @@ entities:
           hard: True
           restitution: 0.3
           friction: 0.2
-        throw-fixture:
-          shape: !type:PolygonShape
-            radius: 0.01
-            vertices:
-            - -0.25,-0.25
-            - 0.25,-0.25
-            - 0.25,0.25
-            - -0.25,0.25
-          mask:
-          - Impassable
-          - HighImpassable
-          - BulletImpassable
-          layer: []
-          density: 1
-          hard: False
-          restitution: 0
-          friction: 0.4
-    - type: ThrownItem
-      playLandSound: True
-      landTime: 22353.9368238
-      thrownTime: 22353.7109796
-      thrower: invalid
   - uid: 6978
     components:
     - type: Transform
@@ -293515,7 +293493,7 @@ entities:
       pos: 49.78122,-371.34705
       parent: 2
     - type: Physics
-      bodyStatus: InAir
+      bodyStatus: OnGround
     - type: Fixtures
       fixtures:
         fix1:
@@ -293534,28 +293512,6 @@ entities:
           hard: True
           restitution: 0.3
           friction: 0.2
-        throw-fixture:
-          shape: !type:PolygonShape
-            radius: 0.01
-            vertices:
-            - -0.25,-0.25
-            - 0.25,-0.25
-            - 0.25,0.25
-            - -0.25,0.25
-          mask:
-          - Impassable
-          - HighImpassable
-          - BulletImpassable
-          layer: []
-          density: 1
-          hard: False
-          restitution: 0
-          friction: 0.4
-    - type: ThrownItem
-      playLandSound: True
-      landTime: 2609.19081
-      thrownTime: 2609.1640575
-      thrower: invalid
   - uid: 46803
     components:
     - type: Transform
@@ -335728,7 +335684,7 @@ entities:
       pos: -14.721981,-163.96313
       parent: 2
     - type: Physics
-      bodyStatus: InAir
+      bodyStatus: OnGround
     - type: Fixtures
       fixtures:
         fix1:
@@ -335747,28 +335703,6 @@ entities:
           hard: True
           restitution: 0.3
           friction: 0.2
-        throw-fixture:
-          shape: !type:PolygonShape
-            radius: 0.01
-            vertices:
-            - -0.25,-0.25
-            - 0.25,-0.25
-            - 0.25,0.25
-            - -0.25,0.25
-          mask:
-          - Impassable
-          - HighImpassable
-          - BulletImpassable
-          layer: []
-          density: 1
-          hard: False
-          restitution: 0
-          friction: 0.4
-    - type: ThrownItem
-      playLandSound: True
-      landTime: 22357.1302816
-      thrownTime: 22356.9443097
-      thrower: invalid
   - uid: 54168
     components:
     - type: Transform
@@ -336014,7 +335948,7 @@ entities:
       pos: -11.465341,-163.96313
       parent: 2
     - type: Physics
-      bodyStatus: InAir
+      bodyStatus: OnGround
     - type: Fixtures
       fixtures:
         fix1:
@@ -336033,28 +335967,6 @@ entities:
           hard: True
           restitution: 0.3
           friction: 0.2
-        throw-fixture:
-          shape: !type:PolygonShape
-            radius: 0.01
-            vertices:
-            - -0.25,-0.25
-            - 0.25,-0.25
-            - 0.25,0.25
-            - -0.25,0.25
-          mask:
-          - Impassable
-          - HighImpassable
-          - BulletImpassable
-          layer: []
-          density: 1
-          hard: False
-          restitution: 0
-          friction: 0.4
-    - type: ThrownItem
-      playLandSound: True
-      landTime: 22350.8656892
-      thrownTime: 22350.644316
-      thrower: invalid
   - uid: 54216
     components:
     - type: Transform

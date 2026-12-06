@@ -147,8 +147,8 @@ tilemap:
   135: FloorBlue
   357: FloorBrassFilled
   111: FloorBrokenWood
-  15: FloorCave
-  363: FloorCaveDrought
+  15: SWLegacyFloorCave
+  363: SWLegacyFloorCaveDrought
   116: FloorConcrete
   129: FloorConcreteMono
   151: FloorConcreteSmooth
@@ -167,9 +167,9 @@ tilemap:
   65: FloorFreezer
   172: FloorGlass
   155: FloorGrassLight
-  63: FloorGrayConcrete
-  61: FloorGrayConcreteMono
-  174: FloorGrayConcreteSmooth
+  63: SWLegacyFloorGrayConcrete
+  61: SWLegacyFloorGrayConcreteMono
+  174: SWLegacyFloorGrayConcreteSmooth
   396: FloorHull
   95: FloorHullReinforced
   98: FloorKitchen
@@ -179,9 +179,9 @@ tilemap:
   13: FloorMining
   408: FloorMiningDark
   12: FloorMiningLight
-  412: FloorOldConcrete
-  41: FloorOldConcreteMono
-  170: FloorOldConcreteSmooth
+  412: SWLegacyFloorOldConcrete
+  41: SWLegacyFloorOldConcreteMono
+  170: SWLegacyFloorOldConcreteSmooth
   17: FloorPlanetDirt
   184: FloorPlastic
   173: FloorRGlass

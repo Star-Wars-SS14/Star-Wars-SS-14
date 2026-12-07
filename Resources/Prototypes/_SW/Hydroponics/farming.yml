@@ -1,0 +1,166 @@
+- type: seed
+  id: SWBekbek
+  name: sw-seeds-bekbek-name
+  noun: seeds-noun-seeds
+  displayName: sw-seeds-bekbek-display-name
+  plantRsi: _SW/Objects/Hydroponics/bekbek.rsi
+  packetPrototype: SWBekbekSeeds
+  productPrototypes: [SWFoodBekbek]
+  lifespan: 25
+  maturation: 10
+  production: 3
+  yield: 3
+  potency: 10
+  growthStages: 3
+  waterConsumption: 0.6
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 7
+      PotencyDivisor: 14
+    Vitamin:
+      Min: 1
+      Max: 3
+      PotencyDivisor: 33
+
+- type: seed
+  id: SWKibla
+  name: sw-seeds-kibla-name
+  noun: seeds-noun-seeds
+  displayName: sw-seeds-kibla-display-name
+  plantRsi: _SW/Objects/Hydroponics/kibla.rsi
+  packetPrototype: SWKiblaSeeds
+  productPrototypes: [SWFoodKibla]
+  harvestRepeat: Repeat
+  lifespan: 25
+  maturation: 8
+  production: 6
+  yield: 2
+  potency: 10
+  growthStages: 3
+  waterConsumption: 0.6
+  nutrientConsumption: 0.4
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 7
+      PotencyDivisor: 14
+    Vitamin:
+      Min: 1
+      Max: 3
+      PotencyDivisor: 33
+
+- type: entity
+  parent: SeedBase
+  id: SWBekbekSeeds
+  name: packet of bekbek seeds
+  components:
+  - type: Seed
+    seedId: SWBekbek
+  - type: Sprite
+    sprite: _SW/Objects/Hydroponics/bekbek.rsi
+
+- type: entity
+  parent: SeedBase
+  id: SWKiblaSeeds
+  name: packet of kibla seeds
+  components:
+  - type: Seed
+    seedId: SWKibla
+  - type: Sprite
+    sprite: _SW/Objects/Hydroponics/kibla.rsi
+
+- type: entity
+  parent: FoodProduceBase
+  id: SWFoodBekbek
+  name: bekbek root
+  description: A hardy edible root.
+  components:
+  - type: Sprite
+    sprite: _SW/Objects/Hydroponics/bekbek.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    seedId: SWBekbek
+  - type: StaticPrice
+    price: 20
+  - type: FlavorProfile
+    flavors: [potatoes]
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 15
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 6
+        - ReagentId: Vitamin
+          Quantity: 2
+
+- type: entity
+  parent: FoodProduceBase
+  id: SWFoodKibla
+  name: kibla greens
+  description: Tender green leaves.
+  components:
+  - type: Sprite
+    sprite: _SW/Objects/Hydroponics/kibla.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    seedId: SWKibla
+  - type: StaticPrice
+    price: 20
+  - type: FlavorProfile
+    flavors: [leafy]
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 15
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+        - ReagentId: Vitamin
+          Quantity: 3
+
+- type: entity
+  parent: FoodMealPotatoLoaded
+  id: SWFoodBakedBekbek
+  name: baked bekbek root
+  description: A warm baked root with cheese.
+
+- type: entity
+  parent: FoodSaladHerb
+  id: SWFoodKiblaSalad
+  name: kibla salad
+  description: A bowl of fresh kibla greens and apple.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 70
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 16
+        - ReagentId: Vitamin
+          Quantity: 12
+
+- type: microwaveMealRecipe
+  id: SWRecipeBakedBekbek
+  name: baked bekbek recipe
+  result: SWFoodBakedBekbek
+  time: 15
+  group: Savory
+  solids:
+    SWFoodBekbek: 1
+    FoodCheeseSlice: 1
+
+- type: microwaveMealRecipe
+  id: SWRecipeKiblaSalad
+  name: kibla salad recipe
+  result: SWFoodKiblaSalad
+  time: 5
+  group: Salad
+  solids:
+    FoodBowlBig: 1
+    SWFoodKibla: 2
+    FoodApple: 1

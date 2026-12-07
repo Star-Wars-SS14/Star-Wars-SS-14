@@ -22,7 +22,6 @@
     shoes: SWClothingShoesBootsCitizen
     gloves: SWClothingHandsGlovesСitizen
     jumpsuit: SWClothingUniformJumpsuitFleece
-    outerClothing: SWCitizenClothing
     head: ClothingHeadHatStrawHat
     pocket1: FlashlightLantern
     back: ClothingBackpackHydroponics
@@ -65,4 +64,10 @@
   name: training farmer
   components:
   - type: Loadout
-    prototypes: [SWFarmerGear]
+    prototypes: [SWFarmerDummyGear]
+
+- type: startingGear
+  id: SWFarmerDummyGear
+  parent: SWFarmerGear
+  equipment:
+    outerClothing: SWCitizenClothing

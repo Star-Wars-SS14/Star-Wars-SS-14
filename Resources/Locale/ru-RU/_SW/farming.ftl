@@ -14,4 +14,4 @@ ent-SWFoodBakedBekbek = запечённый корень бекбека
 ent-SWFoodKiblaSalad = салат из киблы
     .desc = Миска свежей киблы с яблоком.
 ent-SWIDCardFarmer = ID-карта фермера
-ent-SWFarmerMannequin = манекен фермера
+ent-SWFarmerDummy = учебный фермер

@@ -60,16 +60,9 @@
   - SWCosmeticsNeck
 
 - type: entity
-  id: SWFarmerMannequin
-  parent: Mannequin
-  name: farmer mannequin
+  id: SWFarmerDummy
+  parent: MobHuman
+  name: training farmer
   components:
   - type: Loadout
-    prototypes: [SWFarmerMannequinGear]
-
-- type: startingGear
-  id: SWFarmerMannequinGear
-  equipment:
-    jumpsuit: SWClothingUniformJumpsuitFleece
-    outerClothing: SWCitizenClothing
-    head: ClothingHeadHatStrawHat
+    prototypes: [SWFarmerGear]

@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/18/2026 10:56:57
-  entityCount: 82960
+  entityCount: 82962
 maps:
 - 1
 grids:
@@ -657388,5 +657388,19 @@ entities:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -123.3468,-136.03445
+      parent: 2
+- proto: SWSpawnPointFarmer
+  entities:
+  - uid: 82961
+    components:
+    - type: Transform
+      pos: -37.5,-84.5
+      parent: 2
+- proto: SWSpawnPointFarmerLJ
+  entities:
+  - uid: 82962
+    components:
+    - type: Transform
+      pos: 40.5,10.5
       parent: 2
 ...

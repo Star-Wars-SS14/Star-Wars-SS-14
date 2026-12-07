@@ -434,7 +434,6 @@
   components:
   - type: SpawnPoint
     job_id: SWCivialian
-    additionalJobs: [SWFarmer]
     spawn_type: LateJoinByJob
   - type: Sprite
     layers:
@@ -447,6 +446,18 @@
   components:
   - type: SpawnPoint
     job_id: SWNeutralBartender
+    spawn_type: LateJoinByJob
+  - type: Sprite
+    layers:
+    - state: green
+
+- type: entity
+  id: SWSpawnPointFarmerLJ
+  parent: SpawnPointJobBase
+  name: Farmer late join
+  components:
+  - type: SpawnPoint
+    job_id: SWFarmer
     spawn_type: LateJoinByJob
   - type: Sprite
     layers:

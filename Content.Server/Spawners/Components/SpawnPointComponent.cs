@@ -14,12 +14,6 @@ public sealed partial class SpawnPointComponent : Component, ISpawnPoint
     public ProtoId<JobPrototype>? Job;
 
     /// <summary>
-    /// Additional jobs that may use this point alongside its primary job.
-    /// </summary>
-    [DataField]
-    public HashSet<ProtoId<JobPrototype>> AdditionalJobs = new();
-
-    /// <summary>
     /// The type of spawn point.
     /// </summary>
     [DataField("spawn_type"), ViewVariables(VVAccess.ReadWrite)]

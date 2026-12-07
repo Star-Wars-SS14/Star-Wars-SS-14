@@ -396,7 +396,6 @@
   components:
   - type: SpawnPoint
     job_id: SWCivialian
-    additionalJobs: [SWFarmer]
   - type: Sprite
     layers:
     - state: green
@@ -433,6 +432,17 @@
   components:
   - type: SpawnPoint
     job_id: SWJedi
+  - type: Sprite
+    layers:
+    - state: green
+
+- type: entity
+  id: SWSpawnPointFarmer
+  parent: SpawnPointJobBase
+  name: Farmer
+  components:
+  - type: SpawnPoint
+    job_id: SWFarmer
   - type: Sprite
     layers:
     - state: green

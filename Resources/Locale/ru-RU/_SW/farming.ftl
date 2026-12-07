@@ -15,3 +15,5 @@ ent-SWFoodKiblaSalad = салат из киблы
     .desc = Миска свежей киблы с яблоком.
 ent-SWIDCardFarmer = ID-карта фермера
 ent-SWFarmerDummy = учебный фермер
+ent-SWCrateBalmorraSeeds = ящик семян Балморры
+    .desc = Запас семян бекбека и киблы для фермеров.

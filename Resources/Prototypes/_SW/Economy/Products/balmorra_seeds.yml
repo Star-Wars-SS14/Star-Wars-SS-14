@@ -1,0 +1,27 @@
+- type: entity
+  id: SWCrateBalmorraSeeds
+  parent: CrateHydroponics
+  name: Balmorra seed crate
+  description: A supply of bekbek and kibla seeds for growers.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWBekbekSeeds
+          amount: !type:ConstantNumberSelector
+            value: 4
+        - id: SWKiblaSeeds
+          amount: !type:ConstantNumberSelector
+            value: 4
+
+- type: swCargoProduct
+  id: SWCrateBalmorraSeedsCP
+  icon:
+    sprite: Structures/Storage/Crates/hydroponics.rsi
+    state: icon
+  product: SWCrateBalmorraSeeds
+  cost:
+    SWEmpireCreditCurrency: 100
+  category: sw-category-misc
+  group: SWSpaceportMarket

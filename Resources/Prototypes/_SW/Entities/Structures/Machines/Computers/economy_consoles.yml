@@ -280,6 +280,7 @@
     - SWMandalorianSupplyScores
     allowedMarkets:
     - SWBaseMarket
+    - SWSpaceportMarket
     - SWT1WeaponMarket
     - SWT1MedicineMarket
     - SWT2MedicineMarket

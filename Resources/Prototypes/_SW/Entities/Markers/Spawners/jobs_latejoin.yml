@@ -434,6 +434,7 @@
   components:
   - type: SpawnPoint
     job_id: SWCivialian
+    additionalJobs: [SWFarmer]
     spawn_type: LateJoinByJob
   - type: Sprite
     layers:

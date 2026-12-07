@@ -118,4 +118,5 @@
   roles:
   - SWCivialian
   - SWNeutralBartender
+  - SWFarmer
   weight: 1100

@@ -33,7 +33,7 @@ public sealed class SpawnPointSystem : EntitySystem
                 continue;
             //SW start
             if (spawnPoint.SpawnType == SpawnPointType.LateJoinByJob &&
-                 (args.Job == null || spawnPoint.Job == args.Job))
+                 (args.Job == null || spawnPoint.Job == args.Job || spawnPoint.AdditionalJobs.Contains(args.Job.Value)))
             {
                 possiblePositions.Add(xform.Coordinates);
             }
@@ -46,7 +46,7 @@ public sealed class SpawnPointSystem : EntitySystem
 
             if (_gameTicker.RunLevel != GameRunLevel.InRound &&
                 spawnPoint.SpawnType == SpawnPointType.Job &&
-                (args.Job == null || spawnPoint.Job == null || spawnPoint.Job == args.Job))
+                (args.Job == null || spawnPoint.Job == null || spawnPoint.Job == args.Job || spawnPoint.AdditionalJobs.Contains(args.Job.Value)))
             {
                 possiblePositions.Add(xform.Coordinates);
             }

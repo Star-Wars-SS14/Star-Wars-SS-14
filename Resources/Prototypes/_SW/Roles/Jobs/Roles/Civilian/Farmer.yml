@@ -1,0 +1,75 @@
+- type: job
+  id: SWFarmer
+  name: Фермер
+  description: job-description-sw-farmer
+  playTimeTracker: Job_SWFarmer
+  requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 0
+  startingGear: SWFarmerGear
+  icon: JobIconSWFarmer
+  supervisors: job-supervisors-empire
+  access:
+  - Hydroponics
+
+- type: playTimeTracker
+  id: Job_SWFarmer
+
+- type: startingGear
+  id: SWFarmerGear
+  equipment:
+    id: SWIDCardFarmer
+    shoes: SWClothingShoesBootsCitizen
+    gloves: SWClothingHandsGlovesСitizen
+    jumpsuit: SWClothingUniformJumpsuitFleece
+    outerClothing: SWCitizenClothing
+    head: ClothingHeadHatStrawHat
+    pocket1: FlashlightLantern
+    back: ClothingBackpackHydroponics
+  storage:
+    back:
+    - SWBekbekSeeds
+    - SWBekbekSeeds
+    - SWKiblaSeeds
+    - SWKiblaSeeds
+    - HydroponicsToolMiniHoe
+    - DrinkWaterBottleFull
+
+- type: entity
+  id: SWIDCardFarmer
+  parent: SWIDCardStandard
+  name: farmer ID card
+  components:
+  - type: Sprite
+    layers:
+    - state: image3
+  - type: PresetIdCard
+    job: SWFarmer
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconSWFarmer
+  icon:
+    sprite: /Textures/_SW/Interface/Misc/farmer_job.rsi
+    state: icon
+
+- type: roleLoadout
+  id: JobSWFarmer
+  groups:
+  - SWCivilianWardrobe
+  - SWCosmeticsNeck
+
+- type: entity
+  id: SWFarmerMannequin
+  parent: Mannequin
+  name: farmer mannequin
+  components:
+  - type: Loadout
+    prototypes: [SWFarmerMannequinGear]
+
+- type: startingGear
+  id: SWFarmerMannequinGear
+  equipment:
+    jumpsuit: SWClothingUniformJumpsuitFleece
+    outerClothing: SWCitizenClothing
+    head: ClothingHeadHatStrawHat

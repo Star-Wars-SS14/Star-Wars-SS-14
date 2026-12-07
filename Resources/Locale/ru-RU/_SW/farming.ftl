@@ -1,0 +1,17 @@
+sw-seeds-bekbek-name = бекбек
+sw-seeds-bekbek-display-name = бекбек
+sw-seeds-kibla-name = кибла
+sw-seeds-kibla-display-name = кибла
+job-description-sw-farmer = Выращивайте культуры, собирайте урожай и снабжайте жителей едой.
+ent-SWBekbekSeeds = пакет семян бекбека
+ent-SWKiblaSeeds = пакет семян киблы
+ent-SWFoodBekbek = корень бекбека
+    .desc = Выносливый съедобный корень.
+ent-SWFoodKibla = зелень киблы
+    .desc = Нежные зелёные листья.
+ent-SWFoodBakedBekbek = запечённый корень бекбека
+    .desc = Тёплый корень, запечённый с сыром.
+ent-SWFoodKiblaSalad = салат из киблы
+    .desc = Миска свежей киблы с яблоком.
+ent-SWIDCardFarmer = ID-карта фермера
+ent-SWFarmerMannequin = манекен фермера

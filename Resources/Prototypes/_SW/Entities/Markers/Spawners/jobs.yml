@@ -396,6 +396,7 @@
   components:
   - type: SpawnPoint
     job_id: SWCivialian
+    additionalJobs: [SWFarmer]
   - type: Sprite
     layers:
     - state: green

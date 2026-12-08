@@ -21,7 +21,7 @@ public sealed class SWZRiftRenderSystem : EntitySystem
     [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly SharedMapSystem _maps = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
-    private readonly FixedEye _eye = new() { Zoom = Vector2.One, DrawLight = false, DrawFov = false };
+    private readonly FixedEye _eye = new() { Zoom = Vector2.One, DrawLight = true, DrawFov = false };
     private IClydeViewport? _lower;
     private IClydeViewport? _surface;
     private Box2 _aperture;
@@ -61,19 +61,23 @@ public sealed class SWZRiftRenderSystem : EntitySystem
             Vector2.DistanceSquared(at.Position, nearest) > SWZRiftComponent.ViewRange * SWZRiftComponent.ViewRange)
             return;
 
-        var size = new Vector2i((int) (bounds.Width * EyeManager.PixelsPerMeter),
+        // Match an integer surface supersample, bounded to 2x and 512 px per side.
+        var scale = surface.RenderScale.X >= 2f && surface.RenderScale.Y >= 2f ? 2 : 1;
+        var baseSize = new Vector2i((int) (bounds.Width * EyeManager.PixelsPerMeter),
             (int) (bounds.Height * EyeManager.PixelsPerMeter));
-        if (size.X is <= 0 or > 256 || size.Y is <= 0 or > 256)
+        if (baseSize.X is <= 0 or > 256 || baseSize.Y is <= 0 or > 256)
             return;
+        var size = baseSize * scale;
         if (_lower?.Size != size)
         {
             _lower?.Dispose();
             _lower = _clyde.CreateViewport(size, nameof(SWZRiftRenderSystem));
             _lower.AutomaticRender = false;
-            _lower.ClearColor = Color.FromHex("#14101B");
+            _lower.ClearColor = Color.Black;
             _lower.Eye = _eye;
         }
 
+        _lower.RenderScale = new Vector2(scale, scale);
         _eye.Position = new MapCoordinates(bounds.Center, lowerMap.MapId);
         _lower.Render();
         _aperture = bounds;
@@ -100,13 +104,7 @@ public sealed class SWZRiftRenderSystem : EntitySystem
             handle.UseShader(system._prototypes.Index(Unshaded).Instance());
             try
             {
-                handle.DrawTextureRect(lower.RenderTarget.Texture, bounds, Color.FromHex("#FFF2FF"));
-                var shade = Color.FromHex("#251820");
-                const float edge = 2f / EyeManager.PixelsPerMeter;
-                handle.DrawRect(new Box2(bounds.Left, bounds.Bottom, bounds.Right, bounds.Bottom + edge), shade);
-                handle.DrawRect(new Box2(bounds.Left, bounds.Top - edge, bounds.Right, bounds.Top), shade);
-                handle.DrawRect(new Box2(bounds.Left, bounds.Bottom, bounds.Left + edge, bounds.Top), shade);
-                handle.DrawRect(new Box2(bounds.Right - edge, bounds.Bottom, bounds.Right, bounds.Top), shade);
+                handle.DrawTextureRect(lower.RenderTarget.Texture, bounds, Color.White);
             }
             finally
             {

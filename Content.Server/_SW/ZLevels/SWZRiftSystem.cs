@@ -8,6 +8,7 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Physics;
 using Robust.Server.GameStates;
 using Robust.Shared.Containers;
@@ -171,7 +172,7 @@ public sealed class SWZRiftSystem : EntitySystem
             return null;
 
         // The lower map is only streamed if the viewer can actually look into the opening.
-        var canSeeOpening = false;
+        var canSeeOpening = IsVisible(ProjectIntoAperture(nearest));
         for (var y = area.Bottom + 0.5f; y < area.Top && !canSeeOpening; y++)
         for (var x = area.Left + 0.5f; x < area.Right && !canSeeOpening; x++)
             canSeeOpening = IsVisible(new Vector2(x, y));
@@ -180,13 +181,29 @@ public sealed class SWZRiftSystem : EntitySystem
 
         List<EntityUid> result = [lower.Value];
         _found.Clear();
-        _lookup.GetEntitiesIntersecting(lowerMap.MapId, area, _found, LookupFlags.Uncontained | LookupFlags.Approximate);
+        // Allow up to 0.75 tiles beyond each edge for moving sprites and interpolation.
+        const float spriteMargin = 0.75f;
+        var spriteArea = area.Enlarged(spriteMargin);
+        _lookup.GetEntitiesIntersecting(lowerMap.MapId, spriteArea, _found, LookupFlags.Uncontained | LookupFlags.Approximate);
         foreach (var entity in _found)
         {
             if (TerminatingOrDeleted(entity) || _containers.IsEntityInContainer(entity))
                 continue;
             var at = _transform.GetMapCoordinates(entity);
-            if (at.MapId != lowerMap.MapId || !area.Contains(at.Position) || !IsVisible(at.Position))
+            if (at.MapId != lowerMap.MapId)
+                continue;
+
+            if (!area.Contains(at.Position))
+            {
+                // Only unanchored actors and items get the margin, not terrain or machinery.
+                if (Transform(entity).Anchored ||
+                    (!HasComp<MobStateComponent>(entity) && !HasComp<ItemComponent>(entity)) ||
+                    !spriteArea.Contains(at.Position))
+                    continue;
+            }
+
+            // Test the visible part just inside the aperture, not a point behind its rim.
+            if (!IsVisible(ProjectIntoAperture(at.Position)))
                 continue;
 
             result.Add(entity);
@@ -219,8 +236,14 @@ public sealed class SWZRiftSystem : EntitySystem
             result.Add(grid.Owner);
         return result;
 
+        Vector2 ProjectIntoAperture(Vector2 at)
+        {
+            const float edgeInset = 0.01f;
+            return Vector2.Clamp(at, area.BottomLeft + new Vector2(edgeInset), area.TopRight - new Vector2(edgeInset));
+        }
+
         bool IsVisible(Vector2 at) => _interaction.InRangeUnobstructed(origin,
             new MapCoordinates(at, origin.MapId), SWZRiftComponent.ViewRange,
-            CollisionGroup.Opaque | CollisionGroup.InteractImpassable, entity => entity == viewer);
+            CollisionGroup.Opaque, entity => entity == viewer);
     }
 }

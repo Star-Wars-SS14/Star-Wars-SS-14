@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using Content.Shared._SW.GlobalWar;
 using Content.Shared.Maps;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Maths;
@@ -21,7 +22,7 @@ public sealed partial class SWZStackPrototype : IPrototype
     public bool Excavation;
 
     /// <summary>When set, attach levels to this already loaded gameplay surface rather than loading Z=0 again.</summary>
-    [DataField]
+    [DataField(serverOnly: true, customTypeSerializer: typeof(SWGlobalWarMapIdValidator))]
     public ProtoId<GameMapPrototype>? SurfaceGameMap;
 
     [DataField]

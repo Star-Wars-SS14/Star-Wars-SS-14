@@ -3,6 +3,7 @@ using Content.Shared._SW.ZLevels;
 using Content.Shared.Ghost;
 using Robust.Client.Player;
 using Robust.Client.State;
+using Robust.Shared.Console;
 
 namespace Content.Client._SW.ZLevels;
 
@@ -10,6 +11,26 @@ public sealed class SWZLayerClientSystem : EntitySystem
 {
     [Dependency] private readonly IPlayerManager _players = default!;
     [Dependency] private readonly IStateManager _states = default!;
+    [Dependency] private readonly IConsoleHost _console = default!;
+    private float _pendingEditorSeconds;
+
+    public void RequestEditor() => _pendingEditorSeconds = 20f;
+
+    public override void FrameUpdate(float frameTime)
+    {
+        if (_pendingEditorSeconds <= 0f)
+            return;
+        _pendingEditorSeconds -= frameTime;
+        // The command and the replacement admin ghost travel through different
+        // channels. Applying mapper lighting before ghost attach loses it.
+        if (!TryGetLayer(true, out _))
+            return;
+
+        _pendingEditorSeconds = 0f;
+        if (_states.CurrentState is not MappingState)
+            _states.RequestStateChange<MappingState>();
+        _console.ExecuteCommand("mappingclientsidesetup");
+    }
 
     public bool TryGetLayer(bool editing, out Entity<SWZLayerNavigationComponent> layer)
     {

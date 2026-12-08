@@ -39,12 +39,7 @@ public sealed class SWZShaftSystem : EntitySystem
 
     public bool TryClimb(EntityUid user, Entity<SWZShaftEndComponent> end)
     {
-        if (TerminatingOrDeleted(end) || end.Comp.Direction is not (-1 or 1) ||
-            !_blocker.CanMove(user) || !_blocker.CanInteract(user, end) ||
-            _containers.IsEntityInContainer(user) ||
-            TryComp<PullableComponent>(user, out var pulled) && pulled.BeingPulled ||
-            TryComp<PullerComponent>(user, out var puller) && puller.Pulling != null ||
-            !_interaction.InRangeUnobstructed(user, end.Owner))
+        if (end.Comp.Direction is not (-1 or 1) || !CanTraverse(user, end.Owner))
             return false;
 
         var source = _transform.GetMapCoordinates(end.Owner);
@@ -60,10 +55,35 @@ public sealed class SWZShaftSystem : EntitySystem
              _maps.GetTileRef(upperGrid, upperTile).Tile.TypeId != _tiles[SWZExcavationSystem.OpenTile].TileId))
             return false;
 
+        MoveAcross(user, destination);
+        return true;
+    }
+
+    internal bool CanTraverse(EntityUid user, EntityUid entrance) =>
+        !TerminatingOrDeleted(user) && !TerminatingOrDeleted(entrance) &&
+        _blocker.CanMove(user) && _blocker.CanInteract(user, entrance) &&
+        !_containers.IsEntityInContainer(user) &&
+        (!TryComp<PullableComponent>(user, out var pulled) || !pulled.BeingPulled) &&
+        (!TryComp<PullerComponent>(user, out var puller) || puller.Pulling == null) &&
+        _interaction.InRangeUnobstructed(user, entrance);
+
+    internal void MoveAcross(EntityUid user, MapCoordinates destination)
+    {
         _transform.SetMapCoordinates(user, destination);
+        _transform.AttachToGridOrMap(user);
         if (TryComp<PhysicsComponent>(user, out var body))
             _physics.SetLinearVelocity(user, Vector2.Zero, body: body);
-        return true;
+    }
+
+    internal bool HasFixedPassage(Entity<MapGridComponent> grid, Vector2i indices)
+    {
+        var entities = _maps.GetAnchoredEntitiesEnumerator(grid.Owner, grid.Comp, indices);
+        while (entities.MoveNext(out var entity))
+        {
+            if (!TerminatingOrDeleted(entity.Value) && HasComp<SWZPassageEndComponent>(entity.Value))
+                return true;
+        }
+        return false;
     }
 
     internal bool TryGetCell(MapCoordinates position, out Entity<MapGridComponent> grid, out Vector2i indices)

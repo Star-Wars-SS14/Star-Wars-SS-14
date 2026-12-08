@@ -5,7 +5,7 @@ meta:
   forkId: CorvaxStarWars
   forkVersion: bce60b79ac92a0697ffebaa841a8c72e3d85bc18
   time: 11/19/2026 12:04:33
-  entityCount: 56695
+  entityCount: 56697
 maps:
 - 1
 grids:
@@ -352765,5 +352765,19 @@ entities:
     components:
     - type: Transform
       pos: -26.133017,-115.74586
+      parent: 2
+- proto: SWZLadderDown
+  entities:
+  - uid: 56696
+    components:
+    - type: Transform
+      pos: 69.5,-182.5
+      parent: 2
+- proto: SWZStairsDown
+  entities:
+  - uid: 56697
+    components:
+    - type: Transform
+      pos: 71.5,-180.5
       parent: 2
 ...

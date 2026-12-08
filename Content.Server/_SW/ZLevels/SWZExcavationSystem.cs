@@ -121,7 +121,8 @@ public sealed class SWZExcavationSystem : EntitySystem
     {
         if (action is not (SWZDigAction.Open or SWZDigAction.Seal) ||
             !TryBoundary(source, out var upper, out var upperGrid, out var upperTile, out var lower) ||
-            !_shafts.TryGetCell(lower, out var lowerGrid, out var lowerTile))
+            !_shafts.TryGetCell(lower, out var lowerGrid, out var lowerTile) ||
+            _shafts.HasFixedPassage(upperGrid, upperTile) || _shafts.HasFixedPassage(lowerGrid, lowerTile))
             return false;
 
         var above = _shafts.FindEnd(upperGrid, upperTile, -1);

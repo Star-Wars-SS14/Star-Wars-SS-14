@@ -1,37 +1,55 @@
 using System.Numerics;
 using Content.Shared._SW.ZLevels;
+using Content.Client.Light;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._SW.ZLevels;
 
 /// <summary>Composites a second, real map view into the aperture before surface sprites and FOV.</summary>
 public sealed class SWZRiftRenderSystem : EntitySystem
 {
+    private static readonly ProtoId<ShaderPrototype> Unshaded = "unshaded";
+
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly IMapManager _mapManager = default!;
     [Dependency] private readonly IClyde _clyde = default!;
     [Dependency] private readonly IOverlayManager _overlays = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly SharedMapSystem _maps = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
-    private readonly FixedEye _eye = new() { Zoom = Vector2.One, DrawLight = false, DrawFov = false };
+    private readonly FixedEye _eye = new() { Zoom = Vector2.One, DrawLight = true, DrawFov = false };
     private IClydeViewport? _lower;
     private IClydeViewport? _surface;
     private Box2 _aperture;
     private ApertureOverlay _overlay = default!;
+    private RiftAmbientOverlay _ambient = default!;
+    private RiftRimOverlay _rim = default!;
+    private readonly bool[,] _open = new bool[8, 8];
+    private readonly bool[,] _lowerFloor = new bool[8, 8];
+    private int _width;
+    private int _height;
 
     public override void Initialize()
     {
         _overlay = new ApertureOverlay(this);
         _overlays.AddOverlay(_overlay);
+        _ambient = new RiftAmbientOverlay(this);
+        _rim = new RiftRimOverlay(this);
+        _overlays.AddOverlay(_ambient);
+        _overlays.AddOverlay(_rim);
     }
 
     public override void Shutdown()
     {
         _overlays.RemoveOverlay(_overlay);
+        _overlays.RemoveOverlay(_ambient);
+        _overlays.RemoveOverlay(_rim);
         _lower?.Dispose();
         _lower = null;
         base.Shutdown();
@@ -74,11 +92,24 @@ public sealed class SWZRiftRenderSystem : EntitySystem
         }
 
         _lower.RenderScale = new Vector2(scale, scale);
+        _aperture = bounds;
+        _width = (int) bounds.Width;
+        _height = (int) bounds.Height;
+        for (var y = 0; y < _height; y++)
+        for (var x = 0; x < _width; x++)
+        {
+            var point = new Vector2(bounds.Left + x + 0.5f, bounds.Bottom + y + 0.5f);
+            _open[x, y] = !HasFloor(surfaceEye.Position.MapId, point);
+            _lowerFloor[x, y] = _open[x, y] && HasFloor(lowerMap.MapId, point);
+        }
         _eye.Position = new MapCoordinates(bounds.Center, lowerMap.MapId);
         _lower.Render();
-        _aperture = bounds;
         _surface = surface;
     }
+
+    private bool HasFloor(MapId map, Vector2 point) =>
+        _mapManager.TryFindGridAt(map, point, out var gridUid, out var grid) &&
+        _maps.TryGetTileRef(gridUid, grid, point, out var tile) && !tile.Tile.IsEmpty;
 
     public void Finish() => _surface = null;
 
@@ -96,11 +127,115 @@ public sealed class SWZRiftRenderSystem : EntitySystem
             var previousShader = handle.GetShader();
             var previousTransform = handle.GetTransform();
             handle.SetTransform(Matrix3x2.Identity);
-            // Light the geometry with the surface viewport when compositing.
-            handle.UseShader(null);
+            // Lower image already contains its own light.
+            handle.UseShader(system._prototypes.Index(Unshaded).Instance());
             try
             {
-                handle.DrawTextureRect(lower.RenderTarget.Texture, bounds, Color.White);
+                var px = lower.Size.X / (float) system._width;
+                var py = lower.Size.Y / (float) system._height;
+                for (var y = 0; y < system._height; y++)
+                for (var x = 0; x < system._width; x++)
+                {
+                    if (!system._open[x, y])
+                        continue;
+                    var cell = new Box2(bounds.Left + x, bounds.Bottom + y,
+                        bounds.Left + x + 1, bounds.Bottom + y + 1);
+                    var region = new UIBox2(x * px, (system._height - y - 1) * py,
+                        (x + 1) * px, (system._height - y) * py);
+                    handle.DrawTextureRectRegion(lower.RenderTarget.Texture, cell, Color.White, region);
+                }
+            }
+            finally
+            {
+                handle.UseShader(previousShader);
+                handle.SetTransform(previousTransform);
+            }
+        }
+    }
+    private sealed class RiftAmbientOverlay : Overlay
+    {
+        private readonly SWZRiftRenderSystem _system;
+        public override OverlaySpace Space => OverlaySpace.BeforeLighting;
+        public RiftAmbientOverlay(SWZRiftRenderSystem system)
+        {
+            _system = system;
+            ZIndex = AfterLightTargetOverlay.ContentZIndex + 2;
+        }
+
+        protected override void Draw(in OverlayDrawArgs args)
+        {
+            if (args.Viewport != _system._lower || args.Viewport.Eye is not { } eye)
+                return;
+            var handle = args.WorldHandle;
+            var previousShader = handle.GetShader();
+            var previousTransform = handle.GetTransform();
+            var viewport = args.Viewport;
+            var lightScale = viewport.LightRenderTarget.Size / (Vector2) viewport.Size;
+            var scale = viewport.RenderScale / (Vector2.One / lightScale);
+            var worldBounds = args.WorldBounds.CalcBoundingBox();
+            try
+            {
+                handle.RenderInRenderTarget(viewport.LightRenderTarget, () =>
+                {
+                    handle.SetTransform(viewport.LightRenderTarget.GetWorldToLocalMatrix(eye, scale));
+                    handle.UseShader(_system._prototypes.Index(Unshaded).Instance());
+                    handle.DrawRect(worldBounds, Color.White.WithAlpha(0.16f));
+                }, null);
+            }
+            finally
+            {
+                handle.UseShader(previousShader);
+                handle.SetTransform(previousTransform);
+            }
+        }
+    }
+
+    private sealed class RiftRimOverlay : Overlay
+    {
+        private readonly SWZRiftRenderSystem _system;
+        public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowEntities;
+        public RiftRimOverlay(SWZRiftRenderSystem system) => _system = system;
+
+        protected override void Draw(in OverlayDrawArgs args)
+        {
+            if (args.Viewport != _system._lower)
+                return;
+            var handle = args.WorldHandle;
+            var previousShader = handle.GetShader();
+            var previousTransform = handle.GetTransform();
+            handle.SetTransform(Matrix3x2.Identity);
+            handle.UseShader(_system._prototypes.Index(Unshaded).Instance());
+            try
+            {
+                var bounds = _system._aperture;
+                const float unit = 1f / EyeManager.PixelsPerMeter;
+                for (var y = 0; y < _system._height; y++)
+                for (var x = 0; x < _system._width; x++)
+                {
+                    if (!_system._open[x, y] || !_system._lowerFloor[x, y])
+                        continue;
+                    var l = bounds.Left + x;
+                    var b = bounds.Bottom + y;
+                    if (y == _system._height - 1 || !_system._open[x, y + 1])
+                    {
+                        // A narrow lit face and its shadow suggest the depth of the cut.
+                        handle.DrawRect(new Box2(l, b + 1 - 2 * unit, l + 1, b + 1),
+                            Color.FromHex("#BDA88C").WithAlpha(0.55f));
+                        handle.DrawRect(new Box2(l, b + 1 - 4 * unit, l + 1, b + 1 - 2 * unit),
+                            Color.Black.WithAlpha(0.32f));
+                    }
+                    for (var i = 0; i < 2; i++)
+                    {
+                        var c = Color.Black.WithAlpha(i == 0 ? 0.32f : 0.14f);
+                        var d = i * unit;
+                        if (x == 0 || !_system._open[x - 1, y])
+                            handle.DrawRect(new Box2(l + d, b, l + d + unit, b + 1), c);
+                        if (x == _system._width - 1 || !_system._open[x + 1, y])
+                            handle.DrawRect(new Box2(l + 1 - d - unit, b, l + 1 - d, b + 1), c);
+                        if (y == 0 || !_system._open[x, y - 1])
+                            handle.DrawRect(new Box2(l, b + d, l + 1, b + d + unit), c);
+                    }
+                }
             }
             finally
             {

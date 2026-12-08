@@ -32,6 +32,7 @@ public sealed class SWZRiftSystem : EntitySystem
     [Dependency] private readonly ISharedPlayerManager _players = default!;
     [Dependency] private readonly InventorySystem _inventory = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly SWZPortalLightSystem _portalLights = default!;
 
     // Bake on the simulation thread; the PVS hook itself runs in parallel.
     private readonly Dictionary<ICommonSession, List<EntityUid>> _visible = new();
@@ -231,6 +232,10 @@ public sealed class SWZRiftSystem : EntitySystem
                 }
             }
         }
+        // Point-light-only proxies may not be indexed as spatial entities.
+        foreach (var (proxy, position) in _portalLights.ProxiesOn(lowerMap.MapId))
+            if (area.Contains(position) && IsVisible(ProjectIntoAperture(position)))
+                result.Add(proxy);
         // The floor must be present even when there are no actors or objects inside the opening.
         if (_shafts.TryGetCell(new MapCoordinates(area.Center, lowerMap.MapId), out var grid, out _))
             result.Add(grid.Owner);

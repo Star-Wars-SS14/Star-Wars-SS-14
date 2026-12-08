@@ -48,7 +48,8 @@
     </PropertyGroup>
     <ExtendZMapSaveCommand Source="$(ZUpstreamMapCommands)" OutputFile="$(ZGeneratedMapCommands)" />
     <ItemGroup>
-      <Compile Remove="Console/Commands/MapCommands.cs" />
+      <_ZOriginalMapCommands Include="$(ZUpstreamMapCommands)" />
+      <Compile Remove="@(_ZOriginalMapCommands)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
       <Compile Include="$(ZGeneratedMapCommands)" />
     </ItemGroup>
   </Target>

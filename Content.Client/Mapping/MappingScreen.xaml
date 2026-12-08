@@ -4,6 +4,7 @@
     xmlns:widgets="clr-namespace:Content.Client.UserInterface.Systems.Chat.Widgets"
     xmlns:hotbar="clr-namespace:Content.Client.UserInterface.Systems.Hotbar.Widgets"
     xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+    xmlns:zlevels="clr-namespace:Content.Client._SW.ZLevels"
     xmlns:mapping="clr-namespace:Content.Client.Mapping"
     VerticalExpand="False"
     VerticalAlignment="Bottom"
@@ -79,6 +80,7 @@
                     <mapping:MappingActionsButton Name="Delete" Access="Public"
                                                   ToolTip="Delete (Hold 6)" />
                     <mapping:MappingActionsButton Name="Flip" Access="Public" ToggleMode="False"/>
+                    <zlevels:SWZLayerButtons Editing="True" Margin="8 0 0 0" />
                 </BoxContainer>
             </PanelContainer>
         </LayoutContainer>

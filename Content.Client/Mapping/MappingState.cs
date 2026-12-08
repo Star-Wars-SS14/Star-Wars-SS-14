@@ -733,6 +733,18 @@ public sealed class MappingState : GameplayStateBase
         DisableEraser();
     }
 
+    internal void ResetToolsForLayerSwitch()
+    {
+        DisablePick();
+        DisableDelete();
+        Screen.EraseEntityButton.Pressed = false;
+        Screen.EraseDecalButton.Pressed = false;
+        _updateEraseDecal = false;
+        _placement.Clear();
+        _decal.SetActive(false);
+        Deselect();
+    }
+
     private bool HandleMappingUnselect(in PointerInputCmdArgs args)
     {
         if (Screen.Prototypes.Selected is not { Prototype.Prototype: DecalPrototype })

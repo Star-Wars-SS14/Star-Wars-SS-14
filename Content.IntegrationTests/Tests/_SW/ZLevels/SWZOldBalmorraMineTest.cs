@@ -15,7 +15,7 @@ public sealed class SWZOldBalmorraMineTest
     [Test]
     public async Task OldBalmorraLoadsBothShaftsAndKeepsItsSurfaceTerrainOnBackfill()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true, ServerSeed = 1264410990 });
         var server = pair.Server;
         await server.WaitAssertion(() =>
         {
@@ -30,6 +30,7 @@ public sealed class SWZOldBalmorraMineTest
             var transform = server.System<SharedTransformSystem>();
 
             ticker.LoadGameMap(prototypes.Index<GameMapPrototype>("oldBalmora"), out var surface);
+            Assert.That(entities.HasComponent<SWZRiftComponent>(maps.GetMap(surface)), Is.True);
             var a = new MapCoordinates(new Vector2(67f, -183f), surface);
             var b = new MapCoordinates(new Vector2(71f, -179f), surface);
             Assert.That(layers.TryOffsetLayer(a, -1, out var lowerA), Is.True);
@@ -55,6 +56,11 @@ public sealed class SWZOldBalmorraMineTest
             transform.SetMapCoordinates(user, lowerB);
             Assert.That(shafts.TryClimb(user, (exit, entities.GetComponent<SWZShaftEndComponent>(exit))), Is.True);
             Assert.That(transform.GetMapCoordinates(user), Is.EqualTo(b));
+            var inside = entities.SpawnEntity("MobHuman", transform.ToCoordinates(
+                new MapCoordinates(new Vector2(73f, -179f), lowerA.MapId)));
+            Assert.That(server.System<SWZRiftSystem>().GetVisible(user), Does.Contain(inside),
+                "From the upper end of the far shaft, a miner inside the real opening is visible.");
+
 
             Assert.That(excavation.TryChangeBoundary(a, SWZDigAction.Seal), Is.True);
             Assert.That(maps.GetTileRef(topGrid, topIndex).Tile.TypeId, Is.EqualTo(tiles["FloorCaveDrought"].TileId));

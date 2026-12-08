@@ -21,7 +21,6 @@ public sealed class SWZExcavationSystem : EntitySystem
 {
     private static readonly EntProtoId Down = "SWZShaftDown";
     private static readonly EntProtoId Up = "SWZShaftUp";
-    private const string ClosedTile = "FloorAsteroidSand";
     internal const string OpenTile = "FloorAsteroidSandDug";
 
     [Dependency] private readonly SWZStackSystem _stacks = default!;
@@ -68,7 +67,7 @@ public sealed class SWZExcavationSystem : EntitySystem
         var cell = _maps.GridTileToWorld(grid.Owner, grid.Comp, tile);
         if (action != SWZDigAction.ClearSoil &&
             (!TryBoundary(cell, out var upper, out var upperGrid, out var upperTile, out _) ||
-             !MatchesTile(upperGrid, upperTile, action == SWZDigAction.Open ? ClosedTile : OpenTile) ||
+             !HasExpectedTerrain(upper.MapId, upperGrid, upperTile, action) ||
              action == SWZDigAction.Seal && cell.MapId != upper.MapId))
             return;
 
@@ -131,24 +130,27 @@ public sealed class SWZExcavationSystem : EntitySystem
 
         if (action == SWZDigAction.Open)
         {
-            if (!MatchesTile(upperGrid, upperTile, ClosedTile) || above != null || below != null ||
+            var original = _maps.GetTileRef(upperGrid, upperTile).Tile;
+            if (!CanDig(upper.MapId, original) || above != null || below != null ||
                 _shafts.IsBlocked(upper) || _shafts.IsBlocked(lower, soil))
                 return false;
 
             _maps.SetTile(upperGrid, upperTile, new Tile(_tiles[OpenTile].TileId));
             if (soil is { } clear)
                 Del(clear);
-            Spawn(Down, _maps.GridTileToLocal(upperGrid.Owner, upperGrid.Comp, upperTile));
+            var end = Spawn(Down, _maps.GridTileToLocal(upperGrid.Owner, upperGrid.Comp, upperTile));
+            Comp<SWZShaftEndComponent>(end).OriginalSurface = original;
             Spawn(Up, _maps.GridTileToLocal(lowerGrid.Owner, lowerGrid.Comp, lowerTile));
             return true;
         }
 
         if (source.MapId != upper.MapId || !MatchesTile(upperGrid, upperTile, OpenTile) ||
             above is not { } topEnd || below is not { } bottomEnd ||
+            !TryComp<SWZShaftEndComponent>(topEnd, out var marker) || marker.OriginalSurface is not { } restored ||
             _shafts.IsBlocked(upper) || _shafts.IsBlocked(lower))
             return false;
 
-        _maps.SetTile(upperGrid, upperTile, new Tile(_tiles[ClosedTile].TileId));
+        _maps.SetTile(upperGrid, upperTile, restored);
         Del(topEnd);
         Del(bottomEnd);
         return true;
@@ -173,6 +175,13 @@ public sealed class SWZExcavationSystem : EntitySystem
         upper = _maps.GridTileToWorld(upperGrid.Owner, upperGrid.Comp, upperTile);
         return _layers.TryOffsetLayer(upper, -1, out lower);
     }
+
+    private bool HasExpectedTerrain(MapId map, Entity<MapGridComponent> grid, Vector2i indices, SWZDigAction action) =>
+        action == SWZDigAction.Open
+            ? CanDig(map, _maps.GetTileRef(grid, indices).Tile)
+            : MatchesTile(grid, indices, OpenTile);
+
+    private bool CanDig(MapId map, Tile tile) => !tile.IsEmpty && _stacks.CanOpenTerrain(map, _tiles[tile.TypeId].ID);
 
     private bool MatchesTile(Entity<MapGridComponent> grid, Vector2i tile, string expected) =>
         _maps.GetTileRef(grid, tile).Tile.TypeId == _tiles[expected].TileId;

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Numerics;
 using Content.Shared._SW.ZLevels;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
@@ -17,16 +16,42 @@ public sealed class SWZStackSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     private readonly Dictionary<MapId, SWZStackPrototype> _definitions = new();
+    private readonly Dictionary<MapId, List<MapId>> _ownedLayers = new();
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<MapRemovedEvent>(ev => _definitions.Remove(ev.MapId));
+        SubscribeLocalEvent<MapRemovedEvent>(OnMapRemoved);
     }
 
-    public bool TryLoad(SWZStackPrototype definition, out MapId root)
+    private void OnMapRemoved(MapRemovedEvent args)
+    {
+        _definitions.Remove(args.MapId);
+        if (!_ownedLayers.Remove(args.MapId, out var members))
+            return;
+
+        foreach (var member in members)
+            _maps.QueueDeleteMap(member);
+    }
+
+    public bool TryLoad(SWZStackPrototype definition, out MapId root) =>
+        TryLoadInternal(definition, null, out root);
+
+    public bool TryAttach(SWZStackPrototype definition, MapId surface) =>
+        TryLoadInternal(definition, surface, out _);
+
+    private bool TryLoadInternal(SWZStackPrototype definition, MapId? existingSurface, out MapId root)
     {
         root = MapId.Nullspace;
-        if (definition.Levels.Count is < 2 or > 16 || !definition.Levels.ContainsKey(0))
+        if (definition.Levels.Count is < 1 or > 16)
+            return false;
+
+        if (existingSurface is { } existing)
+        {
+            if (definition.Levels.ContainsKey(0) ||
+                !_maps.MapExists(existing) || _definitions.ContainsKey(existing))
+                return false;
+        }
+        else if (definition.Levels.Count < 2 || !definition.Levels.ContainsKey(0))
             return false;
 
         // Keep partially loaded instances paused and roll back only the maps
@@ -43,20 +68,20 @@ public sealed class SWZStackSystem : EntitySystem
 
                 loaded.Add(z, map.Value.Comp.MapId);
                 // The first supported arrangement has one stationary unit grid
-                // per map, with no offset or rotation in the stack's XY frame.
+                // per map, with the same authored origin and no rotation.
                 if (grids.Count != 1)
                     return false;
                 foreach (var grid in grids)
                 {
                     if (grid.Comp.TileSize != 1 ||
-                        _transform.GetWorldPosition(grid.Owner) != Vector2.Zero ||
+                        _transform.GetWorldPosition(grid.Owner) != definition.GridOrigin ||
                         Math.Abs(_transform.GetWorldRotation(grid.Owner).Theta) > 0.0001 ||
                         !Transform(grid.Owner).MapID.Equals(map.Value.Comp.MapId))
                         return false;
                 }
             }
 
-            var surface = loaded[0];
+            var surface = existingSurface ?? loaded[0];
             foreach (var (z, map) in loaded)
             {
                 if (z != 0 && !_layers.TryAddLayer(surface, z, map))
@@ -64,6 +89,13 @@ public sealed class SWZStackSystem : EntitySystem
             }
 
             _definitions.Add(surface, definition);
+            var members = new List<MapId>();
+            foreach (var (z, map) in loaded)
+            {
+                if (z != 0)
+                    members.Add(map);
+            }
+            _ownedLayers.Add(surface, members);
             foreach (var map in loaded.Values)
                 _maps.InitializeMap(map);
 
@@ -75,6 +107,11 @@ public sealed class SWZStackSystem : EntitySystem
         {
             if (!complete)
             {
+                if (existingSurface is { } surface)
+                {
+                    _definitions.Remove(surface);
+                    _ownedLayers.Remove(surface);
+                }
                 foreach (var map in loaded.Values)
                     _maps.DeleteMap(map);
             }
@@ -85,4 +122,10 @@ public sealed class SWZStackSystem : EntitySystem
         _layers.TryGetLayer(map, out var root, out _) &&
         _definitions.TryGetValue(root, out var definition) &&
         definition.Excavation;
+
+    public bool CanOpenTerrain(MapId map, string tileId) =>
+        _layers.TryGetLayer(map, out var root, out _) &&
+        _definitions.TryGetValue(root, out var definition) &&
+        definition.Excavation &&
+        definition.ExcavatableSurfaceTiles.Contains(tileId);
 }

@@ -34,3 +34,17 @@ simulates its own atmosphere. Reset the local round when finished with the test 
 ```sh
 dotnet test Content.IntegrationTests/Content.IntegrationTests.csproj --filter FullyQualifiedName~SWZExcavationTest
 ```
+
+## Old Balmorra mine
+
+Loading the real `oldBalmora` gameplay map attaches `oldBalmorraUnderground.yml`
+at Z=-1. Two shafts are already open by the old mine sign, at map coordinates
+`(67, -183)` and `(71, -179)`. The upper map file and existing spawnpoints are
+unchanged. The lower map has solid boundaries, a connected gallery, two shovels and
+diggable deposits. Only cave floor with a matching lower tile can become a shaft.
+Backfilling restores the exact original upper tile. The mine has separate air and
+is removed when its parent map is removed.
+
+```sh
+dotnet test Content.IntegrationTests/Content.IntegrationTests.csproj --filter "FullyQualifiedName~SWZOldBalmorraMineTest|FullyQualifiedName~SWZExcavationTest"
+```

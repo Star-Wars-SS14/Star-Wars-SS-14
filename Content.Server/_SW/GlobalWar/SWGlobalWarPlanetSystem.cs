@@ -36,6 +36,7 @@ public sealed class SWGlobalWarPlanetSystem : EntitySystem
 {
     [Dependency] private readonly GameTicker _ticker = default!;
     [Dependency] private readonly SWGlobalWarGameruleSystem _globalWarGamerule = default!;
+    [Dependency] private readonly MapLayerSystem _mapLayers = default!;
     [Dependency] private readonly MapSystem _maps = default!;
     [Dependency] private readonly MetaDataSystem _metadata = default!;
     [Dependency] private readonly StationSystem _stations = default!;
@@ -515,6 +516,16 @@ public sealed class SWGlobalWarPlanetSystem : EntitySystem
         {
             if (transform.MapUid is { } map)
                 _occupiedMaps.Add(map);
+        }
+
+        // A miner in the lower layer is still on the planet. Keep the
+        // surface awake without registering the mine as an orbit/surface slot.
+        foreach (var occupied in _occupiedMaps.ToArray())
+        {
+            if (TryComp<MapComponent>(occupied, out var map) &&
+                _mapLayers.TryGetLayer(map.MapId, out var root, out var level) && level != 0 &&
+                _maps.TryGetMap(root, out var surface))
+                _occupiedMaps.Add(surface.Value);
         }
 
         // Normal entity queries skip paused maps, including those we need to wake.

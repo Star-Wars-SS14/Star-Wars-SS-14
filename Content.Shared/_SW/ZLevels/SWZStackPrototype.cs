@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Numerics;
+using Content.Shared.Maps;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -16,4 +18,17 @@ public sealed partial class SWZStackPrototype : IPrototype
 
     [DataField]
     public bool Excavation;
+
+    /// <summary>When set, attach levels to this already loaded gameplay surface rather than loading Z=0 again.</summary>
+    [DataField]
+    public ProtoId<GameMapPrototype>? SurfaceGameMap;
+
+    [DataField]
+    public Vector2 GridOrigin;
+
+    [DataField]
+    public List<Vector2> Entrances = new();
+
+    [DataField]
+    public HashSet<string> ExcavatableSurfaceTiles = new() { "FloorAsteroidSand" };
 }

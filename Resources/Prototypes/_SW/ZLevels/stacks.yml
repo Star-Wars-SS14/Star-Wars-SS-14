@@ -4,3 +4,16 @@
   levels:
     0: /Maps/Test/SWZLevels/surface.yml
     -1: /Maps/Test/SWZLevels/underground.yml
+
+- type: swZStack
+  id: SWZOldBalmorraMine
+  surfaceGameMap: oldBalmora
+  gridOrigin: -0.5,-0.5
+  excavation: true
+  excavatableSurfaceTiles:
+  - FloorCaveDrought
+  levels:
+    -1: /Maps/SW/oldBalmorraUnderground.yml
+  entrances:
+  - 67,-183
+  - 71,-179

@@ -17,7 +17,8 @@ public sealed class SWZExcavationTest
         var server = pair.Server;
         await server.WaitAssertion(() =>
         {
-            var definition = server.ResolveDependency<IPrototypeManager>().Index<SWZStackPrototype>("SWZBalmorraDemo");
+            using var fixture = SWZTestStack.Create(server);
+            var definition = fixture.Definition;
             var stacks = server.System<SWZStackSystem>();
             var topology = server.System<MapLayerSystem>();
             var excavation = server.System<SWZExcavationSystem>();

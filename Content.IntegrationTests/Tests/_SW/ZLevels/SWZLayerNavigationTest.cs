@@ -19,7 +19,6 @@ namespace Content.IntegrationTests.Tests._SW.ZLevels;
 [TestFixture]
 public sealed class SWZLayerNavigationTest
 {
-    private static readonly ProtoId<SWZStackPrototype> Demo = "SWZBalmorraDemo";
 
     [Test]
     public async Task SpectatorButtonsChangeLayersAtSameXYAndRejectLivingActors()
@@ -40,7 +39,8 @@ public sealed class SWZLayerNavigationTest
         var xy = new Vector2(3.5f, 4.5f);
         await server.WaitAssertion(() =>
         {
-            var definition = server.ResolveDependency<IPrototypeManager>().Index(Demo);
+            using var fixture = SWZTestStack.Create(server);
+            var definition = fixture.Definition;
             Assert.That(server.System<SWZStackSystem>().TryLoad(definition, out surface), Is.True);
             var start = new MapCoordinates(xy, surface);
             Assert.That(server.System<MapLayerSystem>().TryOffsetLayer(start, -1, out var lower), Is.True);
@@ -100,7 +100,8 @@ public sealed class SWZLayerNavigationTest
 
         await server.WaitAssertion(() =>
         {
-            var definition = server.ResolveDependency<IPrototypeManager>().Index(Demo);
+            using var fixture = SWZTestStack.Create(server);
+            var definition = fixture.Definition;
             var system = server.System<SWZAuthoringSystem>();
             Assert.That(system.TryLoad(definition, out var entry), Is.True);
             Assert.That(system.TryLoad(definition, out var separate), Is.True);

@@ -13,7 +13,6 @@ namespace Content.IntegrationTests.Tests._SW.ZLevels;
 [TestFixture]
 public sealed class SWZPassageTest
 {
-    private static readonly ProtoId<SWZStackPrototype> Demo = "SWZBalmorraDemo";
 
     [Test]
     public async Task WalkingOntoStairsTransfersOnlyOnceAndRequiresAReciprocalEndpoint()
@@ -34,7 +33,8 @@ public sealed class SWZPassageTest
         MapId root = MapId.Nullspace;
         await server.WaitAssertion(() =>
         {
-            Assert.That(stacks.TryLoad(server.ResolveDependency<IPrototypeManager>().Index(Demo), out root), Is.True);
+            using var fixture = SWZTestStack.Create(server);
+            Assert.That(stacks.TryLoad(fixture.Definition, out root), Is.True);
             var top = new MapCoordinates(xy, root);
             var start = new MapCoordinates(xy - new Vector2(0, 0.32f), root);
             Assert.That(layers.TryOffsetLayer(top, -1, out var low), Is.True);
@@ -69,7 +69,7 @@ public sealed class SWZPassageTest
         await server.WaitRunTicks(2);
         await server.WaitAssertion(() =>
         {
-            transform.SetMapCoordinates(walker, destination);
+            transform.SetMapCoordinates(walker, new MapCoordinates(destination.Position + new Vector2(0, 0.3f), destination.MapId));
             Assert.That(passages.TryTraverse(walker, (stairsUp, em.GetComponent<SWZPassageEndComponent>(stairsUp))), Is.True);
             Assert.That(transform.GetMapCoordinates(walker), Is.EqualTo(new MapCoordinates(xy, root)));
         });

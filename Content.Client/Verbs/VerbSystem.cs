@@ -173,10 +173,10 @@ namespace Content.Client.Verbs
         ///     Ask the server to send back a list of server-side verbs, and for now return an incomplete list of verbs
         ///     (only those defined locally).
         /// </summary>
-        public SortedSet<Verb> GetVerbs(NetEntity target, EntityUid user, List<Type> verbTypes, out List<VerbCategory> extraCategories, bool force = false)
+        public SortedSet<Verb> GetVerbs(NetEntity target, EntityUid user, List<Type> verbTypes, out List<VerbCategory> extraCategories, bool force = false, bool requestServer = true)
         {
-            if (!target.IsClientSide())
-                RaiseNetworkEvent(new RequestServerVerbsEvent(target, verbTypes, adminRequest: force));
+            if (requestServer)
+                RequestServerVerbs(target, verbTypes, force);
 
             // Some admin menu interactions will try get verbs for entities that have not yet been sent to the player.
             if (!TryGetEntity(target, out var local))
@@ -228,8 +228,18 @@ namespace Content.Client.Verbs
                 RaisePredictiveEvent(new ExecuteVerbEvent(target, verb));
         }
 
+        public void RequestServerVerbs(NetEntity target, List<Type> verbTypes, bool force = false)
+        {
+            if (target.IsClientSide())
+                return;
+
+            Log.Debug($"Requesting server verbs for {target}.");
+            RaiseNetworkEvent(new RequestServerVerbsEvent(target, verbTypes, adminRequest: force));
+        }
+
         private void HandleVerbResponse(VerbsResponseEvent msg)
         {
+            Log.Debug($"Received server verbs for {msg.Entity}: {msg.Verbs?.Count ?? -1}.");
             OnVerbsResponse?.Invoke(msg);
         }
     }

@@ -11,6 +11,7 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
 using Robust.Shared.Collections;
 using Robust.Shared.Input;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Client.Verbs.UI
@@ -28,6 +29,7 @@ namespace Content.Client.Verbs.UI
         IOnStateEntered<MappingState>, IOnStateExited<MappingState>
     {
         [Dependency] private readonly IPlayerManager _playerManager = default!;
+        [Dependency] private readonly IGameTiming _timing = default!;
         [Dependency] private readonly ContextMenuUIController _context = default!;
 
         [UISystemDependency] private readonly CombatModeSystem _combatMode = default!;
@@ -37,6 +39,10 @@ namespace Content.Client.Verbs.UI
         public SortedSet<Verb> CurrentVerbs = new();
         public List<VerbCategory> ExtraCategories = new();
         private bool _waitingForServer;
+        private bool _serverTimedOut;
+        private bool _requestPending;
+        private bool _requestForce;
+        private TimeSpan? _responseDeadline;
 
         /// <summary>
         ///     Separate from <see cref="ContextMenuUIController.RootMenu"/>, since we can open a verb menu as a submenu
@@ -114,7 +120,11 @@ namespace Content.Client.Verbs.UI
 
             CurrentTarget = target;
             _waitingForServer = !target.IsClientSide();
-            CurrentVerbs = _verbSystem.GetVerbs(target, user, Verb.VerbTypes, out ExtraCategories, force);
+            _serverTimedOut = false;
+            _requestPending = _waitingForServer;
+            _requestForce = force;
+            _responseDeadline = null;
+            CurrentVerbs = _verbSystem.GetVerbs(target, user, Verb.VerbTypes, out ExtraCategories, force, requestServer: false);
             OpenMenu = menu;
 
             // Fill in client-side verbs.
@@ -164,6 +174,9 @@ namespace Content.Client.Verbs.UI
 
             if (_waitingForServer)
                 _context.AddElement(popup, new ContextMenuElement(Loc.GetString("verb-system-waiting-for-server")));
+
+            if (_serverTimedOut)
+                _context.AddElement(popup, new ContextMenuElement(Loc.GetString("verb-system-server-timeout")));
 
             popup.InvalidateMeasure();
         }
@@ -219,6 +232,8 @@ namespace Content.Client.Verbs.UI
             _context.CloseSubMenus(popup);
             popup.ClearMenu();
             _waitingForServer = false;
+            _serverTimedOut = false;
+            _responseDeadline = null;
 
             // Verbs may be null if the server does not think we can see the target entity. This **should** not happen.
             if (verbs == null)
@@ -294,8 +309,41 @@ namespace Content.Client.Verbs.UI
 #endif
         }
 
+        public override void FrameUpdate(FrameEventArgs args)
+        {
+            base.FrameUpdate(args);
+            var menu = OpenMenu;
+            if (menu == null || !menu.Visible)
+            {
+                _requestPending = false;
+                _responseDeadline = null;
+                return;
+            }
+
+            if (_requestPending)
+            {
+                _requestPending = false;
+                _responseDeadline = _timing.RealTime + TimeSpan.FromSeconds(5);
+                _verbSystem.RequestServerVerbs(CurrentTarget, Verb.VerbTypes, _requestForce);
+            }
+            if (_responseDeadline is not { } deadline)
+                return;
+            if (_timing.RealTime < deadline)
+                return;
+
+            _responseDeadline = null;
+            _waitingForServer = false;
+            _serverTimedOut = true;
+            _context.CloseSubMenus(menu);
+            menu.ClearMenu();
+            FillVerbPopup(menu);
+        }
         private void Close()
         {
+            _requestPending = false;
+            _responseDeadline = null;
+            _waitingForServer = false;
+            _serverTimedOut = false;
             if (OpenMenu == null)
                 return;
 
@@ -306,7 +354,10 @@ namespace Content.Client.Verbs.UI
         private void HandleVerbsResponse(VerbsResponseEvent msg)
         {
             if (OpenMenu == null || !OpenMenu.Visible || CurrentTarget != msg.Entity)
+            {
+                Log.Debug($"Ignoring server verbs for {msg.Entity}: no matching visible menu.");
                 return;
+            }
 
             AddServerVerbs(msg.Verbs, OpenMenu);
         }

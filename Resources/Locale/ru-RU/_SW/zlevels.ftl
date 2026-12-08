@@ -30,11 +30,11 @@ sw-zdraft-round-cleared = Отменена подстановка тестово
 cmd-swzdraftround-desc = Подставить сохранённую карту при следующей загрузке тестового раунда.
 cmd-swzdraftround-help = swzdraftround <template> "<path>" [owner UUID] | swzdraftround clear
 
-ent-SWZLadderDown = лестница вниз
-    .desc = По этой лестнице можно перейти на соседний этаж.
+ent-SWZLadderDown = шахтная лестница
+    .desc = По этой лестнице можно спуститься на этаж ниже.
     .suffix = Вниз
-ent-SWZLadderUp = лестница вверх
-    .desc = По этой лестнице можно перейти на соседний этаж.
+ent-SWZLadderUp = шахтная лестница
+    .desc = По этой лестнице можно подняться на этаж выше.
     .suffix = Вверх
 ent-SWZStairsDown = ступени для спуска
     .desc = Пройдите по ступеням в указанном направлении, подойдя со стороны входа, или нажмите на них оттуда пустой рукой.

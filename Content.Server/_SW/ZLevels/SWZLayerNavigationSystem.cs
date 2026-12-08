@@ -22,6 +22,8 @@ public sealed class SWZLayerNavigationSystem : EntitySystem
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly FollowerSystem _followers = default!;
 
+    [Dependency] private readonly SWZOverheadRoofSystem _roof = default!;
+
     public override void Initialize()
     {
         SubscribeNetworkEvent<SWZSwitchLayerEvent>(OnSwitch);
@@ -39,6 +41,7 @@ public sealed class SWZLayerNavigationSystem : EntitySystem
             state.Level = level;
             state.Editing = editing;
             Refresh(uid.Value, map, state);
+            _roof.Rebuild(map);
         }
     }
 

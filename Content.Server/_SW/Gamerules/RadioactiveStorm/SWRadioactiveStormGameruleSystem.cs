@@ -107,14 +107,8 @@ public sealed class SWRadioactiveStormGameruleSystem : GameRuleSystem<SWRadioact
                 continue;
             }
 
-            if (!TryComp<RoofComponent>(grid, out var roofComp))
-            {
-                _damageableSystem.TryChangeDamage(entity, component.Damage);
-                continue;
-            }
-
-            var ent = new Entity<MapGridComponent, RoofComponent>(grid.Value, gridComp, roofComp);
-            if (!_roofSystem.IsRooved(ent, tilePosition) && _timing.CurTime >= component.NextTimeDamageApplied)
+            TryComp(grid, out RoofComponent? roofComp);
+            if (!_roofSystem.IsRooved((grid.Value, gridComp, roofComp), tilePosition))
             {
                 _damageableSystem.TryChangeDamage(entity, component.Damage);
             }

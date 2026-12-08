@@ -31,6 +31,8 @@ public sealed class SWZMappedStackSystem : EntitySystem
 
     private void OnMapLoaded(PostGameMapLoad args)
     {
+        if (args.IsZDraft)
+            return; // This test round already loaded its entire authoring stack.
         foreach (var definition in _prototypes.EnumeratePrototypes<SWZStackPrototype>())
         {
             if (definition.SurfaceGameMap?.Id != args.GameMap.ID)

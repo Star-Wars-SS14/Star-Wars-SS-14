@@ -23,3 +23,12 @@ sw-zdraft-throttled = Повторите через секунду
 sw-zdraft-path-hint = Путь карты (например, balmorra/mine)
 sw-zdraft-path-tooltip = Сохранить или открыть карту по этому пути. Пустое поле использует старый черновик по умолчанию.
 sw-zdraft-bad-path = Недопустимый путь. Используй относительный путь, без «..».
+sw-zdraft-unsafe-round = Тестовые карты доступны только на выделенном тестовом сервере.
+sw-zdraft-round-missing = По этому пути нет полной версии карты.
+sw-zdraft-round-failed = Черновик не загрузился. Тестовая карта не запущена.
+sw-zdraft-round-game = Тестовый раунд на сохранённой карте: { $map }.
+sw-zdraft-round-scheduled = Сохранение «{ $path }» зафиксировано для следующей загрузки раунда на шаблоне { $map }.
+sw-zdraft-round-cleared = Отменена подстановка тестовой карты.
+
+cmd-swzdraftround-desc = Подставить сохранённую карту при следующей загрузке тестового раунда.
+cmd-swzdraftround-help = swzdraftround <template> "<path>" [owner UUID] | swzdraftround clear

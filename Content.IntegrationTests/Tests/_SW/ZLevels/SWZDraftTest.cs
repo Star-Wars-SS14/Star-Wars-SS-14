@@ -2,6 +2,14 @@ using System;
 using System.Linq;
 using System.Numerics;
 using Content.Server._SW.ZLevels;
+using Content.Server.GameTicking;
+using Content.Shared.CCVar;
+using Content.Shared.GameTicking;
+using Content.Shared.Maps;
+using Robust.Shared;
+using Robust.Shared.EntitySerialization;
+using Robust.Shared.EntitySerialization.Systems;
+using Robust.Shared.Prototypes;
 using Content.Shared._SW.ZLevels;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
@@ -168,6 +176,89 @@ public sealed class SWZDraftTest
             var authored = server.EntMan.GetComponent<RoofComponent>(ground.Owner);
             Assert.That(roof.IsRooved((ground.Owner, ground.Comp, authored), opening), Is.False);
             Assert.That(roof.IsRooved((ground.Owner, ground.Comp, authored), manuallyRoofed), Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task NamedSavesStaySeparateAndTheRoundUsesThePinnedRevisionExactlyOnce()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { DummyTicker = true, Dirty = true });
+        var server = pair.Server;
+        var maps = server.System<SharedMapSystem>();
+        var drafts = server.System<SWZDraftSystem>();
+        var rounds = server.System<SWZDraftRoundSystem>();
+        var layers = server.System<MapLayerSystem>();
+        var ticker = server.System<GameTicker>();
+        var loader = server.System<MapLoaderSystem>();
+        var tiles = server.ResolveDependency<ITileDefinitionManager>();
+        var prototypes = server.ResolveDependency<IPrototypeManager>();
+        var owner = new NetUserId(Guid.NewGuid());
+        var other = new NetUserId(Guid.NewGuid());
+        const string path = "balmorra/layout-a";
+        const string separate = "balmorra/layout-b";
+        var position = new Vector2(8.5f, -3.5f);
+        var lowerCell = new Vector2i(7, -3);
+        var selectedTile = new Tile(tiles["FloorCaveDrought"].TileId);
+        var laterTile = new Tile(tiles["Plating"].TileId);
+
+        await server.WaitAssertion(() =>
+        {
+            var template = prototypes.Index<GameMapPrototype>("Dev");
+            var options = DeserializationOptions.Default with { InitializeMaps = false };
+            Assert.That(loader.TryLoadMap(template.MapPath, out var map, out _, options), Is.True);
+            var root = map!.Value.Comp.MapId;
+            var at = new MapCoordinates(position, root);
+            Assert.That(drafts.Register(owner, new() { [0] = root }), Is.True);
+            Assert.That(drafts.TryAddLevel(owner, at, -1, out var lower), Is.True);
+            var floor = server.MapMan.GetAllGrids(lower.MapId).Single();
+            maps.SetTile(floor, lowerCell, selectedTile);
+            Assert.That(drafts.TrySave(owner, lower, "../outside"), Is.False);
+            Assert.That(drafts.TrySave(owner, lower, "/outside"), Is.False);
+            Assert.That(drafts.TrySave(owner, lower, path), Is.True);
+            Assert.That(drafts.FindLatest(owner, string.Empty), Is.Null);
+            Assert.That(drafts.FindLatest(other, path), Is.Null);
+
+            Assert.That(rounds.TrySchedule(template, owner, path), Is.False, "Opt-in defaults off.");
+            server.CfgMan.SetCVar(CVars.HubAdvertise, false);
+            server.CfgMan.SetCVar(SWVars.ZDraftTestRounds, true);
+            Assert.That(rounds.TrySchedule(template, owner, path), Is.True);
+
+            maps.SetTile(floor, lowerCell, laterTile);
+            Assert.That(drafts.TrySave(owner, lower, separate), Is.True);
+            Assert.That(drafts.TrySave(owner, lower, path), Is.True);
+            Assert.That(drafts.TryOpenLatest(owner, out var opened, separate), Is.True);
+            var separateFloor = server.MapMan.GetAllGrids(opened.MapId).Single();
+            Assert.That(maps.GetTileRef(separateFloor, lowerCell).Tile, Is.EqualTo(laterTile));
+
+            // Normal round startup discards disposable editor maps and loads the pinned disk revision.
+            server.CfgMan.SetCVar(CCVars.GameMap, "Dev");
+            server.CfgMan.SetCVar(CCVars.GameDummyTicker, false);
+            ticker.RestartRound();
+        });
+        await pair.RunTicksSync(25);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
+            var root = ticker.DefaultMap;
+            Assert.That(layers.TryOffsetLayer(new MapCoordinates(position, root), -1, out var activeLower), Is.True);
+            Assert.That(maps.IsInitialized(activeLower.MapId), Is.True);
+            Assert.That(maps.IsPaused(activeLower.MapId), Is.False);
+            var grid = server.MapMan.GetAllGrids(activeLower.MapId).Single();
+            Assert.That(maps.GetTileRef(grid, lowerCell).Tile, Is.EqualTo(selectedTile));
+            Assert.That(server.EntMan.GetComponent<SWZLayerNavigationComponent>(maps.GetMap(activeLower.MapId)).Editing, Is.False);
+            Assert.That(rounds.Take(), Is.Null, "The override must not leak into another round.");
+
+            ticker.RestartRound();
+        });
+        await pair.RunTicksSync(25);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
+            Assert.That(layers.TryOffsetLayer(new MapCoordinates(position, ticker.DefaultMap), -1, out _), Is.False);
+            server.CfgMan.SetCVar(SWVars.ZDraftTestRounds, false);
         });
         await pair.CleanReturnAsync();
     }

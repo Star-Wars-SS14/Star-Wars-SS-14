@@ -23,3 +23,12 @@ sw-zdraft-throttled = Try again in a second
 sw-zdraft-path-hint = Map path (for example, balmorra/mine)
 sw-zdraft-path-tooltip = Save or open the map at this path. Leave empty for the legacy default draft.
 sw-zdraft-bad-path = Invalid path. Use a relative path without "..".
+sw-zdraft-unsafe-round = Draft rounds are available only on a dedicated test server.
+sw-zdraft-round-missing = No complete map revision exists at this path.
+sw-zdraft-round-failed = The draft could not be loaded. The test map did not start.
+sw-zdraft-round-game = Test round on a saved map: { $map }.
+sw-zdraft-round-scheduled = The revision at "{ $path }" is pinned for the next round map load with template { $map }.
+sw-zdraft-round-cleared = Cleared the pending test map.
+
+cmd-swzdraftround-desc = Use a saved map for the next test round map load.
+cmd-swzdraftround-help = swzdraftround <template> "<path>" [owner UUID] | swzdraftround clear

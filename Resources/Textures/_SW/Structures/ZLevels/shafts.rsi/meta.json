@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original artwork created for Star Wars SS14 by nioan7 (Discord)",
+  "size": { "x": 32, "y": 32 },
+  "states": [
+    { "name": "shaft_down" },
+    { "name": "shaft_up" },
+    { "name": "ladder" }
+  ]
+}

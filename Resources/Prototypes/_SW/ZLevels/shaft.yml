@@ -10,10 +10,9 @@
   - type: Clickable
   - type: InteractionOutline
   - type: Sprite
-    sprite: Structures/Storage/Crates/wooden_grave.rsi
-    layers:
-    - state: base
-    - state: open
+    drawdepth: FloorTiles
+    sprite: _SW/Structures/ZLevels/shafts.rsi
+    state: shaft_down
   - type: SWZShaftEnd
     direction: -1
 
@@ -23,5 +22,7 @@
   name: shaft up
   description: Climb up to the map layer directly above this cell.
   components:
+  - type: Sprite
+    state: shaft_up
   - type: SWZShaftEnd
     direction: 1

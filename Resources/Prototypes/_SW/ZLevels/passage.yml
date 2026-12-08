@@ -12,13 +12,8 @@
   - type: InteractionOutline
   - type: Sprite
     drawdepth: FloorTiles
-    sprite: Structures/Storage/Crates/wooden_grave.rsi
-    layers:
-    - state: base
-    - state: open
-    - sprite: _RMC14/Structures/Wallmounts/semiotics.rsi
-      state: ladder
-      scale: 0.6,0.6
+    sprite: _SW/Structures/ZLevels/shafts.rsi
+    state: ladder
 
 - type: entity
   parent: BaseSWZLadder
@@ -43,7 +38,7 @@
   id: BaseSWZStairs
   abstract: true
   name: fixed Z-level stairs
-  description: An actual stairway to the adjacent floor. Walk across it or use it with an empty hand.
+  description: Walk in the indicated direction from the entrance side, or use the stairs from that side with an empty hand.
   components:
   - type: InteractionOutline
   - type: StepTrigger

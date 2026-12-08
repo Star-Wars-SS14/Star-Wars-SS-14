@@ -19,21 +19,21 @@ public sealed class SWZTestCommand : IConsoleCommand
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
 
     public string Command => "swztest";
-    public string Description => "Loads an isolated two-floor excavation test.";
-    public string Help => "swztest";
+    public string Description => Loc.GetString("cmd-swztest-desc");
+    public string Help => Loc.GetString("cmd-swztest-help");
 
     public void Execute(IConsoleShell shell, string argStr, string[] args)
     {
         if (args.Length != 0 || shell.Player?.AttachedEntity is not { } player)
         {
-            shell.WriteError("Run swztest with no arguments as a player on a local test server.");
+            shell.WriteError(Loc.GetString("cmd-swztest-player-only"));
             return;
         }
 
         var stacks = _entities.System<SWZStackSystem>();
         if (!stacks.TryLoad(_prototypes.Index<SWZStackPrototype>("SWZBalmorraDemo"), out var root))
         {
-            shell.WriteError("Could not load the excavation test.");
+            shell.WriteError(Loc.GetString("cmd-swztest-load-failed"));
             return;
         }
 
@@ -52,6 +52,6 @@ public sealed class SWZTestCommand : IConsoleCommand
         transform.SetMapCoordinates(player, entrance);
         var shovel = _entities.SpawnEntity("Shovel", transform.ToCoordinates(entrance));
         _entities.System<SharedHandsSystem>().TryPickupAnyHand(player, shovel);
-        shell.WriteLine($"Excavation range loaded on map {root}. Open shafts at (3.5, 4.5) and (7.5, 4.5), or choose your own.");
+        shell.WriteLine(Loc.GetString("cmd-swztest-loaded", ("map", root.ToString())));
     }
 }

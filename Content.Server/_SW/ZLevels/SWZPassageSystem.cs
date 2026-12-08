@@ -6,6 +6,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.StepTrigger.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics.Systems;
 
 namespace Content.Server._SW.ZLevels;
 
@@ -17,6 +18,7 @@ public sealed class SWZPassageSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SWZShaftSystem _shafts = default!;
     [Dependency] private readonly MobStateSystem _mobs = default!;
+    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
 
     private readonly Dictionary<EntityUid, EntityUid> _arrivedOn = new();
     private readonly List<(EntityUid User, EntityUid Entry)> _pendingSteps = new();
@@ -37,14 +39,13 @@ public sealed class SWZPassageSystem : EntitySystem
 
     private void OnStepAttempt(Entity<SWZPassageEndComponent> entry, ref StepTriggerAttemptEvent args)
     {
-        if (entry.Comp.Kind == SWZPassageKind.Stairs && _mobs.IsAlive(args.Tripper) &&
-            _arrivedOn.GetValueOrDefault(args.Tripper) != entry.Owner)
+        if (entry.Comp.Kind == SWZPassageKind.Stairs && _mobs.IsAlive(args.Tripper))
             args.Continue = true;
     }
 
     private void OnStep(Entity<SWZPassageEndComponent> entry, ref StepTriggeredOffEvent args)
     {
-        if (entry.Comp.Kind == SWZPassageKind.Stairs)
+        if (entry.Comp.Kind == SWZPassageKind.Stairs && IsApproaching(args.Tripper, entry))
             _pendingSteps.Add((args.Tripper, entry.Owner));
     }
 
@@ -65,17 +66,23 @@ public sealed class SWZPassageSystem : EntitySystem
             if (!TerminatingOrDeleted(user) && !TerminatingOrDeleted(entry) &&
                 TryComp<SWZPassageEndComponent>(entry, out var passage) &&
                 _transform.GetMapCoordinates(user).InRange(_transform.GetMapCoordinates(entry), 0.65f))
-                TryTraverse(user, (entry, passage));
+                TryTraverseCore(user, (entry, passage), stepped: true);
         }
         _pendingSteps.Clear();
     }
 
-    public bool TryTraverse(EntityUid user, Entity<SWZPassageEndComponent> entry)
+    public bool TryTraverse(EntityUid user, Entity<SWZPassageEndComponent> entry) =>
+        TryTraverseCore(user, entry, stepped: false);
+
+    private bool TryTraverseCore(EntityUid user, Entity<SWZPassageEndComponent> entry, bool stepped)
     {
         var component = entry.Comp;
         if (component.Direction is not (-1 or 1) || !_mobs.IsAlive(user) ||
             !_shafts.CanTraverse(user, entry.Owner) || !Transform(entry.Owner).Anchored ||
             _arrivedOn.GetValueOrDefault(user) == entry.Owner)
+            return false;
+
+        if (component.Kind == SWZPassageKind.Stairs && !stepped && !OnEntranceSide(user, entry, -0.05f))
             return false;
 
         var source = _transform.GetMapCoordinates(entry.Owner);
@@ -115,6 +122,29 @@ public sealed class SWZPassageSystem : EntitySystem
             _arrivedOn[user] = opposite;
         _shafts.MoveAcross(user, destination);
         return true;
+    }
+
+    // The local offset points along the stair travel direction; the entrance lies behind it.
+    private bool OnEntranceSide(EntityUid user, Entity<SWZPassageEndComponent> entry, float tolerance)
+    {
+        var offset = WorldOffset(entry.Owner, entry.Comp);
+        if (offset.LengthSquared() < 0.0001f)
+            return false;
+        var userPos = _transform.GetMapCoordinates(user);
+        var stairPos = _transform.GetMapCoordinates(entry.Owner);
+        return userPos.MapId == stairPos.MapId &&
+               Vector2.Dot(userPos.Position - stairPos.Position, Vector2.Normalize(offset)) <= tolerance;
+    }
+
+    private bool IsApproaching(EntityUid user, Entity<SWZPassageEndComponent> entry)
+    {
+        if (TerminatingOrDeleted(user) || !OnEntranceSide(user, entry, 0.25f))
+            return false;
+        var velocity = _physics.GetMapLinearVelocity(user) - _physics.GetMapLinearVelocity(entry.Owner);
+        if (velocity.LengthSquared() < 0.01f)
+            return false;
+        var direction = Vector2.Normalize(WorldOffset(entry.Owner, entry.Comp));
+        return Vector2.Dot(Vector2.Normalize(velocity), direction) >= 0.7071068f;
     }
 
     private Vector2 WorldOffset(EntityUid uid, SWZPassageEndComponent component) =>

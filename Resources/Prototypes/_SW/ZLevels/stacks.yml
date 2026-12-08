@@ -1,0 +1,6 @@
+- type: swZStack
+  id: SWZBalmorraDemo
+  excavation: true
+  levels:
+    0: /Maps/Test/SWZLevels/surface.yml
+    -1: /Maps/Test/SWZLevels/underground.yml

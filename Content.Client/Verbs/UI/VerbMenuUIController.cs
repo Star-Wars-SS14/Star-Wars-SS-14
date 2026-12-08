@@ -36,6 +36,7 @@ namespace Content.Client.Verbs.UI
         public NetEntity CurrentTarget;
         public SortedSet<Verb> CurrentVerbs = new();
         public List<VerbCategory> ExtraCategories = new();
+        private bool _waitingForServer;
 
         /// <summary>
         ///     Separate from <see cref="ContextMenuUIController.RootMenu"/>, since we can open a verb menu as a submenu
@@ -109,9 +110,10 @@ namespace Content.Client.Verbs.UI
             Close();
 
             var menu = popup ?? _context.RootMenu;
-            menu.MenuBody.RemoveAllChildren();
+            menu.ClearMenu();
 
             CurrentTarget = target;
+            _waitingForServer = !target.IsClientSide();
             CurrentVerbs = _verbSystem.GetVerbs(target, user, Verb.VerbTypes, out ExtraCategories, force);
             OpenMenu = menu;
 
@@ -160,6 +162,9 @@ namespace Content.Client.Verbs.UI
                     AddVerbCategory(category, popup);
             }
 
+            if (_waitingForServer)
+                _context.AddElement(popup, new ContextMenuElement(Loc.GetString("verb-system-waiting-for-server")));
+
             popup.InvalidateMeasure();
         }
 
@@ -180,7 +185,7 @@ namespace Content.Client.Verbs.UI
                 }
             }
 
-            if (verbsInCategory.Count == 0 && !ExtraCategories.Contains(category))
+            if (verbsInCategory.Count == 0 && (!_waitingForServer || !ExtraCategories.Contains(category)))
                 return;
 
             var style = verbsInCategory.FirstOrDefault()?.TextStyleClass ?? Verb.DefaultTextStyleClass;
@@ -199,6 +204,9 @@ namespace Content.Client.Verbs.UI
                 _context.AddElement(element.SubMenu, subElement);
             }
 
+            if (_waitingForServer)
+                _context.AddElement(element.SubMenu, new ContextMenuElement(Loc.GetString("verb-system-waiting-for-server")));
+
             element.SubMenu.MenuBody.Columns = category.Columns;
         }
 
@@ -207,7 +215,10 @@ namespace Content.Client.Verbs.UI
         /// </summary>
         public void AddServerVerbs(List<Verb>? verbs, ContextMenuPopup popup)
         {
-            popup.MenuBody.RemoveAllChildren();
+
+            _context.CloseSubMenus(popup);
+            popup.ClearMenu();
+            _waitingForServer = false;
 
             // Verbs may be null if the server does not think we can see the target entity. This **should** not happen.
             if (verbs == null)
@@ -219,6 +230,7 @@ namespace Content.Client.Verbs.UI
 
             CurrentVerbs.UnionWith(verbs);
             FillVerbPopup(popup);
+
         }
 
         public void OnKeyBindDown(ContextMenuElement element, GUIBoundKeyEventArgs args)

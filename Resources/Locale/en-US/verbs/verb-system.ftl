@@ -35,3 +35,4 @@ verb-common-close = Close
 verb-common-open = Open
 verb-common-close-ui = Close UI
 verb-common-open-ui = Open UI
+verb-system-waiting-for-server = Waiting for the server response.

@@ -7,6 +7,7 @@ using Content.Shared._SW.ZLevels;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
+using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -23,7 +24,9 @@ public sealed class SWZAuthoringSystem : EntitySystem
     [Dependency] private readonly MappingSystem _mapping = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
-    internal bool TryLoad(SWZStackPrototype definition, out MapCoordinates entry)
+    [Dependency] private readonly SWZDraftSystem _drafts = default!;
+
+    internal bool TryLoad(SWZStackPrototype definition, out MapCoordinates entry, NetUserId? owner = null)
     {
         entry = default;
         var paths = new Dictionary<int, ResPath>(definition.Levels);
@@ -59,7 +62,13 @@ public sealed class SWZAuthoringSystem : EntitySystem
                     return false;
             }
 
-            _navigation.Register(loaded.Values, editing: true);
+            if (owner is { } user)
+            {
+                if (!_drafts.Register(user, loaded))
+                    return false;
+            }
+            else
+                _navigation.Register(loaded.Values, editing: true);
             foreach (var (level, map) in loaded)
                 _mapping.ToggleAutosave(map, paths[level].FilenameWithoutExtension);
 

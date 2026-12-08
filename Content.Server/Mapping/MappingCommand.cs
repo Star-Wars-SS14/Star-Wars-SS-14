@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._SW.ZLevels;
 using Content.Server.Administration;
 using Content.Server.GameTicking;
 using Content.Shared.Administration;
@@ -19,6 +20,8 @@ namespace Content.Server.Mapping
         [Dependency] private readonly SharedMapSystem _mapSystem = default!;
         [Dependency] private readonly MappingSystem _mappingSystem = default!;
         [Dependency] private readonly MapLoaderSystem _mapLoader = default!;
+
+        [Dependency] private readonly SWZDraftSystem _drafts = default!;
 
         public override string Command => "mapping";
 
@@ -161,7 +164,12 @@ namespace Content.Server.Mapping
                 _mappingSystem.ToggleAutosave(mapId, toLoad ?? "NEWMAP");
 
             shell.ExecuteCommand($"tp 0 0 {mapId}");
-            shell.RemoteExecuteCommand("mappingclientsidesetup");
+            if (player.AttachedEntity is { } mapper &&
+                EntityManager.GetComponent<MetaDataComponent>(mapper).EntityPrototype?.ID == GameTicker.AdminObserverPrototypeName.Id &&
+                _drafts.Register(player.UserId, new() { [0] = mapId }))
+                shell.RemoteExecuteCommand("swzmappingview");
+            else
+                shell.RemoteExecuteCommand("mappingclientsidesetup");
             DebugTools.Assert(_mapSystem.IsPaused(mapId));
 
             if (args.Length != 2)

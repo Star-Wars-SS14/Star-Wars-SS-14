@@ -66,7 +66,7 @@ public sealed class SWZLayerNavigationSystem : EntitySystem
         if (session.AttachedEntity is { } viewer && TryGetEntity(request.CurrentMap, out var expectedMap))
         {
             TrySwitch(viewer, expectedMap.Value, request.Step,
-                _admin.HasAdminFlag(session, AdminFlags.Server | AdminFlags.Mapping));
+                _admin.HasAdminFlag(session, AdminFlags.Mapping));
         }
     }
 

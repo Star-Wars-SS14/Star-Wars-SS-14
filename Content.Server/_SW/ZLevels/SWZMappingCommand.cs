@@ -35,7 +35,7 @@ public sealed class SWZMappingCommand : LocalizedEntityCommands
 
         if (player.AttachedEntity is not { } mapper ||
             EntityManager.GetComponent<MetaDataComponent>(mapper).EntityPrototype?.ID != GameTicker.AdminObserverPrototypeName.Id ||
-            !_authoring.TryLoad(definition, out var entry))
+            !_authoring.TryLoad(definition, out var entry, player.UserId))
         {
             shell.WriteError(Loc.GetString("cmd-swzmap-load-failed"));
             return;

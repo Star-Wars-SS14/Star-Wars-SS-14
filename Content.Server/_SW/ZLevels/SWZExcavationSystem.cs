@@ -22,7 +22,7 @@ public sealed class SWZExcavationSystem : EntitySystem
     private static readonly EntProtoId Down = "SWZShaftDown";
     private static readonly EntProtoId Up = "SWZShaftUp";
     private const string ClosedTile = "FloorAsteroidSand";
-    private const string OpenTile = "FloorAsteroidSandDug";
+    internal const string OpenTile = "FloorAsteroidSandDug";
 
     [Dependency] private readonly SWZStackSystem _stacks = default!;
     [Dependency] private readonly SWZShaftSystem _shafts = default!;
@@ -42,7 +42,7 @@ public sealed class SWZExcavationSystem : EntitySystem
         SubscribeLocalEvent<ShovelComponent, SWZDigDoAfterEvent>(OnDig);
     }
 
-    private void OnShovel(Entity<ShovelComponent> tool, AfterInteractEvent args)
+    private void OnShovel(Entity<ShovelComponent> tool, ref AfterInteractEvent args)
     {
         if (args.Handled || !args.CanReach)
             return;
@@ -83,20 +83,21 @@ public sealed class SWZExcavationSystem : EntitySystem
         args.Handled = _doAfter.TryStartDoAfter(work);
     }
 
-    private void OnDig(Entity<ShovelComponent> tool, SWZDigDoAfterEvent args)
+    private void OnDig(Entity<ShovelComponent> tool, ref SWZDigDoAfterEvent args)
     {
         if (args.Cancelled || args.Handled || !_hands.IsHolding(args.User, tool.Owner) ||
             !_blocker.CanInteract(args.User, args.Target) ||
             !_stacks.CanExcavate(args.Cell.MapId))
             return;
 
+        var user = args.User;
         if (args.Target is { } uid)
         {
             if (TerminatingOrDeleted(uid) || !_interaction.InRangeUnobstructed(args.User, uid))
                 return;
         }
         else if (!_interaction.InRangeUnobstructed(_transform.GetMapCoordinates(args.User), args.Cell,
-                     predicate: ignored => ignored == args.User))
+                     predicate: ignored => ignored == user))
         {
             return;
         }

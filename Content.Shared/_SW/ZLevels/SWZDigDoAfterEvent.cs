@@ -12,13 +12,23 @@ public enum SWZDigAction : byte
 }
 
 [Serializable, NetSerializable]
-public sealed partial class SWZDigDoAfterEvent(MapCoordinates cell, SWZDigAction action) : DoAfterEvent
+public sealed partial class SWZDigDoAfterEvent : DoAfterEvent
 {
     [DataField]
-    public MapCoordinates Cell = cell;
+    public MapCoordinates Cell;
 
     [DataField]
-    public SWZDigAction Action = action;
+    public SWZDigAction Action;
+
+    public SWZDigDoAfterEvent()
+    {
+    }
+
+    public SWZDigDoAfterEvent(MapCoordinates cell, SWZDigAction action)
+    {
+        Cell = cell;
+        Action = action;
+    }
 
     public override DoAfterEvent Clone() => new SWZDigDoAfterEvent(Cell, Action);
 }

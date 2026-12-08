@@ -14,6 +14,8 @@ namespace Content.Server._SW.ZLevels;
 
 public sealed class SWZShaftSystem : EntitySystem
 {
+    [Dependency] private readonly SWZStackSystem _stacks = default!;
+    [Dependency] private readonly ITileDefinitionManager _tiles = default!;
     [Dependency] private readonly MapLayerSystem _layers = default!;
     [Dependency] private readonly SharedMapSystem _maps = default!;
     [Dependency] private readonly IMapManager _mapManager = default!;
@@ -29,7 +31,7 @@ public sealed class SWZShaftSystem : EntitySystem
         SubscribeLocalEvent<SWZShaftEndComponent, InteractHandEvent>(OnClimb);
     }
 
-    private void OnClimb(Entity<SWZShaftEndComponent> end, InteractHandEvent args)
+    private void OnClimb(Entity<SWZShaftEndComponent> end, ref InteractHandEvent args)
     {
         if (!args.Handled && TryClimb(args.User, end))
             args.Handled = true;
@@ -39,10 +41,10 @@ public sealed class SWZShaftSystem : EntitySystem
     {
         if (TerminatingOrDeleted(end) || end.Comp.Direction is not (-1 or 1) ||
             !_blocker.CanMove(user) || !_blocker.CanInteract(user, end) ||
-            _containers.IsInContainer(user) ||
-            TryComp<PullableComponent>(user, out var pulled) && pulled.Puller != null ||
+            _containers.IsEntityInContainer(user) ||
+            TryComp<PullableComponent>(user, out var pulled) && pulled.BeingPulled ||
             TryComp<PullerComponent>(user, out var puller) && puller.Pulling != null ||
-            !_interaction.InRangeUnobstructed(user, end))
+            !_interaction.InRangeUnobstructed(user, end.Owner))
             return false;
 
         var source = _transform.GetMapCoordinates(end.Owner);
@@ -50,6 +52,12 @@ public sealed class SWZShaftSystem : EntitySystem
             !TryGetCell(destination, out var grid, out var indices) ||
             FindEnd(grid, indices, -end.Comp.Direction) == null ||
             IsBlocked(destination))
+            return false;
+
+        var boundary = end.Comp.Direction < 0 ? source : destination;
+        if (_stacks.CanExcavate(source.MapId) &&
+            (!TryGetCell(boundary, out var upperGrid, out var upperTile) ||
+             _maps.GetTileRef(upperGrid, upperTile).Tile.TypeId != _tiles[SWZExcavationSystem.OpenTile].TileId))
             return false;
 
         _transform.SetMapCoordinates(user, destination);

@@ -11,7 +11,9 @@
   - type: InteractionOutline
   - type: Sprite
     sprite: Structures/Storage/Crates/wooden_grave.rsi
-    state: base
+    layers:
+    - state: base
+    - state: open
   - type: SWZShaftEnd
     direction: -1
 

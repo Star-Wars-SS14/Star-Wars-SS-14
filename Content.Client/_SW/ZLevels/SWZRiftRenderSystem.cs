@@ -100,7 +100,7 @@ public sealed class SWZRiftRenderSystem : EntitySystem
             handle.UseShader(system._prototypes.Index(Unshaded).Instance());
             try
             {
-                handle.DrawTextureRect(lower.RenderTarget.Texture, bounds, Color.FromHex("#B8A9C4"));
+                handle.DrawTextureRect(lower.RenderTarget.Texture, bounds, Color.FromHex("#FFF2FF"));
                 var shade = Color.FromHex("#251820");
                 const float edge = 2f / EyeManager.PixelsPerMeter;
                 handle.DrawRect(new Box2(bounds.Left, bounds.Bottom, bounds.Right, bounds.Bottom + edge), shade);

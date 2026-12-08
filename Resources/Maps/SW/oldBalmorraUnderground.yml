@@ -25,7 +25,7 @@ entities:
     - type: Map
       mapPaused: true
     - type: MapLight
-      ambientLightColor: '#5F554BFF'
+      ambientLightColor: '#A79680FF'
     - type: GridTree
     - type: Broadphase
   - uid: 2

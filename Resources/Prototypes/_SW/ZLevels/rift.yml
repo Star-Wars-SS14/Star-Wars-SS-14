@@ -24,6 +24,7 @@
         density: 1000
   # Illuminate the lip of the opening in the otherwise unlit surface cave.
   - type: PointLight
-    radius: 6
-    energy: 1.1
+    radius: 9
+    energy: 4.25
+    softness: 0.9
     color: "#FFD0A0"

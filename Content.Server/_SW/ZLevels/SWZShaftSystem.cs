@@ -29,7 +29,7 @@ public sealed class SWZShaftSystem : EntitySystem
         SubscribeLocalEvent<SWZShaftEndComponent, InteractHandEvent>(OnClimb);
     }
 
-    private void OnClimb(Entity<SWZShaftEndComponent> end, ref InteractHandEvent args)
+    private void OnClimb(Entity<SWZShaftEndComponent> end, InteractHandEvent args)
     {
         if (!args.Handled && TryClimb(args.User, end))
             args.Handled = true;

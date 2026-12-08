@@ -38,9 +38,9 @@ public sealed class SWZDraftTest
             var top = new MapCoordinates(new Vector2(4, 3), surface);
 
             Assert.That(drafts.Register(owner, new() { [0] = surface }), Is.True);
-            Assert.That(drafts.TryAddBelow(stranger, top, out _), Is.False);
-            Assert.That(drafts.TryAddBelow(owner, top, out var lower), Is.True);
-            Assert.That(drafts.TryAddBelow(owner, top, out _), Is.False, "Do not replace an existing edited floor.");
+            Assert.That(drafts.TryAddLevel(stranger, top, -1, out _), Is.False);
+            Assert.That(drafts.TryAddLevel(owner, top, -1, out var lower), Is.True);
+            Assert.That(drafts.TryAddLevel(owner, top, -1, out _), Is.False, "Do not replace an existing edited floor.");
             Assert.That(lower.Position, Is.EqualTo(top.Position));
             Assert.That(drafts.TrySave(stranger, lower), Is.False);
             var lowerGrid = server.MapMan.GetAllGrids(lower.MapId).Single();

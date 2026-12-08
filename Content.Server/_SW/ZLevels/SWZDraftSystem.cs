@@ -102,8 +102,10 @@ public sealed class SWZDraftSystem : EntitySystem
         switch (request.Action)
         {
             case SWZDraftAction.AddBelow:
-                if (TryAddBelow(session.UserId, at, out _) &&
-                    _navigation.TrySwitch(actor, active.Value, -1, canMap: true))
+            case SWZDraftAction.AddAbove:
+                var step = request.Action == SWZDraftAction.AddAbove ? 1 : -1;
+                if (TryAddLevel(session.UserId, at, step, out _) &&
+                    _navigation.TrySwitch(actor, active.Value, step, canMap: true))
                     message = "sw-zdraft-added";
                 break;
             case SWZDraftAction.Save:
@@ -126,13 +128,18 @@ public sealed class SWZDraftSystem : EntitySystem
         RaiseNetworkEvent(new SWZDraftResult(Loc.GetString(message)), session);
     }
 
-    internal bool TryAddBelow(NetUserId owner, MapCoordinates current, out MapCoordinates target)
+    internal bool TryAddLevel(NetUserId owner, MapCoordinates current, int step, out MapCoordinates target)
     {
         target = default;
-        if (!TryWorkspace(owner, current.MapId, out var work) || work.Levels.Count >= MaxLevels ||
-            !_layers.TryGetLayer(current.MapId, out var root, out var level) || level == int.MinValue ||
-            work.Levels.ContainsKey(level - 1))
+        if (step is not (-1 or 1) ||
+            !TryWorkspace(owner, current.MapId, out var work) || work.Levels.Count >= MaxLevels ||
+            !_layers.TryGetLayer(current.MapId, out var root, out var level))
             return false;
+
+        var next = (long) level + step;
+        if (next is < int.MinValue or > int.MaxValue || work.Levels.ContainsKey((int) next))
+            return false;
+        var nextLevel = (int) next;
 
         // Only static unit grids participate. A brand-new empty mapping map has no grid yet.
         var rootGrids = _mapManager.GetAllGrids(root).ToArray();
@@ -146,29 +153,29 @@ public sealed class SWZDraftSystem : EntitySystem
             origin = _transform.GetWorldPosition(aligned.Owner);
         }
 
-        _maps.CreateMap(out var below, runMapInit: false);
+        _maps.CreateMap(out var member, runMapInit: false);
         var complete = false;
         try
         {
-            var grid = _mapManager.CreateGridEntity(below);
+            var grid = _mapManager.CreateGridEntity(member);
             _transform.SetWorldPosition(grid.Owner, origin);
             var local = current.Position - origin;
             _maps.SetTile(grid, new Vector2i((int)MathF.Floor(local.X), (int)MathF.Floor(local.Y)),
                 new Tile(_tiles["Plating"].TileId));
 
-            if (!_layers.TryAddLayer(root, level - 1, below))
+            if (!_layers.TryAddLayer(root, nextLevel, member))
                 return false;
-            work.Levels.Add(level - 1, below);
-            _workspaces.Add(below, work);
+            work.Levels.Add(nextLevel, member);
+            _workspaces.Add(member, work);
             _navigation.Register(work.Levels.Values, editing: true);
-            target = new MapCoordinates(current.Position, below);
+            target = new MapCoordinates(current.Position, member);
             complete = true;
             return true;
         }
         finally
         {
             if (!complete)
-                _maps.DeleteMap(below);
+                _maps.DeleteMap(member);
         }
     }
 

@@ -8,6 +8,7 @@ cmd-swzmap-load-failed = Could not open the levels. Check the map paths and grid
 cmd-swzmap-loaded = Opened { $stack } in the map editor. Use Z ↓ and Z ↑, and save each level separately.
 
 sw-zdraft-add-button = Create Z↓
+sw-zdraft-add-above-button = Create Z↑
 sw-zdraft-save-button = Save stack
 sw-zdraft-open-button = Open latest
 sw-zdraft-working = Working…

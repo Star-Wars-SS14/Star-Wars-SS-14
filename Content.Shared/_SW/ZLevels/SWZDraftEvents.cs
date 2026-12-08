@@ -8,6 +8,7 @@ public enum SWZDraftAction : byte
     AddBelow,
     Save,
     OpenLatest,
+    AddAbove,
 }
 
 [Serializable, NetSerializable]

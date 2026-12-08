@@ -8,6 +8,7 @@ cmd-swzmap-load-failed = Не удалось открыть этажи. Пров
 cmd-swzmap-loaded = Этажи { $stack } открыты в редакторе. Используй Z ↓ и Z ↑; сохраняй этажи по отдельности.
 
 sw-zdraft-add-button = Создать Z↓
+sw-zdraft-add-above-button = Создать Z↑
 sw-zdraft-save-button = Сохранить стек
 sw-zdraft-open-button = Открыть последний
 sw-zdraft-working = Подождите…

@@ -3,6 +3,14 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._SW.ZLevels;
 using Content.Server.GameTicking;
+using Content.Server.Mind;
+using Content.Server.Spawners.Components;
+using Content.Server.Station.Components;
+using Content.Server.Station.Systems;
+using Content.Shared.Roles.Jobs;
+using Content.Shared.Preferences;
+using Robust.Shared.Serialization.Manager;
+using Robust.Shared.Serialization.Markdown.Mapping;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Content.Shared.Maps;
@@ -271,6 +279,89 @@ public sealed class SWZDraftTest
             Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
             Assert.That(layers.TryOffsetLayer(new MapCoordinates(position, ticker.DefaultMap), -1, out _), Is.False);
             server.CfgMan.SetCVar(SWVars.ZDraftTestRounds, false);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task RoundStartUsesTheJobMarkerOnTheLowerStationGrid()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true, Dirty = true });
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var maps = server.System<SharedMapSystem>();
+        var layers = server.System<MapLayerSystem>();
+        var drafts = server.System<SWZDraftSystem>();
+        var rounds = server.System<SWZDraftRoundSystem>();
+        var ticker = server.System<GameTicker>();
+        var station = server.System<StationSystem>();
+        var mind = server.System<MindSystem>();
+        var jobs = server.System<SharedJobSystem>();
+        var loader = server.System<MapLoaderSystem>();
+        var world = server.System<SharedTransformSystem>();
+        var console = server.ResolveDependency<IConsoleHost>();
+        var owner = pair.Client.User!.Value;
+        var path = $"z-test/{Guid.NewGuid():N}/lower-captain.yml";
+        var at = new Vector2(8.5f, -3.5f);
+
+        await pair.SetJobPriorities(("Captain", JobPriority.High));
+        await server.WaitAssertion(() =>
+        {
+            var template = server.ProtoMan.Index<GameMapPrototype>("Dev");
+            var options = DeserializationOptions.Default with { InitializeMaps = false };
+            Assert.That(loader.TryLoadMap(template.MapPath, out var map, out _, options), Is.True);
+            var root = map!.Value.Comp.MapId;
+
+            // Leave no stock Job marker with null/Captain, or LateJoinByJob
+            // marker, so the result cannot be a random choice between floors.
+            foreach (var (uid, spawn) in entities.AllComponentsList<SpawnPointComponent>())
+                if (entities.GetComponent<TransformComponent>(uid).MapID == root &&
+                    spawn.SpawnType is SpawnPointType.Job or SpawnPointType.LateJoinByJob)
+                    entities.DeleteEntity(uid);
+
+            var start = new MapCoordinates(at, root);
+            Assert.That(drafts.Register(owner, new() { [0] = root }), Is.True);
+            Assert.That(drafts.TryAddLevel(owner, start, -1, out var lower), Is.True);
+            var floor = server.MapMan.GetAllGrids(lower.MapId).Single();
+            // The authored lower grid explicitly belongs to the same named
+            // station. A stand-alone cave must not acquire station ownership.
+            var serialization = server.ResolveDependency<ISerializationManager>();
+            var membership = serialization.Read<BecomesStationComponent>(new MappingDataNode { { "id", "Dev" } });
+            entities.AddComponent(floor.Owner, membership);
+            var origin = world.GetWorldPosition(floor.Owner);
+            entities.SpawnEntity("SpawnPointCaptain", new EntityCoordinates(floor.Owner, at - origin));
+            console.ExecuteCommand($"savemap {root} {path}");
+
+            server.CfgMan.SetCVar(CCVars.GameMap, "Dev");
+            server.CfgMan.SetCVar(CVars.HubAdvertise, false);
+            server.CfgMan.SetCVar(SWVars.ZDraftTestRounds, true);
+            Assert.That(rounds.TrySchedule(template, owner, path), Is.True);
+            ticker.RestartRound();
+            ticker.SetGamePreset("Sandbox");
+            ticker.ToggleReadyAll(true);
+            ticker.StartRound();
+        });
+        await pair.RunTicksSync(15);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
+            Assert.That(ticker.PlayerGameStatuses[owner], Is.EqualTo(PlayerGameStatus.JoinedGame));
+            var actor = server.PlayerMan.SessionsDict[owner].AttachedEntity;
+            Assert.That(actor, Is.Not.Null);
+            Assert.That(jobs.MindTryGetJobId(mind.GetMind(actor!.Value), out var job), Is.True);
+            Assert.That(job!.Value.Id, Is.EqualTo("Captain"));
+
+            Assert.That(layers.TryOffsetLayer(new MapCoordinates(at, ticker.DefaultMap), -1, out var lower), Is.True);
+            Assert.That(world.GetMapCoordinates(actor.Value).MapId, Is.EqualTo(lower.MapId));
+            Assert.That(Vector2.Distance(world.GetMapCoordinates(actor.Value).Position, at), Is.LessThan(0.25f));
+
+            var groundStation = server.MapMan.GetAllGrids(ticker.DefaultMap)
+                .Select(g => station.GetOwningStation(g.Owner)).FirstOrDefault(s => s != null);
+            Assert.That(groundStation, Is.Not.Null);
+            Assert.That(station.GetOwningStation(actor.Value), Is.EqualTo(groundStation));
+            server.CfgMan.SetCVar(SWVars.ZDraftTestRounds, false);
+            ticker.RestartRound();
         });
         await pair.CleanReturnAsync();
     }

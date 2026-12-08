@@ -13,6 +13,7 @@ public sealed class SWZLayerClientSystem : EntitySystem
     [Dependency] private readonly IStateManager _states = default!;
     [Dependency] private readonly IConsoleHost _console = default!;
     private float _pendingEditorSeconds;
+    public string DraftPath { get; set; } = string.Empty;
     public string? LastDraftResult { get; private set; }
 
     public override void Initialize()
@@ -24,13 +25,14 @@ public sealed class SWZLayerClientSystem : EntitySystem
     {
         if (_states.CurrentState is not MappingState editor ||
             !TryGetLayer(true, out var layer) ||
-            onlyStack && !layer.Comp.HasAbove && !layer.Comp.HasBelow)
+            onlyStack && !layer.Comp.HasAbove && !layer.Comp.HasBelow && string.IsNullOrWhiteSpace(DraftPath))
             return false;
 
         if (action != SWZDraftAction.Save)
             editor.ResetToolsForLayerSwitch();
         LastDraftResult = Loc.GetString("sw-zdraft-working");
-        RaiseNetworkEvent(new SWZDraftRequest(GetNetEntity(layer.Owner), action));
+        RaiseNetworkEvent(new SWZDraftRequest(GetNetEntity(layer.Owner), action,
+            action is SWZDraftAction.Save or SWZDraftAction.OpenLatest ? DraftPath : string.Empty));
         return true;
     }
 

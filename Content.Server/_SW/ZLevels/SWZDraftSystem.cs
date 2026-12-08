@@ -36,7 +36,9 @@ public sealed class SWZDraftSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
 
     private sealed record Workspace(NetUserId Owner, Dictionary<int, MapId> Levels);
-    private sealed record Manifest(int Version, int ActiveLevel, float X, float Y, int[] Levels);
+    internal sealed record Manifest(int Version, int ActiveLevel, float X, float Y, int[] Levels);
+
+    internal sealed record Revision(ResPath Directory, Manifest Data);
 
     private readonly Dictionary<MapId, Workspace> _workspaces = new();
     private readonly Dictionary<NetUserId, TimeSpan> _nextRequest = new();
@@ -90,6 +92,13 @@ public sealed class SWZDraftSystem : EntitySystem
             return;
         }
 
+        if (request.Action is SWZDraftAction.Save or SWZDraftAction.OpenLatest &&
+            !TryDraftRoot(session.UserId, request.Path, out _))
+        {
+            RaiseNetworkEvent(new SWZDraftResult(Loc.GetString("sw-zdraft-bad-path")), session);
+            return;
+        }
+
         var now = _timing.CurTime;
         if (_nextRequest.TryGetValue(session.UserId, out var next) && next > now)
         {
@@ -109,11 +118,11 @@ public sealed class SWZDraftSystem : EntitySystem
                     message = "sw-zdraft-added";
                 break;
             case SWZDraftAction.Save:
-                if (TrySave(session.UserId, at))
+                if (TrySave(session.UserId, at, request.Path))
                     message = "sw-zdraft-saved";
                 break;
             case SWZDraftAction.OpenLatest:
-                if (TryOpenLatest(session.UserId, out var entry))
+                if (TryOpenLatest(session.UserId, out var entry, request.Path))
                 {
                     _transform.SetMapCoordinates(actor, entry);
                     _transform.AttachToGridOrMap(actor);
@@ -179,14 +188,15 @@ public sealed class SWZDraftSystem : EntitySystem
         }
     }
 
-    internal bool TrySave(NetUserId owner, MapCoordinates current)
+    internal bool TrySave(NetUserId owner, MapCoordinates current, string path = "")
     {
-        if (!TryWorkspace(owner, current.MapId, out var work) ||
+        if (!TryDraftRoot(owner, path, out var root) ||
+            !TryWorkspace(owner, current.MapId, out var work) ||
             !_layers.TryGetLayer(current.MapId, out _, out var level))
             return false;
 
         var store = _resources.UserData;
-        var directory = DraftRoot(owner) / (DateTime.UtcNow.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture) +
+        var directory = root / (DateTime.UtcNow.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture) +
                                              "-" + Guid.NewGuid().ToString("N"));
         try
         {
@@ -209,31 +219,52 @@ public sealed class SWZDraftSystem : EntitySystem
         }
     }
 
-    internal bool TryOpenLatest(NetUserId owner, out MapCoordinates entry)
+    internal bool TryOpenLatest(NetUserId owner, out MapCoordinates entry, string path = "")
     {
         entry = default;
+        foreach (var revision in ReadRevisions(owner, path))
+        {
+            if (!TryLoadRevision(revision, out var loaded))
+                continue;
+
+            if (Register(owner, loaded))
+            {
+                var data = revision.Data;
+                entry = new MapCoordinates(new Vector2(data.X, data.Y), loaded[data.ActiveLevel]);
+                return true;
+            }
+
+            foreach (var map in loaded.Values)
+                _maps.DeleteMap(map);
+        }
+        return false;
+    }
+
+    internal Revision? FindLatest(NetUserId owner, string path) => ReadRevisions(owner, path).FirstOrDefault();
+
+    private IEnumerable<Revision> ReadRevisions(NetUserId owner, string path)
+    {
         var store = _resources.UserData;
-        var root = DraftRoot(owner);
-        if (!store.IsDir(root))
-            return false;
+        if (!TryDraftRoot(owner, path, out var root) || !store.IsDir(root))
+            yield break;
 
         foreach (var name in store.DirectoryEntries(root).OrderByDescending(x => x, StringComparer.Ordinal).Take(32))
         {
-            // Only accept our generated directory names. Paths never come from a client or a manifest.
+            // Only accept generated revision directories under the validated save path.
             if (name.Length != 50 || name[17] != '-' ||
                 !name.AsSpan(0, 17).ToString().All(char.IsAsciiDigit) ||
                 !Guid.TryParseExact(name.AsSpan(18), "N", out _))
                 continue;
 
             var directory = root / name;
-            var path = directory / "stack.json";
-            if (!store.Exists(path))
+            var manifestPath = directory / "stack.json";
+            if (!store.Exists(manifestPath))
                 continue;
 
             Manifest? manifest;
             try
             {
-                using var file = store.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+                using var file = store.Open(manifestPath, FileMode.Open, FileAccess.Read, FileShare.Read);
                 if (file.Length > 8192)
                     continue;
                 manifest = JsonSerializer.Deserialize<Manifest>(file);
@@ -249,16 +280,14 @@ public sealed class SWZDraftSystem : EntitySystem
                 levels.Distinct().Count() != levels.Length ||
                 levels.Any(z => !store.Exists(LevelPath(directory, z))))
                 continue;
-            if (TryLoadRevision(owner, directory, manifest, out entry))
-                return true;
+            yield return new Revision(directory, manifest);
         }
-        return false;
     }
 
-    private bool TryLoadRevision(NetUserId owner, ResPath directory, Manifest manifest, out MapCoordinates entry)
+    internal bool TryLoadRevision(Revision revision, out Dictionary<int, MapId> loaded)
     {
-        entry = default;
-        var loaded = new Dictionary<int, MapId>();
+        var (directory, manifest) = revision;
+        loaded = new Dictionary<int, MapId>();
         var complete = false;
         try
         {
@@ -274,10 +303,6 @@ public sealed class SWZDraftSystem : EntitySystem
                 if (level != 0 && !_layers.TryAddLayer(loaded[0], level, map))
                     return false;
             }
-            if (!Register(owner, loaded))
-                return false;
-
-            entry = new MapCoordinates(new Vector2(manifest.X, manifest.Y), loaded[manifest.ActiveLevel]);
             complete = true;
             return true;
         }
@@ -289,7 +314,29 @@ public sealed class SWZDraftSystem : EntitySystem
         }
     }
 
-    private static ResPath DraftRoot(NetUserId owner) => new($"/Mapping/ZDrafts/{owner.UserId:N}");
+    private static bool TryDraftRoot(NetUserId owner, string? path, out ResPath root)
+    {
+        root = new ResPath($"/Mapping/ZDrafts/{owner.UserId:N}");
+        if (path == null || path.Length > 120)
+            return false;
+        path = path.Trim();
+        if (path.Length == 0)
+            return true;
+
+        var parts = path.Split('/');
+        if (parts.Length > 8 || parts.Any(part =>
+                part.Length is < 1 or > 40 || part != part.Trim() ||
+                part[0] == '.' || part[^1] == '.' || part.Contains("..", StringComparison.Ordinal) ||
+                part.Any(c => !char.IsLetterOrDigit(c) && c is not ('-' or '_' or ' ' or '.'))))
+            return false;
+
+        // Directory prefixes keep nested paths, named revisions and legacy default saves disjoint.
+        root /= "paths";
+        foreach (var part in parts)
+            root /= "p-" + part.ToLowerInvariant();
+        root /= "revisions";
+        return true;
+    }
 
     private static ResPath LevelPath(ResPath directory, int level) =>
         directory / ("z" + level.ToString(CultureInfo.InvariantCulture) + ".yml");

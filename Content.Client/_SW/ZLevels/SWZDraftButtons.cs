@@ -26,6 +26,20 @@ public sealed class SWZDraftButtons : BoxContainer
         _up.OnPressed += _ => Request(SWZDraftAction.AddAbove);
         row.AddChild(_up);
         _body.AddChild(row);
+        var path = new LineEdit
+        {
+            HorizontalExpand = true,
+            PlaceHolder = Loc.GetString("sw-zdraft-path-hint"),
+            ToolTip = Loc.GetString("sw-zdraft-path-tooltip"),
+        };
+        path.OnTextChanged += args =>
+        {
+            if (_entities.TrySystem<SWZLayerClientSystem>(out var system))
+                system.DraftPath = args.Text;
+        };
+        if (_entities.TrySystem<SWZLayerClientSystem>(out var layerSystem))
+            path.Text = layerSystem.DraftPath;
+        _body.AddChild(path);
         var save = new Button { Text = Loc.GetString("sw-zdraft-save-button"), HorizontalExpand = true };
         save.OnPressed += _ => Request(SWZDraftAction.Save);
         _body.AddChild(save);

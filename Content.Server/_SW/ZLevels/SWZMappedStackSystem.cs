@@ -21,6 +21,8 @@ public sealed class SWZMappedStackSystem : EntitySystem
     [Dependency] private readonly SharedMapSystem _maps = default!;
     [Dependency] private readonly AtmosphereSystem _atmos = default!;
 
+    [Dependency] private readonly SWZRiftSystem _rift = default!;
+
     public override void Initialize()
     {
         SubscribeLocalEvent<PostGameMapLoad>(OnMapLoaded, after: [typeof(StationSystem)]);
@@ -67,6 +69,8 @@ public sealed class SWZMappedStackSystem : EntitySystem
                 if (!_excavation.TryChangeBoundary(new MapCoordinates(entrance, args.Map), SWZDigAction.Open))
                     Log.Warning($"Could not open authored shaft at {entrance} for {definition.ID}.");
             }
+            if (definition.Rift != null && !_rift.TryOpen(definition, args.Map))
+                Log.Warning($"Could not open authored rift for {definition.ID}. Check the aligned cover tiles.");
             return;
         }
     }

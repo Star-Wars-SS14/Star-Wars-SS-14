@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Content.Shared.Maps;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Maths;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._SW.ZLevels;
@@ -28,6 +29,16 @@ public sealed partial class SWZStackPrototype : IPrototype
 
     [DataField]
     public List<Vector2> Entrances = new();
+
+    /// <summary>World XY bounds of an optional opening, with edges on tile boundaries.</summary>
+    [DataField]
+    public Box2? Rift;
+
+    [DataField]
+    public EntProtoId RiftCover = "CMWallRock";
+
+    [DataField]
+    public EntProtoId RiftRailing = "SWZRiftRailing";
 
     [DataField]
     public HashSet<string> ExcavatableSurfaceTiles = new() { "FloorAsteroidSand" };

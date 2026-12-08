@@ -17,3 +17,5 @@
   entrances:
   - 67,-183
   - 71,-179
+  # Cell centres x=72..75, y=-179..-177. Leaves both shafts and the surface corridor intact.
+  rift: "71.5,-179.5,75.5,-176.5"

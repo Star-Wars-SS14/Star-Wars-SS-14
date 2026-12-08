@@ -1,0 +1,29 @@
+- type: entity
+  id: SWZRiftRailing
+  name: rift guardrail
+  description: A permanent guardrail along the edge of the open mine shaft.
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: Structures/Walls/railing.rsi
+    state: side
+    drawdepth: SmallObjects
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      guard:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,-0.43"
+        layer:
+        - Impassable
+        mask:
+        - Impassable
+        density: 1000
+  # Illuminate the lip of the opening in the otherwise unlit surface cave.
+  - type: PointLight
+    radius: 6
+    energy: 1.1
+    color: "#FFD0A0"

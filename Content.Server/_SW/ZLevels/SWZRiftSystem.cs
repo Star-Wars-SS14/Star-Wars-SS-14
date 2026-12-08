@@ -28,9 +28,11 @@ public sealed class SWZRiftSystem : EntitySystem
     // Bake on the simulation thread; the PVS hook itself runs in parallel.
     private readonly Dictionary<ICommonSession, List<EntityUid>> _visible = new();
     private readonly HashSet<EntityUid> _found = new();
+    private EntityQuery<TransformComponent> _transformQuery;
 
     public override void Initialize()
     {
+        _transformQuery = GetEntityQuery<TransformComponent>();
         SubscribeLocalEvent<ExpandPvsEvent>(OnExpandPvs);
     }
 
@@ -132,8 +134,15 @@ public sealed class SWZRiftSystem : EntitySystem
 
     private void OnExpandPvs(ref ExpandPvsEvent args)
     {
-        if (_visible.TryGetValue(args.Session, out var visible))
-            (args.Entities ??= new()).AddRange(visible);
+        if (!_visible.TryGetValue(args.Session, out var visible))
+            return;
+        // A spawned object can be deleted during the remainder of the simulation tick.
+        // The PVS worker may only read the frozen simulation; do not mutate the cached list.
+        foreach (var entity in visible)
+        {
+            if (_transformQuery.HasComp(entity))
+                (args.Entities ??= new()).Add(entity);
+        }
     }
 
     internal List<EntityUid>? GetVisible(EntityUid viewer)

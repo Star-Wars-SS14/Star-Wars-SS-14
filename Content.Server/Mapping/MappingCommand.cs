@@ -68,6 +68,7 @@ namespace Content.Server.Mapping
 
             MapId mapId;
             string? toLoad = null;
+            SWZDraftSystem.Revision? zSave = null;
 
             Entity<MapGridComponent>? grid = null;
 
@@ -105,6 +106,9 @@ namespace Content.Server.Mapping
                     var path = new ResPath(args[1]);
                     toLoad = path.FilenameWithoutExtension;
                     var opts = new DeserializationOptions {StoreYamlUids = true};
+
+                    if (isGrid != true)
+                        zSave = _drafts.FindNativeSave(player.UserId, path);
 
                     if (isGrid == true)
                     {
@@ -158,6 +162,14 @@ namespace Content.Server.Mapping
             // shell.ExecuteCommand("changecvar events.enabled false"); // Corvax-Changes-Mapping
             // shell.ExecuteCommand("changecvar shuttle.auto_call_time 0"); // Corvax-Changes-Mapping
 
+            var levels = new System.Collections.Generic.Dictionary<int, MapId> { [0] = mapId };
+            if (zSave != null && !_drafts.TryLoadRevision(zSave, out levels, mapId))
+            {
+                _mapSystem.DeleteMap(mapId);
+                shell.WriteError(Loc.GetString("cmd-mapping-error"));
+                return;
+            }
+
             if (grid != null)
                 _mappingSystem.ToggleAutosave(grid.Value.Owner, toLoad ?? "NEWGRID");
             else
@@ -166,7 +178,7 @@ namespace Content.Server.Mapping
             shell.ExecuteCommand($"tp 0 0 {mapId}");
             if (player.AttachedEntity is { } mapper &&
                 EntityManager.GetComponent<MetaDataComponent>(mapper).EntityPrototype?.ID == GameTicker.AdminObserverPrototypeName.Id &&
-                _drafts.Register(player.UserId, new() { [0] = mapId }))
+                _drafts.Register(player.UserId, levels))
                 shell.RemoteExecuteCommand("swzmappingview");
             else
                 shell.RemoteExecuteCommand("mappingclientsidesetup");

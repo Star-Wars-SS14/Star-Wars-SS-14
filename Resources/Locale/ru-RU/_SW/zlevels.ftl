@@ -9,8 +9,8 @@ cmd-swzmap-loaded = Этажи { $stack } открыты в редакторе. 
 
 sw-zdraft-add-button = Создать Z↓
 sw-zdraft-add-above-button = Создать Z↑
-sw-zdraft-save-button = Сохранить карту
-sw-zdraft-open-button = Открыть карту
+sw-zdraft-save-button = Сохранить черновик
+sw-zdraft-open-button = Открыть черновик
 sw-zdraft-working = Подождите…
 sw-zdraft-added = Этаж создан
 sw-zdraft-saved = Карта сохранена
@@ -20,9 +20,6 @@ sw-zdraft-not-owner = Это не ваш черновик
 sw-zdraft-failure = Не удалось выполнить
 sw-zdraft-throttled = Повторите через секунду
 
-sw-zdraft-path-hint = Путь карты (например, balmorra/mine)
-sw-zdraft-path-tooltip = Сохранить или открыть карту по этому пути. Пустое поле использует старый черновик по умолчанию.
-sw-zdraft-bad-path = Недопустимый путь. Используй относительный путь, без «..».
 sw-zdraft-unsafe-round = Тестовые карты доступны только на выделенном тестовом сервере.
 sw-zdraft-round-missing = По этому пути нет полной версии карты.
 sw-zdraft-round-failed = Черновик не загрузился. Тестовая карта не запущена.

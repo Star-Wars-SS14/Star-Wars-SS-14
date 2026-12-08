@@ -12,11 +12,10 @@ public enum SWZDraftAction : byte
 }
 
 [Serializable, NetSerializable]
-public sealed class SWZDraftRequest(NetEntity currentMap, SWZDraftAction action, string path = "") : EntityEventArgs
+public sealed class SWZDraftRequest(NetEntity currentMap, SWZDraftAction action) : EntityEventArgs
 {
     public readonly NetEntity CurrentMap = currentMap;
     public readonly SWZDraftAction Action = action;
-    public readonly string Path = path;
 }
 
 [Serializable, NetSerializable]

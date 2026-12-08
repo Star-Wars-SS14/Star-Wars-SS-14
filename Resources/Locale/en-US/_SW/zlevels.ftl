@@ -9,8 +9,8 @@ cmd-swzmap-loaded = Opened { $stack } in the map editor. Use Z ↓ and Z ↑, an
 
 sw-zdraft-add-button = Create Z↓
 sw-zdraft-add-above-button = Create Z↑
-sw-zdraft-save-button = Save map
-sw-zdraft-open-button = Open map
+sw-zdraft-save-button = Save draft
+sw-zdraft-open-button = Open draft
 sw-zdraft-working = Working…
 sw-zdraft-added = Floor created
 sw-zdraft-saved = Map saved
@@ -20,9 +20,6 @@ sw-zdraft-not-owner = This is not your draft
 sw-zdraft-failure = Action failed
 sw-zdraft-throttled = Try again in a second
 
-sw-zdraft-path-hint = Map path (for example, balmorra/mine)
-sw-zdraft-path-tooltip = Save or open the map at this path. Leave empty for the legacy default draft.
-sw-zdraft-bad-path = Invalid path. Use a relative path without "..".
 sw-zdraft-unsafe-round = Draft rounds are available only on a dedicated test server.
 sw-zdraft-round-missing = No complete map revision exists at this path.
 sw-zdraft-round-failed = The draft could not be loaded. The test map did not start.

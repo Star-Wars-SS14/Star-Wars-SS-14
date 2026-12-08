@@ -23,6 +23,11 @@ public sealed class MapLayerSystem : EntitySystem
         SubscribeLocalEvent<MapRemovedEvent>(OnMapRemoved);
     }
 
+    public void OnSaveCommand(MapStackSaveCommandEvent request) => RaiseLocalEvent(request);
+
+    public bool IsStacked(MapId map) =>
+        _members.TryGetValue(map, out var member) && _stacks[member.Root].Count > 1;
+
     /// <summary>
     /// Attaches an existing map at a nonzero level of a zero-level root.
     /// Rejects missing maps, duplicate levels, and membership in two stacks.

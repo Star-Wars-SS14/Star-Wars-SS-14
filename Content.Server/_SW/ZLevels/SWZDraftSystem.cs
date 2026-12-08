@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Content.Server.Administration.Managers;
 using Content.Server.GameTicking;
@@ -36,7 +37,7 @@ public sealed class SWZDraftSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
 
     private sealed record Workspace(NetUserId Owner, Dictionary<int, MapId> Levels);
-    internal sealed record Manifest(int Version, int ActiveLevel, float X, float Y, int[] Levels);
+    internal sealed record Manifest(int Version, int ActiveLevel, float X, float Y, int[] Levels, string? SourceHash = null);
 
     internal sealed record Revision(ResPath Directory, Manifest Data);
 
@@ -46,6 +47,7 @@ public sealed class SWZDraftSystem : EntitySystem
     public override void Initialize()
     {
         SubscribeNetworkEvent<SWZDraftRequest>(OnRequest);
+        SubscribeLocalEvent<MapStackSaveCommandEvent>(OnNativeSave);
         SubscribeLocalEvent<MapRemovedEvent>(ev => _workspaces.Remove(ev.MapId));
     }
 
@@ -92,13 +94,6 @@ public sealed class SWZDraftSystem : EntitySystem
             return;
         }
 
-        if (request.Action is SWZDraftAction.Save or SWZDraftAction.OpenLatest &&
-            !TryDraftRoot(session.UserId, request.Path, out _))
-        {
-            RaiseNetworkEvent(new SWZDraftResult(Loc.GetString("sw-zdraft-bad-path")), session);
-            return;
-        }
-
         var now = _timing.CurTime;
         if (_nextRequest.TryGetValue(session.UserId, out var next) && next > now)
         {
@@ -118,11 +113,11 @@ public sealed class SWZDraftSystem : EntitySystem
                     message = "sw-zdraft-added";
                 break;
             case SWZDraftAction.Save:
-                if (TrySave(session.UserId, at, request.Path))
+                if (TrySave(session.UserId, at))
                     message = "sw-zdraft-saved";
                 break;
             case SWZDraftAction.OpenLatest:
-                if (TryOpenLatest(session.UserId, out var entry, request.Path))
+                if (TryOpenLatest(session.UserId, out var entry))
                 {
                     _transform.SetMapCoordinates(actor, entry);
                     _transform.AttachToGridOrMap(actor);
@@ -188,7 +183,70 @@ public sealed class SWZDraftSystem : EntitySystem
         }
     }
 
-    internal bool TrySave(NetUserId owner, MapCoordinates current, string path = "")
+    private void OnNativeSave(MapStackSaveCommandEvent ev)
+    {
+        if (!_layers.IsStacked(ev.Map) || !_layers.TryGetLayer(ev.Map, out var root, out _))
+            return;
+
+        ev.Handled = true;
+        if (!_workspaces.TryGetValue(ev.Map, out var work) ||
+            ev.Sender is { } caller && caller.UserId != work.Owner ||
+            !TryNativePath(ev.Path, out var file, out var key) ||
+            !TryWorkspace(work.Owner, ev.Map, out _))
+            return;
+
+        try
+        {
+            // Keep the precise savemap path and a normal standalone Z0 YAML for existing tools.
+            if (!_loader.TrySaveMap(root, file) || ReadHash(file) is not { } hash)
+                return;
+            var at = ev.Sender?.AttachedEntity is { } mapper && Transform(mapper).MapID == ev.Map
+                ? _transform.GetMapCoordinates(mapper)
+                : new MapCoordinates(default, ev.Map);
+            ev.Succeeded = TrySave(work.Owner, at, key, hash);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Warning($"Could not save mapped Z stack: {ex.Message}");
+        }
+    }
+
+    internal Revision? FindNativeSave(NetUserId owner, ResPath file)
+    {
+        if (!TryNativePath(file, out var canonical, out var key) ||
+            FindLatest(owner, key) is not { Data.SourceHash: { } expected } latest)
+            return null;
+
+        // A subsequent ordinary single-floor save at the same path invalidates the old companion.
+        return ReadHash(canonical) == expected ? latest : null;
+    }
+
+    private static bool TryNativePath(ResPath input, out ResPath canonical, out string key)
+    {
+        canonical = input.ToRootedPath().Clean();
+        key = canonical.CanonPath.TrimStart('/');
+        return key.Length is > 0 and <= 512 &&
+               !canonical.EnumerateSegments().Any(segment => segment == "..");
+    }
+
+    private string? ReadHash(ResPath path)
+    {
+        var store = _resources.UserData;
+        if (!store.Exists(path))
+            return null;
+        try
+        {
+            using var stream = store.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            return Convert.ToHexString(SHA256.HashData(stream));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Warning($"Could not read map file: {ex.Message}");
+            return null;
+        }
+    }
+
+    internal bool TrySave(NetUserId owner, MapCoordinates current, string path = "", string? sourceHash = null)
     {
         if (!TryDraftRoot(owner, path, out var root) ||
             !TryWorkspace(owner, current.MapId, out var work) ||
@@ -209,7 +267,7 @@ public sealed class SWZDraftSystem : EntitySystem
             // Publish the manifest last. An interrupted save does not replace the previous good revision.
             using var file = store.Open(directory / "stack.json", FileMode.CreateNew, FileAccess.Write, FileShare.None);
             JsonSerializer.Serialize(file, new Manifest(1, level, current.Position.X, current.Position.Y,
-                work.Levels.Keys.OrderBy(x => x).ToArray()));
+                work.Levels.Keys.OrderBy(x => x).ToArray(), sourceHash));
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -284,7 +342,7 @@ public sealed class SWZDraftSystem : EntitySystem
         }
     }
 
-    internal bool TryLoadRevision(Revision revision, out Dictionary<int, MapId> loaded)
+    internal bool TryLoadRevision(Revision revision, out Dictionary<int, MapId> loaded, MapId? rootOverride = null)
     {
         var (directory, manifest) = revision;
         loaded = new Dictionary<int, MapId>();
@@ -292,8 +350,12 @@ public sealed class SWZDraftSystem : EntitySystem
         try
         {
             var options = DeserializationOptions.Default with { InitializeMaps = false, StoreYamlUids = true };
+            if (rootOverride is { } existing)
+                loaded.Add(0, existing);
             foreach (var level in manifest.Levels)
             {
+                if (level == 0 && rootOverride != null)
+                    continue;
                 if (!_loader.TryLoadMap(LevelPath(directory, level), out var map, out _, options))
                     return false;
                 loaded.Add(level, map.Value.Comp.MapId);
@@ -310,31 +372,24 @@ public sealed class SWZDraftSystem : EntitySystem
         {
             if (!complete)
                 foreach (var map in loaded.Values)
-                    _maps.DeleteMap(map);
+                    if (map != rootOverride)
+                        _maps.DeleteMap(map);
         }
     }
 
     private static bool TryDraftRoot(NetUserId owner, string? path, out ResPath root)
     {
         root = new ResPath($"/Mapping/ZDrafts/{owner.UserId:N}");
-        if (path == null || path.Length > 120)
+        if (path == null || path.Length > 512)
             return false;
-        path = path.Trim();
         if (path.Length == 0)
             return true;
 
-        var parts = path.Split('/');
-        if (parts.Length > 8 || parts.Any(part =>
-                part.Length is < 1 or > 40 || part != part.Trim() ||
-                part[0] == '.' || part[^1] == '.' || part.Contains("..", StringComparison.Ordinal) ||
-                part.Any(c => !char.IsLetterOrDigit(c) && c is not ('-' or '_' or ' ' or '.'))))
-            return false;
-
-        // Directory prefixes keep nested paths, named revisions and legacy default saves disjoint.
-        root /= "paths";
-        foreach (var part in parts)
-            root /= "p-" + part.ToLowerInvariant();
-        root /= "revisions";
+        // Resource paths accepted by savemap are the key. The digest keeps them
+        // out of private revision directory names and preserves distinct spellings.
+        var digest = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(path)));
+        root /= "native";
+        root /= digest;
         return true;
     }
 

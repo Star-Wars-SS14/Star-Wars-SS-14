@@ -3,6 +3,7 @@ using Content.Shared.Maps;
 using Robust.Shared;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
+using Robust.Shared.Utility;
 
 namespace Content.Server._SW.ZLevels;
 
@@ -18,7 +19,7 @@ public sealed class SWZDraftRoundSystem : EntitySystem
 
     internal bool TrySchedule(GameMapPrototype template, NetUserId owner, string path)
     {
-        if (!Enabled || _drafts.FindLatest(owner, path) is not { } revision)
+        if (!Enabled || _drafts.FindNativeSave(owner, new ResPath(path)) is not { } revision)
             return false;
 
         // Pin the exact immutable revision at scheduling time, not whatever gets saved last.

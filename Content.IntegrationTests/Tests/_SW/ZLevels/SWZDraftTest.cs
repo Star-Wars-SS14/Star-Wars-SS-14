@@ -10,6 +10,8 @@ using Robust.Shared;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Console;
+using Robust.Shared.Utility;
 using Content.Shared._SW.ZLevels;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
@@ -195,8 +197,10 @@ public sealed class SWZDraftTest
         var prototypes = server.ResolveDependency<IPrototypeManager>();
         var owner = new NetUserId(Guid.NewGuid());
         var other = new NetUserId(Guid.NewGuid());
-        const string path = "balmorra/layout-a";
-        const string separate = "balmorra/layout-b";
+        var console = server.ResolveDependency<IConsoleHost>();
+        var directory = $"balmorra/{owner.UserId:N}";
+        var path = $"{directory}/layout-a.yml";
+        var separate = $"{directory}/layout-b.yml";
         var position = new Vector2(8.5f, -3.5f);
         var lowerCell = new Vector2i(7, -3);
         var selectedTile = new Tile(tiles["FloorCaveDrought"].TileId);
@@ -209,15 +213,18 @@ public sealed class SWZDraftTest
             Assert.That(loader.TryLoadMap(template.MapPath, out var map, out _, options), Is.True);
             var root = map!.Value.Comp.MapId;
             var at = new MapCoordinates(position, root);
+            var flat = $"{directory}/one-floor.yml";
+            console.ExecuteCommand($"savemap {root} {flat}");
+            Assert.That(loader.TryReadFile(new ResPath(flat), out _), Is.True);
+            Assert.That(drafts.FindNativeSave(owner, new ResPath(flat)), Is.Null);
             Assert.That(drafts.Register(owner, new() { [0] = root }), Is.True);
             Assert.That(drafts.TryAddLevel(owner, at, -1, out var lower), Is.True);
             var floor = server.MapMan.GetAllGrids(lower.MapId).Single();
             maps.SetTile(floor, lowerCell, selectedTile);
-            Assert.That(drafts.TrySave(owner, lower, "../outside"), Is.False);
-            Assert.That(drafts.TrySave(owner, lower, "/outside"), Is.False);
-            Assert.That(drafts.TrySave(owner, lower, path), Is.True);
+            console.ExecuteCommand($"savemap {lower.MapId} {path}");
+            Assert.That(drafts.FindNativeSave(owner, new ResPath(path)), Is.Not.Null);
             Assert.That(drafts.FindLatest(owner, string.Empty), Is.Null);
-            Assert.That(drafts.FindLatest(other, path), Is.Null);
+            Assert.That(drafts.FindNativeSave(other, new ResPath(path)), Is.Null);
 
             Assert.That(rounds.TrySchedule(template, owner, path), Is.False, "Opt-in defaults off.");
             server.CfgMan.SetCVar(CVars.HubAdvertise, false);
@@ -225,11 +232,16 @@ public sealed class SWZDraftTest
             Assert.That(rounds.TrySchedule(template, owner, path), Is.True);
 
             maps.SetTile(floor, lowerCell, laterTile);
-            Assert.That(drafts.TrySave(owner, lower, separate), Is.True);
-            Assert.That(drafts.TrySave(owner, lower, path), Is.True);
-            Assert.That(drafts.TryOpenLatest(owner, out var opened, separate), Is.True);
-            var separateFloor = server.MapMan.GetAllGrids(opened.MapId).Single();
-            Assert.That(maps.GetTileRef(separateFloor, lowerCell).Tile, Is.EqualTo(laterTile));
+            console.ExecuteCommand($"savemap {lower.MapId} {separate}");
+            console.ExecuteCommand($"savemap {lower.MapId} {path}");
+            var second = drafts.FindNativeSave(owner, new ResPath(separate));
+            Assert.That(second, Is.Not.Null);
+            Assert.That(loader.TryLoadMap(new ResPath(separate), out var normalRoot, out _, options), Is.True);
+            var nativeRoot = normalRoot!.Value.Comp.MapId;
+            Assert.That(drafts.TryLoadRevision(second!, out var loaded, nativeRoot), Is.True);
+            Assert.That(loaded[0], Is.EqualTo(nativeRoot));
+            Assert.That(server.MapMan.GetAllGrids(loaded[-1])
+                .Any(grid => maps.GetTileRef(grid, lowerCell).Tile == laterTile), Is.True);
 
             // Normal round startup discards disposable editor maps and loads the pinned disk revision.
             server.CfgMan.SetCVar(CCVars.GameMap, "Dev");
@@ -245,8 +257,8 @@ public sealed class SWZDraftTest
             Assert.That(layers.TryOffsetLayer(new MapCoordinates(position, root), -1, out var activeLower), Is.True);
             Assert.That(maps.IsInitialized(activeLower.MapId), Is.True);
             Assert.That(maps.IsPaused(activeLower.MapId), Is.False);
-            var grid = server.MapMan.GetAllGrids(activeLower.MapId).Single();
-            Assert.That(maps.GetTileRef(grid, lowerCell).Tile, Is.EqualTo(selectedTile));
+            Assert.That(server.MapMan.GetAllGrids(activeLower.MapId)
+                .Any(grid => maps.GetTileRef(grid, lowerCell).Tile == selectedTile), Is.True);
             Assert.That(server.EntMan.GetComponent<SWZLayerNavigationComponent>(maps.GetMap(activeLower.MapId)).Editing, Is.False);
             Assert.That(rounds.Take(), Is.Null, "The override must not leak into another round.");
 

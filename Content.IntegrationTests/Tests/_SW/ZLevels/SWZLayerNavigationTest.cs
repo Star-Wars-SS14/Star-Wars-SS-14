@@ -1,13 +1,18 @@
+using System;
 using System.Linq;
 using System.Numerics;
 using Content.Client._SW.ZLevels;
 using Content.Server._SW.ZLevels;
 using Content.Shared._SW.ZLevels;
 using Content.Shared.Ghost;
+using Robust.Shared.ContentPack;
+using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests._SW.ZLevels;
 
@@ -83,7 +88,7 @@ public sealed class SWZLayerNavigationTest
     }
 
     [Test]
-    public async Task AuthoringCopiesArePausedAndOnlyMappingObserversCanSwitch()
+    public async Task AuthoringCopiesStayPausedAndSaveOnlyTheActiveFloor()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
@@ -115,8 +120,44 @@ public sealed class SWZLayerNavigationTest
             Assert.That(nav.TrySwitch(mapper, mapUid, -1, canMap: false), Is.False);
             Assert.That(nav.TrySwitch(mapper, mapUid, -1, canMap: true), Is.True);
             Assert.That(transform.GetMapCoordinates(mapper), Is.EqualTo(lower));
-            Assert.That(nav.TrySwitch(mapper, maps.GetMap(lower.MapId), 1, canMap: true), Is.True);
-            Assert.That(transform.GetMapCoordinates(mapper), Is.EqualTo(entry));
+
+            // Same source of truth as the mapper's quick-save: the attached editor's actual MapUid.
+            var loader = server.System<MapLoaderSystem>();
+            var files = server.ResolveDependency<IResourceManager>().UserData;
+            var id = Guid.NewGuid();
+            var lowerFile = new ResPath($"/swz-{id}-lower.yml");
+            var surfaceFile = new ResPath($"/swz-{id}-surface.yml");
+            var cell = new Vector2i(2, 2);
+            var lowerGrid = server.MapMan.GetAllGrids(lower.MapId).Single();
+            var surfaceGrid = server.MapMan.GetAllGrids(entry.MapId).Single();
+            var original = maps.GetTileRef((surfaceGrid.Owner, surfaceGrid.Comp), cell).Tile;
+            var replacement = new Tile(server.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId);
+            Assert.That(replacement.TypeId, Is.Not.EqualTo(original.TypeId));
+            maps.SetTile((lowerGrid.Owner, lowerGrid.Comp), cell, replacement);
+            var ladder = em.SpawnEntity("SWZLadderUp", maps.GridTileToLocal(lowerGrid.Owner, lowerGrid.Comp, cell));
+
+            try
+            {
+                Assert.That(loader.TrySaveMap(em.GetComponent<TransformComponent>(mapper).MapUid!.Value, lowerFile), Is.True);
+                Assert.That(nav.TrySwitch(mapper, maps.GetMap(lower.MapId), 1, canMap: true), Is.True);
+                Assert.That(transform.GetMapCoordinates(mapper), Is.EqualTo(entry));
+                Assert.That(loader.TrySaveMap(em.GetComponent<TransformComponent>(mapper).MapUid!.Value, surfaceFile), Is.True);
+
+                Assert.That(loader.TryLoadMap(lowerFile, out var savedLower, out var lowGrids), Is.True);
+                Assert.That(loader.TryLoadMap(surfaceFile, out var savedSurface, out var topGrids), Is.True);
+                Assert.That(maps.GetTileRef(lowGrids!.Single(), cell).Tile.TypeId, Is.EqualTo(replacement.TypeId));
+                Assert.That(maps.GetTileRef(topGrids!.Single(), cell).Tile.TypeId, Is.EqualTo(original.TypeId));
+                Assert.That(em.HasComponent<SWZLayerNavigationComponent>(savedLower!.Value.Owner), Is.False);
+                Assert.That(em.HasComponent<SWZLayerNavigationComponent>(savedSurface!.Value.Owner), Is.False);
+                var savedPassage = em.EntityQuery<SWZPassageEndComponent, TransformComponent>(includePaused: true)
+                    .Single(pair => pair.Item2.MapID == savedLower.Value.Comp.MapId);
+                Assert.That(savedPassage.Item1.Direction, Is.EqualTo(em.GetComponent<SWZPassageEndComponent>(ladder).Direction));
+            }
+            finally
+            {
+                files.Delete(lowerFile);
+                files.Delete(surfaceFile);
+            }
         });
         await pair.CleanReturnAsync();
     }

@@ -19,6 +19,7 @@ public sealed class SWZMappedStackSystem : EntitySystem
     [Dependency] private readonly MapLayerSystem _layers = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SharedMapSystem _maps = default!;
+    [Dependency] private readonly IMapManager _mapManager = default!;
     [Dependency] private readonly AtmosphereSystem _atmos = default!;
 
     [Dependency] private readonly SWZRiftSystem _rift = default!;
@@ -60,8 +61,12 @@ public sealed class SWZMappedStackSystem : EntitySystem
             air.SetMoles(Gas.Nitrogen, Atmospherics.MolesCellStandard * 0.79f);
             foreach (var z in definition.Levels.Keys)
             {
-                if (_layers.TryOffsetLayer(new MapCoordinates(default, args.Map), z, out var layer))
-                    _atmos.SetMapAtmosphere(_maps.GetMap(layer.MapId), false, air);
+                if (!_layers.TryOffsetLayer(new MapCoordinates(default, args.Map), z, out var layer))
+                    continue;
+
+                _atmos.SetMapAtmosphere(_maps.GetMap(layer.MapId), false, air);
+                foreach (var grid in _mapManager.GetAllGrids(layer.MapId))
+                    _atmos.SeedInitialGridGas(grid, air);
             }
 
             foreach (var entrance in definition.Entrances)

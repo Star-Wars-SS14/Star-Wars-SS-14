@@ -1,0 +1,25 @@
+- type: entity
+  id: SWZShaftDown
+  name: shaft down
+  description: Climb down to the map layer directly below this cell.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: Structures/Storage/Crates/wooden_grave.rsi
+    state: base
+  - type: SWZShaftEnd
+    direction: -1
+
+- type: entity
+  parent: SWZShaftDown
+  id: SWZShaftUp
+  name: shaft up
+  description: Climb up to the map layer directly above this cell.
+  components:
+  - type: SWZShaftEnd
+    direction: 1

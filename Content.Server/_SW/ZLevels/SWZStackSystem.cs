@@ -15,6 +15,8 @@ public sealed class SWZStackSystem : EntitySystem
     [Dependency] private readonly MapLayerSystem _layers = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
+    [Dependency] private readonly SWZLayerNavigationSystem _navigation = default!;
+
     private readonly Dictionary<MapId, SWZStackPrototype> _definitions = new();
     private readonly Dictionary<MapId, List<MapId>> _ownedLayers = new();
 
@@ -99,6 +101,8 @@ public sealed class SWZStackSystem : EntitySystem
             foreach (var map in loaded.Values)
                 _maps.InitializeMap(map);
 
+            _navigation.Register(members, editing: false);
+            _navigation.Register([surface], editing: false);
             root = surface;
             complete = true;
             return true;

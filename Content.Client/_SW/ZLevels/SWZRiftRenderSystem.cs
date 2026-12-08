@@ -6,22 +6,18 @@ using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
-using Robust.Shared.Prototypes;
 
 namespace Content.Client._SW.ZLevels;
 
 /// <summary>Composites a second, real map view into the aperture before surface sprites and FOV.</summary>
 public sealed class SWZRiftRenderSystem : EntitySystem
 {
-    private static readonly ProtoId<ShaderPrototype> Unshaded = "unshaded";
-
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly IClyde _clyde = default!;
     [Dependency] private readonly IOverlayManager _overlays = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly SharedMapSystem _maps = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
-    private readonly FixedEye _eye = new() { Zoom = Vector2.One, DrawLight = true, DrawFov = false };
+    private readonly FixedEye _eye = new() { Zoom = Vector2.One, DrawLight = false, DrawFov = false };
     private IClydeViewport? _lower;
     private IClydeViewport? _surface;
     private Box2 _aperture;
@@ -73,7 +69,7 @@ public sealed class SWZRiftRenderSystem : EntitySystem
             _lower?.Dispose();
             _lower = _clyde.CreateViewport(size, nameof(SWZRiftRenderSystem));
             _lower.AutomaticRender = false;
-            _lower.ClearColor = Color.Black;
+            _lower.ClearColor = Color.Transparent;
             _lower.Eye = _eye;
         }
 
@@ -100,8 +96,8 @@ public sealed class SWZRiftRenderSystem : EntitySystem
             var previousShader = handle.GetShader();
             var previousTransform = handle.GetTransform();
             handle.SetTransform(Matrix3x2.Identity);
-            // The depth preview is its own scene, not lit by lights on the upper floor.
-            handle.UseShader(system._prototypes.Index(Unshaded).Instance());
+            // Light the geometry with the surface viewport when compositing.
+            handle.UseShader(null);
             try
             {
                 handle.DrawTextureRect(lower.RenderTarget.Texture, bounds, Color.White);

@@ -57,7 +57,7 @@ public sealed class SWZLayerClientSystem : EntitySystem
         layer = default;
         if (_players.LocalEntity is not { } player ||
             !TryComp<GhostComponent>(player, out var ghost) ||
-            !editing && ghost.CanReturnToBody ||
+            !editing && ghost.CanReturnToBody && MetaData(player).EntityPrototype?.ID != "AdminObserver" ||
             !TryComp<TransformComponent>(player, out var transform) ||
             transform.MapUid is not { } map ||
             !TryComp<SWZLayerNavigationComponent>(map, out var metadata) ||

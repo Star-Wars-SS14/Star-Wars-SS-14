@@ -2,7 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Content.Shared._SW.ZLevels;
+using Content.Shared.Clothing.Components;
+using Content.Shared.Hands.Components;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
+using Content.Shared.Inventory;
+using Content.Shared.Item;
 using Content.Shared.Physics;
 using Robust.Server.GameStates;
 using Robust.Shared.Containers;
@@ -24,6 +29,8 @@ public sealed class SWZRiftSystem : EntitySystem
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly ISharedPlayerManager _players = default!;
+    [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private readonly SharedHandsSystem _hands = default!;
 
     // Bake on the simulation thread; the PVS hook itself runs in parallel.
     private readonly Dictionary<ICommonSession, List<EntityUid>> _visible = new();
@@ -99,6 +106,9 @@ public sealed class SWZRiftSystem : EntitySystem
                     rails.Add((neighbor, Angle.FromDegrees(i * 90)));
             }
         }
+
+        var riftAtmos = EnsureComp<SWZRiftAtmosphereComponent>(grid.Owner);
+        riftAtmos.Cells.UnionWith(cells);
 
         foreach (var rock in cover)
             Del(rock);
@@ -176,8 +186,33 @@ public sealed class SWZRiftSystem : EntitySystem
             if (TerminatingOrDeleted(entity) || _containers.IsEntityInContainer(entity))
                 continue;
             var at = _transform.GetMapCoordinates(entity);
-            if (at.MapId == lowerMap.MapId && area.Contains(at.Position) && IsVisible(at.Position))
-                result.Add(entity);
+            if (at.MapId != lowerMap.MapId || !area.Contains(at.Position) || !IsVisible(at.Position))
+                continue;
+
+            result.Add(entity);
+            // Only direct, visible equipment: never recurse into inventories or storage.
+            if (TryComp<InventoryComponent>(entity, out var inventory))
+            {
+                var slots = _inventory.GetSlotEnumerator((entity, inventory));
+                const SlotFlags excluded = SlotFlags.POCKET | SlotFlags.IDCARD | SlotFlags.SUITSTORAGE | SlotFlags.PREVENTEQUIP;
+                while (slots.NextItem(out var item, out var slot))
+                {
+                    if (slot.StripHidden || (slot.SlotFlags & excluded) != 0 ||
+                        !TryComp<ClothingComponent>(item, out var clothing) ||
+                        (clothing.Slots & slot.SlotFlags) == SlotFlags.NONE || TerminatingOrDeleted(item))
+                        continue;
+                    result.Add(item);
+                }
+            }
+
+            if (TryComp<HandsComponent>(entity, out var hands) && hands.ShowInHands)
+            {
+                foreach (var item in _hands.EnumerateHeld((entity, hands)))
+                {
+                    if (!TerminatingOrDeleted(item) && HasComp<ItemComponent>(item))
+                        result.Add(item);
+                }
+            }
         }
         // The floor must be present even when there are no actors or objects inside the opening.
         if (_shafts.TryGetCell(new MapCoordinates(area.Center, lowerMap.MapId), out var grid, out _))

@@ -1,4 +1,5 @@
 using Content.Server.Atmos.Components;
+using Content.Server._SW.ZLevels;
 using Content.Server.Atmos.Reactions;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
@@ -57,6 +58,11 @@ public sealed partial class AtmosphereSystem
             return;
 
         InvalidateAllTiles((uid, mapGrid, component));
+
+        // Saved rift cells are empty and therefore omitted from the normal grid-tile scan.
+        if (TryComp<SWZRiftAtmosphereComponent>(uid, out var rift))
+            foreach (var indices in rift.Cells)
+                component.InvalidatedCoords.Add(indices);
     }
 
     private void OnGridSplit(EntityUid uid, GridAtmosphereComponent originalGridAtmos, ref GridSplitEvent args)

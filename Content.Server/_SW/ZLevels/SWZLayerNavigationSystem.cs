@@ -69,11 +69,12 @@ public sealed class SWZLayerNavigationSystem : EntitySystem
         if (session.AttachedEntity is { } viewer && TryGetEntity(request.CurrentMap, out var expectedMap))
         {
             TrySwitch(viewer, expectedMap.Value, request.Step,
-                _admin.HasAdminFlag(session, AdminFlags.Mapping));
+                _admin.HasAdminFlag(session, AdminFlags.Mapping),
+                _admin.HasAdminFlag(session, AdminFlags.Admin));
         }
     }
 
-    internal bool TrySwitch(EntityUid viewer, EntityUid expectedMap, int step, bool canMap)
+    internal bool TrySwitch(EntityUid viewer, EntityUid expectedMap, int step, bool canMap, bool canAdmin = false)
     {
         if (step is not (-1 or 1) ||
             TerminatingOrDeleted(viewer) ||
@@ -87,9 +88,10 @@ public sealed class SWZLayerNavigationSystem : EntitySystem
             if (!canMap || MetaData(viewer).EntityPrototype?.ID != GameTicker.AdminObserverPrototypeName.Id)
                 return false;
         }
-        else if (ghost.CanReturnToBody)
+        else if (ghost.CanReturnToBody &&
+                 (!canAdmin || MetaData(viewer).EntityPrototype?.ID != GameTicker.AdminObserverPrototypeName.Id))
         {
-            // A temporary ghost who can return to a living character is not a spectator.
+            // Returning ghosts can switch only as authorized admin observers.
             return false;
         }
 

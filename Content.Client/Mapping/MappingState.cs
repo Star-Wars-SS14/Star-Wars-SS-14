@@ -1,6 +1,8 @@
 using System.Linq;
 using System.Numerics;
 using Content.Client.Administration.Managers;
+using Content.Client._SW.ZLevels;
+using Content.Shared._SW.ZLevels;
 using Content.Client.ContextMenu.UI;
 using Content.Client.Decals;
 using Content.Client.Gameplay;
@@ -756,6 +758,8 @@ public sealed class MappingState : GameplayStateBase
 
     private bool HandleSaveMap(in PointerInputCmdArgs args)
     {
+        if (_entityManager.System<SWZLayerClientSystem>().RequestDraft(SWZDraftAction.Save, onlyStack: true))
+            return true;
 #if FULL_RELEASE
         return false;
 #endif

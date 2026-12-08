@@ -13,6 +13,7 @@
                                      VerticalExpand="True" SplitWidth="0"
                                      StretchDirection="TopLeft">
         <BoxContainer Orientation="Vertical" VerticalExpand="True" Name="SpawnContainer" MinWidth="200" SetWidth="600">
+            <zlevels:SWZDraftButtons Margin="4 4 4 2" />
             <mapping:MappingPrototypeList Name="Prototypes" Access="Public" VerticalExpand="True" />
             <BoxContainer Name="DecalContainer" Access="Public" Orientation="Horizontal"
                           Visible="False">

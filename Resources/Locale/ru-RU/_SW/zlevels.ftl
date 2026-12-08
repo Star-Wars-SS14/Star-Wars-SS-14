@@ -53,10 +53,5 @@ ent-SWZExcavatableSoil = плотный грунт
 ent-SWZTransmittedLight = проходящий свет
     .desc = Служебный источник света между этажами.
 
-cmd-swztest-desc = Загружает отдельную двухэтажную карту для проверки раскопок.
-cmd-swztest-help = swztest
-cmd-swztest-player-only = Запустите swztest без аргументов от лица игрока на локальном тестовом сервере.
-cmd-swztest-load-failed = Не удалось загрузить тестовую карту раскопок.
-cmd-swztest-loaded = Тестовая карта раскопок загружена на карте { $map }. Откройте шахты в точках (3.5, 4.5) и (7.5, 4.5) или выберите другое место.
 cmd-swzmappingview-desc = Открывает редактор карт после загрузки этажей для редактирования.
 cmd-swzmappingview-help = swzmappingview

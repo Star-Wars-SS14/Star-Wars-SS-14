@@ -30,10 +30,5 @@ sw-zdraft-round-cleared = Cleared the pending test map.
 cmd-swzdraftround-desc = Use a saved map for the next test round map load.
 cmd-swzdraftround-help = swzdraftround <template> "<path>" [owner UUID] | swzdraftround clear
 
-cmd-swztest-desc = Loads an isolated two-floor excavation test.
-cmd-swztest-help = swztest
-cmd-swztest-player-only = Run swztest with no arguments as a player on a local test server.
-cmd-swztest-load-failed = Could not load the excavation test.
-cmd-swztest-loaded = Excavation range loaded on map { $map }. Open shafts at (3.5, 4.5) and (7.5, 4.5), or choose your own.
 cmd-swzmappingview-desc = Opens the map editor after loading an authoring stack.
 cmd-swzmappingview-help = swzmappingview

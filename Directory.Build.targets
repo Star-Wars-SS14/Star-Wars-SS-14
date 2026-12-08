@@ -1,0 +1,11 @@
+<Project>
+  <!-- Compile the SW14 engine extension in the engine assembly without changing its Git submodule. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Robust.Shared'">
+    <Compile Include="$(MSBuildThisFileDirectory)Tools/EnginePatches/ZLevels/MapLayerSystem.cs"
+             Link="GameObjects/Systems/MapLayerSystem.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Robust.UnitTesting'">
+    <Compile Include="$(MSBuildThisFileDirectory)Tools/EnginePatches/ZLevels/MapLayerSystemTests.cs"
+             Link="Shared/Map/MapLayerSystemTests.cs" />
+  </ItemGroup>
+</Project>

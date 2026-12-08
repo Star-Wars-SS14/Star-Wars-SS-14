@@ -4,7 +4,7 @@ meta:
   engineVersion: 268.0.0
   forkId: ""
   forkVersion: ""
-  entityCount: 2
+  entityCount: 11
 maps:
 - 1
 grids:
@@ -43,4 +43,53 @@ entities:
       fixtures: {}
     - type: Broadphase
     - type: Gravity
+      enabled: true
+      inherent: true
+- proto: SWZExcavatableSoil
+  entities:
+  - uid: 3
+    components:
+    - type: Transform
+      pos: 4.5,3.5
+      parent: 2
+  - uid: 4
+    components:
+    - type: Transform
+      pos: 4.5,4.5
+      parent: 2
+  - uid: 5
+    components:
+    - type: Transform
+      pos: 4.5,5.5
+      parent: 2
+  - uid: 6
+    components:
+    - type: Transform
+      pos: 5.5,3.5
+      parent: 2
+  - uid: 7
+    components:
+    - type: Transform
+      pos: 5.5,4.5
+      parent: 2
+  - uid: 8
+    components:
+    - type: Transform
+      pos: 5.5,5.5
+      parent: 2
+  - uid: 9
+    components:
+    - type: Transform
+      pos: 6.5,3.5
+      parent: 2
+  - uid: 10
+    components:
+    - type: Transform
+      pos: 6.5,4.5
+      parent: 2
+  - uid: 11
+    components:
+    - type: Transform
+      pos: 6.5,5.5
+      parent: 2
 ...

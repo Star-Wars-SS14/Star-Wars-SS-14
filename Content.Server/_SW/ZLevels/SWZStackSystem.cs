@@ -20,7 +20,7 @@ public sealed class SWZStackSystem : EntitySystem
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<SharedMapSystem.MapRemovedEvent>(ev => _definitions.Remove(ev.MapId));
+        SubscribeLocalEvent<MapRemovedEvent>(ev => _definitions.Remove(ev.MapId));
     }
 
     public bool TryLoad(SWZStackPrototype definition, out MapId root)

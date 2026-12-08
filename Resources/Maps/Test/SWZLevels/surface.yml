@@ -43,4 +43,6 @@ entities:
       fixtures: {}
     - type: Broadphase
     - type: Gravity
+      enabled: true
+      inherent: true
 ...

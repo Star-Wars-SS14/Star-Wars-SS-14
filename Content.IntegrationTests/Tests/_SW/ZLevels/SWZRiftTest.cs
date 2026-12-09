@@ -92,7 +92,7 @@ public sealed class SWZRiftTest
         });
 
         // Walking out of the aperture or away from the rim must revoke real entity streaming.
-        await server.WaitPost(() => transform.SetMapCoordinates(runner, new MapCoordinates(new(2.5f, 3.5f), below)));
+        await server.WaitPost(() => transform.SetMapCoordinates(runner, new MapCoordinates(new(1.75f, 3.5f), below)));
         await pair.RunTicksSync(16);
         await client.WaitAssertion(() =>
         {

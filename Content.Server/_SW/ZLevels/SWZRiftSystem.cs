@@ -24,6 +24,7 @@ public sealed class SWZRiftSystem : EntitySystem
 {
     [Dependency] private readonly MapLayerSystem _layers = default!;
     [Dependency] private readonly SharedMapSystem _maps = default!;
+    [Dependency] private readonly IMapManager _mapManager = default!;
     [Dependency] private readonly SWZShaftSystem _shafts = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SharedContainerSystem _containers = default!;
@@ -173,10 +174,10 @@ public sealed class SWZRiftSystem : EntitySystem
             return null;
 
         // The lower map is only streamed if the viewer can actually look into the opening.
-        var canSeeOpening = IsVisible(ProjectIntoAperture(nearest));
+        var canSeeOpening = IsOpenAndVisible(ProjectIntoAperture(nearest));
         for (var y = area.Bottom + 0.5f; y < area.Top && !canSeeOpening; y++)
         for (var x = area.Left + 0.5f; x < area.Right && !canSeeOpening; x++)
-            canSeeOpening = IsVisible(new Vector2(x, y));
+            canSeeOpening = IsOpenAndVisible(new Vector2(x, y));
         if (!canSeeOpening)
             return null;
 
@@ -204,7 +205,7 @@ public sealed class SWZRiftSystem : EntitySystem
             }
 
             // Test the visible part just inside the aperture, not a point behind its rim.
-            if (!IsVisible(ProjectIntoAperture(at.Position)))
+            if (!IsOpenAndVisible(ProjectIntoAperture(at.Position)))
                 continue;
 
             result.Add(entity);
@@ -234,7 +235,7 @@ public sealed class SWZRiftSystem : EntitySystem
         }
         // Point-light-only proxies may not be indexed as spatial entities.
         foreach (var (proxy, position) in _portalLights.ProxiesOn(lowerMap.MapId))
-            if (area.Contains(position) && IsVisible(ProjectIntoAperture(position)))
+            if (area.Contains(position) && IsOpenAndVisible(ProjectIntoAperture(position)))
                 result.Add(proxy);
         // The floor must be present even when there are no actors or objects inside the opening.
         if (_shafts.TryGetCell(new MapCoordinates(area.Center, lowerMap.MapId), out var grid, out _))
@@ -247,8 +248,13 @@ public sealed class SWZRiftSystem : EntitySystem
             return Vector2.Clamp(at, area.BottomLeft + new Vector2(edgeInset), area.TopRight - new Vector2(edgeInset));
         }
 
-        bool IsVisible(Vector2 at) => _interaction.InRangeUnobstructed(origin,
+        bool IsOpenAndVisible(Vector2 at) => !HasSurfaceFloor(at) && _interaction.InRangeUnobstructed(origin,
             new MapCoordinates(at, origin.MapId), SWZRiftComponent.ViewRange,
             CollisionGroup.Opaque, entity => entity == viewer);
+
+        // Match the rendering mask: a tiled-over cell must not stream what is below it.
+        bool HasSurfaceFloor(Vector2 at) =>
+            _mapManager.TryFindGridAt(origin.MapId, at, out var surfaceGrid, out var surfaceGridComp) &&
+            _maps.TryGetTileRef(surfaceGrid, surfaceGridComp, at, out var tile) && !tile.Tile.IsEmpty;
     }
 }

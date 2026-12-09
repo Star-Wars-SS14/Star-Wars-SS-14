@@ -195,38 +195,129 @@ public sealed class SWZDraftSystem : EntitySystem
             !TryWorkspace(work.Owner, ev.Map, out _))
             return;
 
+        var store = _resources.UserData;
+        // Both files live in the destination directory, so physical publication stays on one filesystem.
+        var staging = file.Directory / ($".swz-{Guid.NewGuid():N}.yml");
         try
         {
-            // Keep the precise savemap path and a normal standalone Z0 YAML for existing tools.
-            if (!_loader.TrySaveMap(root, file) || ReadHash(file) is not { } hash)
+            if (!_loader.TrySaveMap(root, staging))
+                return;
+            // Make each published Z0 distinguishable even when only a lower level changed.
+            using (var stream = store.Open(staging, FileMode.Append, FileAccess.Write, FileShare.None))
+            using (var writer = new StreamWriter(stream))
+                writer.Write($"\n# SW Z-stack revision {Guid.NewGuid():N}\n");
+            if (ReadHash(staging) is not { } hash)
                 return;
             var at = ev.Sender?.AttachedEntity is { } mapper && Transform(mapper).MapID == ev.Map
                 ? _transform.GetMapCoordinates(mapper)
                 : new MapCoordinates(default, ev.Map);
-            ev.Succeeded = TrySave(work.Owner, at, key, hash);
+            if (!TrySave(work.Owner, at, key, hash))
+                return;
+            PublishNative(store, staging, file);
+            ev.Succeeded = true;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException ||
+                                   store is VirtualWritableDirProvider && ex is ArgumentException)
         {
             Log.Warning($"Could not save mapped Z stack: {ex.Message}");
+        }
+        finally
+        {
+            try
+            {
+                if (store.Exists(staging))
+                    store.Delete(staging);
+            }
+            catch (Exception ex)
+            {
+                // Cleanup must not hide the original error or turn a successful publish into a failure.
+                Log.Error($"Could not remove temporary Z map {staging}: {ex}");
+            }
+        }
+    }
+
+    private void PublishNative(IWritableDirProvider store, ResPath staging, ResPath destination)
+    {
+        if (store.RootDir is { } root)
+        {
+            // Mirror WritableDirProvider's rooted path validation, including a separator boundary.
+            var baseDir = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                          + Path.DirectorySeparatorChar;
+            string FullPath(ResPath path)
+            {
+                var relative = path.ToRelativeSystemPath();
+                var full = Path.GetFullPath(Path.Join(baseDir, relative));
+                if (!full.StartsWith(baseDir, StringComparison.Ordinal))
+                    throw new InvalidOperationException($"Resource path escapes user data: {path}");
+                return full;
+            }
+
+            File.Move(FullPath(staging), FullPath(destination), overwrite: true);
+            return;
+        }
+
+        if (store is not VirtualWritableDirProvider)
+            throw new IOException("Native stack save requires a supported writable provider.");
+        if (!store.Exists(destination))
+        {
+            store.Rename(staging, destination);
+            return;
+        }
+
+        var backup = destination.Directory / ($".swz-backup-{Guid.NewGuid():N}.yml");
+        store.Rename(destination, backup);
+        try
+        {
+            store.Rename(staging, destination);
+        }
+        catch
+        {
+            try
+            {
+                store.Rename(backup, destination);
+            }
+            catch (Exception ex)
+            {
+                // Keep the backup for recovery if restoration itself fails.
+                Log.Error($"Could not restore native Z map {destination}; backup at {backup}: {ex}");
+            }
+            throw;
+        }
+
+        try
+        {
+            store.Delete(backup);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Could not remove native Z map backup {backup}: {ex}");
         }
     }
 
     internal Revision? FindNativeSave(NetUserId owner, ResPath file)
     {
-        if (!TryNativePath(file, out var canonical, out var key) ||
-            FindLatest(owner, key) is not { Data.SourceHash: { } expected } latest)
+        if (!TryNativePath(file, out var canonical, out var key) || ReadHash(canonical) is not { } hash)
             return null;
 
-        // A subsequent ordinary single-floor save at the same path invalidates the old companion.
-        return ReadHash(canonical) == expected ? latest : null;
+        // A failed publish may leave a newer manifest than the still-current Z0.
+        return ReadRevisions(owner, key, all: true)
+            .FirstOrDefault(revision => revision.Data.SourceHash == hash);
     }
 
     private static bool TryNativePath(ResPath input, out ResPath canonical, out string key)
     {
         canonical = input.ToRootedPath().Clean();
         key = canonical.CanonPath.TrimStart('/');
-        return key.Length is > 0 and <= 512 &&
-               !canonical.EnumerateSegments().Any(segment => segment == "..");
+        if (key.Length is 0 or > 512 || !ResPath.IsValidPath(input.CanonPath))
+            return false;
+
+        var invalid = Path.GetInvalidFileNameChars();
+        return !canonical.EnumerateSegments().Any(segment =>
+            segment.StartsWith("..", StringComparison.Ordinal) ||
+            segment.IndexOfAny(invalid) >= 0 ||
+            OperatingSystem.IsWindows() &&
+            (segment.Contains(':') || segment.EndsWith(' ') || segment.EndsWith('.')));
+
     }
 
     private string? ReadHash(ResPath path)
@@ -270,7 +361,8 @@ public sealed class SWZDraftSystem : EntitySystem
                 work.Levels.Keys.OrderBy(x => x).ToArray(), sourceHash));
             return true;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException ||
+                                   store is VirtualWritableDirProvider && ex is ArgumentException)
         {
             Log.Warning($"Could not save Z draft: {ex.Message}");
             return false;
@@ -280,7 +372,11 @@ public sealed class SWZDraftSystem : EntitySystem
     internal bool TryOpenLatest(NetUserId owner, out MapCoordinates entry, string path = "")
     {
         entry = default;
-        foreach (var revision in ReadRevisions(owner, path))
+        // Named saves are published only when their standalone Z0 hash matches.
+        IEnumerable<Revision> revisions = path.Length == 0
+            ? ReadRevisions(owner, path)
+            : FindNativeSave(owner, new ResPath(path)) is { } published ? [published] : Array.Empty<Revision>();
+        foreach (var revision in revisions)
         {
             if (!TryLoadRevision(revision, out var loaded))
                 continue;
@@ -298,15 +394,18 @@ public sealed class SWZDraftSystem : EntitySystem
         return false;
     }
 
-    internal Revision? FindLatest(NetUserId owner, string path) => ReadRevisions(owner, path).FirstOrDefault();
+    internal Revision? FindLatest(NetUserId owner, string path) => path.Length == 0
+        ? ReadRevisions(owner, path).FirstOrDefault()
+        : FindNativeSave(owner, new ResPath(path));
 
-    private IEnumerable<Revision> ReadRevisions(NetUserId owner, string path)
+    private IEnumerable<Revision> ReadRevisions(NetUserId owner, string path, bool all = false)
     {
         var store = _resources.UserData;
         if (!TryDraftRoot(owner, path, out var root) || !store.IsDir(root))
             yield break;
 
-        foreach (var name in store.DirectoryEntries(root).OrderByDescending(x => x, StringComparer.Ordinal).Take(32))
+        var names = store.DirectoryEntries(root).OrderByDescending(x => x, StringComparer.Ordinal);
+        foreach (var name in all ? names : names.Take(32))
         {
             // Only accept generated revision directories under the validated save path.
             if (name.Length != 50 || name[17] != '-' ||

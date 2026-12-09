@@ -45,8 +45,10 @@ public abstract class SharedWeatherSystem : EntitySystem
         if (tileRef.Tile.IsEmpty)
             return true;
 
+        //SW start
         Resolve(uid, ref roofComp, false);
         if (_roof.IsRooved((uid, grid, roofComp), tileRef.GridIndices))
+        //SW end
             return false;
 
         var tileDef = (ContentTileDefinition) _tileDefManager[tileRef.Tile.TypeId];

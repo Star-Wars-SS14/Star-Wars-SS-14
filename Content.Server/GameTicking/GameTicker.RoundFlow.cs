@@ -1,8 +1,10 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server.Announcements;
+//SW start
 using Content.Server._SW.ZLevels;
 using Content.Server.Station.Components;
+//SW end
 using Content.Server.Discord;
 using Content.Server.GameTicking.Events;
 using Content.Server.Maps;
@@ -34,10 +36,12 @@ namespace Content.Server.GameTicking
         [Dependency] private readonly DiscordWebhook _discord = default!;
         [Dependency] private readonly RoleSystem _role = default!;
         [Dependency] private readonly ITaskManager _taskManager = default!;
+//SW start
 
         [Dependency] private readonly SWZDraftRoundSystem _zDraftRounds = default!;
         [Dependency] private readonly SWZDraftSystem _zDrafts = default!;
         [Dependency] private readonly SWZLayerNavigationSystem _zNavigation = default!;
+//SW end
 
         private static readonly Counter RoundNumberMetric = Metrics.CreateCounter(
             "ss14_round_number",
@@ -105,8 +109,10 @@ namespace Content.Server.GameTicking
 
             // the map might have been force-set by something
             // (i.e. votemap or forcemap)
+            //SW start
             var testDraft = _zDraftRounds.Take();
             var mainStationMap = testDraft?.Template ?? _gameMapManager.GetSelectedMap();
+            //SW end
             if (mainStationMap == null)
             {
                 // otherwise set the map using the config rules
@@ -139,12 +145,14 @@ namespace Content.Server.GameTicking
             // Let game rules dictate what maps we should load.
             RaiseLocalEvent(new LoadingMapsEvent(maps));
 
+            //SW start
             if (testDraft != null && (maps.Count == 0 || maps[0] != testDraft.Template))
             {
                 SendServerMessage(Loc.GetString("sw-zdraft-round-failed"));
                 testDraft = null;
             }
 
+            //SW end
             if (maps.Count == 0)
             {
                 _map.CreateMap(out var mapId, runMapInit: false);
@@ -154,6 +162,7 @@ namespace Content.Server.GameTicking
 
             for (var i = 0; i < maps.Count; i++)
             {
+                //SW start
                 MapId mapId;
                 if (i != 0 || testDraft == null)
                 {
@@ -165,11 +174,13 @@ namespace Content.Server.GameTicking
                     LoadGameMap(maps[i], out mapId);
                 }
 
+                //SW end
                 DebugTools.Assert(!_map.IsInitialized(mapId));
 
                 if (i == 0)
                     DefaultMap = mapId;
             }
+        //SW start
         }
 
         private bool TryLoadDraftRound(SWZDraftRoundSystem.Selection draft, out MapId mapId)
@@ -200,6 +211,7 @@ namespace Content.Server.GameTicking
             RaiseLocalEvent(new PostGameMapLoad(draft.Template, root, grids, null, isZDraft: true));
             SendServerMessage(Loc.GetString("sw-zdraft-round-game", ("map", draft.Template.MapName)));
             return true;
+        //SW end
         }
 
         public PreGameMapLoad RaisePreLoad(
@@ -946,16 +958,22 @@ namespace Content.Server.GameTicking
         public readonly MapId Map;
         public readonly IReadOnlyList<EntityUid> Grids;
         public readonly string? StationName;
+        //SW start
         public readonly bool IsZDraft;
+        //SW end
 
+        //SW start
         public PostGameMapLoad(GameMapPrototype gameMap, MapId map, IReadOnlyList<EntityUid> grids, string? stationName,
             bool isZDraft = false)
+        //SW end
         {
             GameMap = gameMap;
             Map = map;
             Grids = grids;
             StationName = stationName;
+            //SW start
             IsZDraft = isZDraft;
+            //SW end
         }
     }
 

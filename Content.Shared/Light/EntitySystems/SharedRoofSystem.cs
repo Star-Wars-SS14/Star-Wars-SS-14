@@ -1,5 +1,7 @@
 using System.Diagnostics.Contracts;
+//SW start
 using Content.Shared._SW.ZLevels;
+//SW end
 using Content.Shared.Light.Components;
 using Content.Shared.Maps;
 using Robust.Shared.Map;
@@ -16,30 +18,40 @@ public abstract class SharedRoofSystem : EntitySystem
 
     private HashSet<Entity<IsRoofComponent>> _roofSet = new();
 
+    //SW start
     /// <summary>Includes explicitly authored roofs and cover from the next Z-level.</summary>
+    //SW end
     [Pure]
+    //SW start
     public bool IsRooved(Entity<MapGridComponent, RoofComponent?> grid, Vector2i index) =>
         GetColor(grid, index) != null;
 
     [Pure]
     public Color? GetColor(Entity<MapGridComponent, RoofComponent?> grid, Vector2i index)
+    //SW end
     {
+        //SW start
         if (grid.Comp2 is { } roof)
         {
             var (chunk, bit) = SWZOverheadRoofComponent.GetAddress(index);
             if (roof.Data.TryGetValue(chunk, out var mask) && (mask & bit) != 0)
                 return roof.Color;
+        //SW end
 
+            //SW start
             _roofSet.Clear();
             _lookup.GetLocalEntitiesIntersecting(grid.Owner, index, _roofSet);
             foreach (var entry in _roofSet)
                 if (entry.Comp.Enabled)
                     return entry.Comp.Color ?? roof.Color;
+            //SW end
         }
 
+        //SW start
         return TryComp<SWZOverheadRoofComponent>(grid.Owner, out var overhead) && overhead.Covers(index)
             ? Color.Black
             : null;
+        //SW end
     }
 
     public void SetRoof(Entity<MapGridComponent?, RoofComponent?> grid, Vector2i index, bool value)

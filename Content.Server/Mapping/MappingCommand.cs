@@ -1,5 +1,7 @@
 using System.Linq;
+//SW start
 using Content.Server._SW.ZLevels;
+//SW end
 using Content.Server.Administration;
 using Content.Server.GameTicking;
 using Content.Shared.Administration;
@@ -20,8 +22,10 @@ namespace Content.Server.Mapping
         [Dependency] private readonly SharedMapSystem _mapSystem = default!;
         [Dependency] private readonly MappingSystem _mappingSystem = default!;
         [Dependency] private readonly MapLoaderSystem _mapLoader = default!;
+//SW start
 
         [Dependency] private readonly SWZDraftSystem _drafts = default!;
+//SW end
 
         public override string Command => "mapping";
 
@@ -68,7 +72,9 @@ namespace Content.Server.Mapping
 
             MapId mapId;
             string? toLoad = null;
+            //SW start
             SWZDraftSystem.Revision? zSave = null;
+            //SW end
 
             Entity<MapGridComponent>? grid = null;
 
@@ -106,9 +112,11 @@ namespace Content.Server.Mapping
                     var path = new ResPath(args[1]);
                     toLoad = path.FilenameWithoutExtension;
                     var opts = new DeserializationOptions {StoreYamlUids = true};
+//SW start
 
                     if (isGrid != true)
                         zSave = _drafts.FindNativeSave(player.UserId, path);
+//SW end
 
                     if (isGrid == true)
                     {
@@ -162,6 +170,7 @@ namespace Content.Server.Mapping
             // shell.ExecuteCommand("changecvar events.enabled false"); // Corvax-Changes-Mapping
             // shell.ExecuteCommand("changecvar shuttle.auto_call_time 0"); // Corvax-Changes-Mapping
 
+            //SW start
             var levels = new System.Collections.Generic.Dictionary<int, MapId> { [0] = mapId };
             if (zSave != null && !_drafts.TryLoadRevision(zSave, out levels, mapId))
             {
@@ -170,18 +179,21 @@ namespace Content.Server.Mapping
                 return;
             }
 
+            //SW end
             if (grid != null)
                 _mappingSystem.ToggleAutosave(grid.Value.Owner, toLoad ?? "NEWGRID");
             else
                 _mappingSystem.ToggleAutosave(mapId, toLoad ?? "NEWMAP");
 
             shell.ExecuteCommand($"tp 0 0 {mapId}");
+            //SW start
             if (player.AttachedEntity is { } mapper &&
                 EntityManager.GetComponent<MetaDataComponent>(mapper).EntityPrototype?.ID == GameTicker.AdminObserverPrototypeName.Id &&
                 _drafts.Register(player.UserId, levels))
                 shell.RemoteExecuteCommand("swzmappingview");
             else
                 shell.RemoteExecuteCommand("mappingclientsidesetup");
+            //SW end
             DebugTools.Assert(_mapSystem.IsPaused(mapId));
 
             if (args.Length != 2)

@@ -1,8 +1,10 @@
 using System.Linq;
 using System.Numerics;
 using Content.Client.Administration.Managers;
+//SW start
 using Content.Client._SW.ZLevels;
 using Content.Shared._SW.ZLevels;
+//SW end
 using Content.Client.ContextMenu.UI;
 using Content.Client.Decals;
 using Content.Client.Gameplay;
@@ -735,6 +737,7 @@ public sealed class MappingState : GameplayStateBase
         DisableEraser();
     }
 
+    //SW start
     internal void ResetToolsForLayerSwitch()
     {
         DisablePick();
@@ -747,6 +750,7 @@ public sealed class MappingState : GameplayStateBase
         Deselect();
     }
 
+    //SW end
     private bool HandleMappingUnselect(in PointerInputCmdArgs args)
     {
         if (Screen.Prototypes.Selected is not { Prototype.Prototype: DecalPrototype })
@@ -758,8 +762,10 @@ public sealed class MappingState : GameplayStateBase
 
     private bool HandleSaveMap(in PointerInputCmdArgs args)
     {
+        //SW start
         if (_entityManager.System<SWZLayerClientSystem>().RequestDraft(SWZDraftAction.Save, onlyStack: true))
             return true;
+        //SW end
 #if FULL_RELEASE
         return false;
 #endif

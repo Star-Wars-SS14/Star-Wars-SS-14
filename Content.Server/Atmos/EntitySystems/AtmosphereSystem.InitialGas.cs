@@ -1,3 +1,4 @@
+//SW start
 using Content.Server.Atmos.Components;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
@@ -25,3 +26,4 @@ public sealed partial class AtmosphereSystem
         }
     }
 }
+//SW end

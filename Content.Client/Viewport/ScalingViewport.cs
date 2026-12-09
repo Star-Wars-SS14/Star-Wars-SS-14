@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+//SW start
 using Content.Client._SW.ZLevels;
+//SW end
 using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.UserInterface;
@@ -37,8 +39,10 @@ namespace Content.Client.Viewport
         private int _fixedRenderScale = 1;
 
         private readonly List<CopyPixelsDelegate<Rgba32>> _queuedScreenshots = new();
+//SW start
 
         public bool DrawZLayers { get; init; }
+//SW end
 
         public int CurrentRenderScale => _curRenderScale;
 
@@ -153,6 +157,7 @@ namespace Content.Client.Viewport
 
             DebugTools.AssertNotNull(_viewport);
 
+            //SW start
             SWZRiftRenderSystem? rift = null;
             if (DrawZLayers)
                 _entityManager.TrySystem(out rift);
@@ -165,6 +170,7 @@ namespace Content.Client.Viewport
             {
                 rift?.Finish();
             }
+            //SW end
 
             if (_queuedScreenshots.Count != 0)
             {

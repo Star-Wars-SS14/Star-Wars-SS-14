@@ -1,0 +1,13 @@
+<ui:SWTerminalWindow xmlns="https://spacestation14.io"
+                     xmlns:ui="clr-namespace:Content.Client._SW.UserInterface"
+                     SetSize="440 250" MinSize="440 250" Title="{Loc 'sw-personal-bank-title'}">
+    <BoxContainer Orientation="Vertical" SeparationOverride="10">
+        <Label Name="Balance" StyleClasses="SWTermHeading" />
+        <Button Name="DepositButton" Text="{Loc 'sw-personal-bank-deposit'}" StyleClasses="SWTermButton" />
+        <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+            <LineEdit Name="Amount" PlaceHolder="{Loc 'sw-personal-bank-amount'}" StyleClasses="SWTermField" HorizontalExpand="True" />
+            <Button Name="WithdrawButton" Text="{Loc 'sw-personal-bank-withdraw'}" StyleClasses="SWTermButton" />
+        </BoxContainer>
+        <Label Name="Result" StyleClasses="SWTermText" />
+    </BoxContainer>
+</ui:SWTerminalWindow>

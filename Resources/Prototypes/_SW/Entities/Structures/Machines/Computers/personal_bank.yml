@@ -1,0 +1,20 @@
+- type: entity
+  parent: BaseComputer
+  id: SWPersonalBankTerminal
+  name: personal bank terminal
+  description: A terminal for depositing and withdrawing imperial credits.
+  components:
+  - type: SWPersonalBankTerminal
+  - type: ActivatableUI
+    key: enum.SWPersonalBankUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.SWPersonalBankUiKey.Key:
+        type: SWPersonalBankBoundUserInterface
+  - type: Sprite
+    sprite: _SW/Structures/Machines/Bankomat.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer
+    - map: ["computerLayerScreen"]
+      state: bank_monitor

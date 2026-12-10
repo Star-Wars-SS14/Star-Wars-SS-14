@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/18/2026 10:56:57
-  entityCount: 82960
+  entityCount: 82961
 maps:
 - 1
 grids:
@@ -586701,6 +586701,13 @@ entities:
     components:
     - type: Transform
       pos: 6.5,-235.5
+      parent: 2
+- proto: SWPersonalBankTerminal
+  entities:
+  - uid: 82963
+    components:
+    - type: Transform
+      pos: -9.5,-95.5
       parent: 2
 - proto: SWPinkDatapad
   entities:

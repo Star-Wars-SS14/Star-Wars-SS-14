@@ -1,0 +1,14 @@
+ent-SWPersonalBankTerminal = банкомат
+    .desc = Терминал для внесения и снятия имперских кредитов.
+sw-personal-bank-title = Личный счёт
+sw-personal-bank-loading = Загрузка баланса…
+sw-personal-bank-balance = Баланс: { $amount } ИК
+sw-personal-bank-deposit = Внести из активной руки
+sw-personal-bank-withdraw = Снять
+sw-personal-bank-amount = Сумма в ИК
+sw-personal-bank-ready = Готово.
+sw-personal-bank-deposited = Средства внесены.
+sw-personal-bank-withdrawn = Средства сняты.
+sw-personal-bank-invalid-deposit = Не удалось внести эту пачку.
+sw-personal-bank-invalid-amount = Неверная сумма или недостаточно средств.
+sw-personal-bank-unavailable = Терминал недоступен.

@@ -5,7 +5,7 @@ meta:
   forkId: CorvaxStarWars
   forkVersion: bce60b79ac92a0697ffebaa841a8c72e3d85bc18
   time: 11/19/2026 12:04:33
-  entityCount: 56695
+  entityCount: 56696
 maps:
 - 1
 grids:
@@ -338229,6 +338229,13 @@ entities:
       parent: 2
     - type: Fixtures
       fixtures: {}
+- proto: SWPersonalBankTerminal
+  entities:
+  - uid: 56697
+    components:
+    - type: Transform
+      pos: 81.5,-133.5
+      parent: 2
 - proto: SWPosterEmp
   entities:
   - uid: 54382

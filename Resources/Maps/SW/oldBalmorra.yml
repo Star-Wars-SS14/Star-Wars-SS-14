@@ -182,7 +182,7 @@ tilemap:
   412: SWLegacyFloorOldConcrete
   41: SWLegacyFloorOldConcreteMono
   170: SWLegacyFloorOldConcreteSmooth
-  17: FloorPlanetDirt
+  17: SWLegacyFloorPlanetDirt
   184: FloorPlastic
   173: FloorRGlass
   115: FloorReinforced

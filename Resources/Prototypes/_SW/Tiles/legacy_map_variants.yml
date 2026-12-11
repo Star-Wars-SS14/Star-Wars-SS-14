@@ -735,3 +735,18 @@
   edgeSpritePriority: 1
   allowRotationMirror: false
   editorHidden: true
+
+- type: tile
+  id: SWLegacyFloorPlanetDirt
+  parent: FloorPlanetDirt
+  sprite: /Textures/_SW/LegacyTiles/Tiles/Planet/legacy_dirt.png
+  variants: 4
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSprites: {}
+  edgeSpritePriority: 0
+  allowRotationMirror: false
+  editorHidden: true

@@ -61,7 +61,7 @@
   suffix: Engineering
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/engineering-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockengineering.rsi # SW: historical door body
   - type: Wires
     layoutId: AirlockEngineering
 
@@ -71,7 +71,7 @@
   suffix: Atmospherics
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/engineering-atmos.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockatmospherics.rsi # SW: historical door body
 
 - type: entity
   parent: Airlock
@@ -79,7 +79,7 @@
   suffix: Cargo
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/cargo-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockcargo.rsi # SW: historical door body
   - type: Wires
     layoutId: AirlockCargo
 
@@ -89,7 +89,7 @@
   suffix: Salvage
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/cargo-salvage.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlocksalvage.rsi # SW: historical door body
   - type: Wires
     layoutId: AirlockCargo
 
@@ -99,7 +99,7 @@
   suffix: Hydroponics
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/service-botany.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockhydroponics.rsi # SW: historical door body
   - type: Wires
     layoutId: AirlockService
 
@@ -109,7 +109,7 @@
   suffix: Medical
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/medical-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockmedical.rsi # SW: historical door body
   - type: Wires
     layoutId: AirlockMedical
 
@@ -119,7 +119,7 @@
   suffix: Virology
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/medical-viro.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockvirology.rsi # SW: historical door body
 
 - type: entity
   parent: AirlockMedical
@@ -127,7 +127,7 @@
   suffix: Chemistry
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/medical-chem.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockchemistry.rsi # SW: historical door body
 
 - type: entity
   parent: Airlock
@@ -135,7 +135,7 @@
   suffix: Science
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/science-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockscience.rsi # SW: historical door body
   - type: Wires
     layoutId: AirlockScience
 
@@ -145,7 +145,7 @@
   suffix: Command
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/command-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockcommand.rsi # SW: historical door body
   - type: WiresPanelSecurity
     securityLevel: medSecurity
   - type: Wires
@@ -157,7 +157,7 @@
   suffix: Security
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/security-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlocksecurity.rsi # SW: historical door body
   - type: Wires
     layoutId: AirlockSecurity
 
@@ -167,7 +167,7 @@
   suffix: Maintenance
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/airlock-maints.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockmaint.rsi # SW: historical door body
 
 - type: entity
   parent: AirlockSecurity # if you get syndie door somehow it counts as sec
@@ -175,7 +175,7 @@
   suffix: Syndicate
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/syndicate-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlocksyndicate.rsi # SW: historical door body
 
 - type: entity
   parent: AirlockCargo
@@ -183,7 +183,7 @@
   suffix: Mining
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/cargo-mining.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockmining.rsi # SW: historical door body
   - type: Wires
     layoutId: AirlockCargo
   - type: Paintable
@@ -195,7 +195,7 @@
   suffix: Central Command
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/centcomm-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockcentralcommand.rsi # SW: historical door body
 
 - type: entity
   parent: Airlock
@@ -203,7 +203,7 @@
   name: airtight hatch # unique airlock that opens in 4 directions
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/airlock-hatch.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/hatch.rsi # SW: historical door body
   - type: Paintable
     group: null
 
@@ -280,7 +280,7 @@
   suffix: Engineering
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/engineering-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockengineeringglass.rsi # SW: historical door body
   - type: Wires
     layoutId: AirlockEngineering
 
@@ -290,7 +290,7 @@
   suffix: Maintenance
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/airlock-maints.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockmaintglass.rsi # SW: historical door body
 
 - type: entity
   parent: AirlockEngineeringGlass
@@ -298,7 +298,7 @@
   suffix: Atmospherics
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/engineering-atmos.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockatmosphericsglass.rsi # SW: historical door body
 
 - type: entity
   parent: AirlockGlass
@@ -306,7 +306,7 @@
   suffix: Cargo
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/cargo-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockcargoglass.rsi # SW: historical door body
   - type: Wires
     layoutId: AirlockCargo
 
@@ -316,7 +316,7 @@
   suffix: Salvage
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/cargo-salvage.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlocksalvageglass.rsi # SW: historical door body
   - type: Wires
     layoutId: AirlockCargo
 
@@ -326,7 +326,7 @@
   suffix: Hydroponics
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/service-botany.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockhydroponicsglass.rsi # SW: historical door body
   - type: Wires
     layoutId: AirlockService
 
@@ -336,7 +336,7 @@
   suffix: Medical
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/medical-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockmedicalglass.rsi # SW: historical door body
   - type: Wires
     layoutId: AirlockMedical
 
@@ -346,7 +346,7 @@
   suffix: Chemistry
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/medical-chem.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockchemistryglass.rsi # SW: historical door body
 
 - type: entity
   parent: AirlockMedicalGlass
@@ -354,7 +354,7 @@
   suffix: Virology
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/medical-viro.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockvirologyglass.rsi # SW: historical door body
 
 - type: entity
   parent: AirlockGlass
@@ -362,7 +362,7 @@
   suffix: Science
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/science-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockscienceglass.rsi # SW: historical door body
   - type: Wires
     layoutId: AirlockScience
 
@@ -372,7 +372,7 @@
   suffix: Command
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/command-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockcommandglass.rsi # SW: historical door body
   - type: WiresPanelSecurity
     securityLevel: medSecurity
   - type: Wires
@@ -384,7 +384,7 @@
   suffix: Security
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/security-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlocksecurityglass.rsi # SW: historical door body
   - type: Wires
     layoutId: AirlockSecurity
 
@@ -394,7 +394,7 @@
   suffix: Syndicate
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/syndicate-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlocksyndicateglass.rsi # SW: historical door body
 
 - type: entity
   parent: AirlockCargoGlass
@@ -402,7 +402,7 @@
   suffix: Mining
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/cargo-mining.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/mining_glass.rsi # SW: historical door body
   - type: Paintable
     group: null
 
@@ -412,7 +412,7 @@
   suffix: CentralCommand
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/centcomm-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/airlockcentralcommandglass.rsi # SW: historical door body
 
 - type: entity
   parent: Airlock

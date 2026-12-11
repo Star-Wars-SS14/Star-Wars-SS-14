@@ -18,7 +18,7 @@
         layer:
         - AirlockLayer
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/shuttle-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/shuttle.rsi # SW: historical door body
     layers:
     - state: docking-clamp
       sprite: Structures/Doors/Airlocks/Standard/shuttle-base.rsi

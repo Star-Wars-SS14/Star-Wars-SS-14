@@ -162,6 +162,9 @@
   id: Airlock
   description: It opens, it closes, and maybe crushes you.
   components:
+  # SW: restore the historical door body while retaining the separate effect layers.
+  - type: Sprite
+    sprite: _SW/Structures/Doors/LegacyAirlocks/standard.rsi
   - type: LayerChangeOnWeld
     unWeldedLayer: AirlockLayer
     weldedLayer: WallLayer
@@ -243,7 +246,7 @@
   - type: Occluder
     enabled: false
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/airlock-base.rsi
+    sprite: _SW/Structures/Doors/LegacyAirlocks/glass.rsi # SW: historical door body
   - type: Fixtures
     fixtures:
       fix1:

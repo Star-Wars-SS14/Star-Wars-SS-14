@@ -1,5 +1,6 @@
 using Content.Server._SW.Autobalance;
 using Content.Server.Maps;
+using Content.Shared.Humanoid.Prototypes;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
@@ -22,6 +23,9 @@ namespace Content.Server.GameTicking.Presets
 
         [DataField("description")]
         public string Description = string.Empty;
+
+        [DataField("swDisallowedSpecies")]
+        public HashSet<ProtoId<SpeciesPrototype>> SWDisallowedSpecies = new();
 
         [DataField("showInVote")]
         public bool ShowInVote;

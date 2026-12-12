@@ -69,10 +69,40 @@ namespace Content.Server.GameTicking
             return spawnableStations;
         }
 
+        private bool IsSpeciesAllowedForPreset(ProtoId<SpeciesPrototype> species)
+        {
+            return CurrentPreset == null || !CurrentPreset.SWDisallowedSpecies.Contains(species);
+        }
+
+        private bool CanSpawnSpeciesForPreset(ICommonSession player, ProtoId<SpeciesPrototype> species)
+        {
+            if (IsSpeciesAllowedForPreset(species))
+                return true;
+
+            var speciesName = Loc.GetString(_prototypeManager.Index(species).Name);
+            var modeName = Loc.GetString(CurrentPreset!.ModeTitle);
+            _chatManager.DispatchServerMessage(player, Loc.GetString("sw-preset-species-disallowed",
+                ("species", speciesName), ("mode", modeName)));
+            return false;
+        }
+
         private void SpawnPlayers(List<ICommonSession> readyPlayers,
             Dictionary<NetUserId, HumanoidCharacterProfile> profiles,
             bool force)
         {
+            // Filter before rules or job assignment can consume a player or their profile.
+            for (var i = readyPlayers.Count - 1; i >= 0; i--)
+            {
+                var player = readyPlayers[i];
+                if (CanSpawnSpeciesForPreset(player, profiles[player.UserId].Species))
+                    continue;
+
+                profiles.Remove(player.UserId);
+                readyPlayers.RemoveAt(i);
+                if (LobbyEnabled)
+                    ToggleReady(player, false);
+            }
+
             // Allow game rules to spawn players by themselves if needed. (For example, nuke ops or wizard)
             RaiseLocalEvent(new RulePlayerSpawningEvent(readyPlayers, profiles, force));
 
@@ -191,6 +221,9 @@ namespace Content.Server.GameTicking
             if (DummyTicker)
                 return false; //SW
 
+            if (!CanSpawnSpeciesForPreset(player, character.Species))
+                return false;
+
             if (station == EntityUid.Invalid)
             {
                 var stations = GetSpawnableStations();
@@ -220,7 +253,7 @@ namespace Content.Server.GameTicking
                     var speciesPrototypes = _prototypeManager.EnumeratePrototypes<SpeciesPrototype>();
                     foreach (var proto in speciesPrototypes)
                     {
-                        if (proto.RoundStart)
+                        if (proto.RoundStart && IsSpeciesAllowedForPreset(proto.ID))
                             roundStart.Add(proto.ID);
                     }
 
@@ -234,7 +267,9 @@ namespace Content.Server.GameTicking
                     speciesId = weights.Pick(_robustRandom);
                 }
 
-                character = HumanoidCharacterProfile.RandomWithSpecies(speciesId);
+                // A weighted table can still pick a forbidden species; keep the allowed profile.
+                if (IsSpeciesAllowedForPreset(speciesId))
+                    character = HumanoidCharacterProfile.RandomWithSpecies(speciesId);
             }
 
             // We raise this event to allow other systems to handle spawning this player themselves. (e.g. late-join wizard, etc)

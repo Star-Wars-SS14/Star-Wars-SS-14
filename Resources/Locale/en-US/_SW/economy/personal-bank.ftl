@@ -1,0 +1,14 @@
+ent-SWPersonalBankTerminal = personal bank terminal
+    .desc = A terminal for depositing and withdrawing imperial credits.
+sw-personal-bank-title = Personal account
+sw-personal-bank-loading = Loading balance…
+sw-personal-bank-balance = Balance: { $amount } IC
+sw-personal-bank-deposit = Deposit from active hand
+sw-personal-bank-withdraw = Withdraw
+sw-personal-bank-amount = Amount in IC
+sw-personal-bank-ready = Ready.
+sw-personal-bank-deposited = Deposit complete.
+sw-personal-bank-withdrawn = Withdrawal complete.
+sw-personal-bank-invalid-deposit = Cannot deposit this stack.
+sw-personal-bank-invalid-amount = Invalid amount or insufficient balance.
+sw-personal-bank-unavailable = Terminal unavailable.

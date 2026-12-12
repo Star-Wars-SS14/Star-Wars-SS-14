@@ -586702,6 +586702,13 @@ entities:
     - type: Transform
       pos: 6.5,-235.5
       parent: 2
+- proto: SWPersonalBankTerminal
+  entities:
+  - uid: 82963
+    components:
+    - type: Transform
+      pos: -9.5,-95.5
+      parent: 2
 - proto: SWPinkDatapad
   entities:
   - uid: 55306

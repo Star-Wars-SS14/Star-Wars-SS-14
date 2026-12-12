@@ -44,6 +44,10 @@ namespace Content.Client.ContextMenu.UI
         public Action<ContextMenuElement, GUIBoundKeyEventArgs>? OnContextKeyEvent;
 
         private bool _setup;
+        //SW start
+        private bool _closing;
+        private readonly Dictionary<ContextMenuElement, (Action<GUIMouseHoverEventArgs> Enter, Action<GUIMouseHoverEventArgs> Exit, Action<GUIBoundKeyEventArgs> Key)> _elementHandlers = new();
+        //SW end
 
         public void OnStateEntered(GameplayState state)
         {
@@ -74,6 +78,9 @@ namespace Content.Client.ContextMenu.UI
 
             RootMenu = new(this, null);
             RootMenu.OnPopupHide += Close;
+            //SW start
+            Menus.Clear();
+            //SW end
             Menus.Push(RootMenu);
         }
 
@@ -87,6 +94,9 @@ namespace Content.Client.ContextMenu.UI
             Close();
             RootMenu.OnPopupHide -= Close;
             RootMenu.Dispose();
+            //SW start
+            Menus.Clear();
+            //SW end
             RootMenu = default!;
         }
 
@@ -95,11 +105,25 @@ namespace Content.Client.ContextMenu.UI
         /// </summary>
         public void Close()
         {
-            RootMenu.MenuBody.RemoveAllChildren();
-            CancelOpen?.Cancel();
-            CancelClose?.Cancel();
-            OnContextClosed?.Invoke();
-            RootMenu.Close();
+            //SW start
+            if (_closing)
+                return;
+            _closing = true;
+            try
+            {
+                CancelOpen?.Cancel();
+                CancelClose?.Cancel();
+                while (Menus.Count > 1)
+                    Menus.Pop().Close();
+                OnContextClosed?.Invoke();
+                RootMenu.Close();
+                RootMenu.ClearMenu();
+            }
+            finally
+            {
+                _closing = false;
+            }
+            //SW end
         }
 
         /// <summary>
@@ -221,9 +245,15 @@ namespace Content.Client.ContextMenu.UI
         /// </summary>
         public void AddElement(ContextMenuPopup menu, ContextMenuElement element)
         {
-            element.OnMouseEntered += _ => OnMouseEntered(element);
-            element.OnMouseExited += _ => OnMouseExited(element);
-            element.OnKeyBindDown += args => OnKeyBindDown(element, args);
+            //SW start
+            Action<GUIMouseHoverEventArgs> enter = _ => OnMouseEntered(element);
+            Action<GUIMouseHoverEventArgs> exit = _ => OnMouseExited(element);
+            Action<GUIBoundKeyEventArgs> key = args => OnKeyBindDown(element, args);
+            _elementHandlers.Add(element, (enter, exit, key));
+            element.OnMouseEntered += enter;
+            element.OnMouseExited += exit;
+            element.OnKeyBindDown += key;
+            //SW end
             element.ParentMenu = menu;
             menu.MenuBody.AddChild(element);
             menu.InvalidateMeasure();
@@ -237,9 +267,14 @@ namespace Content.Client.ContextMenu.UI
             if (control is not ContextMenuElement element)
                 return;
 
-            element.OnMouseEntered -= _ => OnMouseEntered(element);
-            element.OnMouseExited -= _ => OnMouseExited(element);
-            element.OnKeyBindDown -= args => OnKeyBindDown(element, args);
+            //SW start
+            if (_elementHandlers.Remove(element, out var handlers))
+            {
+                element.OnMouseEntered -= handlers.Enter;
+                element.OnMouseExited -= handlers.Exit;
+                element.OnKeyBindDown -= handlers.Key;
+            }
+            //SW end
 
             menu.InvalidateMeasure();
         }

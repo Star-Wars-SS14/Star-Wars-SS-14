@@ -1,5 +1,8 @@
 using System.Numerics;
 using Content.Shared.Light.Components;
+//SW start
+using Content.Shared._SW.ZLevels;
+//SW end
 using Content.Shared.Light.EntitySystems;
 using Content.Shared.Maps;
 using Robust.Client.Graphics;
@@ -99,7 +102,10 @@ public sealed class RoofOverlay : Overlay
 
                 foreach (var grid in _grids)
                 {
-                    if (!_entManager.TryGetComponent(grid.Owner, out RoofComponent? roof))
+                    //SW start
+                    if (!_entManager.TryGetComponent(grid.Owner, out RoofComponent? roof) &&
+                        !_entManager.HasComponent<SWZOverheadRoofComponent>(grid.Owner))
+                    //SW end
                         continue;
 
                     var gridMatrix = _xformSystem.GetWorldMatrix(grid.Owner);

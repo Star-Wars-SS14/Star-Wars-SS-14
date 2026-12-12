@@ -1,4 +1,5 @@
-verb-system-null-server-response = Сущность не в поле зрения. Вы не должны видеть этого.
+# SW: Verb menus receive an explicit unavailable response.
+verb-system-null-server-response = Действия для этой цели сейчас недоступны.
 # if verbs have a range of targets (e.g., multiple ejectables) you can
 # usually just use Entity.Name. But it is a bit odd when targeting yourself
 verb-self-target-pronoun = Вы
@@ -31,3 +32,6 @@ verb-common-close = Закрыть
 verb-common-open = Открыть
 verb-common-close-ui = Закрыть UI
 verb-common-open-ui = Открыть UI
+# SW: Status shown while server verbs are being loaded.
+verb-system-waiting-for-server = Ожидается ответ сервера.
+verb-system-server-timeout = Сервер не ответил. Откройте меню снова, чтобы повторить запрос.

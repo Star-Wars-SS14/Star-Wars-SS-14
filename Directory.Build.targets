@@ -1,0 +1,58 @@
+<Project>
+  <!-- SW start -->
+  <!-- Compile the SW14 engine extension in the engine assembly without changing its Git submodule. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Robust.Shared'">
+    <Compile Include="$(MSBuildThisFileDirectory)Tools/EnginePatches/ZLevels/MapLayerSystem.cs"
+             Link="GameObjects/Systems/MapLayerSystem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tools/EnginePatches/ZLevels/MapStackSaveCommandEvent.cs"
+             Link="GameObjects/Systems/MapStackSaveCommandEvent.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Robust.UnitTesting'">
+    <Compile Include="$(MSBuildThisFileDirectory)Tools/EnginePatches/ZLevels/MapLayerSystemTests.cs"
+             Link="Shared/Map/MapLayerSystemTests.cs" />
+  </ItemGroup>
+  <!-- The pinned engine has no savemap extension point. Add one dispatch at build time;
+       keep the upstream command, permission, completion, path syntax and single-map behavior. -->
+  <UsingTask TaskName="ExtendZMapSaveCommand" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <OutputFile ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var original = File.ReadAllText(Source);
+        const string seam = "bool saveSuccess = _system.GetEntitySystem<MapLoaderSystem>().TrySaveMap(mapId, new ResPath(args[1]));";
+        var at = original.IndexOf(seam, StringComparison.Ordinal);
+        if (at < 0 || original.LastIndexOf(seam, StringComparison.Ordinal) != at)
+        {
+            Log.LogError("Upstream savemap changed; rebase the Z-stack save extension.");
+            return false;
+        }
+        var patch = "var zsave = new MapStackSaveCommandEvent(mapId, new ResPath(args[1]), shell.Player);"
+            + "\n            _system.GetEntitySystem<MapLayerSystem>().OnSaveCommand(zsave);"
+            + "\n            bool saveSuccess = zsave.Handled ? zsave.Succeeded"
+            + "\n                : _system.GetEntitySystem<MapLoaderSystem>().TrySaveMap(mapId, zsave.Path);";
+        var generated = original.Replace(seam, patch);
+        Directory.CreateDirectory(Path.GetDirectoryName(OutputFile));
+        if (!File.Exists(OutputFile) || File.ReadAllText(OutputFile) != generated)
+            File.WriteAllText(OutputFile, generated);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="IncludeZMapSaveCommand" BeforeTargets="CoreCompile"
+          Condition="'$(MSBuildProjectName)' == 'Robust.Server'">
+    <PropertyGroup>
+      <ZUpstreamMapCommands>$(MSBuildProjectDirectory)/Console/Commands/MapCommands.cs</ZUpstreamMapCommands>
+      <ZGeneratedMapCommands>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'ZMapCommands.g.cs'))</ZGeneratedMapCommands>
+    </PropertyGroup>
+    <ExtendZMapSaveCommand Source="$(ZUpstreamMapCommands)" OutputFile="$(ZGeneratedMapCommands)" />
+    <ItemGroup>
+      <_ZOriginalMapCommands Include="$(ZUpstreamMapCommands)" />
+      <Compile Remove="@(_ZOriginalMapCommands)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
+      <Compile Include="$(ZGeneratedMapCommands)" />
+    </ItemGroup>
+  </Target>
+  <!-- SW end -->
+</Project>

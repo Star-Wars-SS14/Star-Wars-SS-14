@@ -1,4 +1,7 @@
 using System.Diagnostics.Contracts;
+//SW start
+using Content.Shared._SW.ZLevels;
+//SW end
 using Content.Shared.Light.Components;
 using Content.Shared.Maps;
 using Robust.Shared.Map;
@@ -15,74 +18,40 @@ public abstract class SharedRoofSystem : EntitySystem
 
     private HashSet<Entity<IsRoofComponent>> _roofSet = new();
 
-    /// <summary>
-    /// Returns whether the specified tile is roof-occupied.
-    /// </summary>
-    /// <returns>Returns false if no data or not rooved.</returns>
+    //SW start
+    /// <summary>Includes explicitly authored roofs and cover from the next Z-level.</summary>
+    //SW end
     [Pure]
-    public bool IsRooved(Entity<MapGridComponent, RoofComponent> grid, Vector2i index)
-    {
-        var roof = grid.Comp2;
-        var chunkOrigin = SharedMapSystem.GetChunkIndices(index, RoofComponent.ChunkSize);
-
-        if (roof.Data.TryGetValue(chunkOrigin, out var bitMask))
-        {
-            var chunkRelative = SharedMapSystem.GetChunkRelative(index, RoofComponent.ChunkSize);
-            var bitFlag = (ulong) 1 << (chunkRelative.X + chunkRelative.Y * RoofComponent.ChunkSize);
-
-            var isRoof = (bitMask & bitFlag) == bitFlag;
-
-            // Early out, otherwise check for components on tile.
-            if (isRoof)
-                return true;
-        }
-
-        _roofSet.Clear();
-        _lookup.GetLocalEntitiesIntersecting(grid.Owner, index, _roofSet);
-
-        foreach (var isRoofEnt in _roofSet)
-        {
-            if (!isRoofEnt.Comp.Enabled)
-                continue;
-
-            return true;
-        }
-
-        return false;
-    }
+    //SW start
+    public bool IsRooved(Entity<MapGridComponent, RoofComponent?> grid, Vector2i index) =>
+        GetColor(grid, index) != null;
 
     [Pure]
-    public Color? GetColor(Entity<MapGridComponent, RoofComponent> grid, Vector2i index)
+    public Color? GetColor(Entity<MapGridComponent, RoofComponent?> grid, Vector2i index)
+    //SW end
     {
-        var roof = grid.Comp2;
-        var chunkOrigin = SharedMapSystem.GetChunkIndices(index, RoofComponent.ChunkSize);
-
-        if (roof.Data.TryGetValue(chunkOrigin, out var bitMask))
+        //SW start
+        if (grid.Comp2 is { } roof)
         {
-            var chunkRelative = SharedMapSystem.GetChunkRelative(index, RoofComponent.ChunkSize);
-            var bitFlag = (ulong) 1 << (chunkRelative.X + chunkRelative.Y * RoofComponent.ChunkSize);
-
-            var isRoof = (bitMask & bitFlag) == bitFlag;
-
-            // Early out, otherwise check for components on tile.
-            if (isRoof)
-            {
+            var (chunk, bit) = SWZOverheadRoofComponent.GetAddress(index);
+            if (roof.Data.TryGetValue(chunk, out var mask) && (mask & bit) != 0)
                 return roof.Color;
-            }
+        //SW end
+
+            //SW start
+            _roofSet.Clear();
+            _lookup.GetLocalEntitiesIntersecting(grid.Owner, index, _roofSet);
+            foreach (var entry in _roofSet)
+                if (entry.Comp.Enabled)
+                    return entry.Comp.Color ?? roof.Color;
+            //SW end
         }
 
-        _roofSet.Clear();
-        _lookup.GetLocalEntitiesIntersecting(grid.Owner, index, _roofSet);
-
-        foreach (var isRoofEnt in _roofSet)
-        {
-            if (!isRoofEnt.Comp.Enabled)
-                continue;
-
-            return isRoofEnt.Comp.Color ?? roof.Color;
-        }
-
-        return null;
+        //SW start
+        return TryComp<SWZOverheadRoofComponent>(grid.Owner, out var overhead) && overhead.Covers(index)
+            ? Color.Black
+            : null;
+        //SW end
     }
 
     public void SetRoof(Entity<MapGridComponent?, RoofComponent?> grid, Vector2i index, bool value)

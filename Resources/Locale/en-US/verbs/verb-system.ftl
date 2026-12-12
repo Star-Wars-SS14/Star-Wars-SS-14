@@ -1,4 +1,5 @@
-verb-system-null-server-response = Entity not in view. You should not see this.
+# SW: Verb menus receive an explicit unavailable response.
+verb-system-null-server-response = Actions for this target are currently unavailable.
 
 
 # if verbs have a range of targets (e.g., multiple ejectables) you can
@@ -35,3 +36,6 @@ verb-common-close = Close
 verb-common-open = Open
 verb-common-close-ui = Close UI
 verb-common-open-ui = Open UI
+# SW: Status shown while server verbs are being loaded.
+verb-system-waiting-for-server = Waiting for the server response.
+verb-system-server-timeout = The server did not respond. Reopen the menu to retry.

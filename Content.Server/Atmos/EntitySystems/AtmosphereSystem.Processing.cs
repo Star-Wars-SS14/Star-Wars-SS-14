@@ -1,4 +1,7 @@
 using Content.Server.Atmos.Components;
+//SW start
+using Content.Server._SW.ZLevels;
+//SW end
 using Content.Server.Atmos.Piping.Components;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
@@ -137,6 +140,9 @@ namespace Content.Server.Atmos.EntitySystems
             Entity<GridAtmosphereComponent, GasTileOverlayComponent, MapGridComponent, TransformComponent> ent)
         {
             var atmos = ent.Comp1;
+            //SW start
+            TryComp<SWZRiftAtmosphereComponent>(ent.Owner, out var rift);
+            //SW end
 
             foreach (var tile in atmos.PossiblyDisconnectedTiles)
             {
@@ -148,7 +154,10 @@ namespace Content.Server.Atmos.EntitySystems
                 for (var i = 0; i < Atmospherics.Directions; i++)
                 {
                     var indices = tile.GridIndices.Offset((AtmosDirection) (1 << i));
-                    if (_map.TryGetTile(ent.Comp3, indices, out var gridTile) && !gridTile.IsEmpty)
+                    //SW start
+                    if ((_map.TryGetTile(ent.Comp3, indices, out var gridTile) && !gridTile.IsEmpty) ||
+                        (rift != null && rift.Cells.Contains(indices)))
+                    //SW end
                     {
                         connected = true;
                         break;
@@ -183,6 +192,17 @@ namespace Content.Server.Atmos.EntitySystems
                 tile.ThermalConductivity = contentDef.ThermalConductivity;
                 tile.HeatCapacity = contentDef.HeatCapacity;
                 tile.NoGridTile = false;
+            //SW start
+            }
+            else if (TryComp<SWZRiftAtmosphereComponent>(ent.Owner, out var rift) && rift.Cells.Contains(idx))
+            {
+                // A Z aperture is a visual opening, not a breach to the map vacuum.
+                // Keep its simulated air connected to the surrounding grid.
+                mapAtmosphere = false;
+                tile.NoGridTile = false;
+                tile.ThermalConductivity = 0.5f;
+                tile.HeatCapacity = float.PositiveInfinity;
+            //SW end
             }
             else
             {

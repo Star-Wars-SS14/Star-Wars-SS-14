@@ -29,15 +29,25 @@ namespace Content.Server.Verbs
         {
             var player = eventArgs.SenderSession;
 
-            if (!Exists(GetEntity(args.EntityUid)))
+            //SW start
+            if (!TryGetEntity(args.EntityUid, out var target) || !Exists(target.Value))
+            //SW end
             {
                 Log.Warning($"{nameof(HandleVerbRequest)} called on a non-existent entity with id {args.EntityUid} by player {player}.");
+                //SW start
+                Log.Debug($"Sending server verbs for {args.EntityUid}: unavailable.");
+                RaiseNetworkEvent(new VerbsResponseEvent(args.EntityUid, null), player.Channel);
+                //SW end
                 return;
             }
 
             if (player.AttachedEntity is not {} attached)
             {
                 Log.Warning($"{nameof(HandleVerbRequest)} called by player {player} with no attached entity.");
+                //SW start
+                Log.Debug($"Sending server verbs for {args.EntityUid}: unavailable.");
+                RaiseNetworkEvent(new VerbsResponseEvent(args.EntityUid, null), player.Channel);
+                //SW end
                 return;
             }
 
@@ -60,7 +70,10 @@ namespace Content.Server.Verbs
             }
 
             var response =
-                new VerbsResponseEvent(args.EntityUid, GetLocalVerbs(GetEntity(args.EntityUid), attached, verbTypes, force));
+                //SW start
+                new VerbsResponseEvent(args.EntityUid, GetLocalVerbs(target.Value, attached, verbTypes, force));
+            Log.Debug($"Sending server verbs for {args.EntityUid}: {response.Verbs?.Count ?? -1}.");
+                //SW end
             RaiseNetworkEvent(response, player.Channel);
         }
 

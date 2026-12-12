@@ -1,5 +1,8 @@
 using System.Linq;
 using Content.Server.Administration;
+//SW start
+using Content.Server._SW.ZLevels;
+//SW end
 using Content.Server.Atmos.Components;
 using Content.Shared.Administration;
 using Content.Shared.Atmos;
@@ -156,6 +159,21 @@ public sealed partial class AtmosphereSystem
             UpdateAdjacentTiles(ent, tile, activate: true);
             UpdateTileAir(ent, tile, volume);
         }
+//SW start
+
+        // Rift cells are empty grid tiles and are omitted by GetAllTilesEnumerator.
+        // Restore them on this grid when fixgridatmos rebuilds its atmosphere.
+        if (TryComp<SWZRiftAtmosphereComponent>(ent.Owner, out var rift))
+        {
+            foreach (var indices in rift.Cells)
+            {
+                var tile = GetOrNewTile(ent, atmos, indices);
+                UpdateTileData(ent, mapAtmos, tile);
+                UpdateAdjacentTiles(ent, tile, activate: true);
+                UpdateTileAir(ent, tile, volume);
+            }
+        }
+//SW end
     }
 
     private CompletionResult FixGridAtmosCommandCompletions(IConsoleShell shell, string[] args)

@@ -293,7 +293,9 @@ namespace Content.Client.ContextMenu.UI
             var element = new EntityMenuElement(entity);
             element.SubMenu = new ContextMenuPopup(_context, element);
             element.SubMenu.OnPopupOpen += () => _verb.OpenVerbMenu(entity, popup: element.SubMenu);
-            element.SubMenu.OnPopupHide += element.SubMenu.MenuBody.RemoveAllChildren;
+            //SW start
+            element.SubMenu.OnPopupHide += element.SubMenu.ClearMenu;
+            //SW end
             _context.AddElement(menu, element);
             Elements.TryAdd(entity, element);
         }

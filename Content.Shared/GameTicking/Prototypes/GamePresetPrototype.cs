@@ -1,4 +1,5 @@
 using Content.Shared.Maps;
+using Content.Shared.Humanoid.Prototypes;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.GameTicking.Prototypes;
@@ -20,6 +21,9 @@ public sealed partial class GamePresetPrototype : IPrototype
 
     [DataField]
     public string Description = string.Empty;
+
+    [DataField("swDisallowedSpecies")]
+    public HashSet<ProtoId<SpeciesPrototype>> SWDisallowedSpecies = new();
 
     [DataField]
     public bool ShowInVote;

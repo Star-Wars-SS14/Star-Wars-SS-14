@@ -1,5 +1,6 @@
 - type: job
   id: IAA
+  setPreference: false # SW: hidden job
   name: job-name-iaa
   description: job-description-iaa
   playTimeTracker: JobIAA

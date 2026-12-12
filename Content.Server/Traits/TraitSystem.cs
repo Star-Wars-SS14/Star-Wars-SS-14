@@ -38,6 +38,12 @@ public sealed partial class TraitSystem : EntitySystem
                 return;
             }
 
+            // SW start: reject disabled traits even when an old profile reaches spawn.
+            if (traitPrototype.Category != null &&
+                (!ProtoMan.Resolve(traitPrototype.Category, out var category) || !category.Enabled))
+                continue;
+            // SW end
+
             if (_whitelistSystem.IsWhitelistFail(traitPrototype.Whitelist, args.Mob) ||
                 _whitelistSystem.IsWhitelistPass(traitPrototype.Blacklist, args.Mob))
                 continue;

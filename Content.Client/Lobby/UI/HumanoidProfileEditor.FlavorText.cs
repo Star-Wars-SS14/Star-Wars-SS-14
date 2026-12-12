@@ -1,3 +1,4 @@
+using Content.Shared.CCVar; // SW: respect the server description setting.
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Utility;
 
@@ -5,8 +6,6 @@ namespace Content.Client.Lobby.UI;
 
 public sealed partial class HumanoidProfileEditor
 {
-    private bool _allowFlavorText = false;
-
     private FlavorText.FlavorText? _flavorText;
     private TextEdit? _flavorTextEdit;
 
@@ -15,7 +14,7 @@ public sealed partial class HumanoidProfileEditor
     /// </summary>
     public void RefreshFlavorText()
     {
-        if (_allowFlavorText)
+        if (_cfgManager.GetCVar(CCVars.FlavorText)) // SW: use the replicated setting, including runtime changes.
         {
             if (_flavorText != null)
                 return;
@@ -24,6 +23,7 @@ public sealed partial class HumanoidProfileEditor
             TabContainer.AddChild(_flavorText);
             TabContainer.SetTabTitle(TabContainer.ChildCount - 1, Loc.GetString("humanoid-profile-editor-flavortext-tab"));
             _flavorTextEdit = _flavorText.CFlavorTextInput;
+            UpdateFlavorTextEdit(); // SW: restore the current profile when the tab appears.
 
             _flavorText.OnFlavorTextChanged += OnFlavorTextChange;
         }
@@ -32,7 +32,16 @@ public sealed partial class HumanoidProfileEditor
             if (_flavorText == null)
                 return;
 
+            // SW start: keep the selected tab valid when descriptions are disabled.
+            var flavorTab = _flavorText.GetPositionInParent();
+            var selectedTab = TabContainer.CurrentTab;
+            if (selectedTab >= flavorTab)
+                TabContainer.CurrentTab = 0;
+
             TabContainer.RemoveChild(_flavorText);
+            if (selectedTab > flavorTab)
+                TabContainer.CurrentTab = selectedTab - 1;
+            // SW end
             _flavorText.OnFlavorTextChanged -= OnFlavorTextChange;
             _flavorText.Dispose();
             _flavorTextEdit?.Dispose();

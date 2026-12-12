@@ -43,8 +43,10 @@ public sealed partial class HumanoidProfileEditor
                 continue;
             }
 
-            if (!_prototypeManager.HasIndex(trait.Category))
+            // SW start: do not show disabled trait categories.
+            if (!_prototypeManager.TryIndex(trait.Category, out var category) || !category.Enabled)
                 continue;
+            // SW end
 
             var group = traitGroups.GetOrNew(trait.Category);
             group.Add(trait.ID);

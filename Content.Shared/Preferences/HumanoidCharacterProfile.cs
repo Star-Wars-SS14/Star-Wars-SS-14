@@ -587,6 +587,11 @@ namespace Content.Shared.Preferences
             if (category != null && !protoManager.Resolve(category, out traitCategory))
                 return new(this);
 
+            // SW start: prevent selecting a disabled category.
+            if (traitCategory is { Enabled: false })
+                return new(this);
+            // SW end
+
             var list = new HashSet<ProtoId<TraitPrototype>>(_traitPreferences) { traitId };
 
             if (traitCategory == null || traitCategory.MaxTraitPoints < 0)
@@ -866,6 +871,11 @@ namespace Content.Shared.Preferences
                 // No category so dump it.
                 if (!protoManager.Resolve(traitProto.Category, out var category))
                     continue;
+
+                // SW start: ignore disabled categories in saved profiles.
+                if (!category.Enabled)
+                    continue;
+                // SW end
 
                 var existing = groups.GetOrNew(category.ID);
                 existing += traitProto.Cost;

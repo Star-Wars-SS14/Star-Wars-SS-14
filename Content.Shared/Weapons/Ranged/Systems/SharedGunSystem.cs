@@ -197,6 +197,18 @@ public abstract partial class SharedGunSystem : EntitySystem
     {
         gun = default;
 
+        // SW start - resolve vehicle weapons before checking held items.
+        var vehicleGunEvent = new SWGetGunEvent(GetNetEntity(entity));
+        RaiseLocalEvent(entity, ref vehicleGunEvent);
+        if (vehicleGunEvent.Handled &&
+            TryGetEntity(vehicleGunEvent.Gun, out var vehicleGun) &&
+            TryComp<GunComponent>(vehicleGun, out var vehicleGunComp))
+        {
+            gun = (vehicleGun.Value, vehicleGunComp);
+            return true;
+        }
+        // SW end
+
         if (_hands.GetActiveItem(entity) is { } held &&
             TryComp(held, out GunComponent? gunComp))
         {
@@ -330,7 +342,7 @@ public abstract partial class SharedGunSystem : EntitySystem
             shots = Math.Min(shots, gun.Comp.ShotsPerBurstModified - gun.Comp.ShotCounter);
         }
 
-        var attemptEv = new AttemptShootEvent(user, null);
+        var attemptEv = new AttemptShootEvent(user, null, ToCoordinates: toCoordinates); // SW - vehicle firing direction
         RaiseLocalEvent(gun, ref attemptEv);
 
         if (attemptEv.Cancelled)
@@ -422,7 +434,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         }
 
         // Shoot confirmed - sounds also played here in case it's invalid (e.g. cartridge already spent).
-        Shoot(gun, ev.Ammo, fromCoordinates, toCoordinates.Value, out var userImpulse, user, throwItems: attemptEv.ThrowItems);
+        Shoot(gun, ev.Ammo, fromCoordinates, shootCoordinates, out var userImpulse, user, throwItems: attemptEv.ThrowItems); // SW - use adjusted firing direction
         var shotEv = new GunShotEvent(user, ev.Ammo);
         RaiseLocalEvent(gun, ref shotEv);
 

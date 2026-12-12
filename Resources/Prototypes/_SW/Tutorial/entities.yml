@@ -124,13 +124,12 @@
   name: training injector
   description: Heals burns.
   components:
-  - type: SolutionContainerManager
-    solutions:
-      pen:
-        maxVol: 15
-        reagents:
-        - ReagentId: Dermaline
-          Quantity: 15
+  - type: Solution
+    solution:
+      maxVol: 15
+      reagents:
+      - ReagentId: Dermaline
+        Quantity: 15
 
 - type: entity
   parent: EncryptionKey

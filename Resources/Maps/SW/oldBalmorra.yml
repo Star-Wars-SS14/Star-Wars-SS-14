@@ -5,7 +5,7 @@ meta:
   forkId: CorvaxStarWars
   forkVersion: bce60b79ac92a0697ffebaa841a8c72e3d85bc18
   time: 11/19/2026 12:04:33
-  entityCount: 56695
+  entityCount: 56696
 maps:
 - 1
 grids:
@@ -342152,6 +342152,7 @@ entities:
     - type: SWTurretConsole
       jobsAllowed:
         SWNeutralBartender: True
+        SWFactoryWorker: True
         SWEmpireMoff: True
         SWEmpireMajor: True
         SWEmpireLieutenant: True
@@ -342194,6 +342195,7 @@ entities:
     - type: SWTurretConsole
       jobsAllowed:
         SWNeutralBartender: True
+        SWFactoryWorker: True
         SWRepublicGeneral: True
         SWRepublicCaptain: True
         SWRepublicLieutenant: True
@@ -352777,5 +352779,12 @@ entities:
     components:
     - type: Transform
       pos: -26.133017,-115.74586
+      parent: 2
+- proto: SWSpawnPointFactoryWorkerLJ
+  entities:
+  - uid: 56696
+    components:
+    - type: Transform
+      pos: 50.5,-342.5
       parent: 2
 ...

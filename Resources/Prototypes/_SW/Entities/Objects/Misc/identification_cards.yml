@@ -550,3 +550,14 @@
     interfaces:
       enum.SWAgentIDCardUIKey.Key:
         type: SWCivilianIDCardBoundUserInterface
+
+- type: entity
+  parent: SWIDCardStandard
+  id: SWIDCardFactoryWorker
+  name: factory worker ID card
+  components:
+  - type: Sprite
+    layers:
+    - state: image3
+  - type: PresetIdCard
+    job: SWFactoryWorker

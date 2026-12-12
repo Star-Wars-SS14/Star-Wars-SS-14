@@ -9,6 +9,7 @@
     - SWEmpireMoff
     - SWEmpireCommander
     - SWEmpireBase
+    - SWFactory
     - SWEmpireArsenal
     - SWEmpireIntelligence
     - SWEmpireIntelligenceCareTaker

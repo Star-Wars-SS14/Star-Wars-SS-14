@@ -42730,7 +42730,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 17.5,-94.5
       parent: 2
-- proto: AlwaysPoweredlightBlack
+- proto: SWBalmorraLegacyAlwaysPoweredlightBlack
   entities:
   - uid: 219
     components:
@@ -42742,7 +42742,7 @@ entities:
     - type: Transform
       pos: -61.5,-257.5
       parent: 2
-- proto: AlwaysPoweredlightGreen
+- proto: SWBalmorraLegacyAlwaysPoweredlightGreen
   entities:
   - uid: 221
     components:
@@ -42767,7 +42767,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 37.5,-63.5
       parent: 2
-- proto: AlwaysPoweredlightOrange
+- proto: SWBalmorraLegacyAlwaysPoweredlightOrange
   entities:
   - uid: 225
     components:
@@ -42786,7 +42786,7 @@ entities:
     - type: Transform
       pos: 25.5,-71.5
       parent: 2
-- proto: AlwaysPoweredlightPink
+- proto: SWBalmorraLegacyAlwaysPoweredlightPink
   entities:
   - uid: 228
     components:
@@ -42794,7 +42794,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 55.5,-116.5
       parent: 2
-- proto: AlwaysPoweredlightRed
+- proto: SWBalmorraLegacyAlwaysPoweredlightRed
   entities:
   - uid: 229
     components:
@@ -42976,7 +42976,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 29.5,-77.5
       parent: 2
-- proto: AlwaysPoweredlightYellow
+- proto: SWBalmorraLegacyAlwaysPoweredlightYellow
   entities:
   - uid: 261
     components:
@@ -43003,7 +43003,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 11.5,16.5
       parent: 2
-- proto: AlwaysPoweredWallLight
+- proto: SWBalmorraLegacyAlwaysPoweredWallLight
   entities:
   - uid: 265
     components:
@@ -285259,7 +285259,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -189.53717,-65.33915
       parent: 2
-- proto: PoweredDimSmallLight
+- proto: SWBalmorraLegacyPoweredDimSmallLight
   entities:
   - uid: 45418
     components:
@@ -285451,7 +285451,7 @@ entities:
     - type: Transform
       pos: 48.5,-302.5
       parent: 2
-- proto: PoweredLEDSmallLight
+- proto: SWBalmorraLegacyPoweredLEDSmallLight
   entities:
   - uid: 45451
     components:
@@ -285464,7 +285464,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -185.5,-104.5
       parent: 2
-- proto: Poweredlight
+- proto: SWBalmorraLegacyPoweredlight
   entities:
   - uid: 45121
     components:
@@ -286114,7 +286114,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -35.5,-119.5
       parent: 2
-- proto: PoweredlightBlue
+- proto: SWBalmorraLegacyPoweredlightBlue
   entities:
   - uid: 45552
     components:
@@ -286139,7 +286139,7 @@ entities:
     - type: Transform
       pos: 111.5,-110.5
       parent: 2
-- proto: PoweredlightCyan
+- proto: SWBalmorraLegacyPoweredlightCyan
   entities:
   - uid: 45556
     components:
@@ -286167,7 +286167,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 103.5,-157.5
       parent: 2
-- proto: PoweredlightOrange
+- proto: SWBalmorraLegacyPoweredlightOrange
   entities:
   - uid: 45560
     components:
@@ -286199,7 +286199,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 28.5,-72.5
       parent: 2
-- proto: PoweredlightPink
+- proto: SWBalmorraLegacyPoweredlightPink
   entities:
   - uid: 45565
     components:
@@ -286239,7 +286239,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 94.5,-112.5
       parent: 2
-- proto: PoweredlightRed
+- proto: SWBalmorraLegacyPoweredlightRed
   entities:
   - uid: 45571
     components:
@@ -286277,7 +286277,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 151.5,-85.5
       parent: 2
-- proto: PoweredlightSodium
+- proto: SWBalmorraLegacyPoweredlightSodium
   entities:
   - uid: 45577
     components:
@@ -286303,7 +286303,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 115.5,-157.5
       parent: 2
-- proto: PoweredSmallLight
+- proto: SWBalmorraLegacyPoweredSmallLight
   entities:
   - uid: 45590
     components:
@@ -286488,7 +286488,7 @@ entities:
       parent: 2
     - type: PointLight
       color: '#FFB65CFF'
-- proto: PoweredWarmSmallLight
+- proto: SWBalmorraLegacyPoweredWarmSmallLight
   entities:
   - uid: 45589
     components:
@@ -297256,7 +297256,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -184.5,-71.5
       parent: 2
-- proto: SmallLight
+- proto: SWBalmorraLegacySmallLight
   entities:
   - uid: 47288
     components:
@@ -299563,7 +299563,7 @@ entities:
     - type: Transform
       pos: 165.5,-92.5
       parent: 2
-- proto: SurveillanceCameraSecurity
+- proto: SWBalmorraLegacySurveillanceCameraSecurity
   entities:
   - uid: 47656
     components:

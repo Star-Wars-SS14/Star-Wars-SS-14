@@ -75,6 +75,7 @@
   components:
   - type: Sprite
     sprite: _SW/Structures/Wallmounts/Lighting/light_tube.rsi
+    offset: 0, 0
     state: empty
   - type: PointLight
     enabled: false

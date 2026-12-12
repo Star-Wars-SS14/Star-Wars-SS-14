@@ -6,11 +6,11 @@
   abstract: true
   components:
   - type: Sprite
-    sprite: Objects/Misc/id_cards.rsi
+    sprite: Objects/Misc/id_cards_legacy.rsi
   - type: Clothing
     slots:
     - idcard
-    sprite: Objects/Misc/id_cards.rsi
+    sprite: Objects/Misc/id_cards_legacy.rsi
   - type: Item
     size: Small
     heldPrefix: default
@@ -38,8 +38,7 @@
     layers:
     - state: default
     - sprite: &icon-rsi Interface/Misc/job_icons.rsi
-      # offset: &icon-offset -0.09375, 0.0625 #3 pixels left, 2 pixels up
-      offset: &icon-offset -0.18750, 0.03125  # Corvax-ID-sprite 6 pixels left, 1 pixels up
+      offset: &icon-offset -0.09375, 0.0625 #3 pixels left, 2 pixels up
       state: Passenger
   - type: PresetIdCard
     job: Passenger
@@ -810,6 +809,7 @@
   name: tram driver ID card
   components:
   - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
     layers:
     - state: default
     - state: stripe_top
@@ -817,7 +817,7 @@
     - state: stripe_bottom
       color: "#454a50"
     - sprite: *icon-rsi
-      offset: *icon-offset
+      offset: -0.18750, 0.03125
       state: TramDriver
   - type: PresetIdCard
     job: TramDriver
@@ -848,6 +848,7 @@
   name: senior courier ID card
   components:
   - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
     layers:
     - state: default
     - state: stripe_top
@@ -855,7 +856,7 @@
     - state: stripe_bottom
       color: *color-supply-bottom
     - sprite: *icon-rsi
-      offset: *icon-offset
+      offset: -0.18750, 0.03125
       state: SeniorCourier
 
 - type: entity
@@ -1051,6 +1052,17 @@
   name: syndicate ID card
   suffix: Adaptive
   components:
+  - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
+    layers:
+    - state: black
+    - state: stripe_top
+      color: *color-syndicate-top
+    - state: stripe_bottom
+      color: *color-syndicate-bottom
+    - sprite: *icon-rsi
+      offset: -0.18750, 0.03125
+      state: Syndicate
   - type: AgentIDCard
     iconGroups:
     - CommandIconGroup
@@ -1150,6 +1162,7 @@
   suffix: Ninja
   components:
   - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
     layers:
     - state: ninja
     - state: stripe_top
@@ -1157,7 +1170,7 @@
     - state: stripe_bottom
       color: "#309000"
     - sprite: *icon-rsi
-      offset: *icon-offset
+      offset: -0.18750, 0.03125
       state: Ninja
   - type: Item
     heldPrefix: green
@@ -1177,9 +1190,6 @@
   - type: Sprite
     layers:
     - state: pirate
-    - sprite: *icon-rsi
-      offset: *icon-offset
-      state: Pirate
   - type: Item
     heldPrefix: orange #this is close enough to the weird puce color pirate IDs have going on
   - type: IdCard
@@ -1231,11 +1241,9 @@
     layers:
     - state: centcom
     - state: stripe_top
-      # &color-centcomm-top "#134975"
-      color: &color-centcomm-top "#ffe78d" # Corvax-ID-sprite
+      color: &color-centcomm-top "#134975"
     - state: stripe_bottom
-      # color: &color-centcomm-bottom "#0d304d"
-      color: &color-centcomm-bottom "#ffd700" # Corvax-ID-sprite
+      color: &color-centcomm-bottom "#0d304d"
     - sprite: *icon-rsi
       offset: *icon-offset
       state: Nanotrasen
@@ -1251,8 +1259,7 @@
   components:
   - type: Sprite
     layers:
-    # - state: gold
-    - state: centcom # Corvax-ID-sprite
+    - state: gold
     - state: stripe_top
       color: *color-centcomm-top
     - state: stripe_bottom
@@ -1261,8 +1268,7 @@
       offset: *icon-offset
       state: ERTLeader
   - type: Item
-    # heldPrefix: gold
-    heldPrefix: blue # Corvax-ID-sprite
+    heldPrefix: gold
   - type: PresetIdCard
     job: ERTLeader
 
@@ -1394,11 +1400,9 @@
     layers:
     - state: centcom
     - state: stripe_top
-      # color: *color-centcomm-top
-      color: *color-security-top # Corvax-ID-sprite
+      color: *color-centcomm-top
     - state: stripe_bottom
-      # color: *color-centcomm-bottom
-      color: *color-security-bottom # Corvax-ID-sprite
+      color: *color-centcomm-bottom
     - sprite: *icon-rsi
       offset: *icon-offset
       state: CBURN
@@ -1415,14 +1419,14 @@
   description: An ID card that gives you access beyond your wildest dreams.
   components:
   - type: Sprite
-    sprite: Objects/Misc/id_cards.rsi
+    sprite: Objects/Misc/id_cards_legacy.rsi
     layers:
     - state: admin
     - sprite: *icon-rsi
       offset: *icon-offset
       state: Admin
   - type: Clothing
-    sprite: Objects/Misc/id_cards.rsi
+    sprite: Objects/Misc/id_cards_legacy.rsi
   - type: Item
     heldPrefix: green
   - type: IdCard

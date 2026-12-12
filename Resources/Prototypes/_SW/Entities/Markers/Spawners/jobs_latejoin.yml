@@ -450,3 +450,15 @@
   - type: Sprite
     layers:
     - state: green
+
+- type: entity
+  id: SWSpawnPointFactoryWorkerLJ
+  parent: SpawnPointJobBase
+  name: factory worker spawn point
+  components:
+  - type: SpawnPoint
+    job_id: SWFactoryWorker
+    spawn_type: LateJoinByJob
+  - type: Sprite
+    layers:
+    - state: green

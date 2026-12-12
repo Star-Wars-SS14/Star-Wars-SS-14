@@ -65,6 +65,7 @@
       SWExchangeCaptain: true
       SWExchangeOperative: true
       SWNeutralBartender: true
+      SWFactoryWorker: true
   - type: Sprite
     sprite: _SW/Structures/Machines/ImperialTurretComputer.rsi
     layers:
@@ -104,6 +105,7 @@
       SWExchangeCaptain: true
       SWExchangeOperative: true
       SWNeutralBartender: true
+      SWFactoryWorker: true
   - type: Sprite
     sprite: _SW/Structures/Machines/RepublicTurretComputer.rsi
     layers:

@@ -16,6 +16,7 @@ using Content.Shared.Verbs;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -39,6 +40,7 @@ public sealed partial class SWFactionSpireSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IComponentFactory _componentFactory = default!;
     [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SWFactionGameruleSystem _factionRule = default!;
 
     private const float PushInterval = 0.5f;
@@ -55,6 +57,9 @@ public sealed partial class SWFactionSpireSystem : EntitySystem
 
     private void OnMapInit(Entity<SWFactionSpireComponent> ent, ref MapInitEvent args)
     {
+        // Align the collision footprint with the non-rotating sprite on older maps.
+        _transform.SetWorldRotation(ent.Owner, Angle.Zero);
+
         if (!string.IsNullOrWhiteSpace(ent.Comp.SpireName))
             _metaData.SetEntityName(ent.Owner, ent.Comp.SpireName);
 

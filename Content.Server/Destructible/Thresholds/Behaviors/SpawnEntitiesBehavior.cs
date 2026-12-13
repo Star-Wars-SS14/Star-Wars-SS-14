@@ -44,9 +44,11 @@ namespace Content.Server.Destructible.Thresholds.Behaviors
             {
                 for (var execution = 0; execution < executions; execution++)
                 {
+                    //SW start - keep spawned counts within the configured inclusive bounds
                     var count = minMax.Min >= minMax.Max
                         ? minMax.Min
-                        : system.Random.NextFloat(minMax.Min, minMax.Max + 1);
+                        : minMax.Next(system.Random);
+                    //SW end
 
                     if (count == 0)
                         continue;

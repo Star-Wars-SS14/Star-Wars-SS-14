@@ -27,7 +27,7 @@
 
 - type: entity
   abstract: true
-  parent: StructureHealthFurnitureStrong
+  parent: BaseStructureHealth # SW-Change: preserve tree destruction thresholds
   id: BaseTree
   description: Yep, it's a tree.
   components:

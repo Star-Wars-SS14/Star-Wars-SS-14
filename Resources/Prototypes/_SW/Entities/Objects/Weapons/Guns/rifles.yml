@@ -31,7 +31,7 @@
       gun_magazine: !type:ContainerSlot
   - type: PointLight
     enabled: false
-    mask: /Textures/Effects/LightMasks/cone.png
+    lightMask: ConeSingle
     autoRot: true
     radius: 6
   - type: HandheldLight

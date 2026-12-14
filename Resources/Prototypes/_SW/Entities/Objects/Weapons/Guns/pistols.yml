@@ -109,7 +109,7 @@
     layers:
     - state: base
       map: [ "enum.GunVisualLayers.Base" ]
-  - type: ItemSlots 
+  - type: ItemSlots
     slots:
       gun_magazine:
         name: Magazine
@@ -134,7 +134,7 @@
     layers:
     - state: base
       map: [ "enum.GunVisualLayers.Base" ]
-  - type: ItemSlots 
+  - type: ItemSlots
     slots:
       gun_magazine:
         name: Magazine
@@ -159,7 +159,7 @@
     layers:
     - state: base
       map: [ "enum.GunVisualLayers.Base" ]
-  - type: ItemSlots 
+  - type: ItemSlots
     slots:
       gun_magazine:
         name: Magazine
@@ -169,4 +169,3 @@
         whitelist:
           tags:
           - SWUIHBPMagazineTag
-

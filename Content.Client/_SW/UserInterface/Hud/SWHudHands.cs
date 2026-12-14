@@ -22,6 +22,17 @@ public sealed class SWHudHands
 
     private readonly Dictionary<string, StyleBoxTexture> _cards = new();
     private readonly Dictionary<string, Texture> _icons = new();
+    private readonly Dictionary<Control, Action> _restore = new();
+
+    public void Restore()
+    {
+        foreach (var (control, restore) in _restore)
+        {
+            if (!control.Disposed)
+                restore();
+        }
+        _restore.Clear();
+    }
 
     private StyleBoxTexture Card(string name)
     {
@@ -40,15 +51,45 @@ public sealed class SWHudHands
     /// <summary>Hides the game's own frames, every frame, since the game sets them again as hands change.</summary>
     public void Prepare(HotbarGui hotbar)
     {
+        // Hands may be detached and reused, not disposed. Restore and release any that left this hotbar.
+        foreach (var control in _restore.Keys.Where(control => !IsInside(control, hotbar)).ToArray())
+        {
+            if (!control.Disposed)
+                _restore[control]();
+            _restore.Remove(control);
+        }
+
         foreach (var panel in Panels(hotbar))
         {
             // Its frame and its highlight are its two panels; the text sits in a box beside them.
             foreach (var frame in panel.Children.OfType<PanelContainer>())
+            {
+                if (!_restore.ContainsKey(frame))
+                {
+                    var original = frame.Modulate;
+                    _restore.Add(frame, () => frame.Modulate = original);
+                }
                 frame.Modulate = Color.Transparent;
+            }
         }
 
         foreach (var hand in hotbar.HandContainer.GetButtons())
         {
+            if (!_restore.ContainsKey(hand))
+            {
+                var highlight = hand.HighlightRect.Modulate;
+                var modulate = hand.ButtonRect.Modulate;
+                var visible = hand.ButtonRect.Visible;
+                var stretch = hand.ButtonRect.Stretch;
+                _restore.Add(hand, () =>
+                {
+                    hand.HighlightRect.Modulate = highlight;
+                    hand.ButtonRect.Modulate = modulate;
+                    hand.ButtonRect.Visible = visible;
+                    hand.ButtonRect.Stretch = stretch;
+                    hand.UpdateButtonTexture();
+                });
+            }
             // The highlight stays visible, it tells which hand is active; only its picture goes.
             hand.HighlightRect.Modulate = Color.Transparent;
             var empty = hand.Entity == null;
@@ -65,6 +106,16 @@ public sealed class SWHudHands
                 hand.ButtonRect.Stretch = TextureRect.StretchMode.KeepCentered;
             }
         }
+    }
+
+    private static bool IsInside(Control control, Control parent)
+    {
+        for (Control? current = control; current != null; current = current.Parent)
+        {
+            if (current == parent)
+                return true;
+        }
+        return false;
     }
 
     /// <summary>Draws a card behind each hand and the status beside it.</summary>

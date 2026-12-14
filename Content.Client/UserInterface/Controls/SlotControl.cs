@@ -248,7 +248,7 @@ namespace Content.Client.UserInterface.Controls
             sprites.SetColor((ent.Owner, ent.Comp1), Color.DarkGray.WithAlpha(0.65f));
         }
 
-        private void UpdateButtonTexture()
+        internal void UpdateButtonTexture()
         {
             var fullTexture = Theme.ResolveTextureOrNull(_fullButtonTexturePath);
             var texture = Entity.HasValue && fullTexture != null

@@ -45,6 +45,7 @@ public sealed partial class MiscTab : Control
         // Control.AddOptionDropDown(CCVars.UILayout, DropDownHudLayout, layoutEntries);
         Control.AddOptionDropDown(SWVars.HudStyle, DropDownHudStyle, new List<OptionDropDownCVar<string>.ValueOption>
         {
+            new(SWVars.VanillaHudStyle, Loc.GetString("sw-ui-options-hud-style-vanilla")),
             new("light", Loc.GetString("sw-ui-options-hud-style-light")),
             new("console", Loc.GetString("sw-ui-options-hud-style-console")),
         });

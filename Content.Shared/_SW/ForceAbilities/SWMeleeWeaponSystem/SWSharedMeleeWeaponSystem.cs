@@ -35,6 +35,7 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
         SubscribeAllEvent<SWTryReflectEvent>(OnTryBlock);
         SubscribeLocalEvent<SWWeaponBlockComponent, HandSelectedEvent>(OnSelectInHand);
         SubscribeLocalEvent<SWWeaponBlockComponent, HandDeselectedEvent>(OnDeselectInHand);
+        SubscribeLocalEvent<SWWeaponBlockComponent, GotUnequippedHandEvent>(OnUnequippedHand);
         SubscribeLocalEvent<MeleeWeaponComponent, MeleeHitEvent>(OnMeleeHit);
         SubscribeLocalEvent<SWWeaponBlockComponent, AttemptMeleeEvent>(OnAttemptMelee);
         SubscribeLocalEvent<SWForceUserBlockComponent, HitByLightningEvent>(OnLightningHit);
@@ -63,7 +64,17 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
 
     private void OnDeselectInHand(Entity<SWWeaponBlockComponent> ent, ref HandDeselectedEvent args)
     {
-        if (ent.Comp.CurrentUser != args.User)
+        ClearBlockUser(ent, args.User);
+    }
+
+    private void OnUnequippedHand(Entity<SWWeaponBlockComponent> ent, ref GotUnequippedHandEvent args)
+    {
+        ClearBlockUser(ent, args.User);
+    }
+
+    private void ClearBlockUser(Entity<SWWeaponBlockComponent> ent, EntityUid user)
+    {
+        if (ent.Comp.CurrentUser != user)
             return;
 
         DisableBlock(ent);
@@ -165,6 +176,9 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
         if (weapon.Comp.CurrentUser == null || !CanUseBlockWeapon(weapon.Comp.CurrentUser.Value, weapon.Comp))
             return false;
 
+        if (!_hands.TryGetActiveItem(weapon.Comp.CurrentUser.Value, out var activeItem) || activeItem != weapon.Owner)
+            return false;
+
         if (!weapon.Comp.BlocksMelee && !weapon.Comp.BlocksProjectiles)
             return false;
 
@@ -209,13 +223,11 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
 
     private bool TryGetCurrentBlockWeapon(EntityUid user, out Entity<SWWeaponBlockComponent> weapon)
     {
-        var query = EntityQueryEnumerator<SWWeaponBlockComponent>();
-        while (query.MoveNext(out var uid, out var comp))
+        if (_hands.TryGetActiveItem(user, out var activeItem) &&
+            TryComp<SWWeaponBlockComponent>(activeItem.Value, out var comp) &&
+            comp.CurrentUser == user)
         {
-            if (comp.CurrentUser != user)
-                continue;
-
-            weapon = (uid, comp);
+            weapon = (activeItem.Value, comp);
             return true;
         }
 

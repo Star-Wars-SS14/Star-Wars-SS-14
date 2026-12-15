@@ -1,7 +1,6 @@
 using Content.Server.Power.EntitySystems;
 using Content.Server.Stack;
 using Content.Shared._SW.Economy.PersonalBank;
-using Content.Shared.ActionBlocker;
 using Content.Shared.Cargo.Components;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
@@ -23,7 +22,6 @@ public sealed class SWPersonalBankSystem : EntitySystem
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
     [Dependency] private readonly SharedMindSystem _minds = default!;
     [Dependency] private readonly MobStateSystem _mobs = default!;
-    [Dependency] private readonly ActionBlockerSystem _blocker = default!;
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly SharedStackSystem _stacks = default!;
@@ -62,7 +60,7 @@ public sealed class SWPersonalBankSystem : EntitySystem
     private bool TryAccount(EntityUid terminal, EntityUid actor, out SWPersonalBankAccountComponent account)
     {
         account = default!;
-        if (!this.IsPowered(terminal, EntityManager) || !_blocker.CanInteract(actor, terminal) ||
+        if (!this.IsPowered(terminal, EntityManager) ||
             !_interaction.InRangeUnobstructed(actor, terminal) || HasComp<GhostComponent>(actor) ||
             !_mobs.IsAlive(actor) || !TryComp<ActorComponent>(actor, out var player) ||
             player.PlayerSession.AttachedEntity != actor ||

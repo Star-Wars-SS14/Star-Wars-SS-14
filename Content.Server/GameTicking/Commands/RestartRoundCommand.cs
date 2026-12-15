@@ -1,18 +1,17 @@
 using Content.Server.Administration;
-using Content.Server._SW.EndRound;
 using Content.Server.RoundEnd;
 using Content.Shared.Administration;
-using Content.Shared.GameTicking;
 using Robust.Shared.Console;
+using Content.Server._SW.EndRound;
 
 namespace Content.Server.GameTicking.Commands;
 
 [AdminCommand(AdminFlags.Round)]
-public sealed partial class RestartRoundCommand : LocalizedEntityCommands
+public sealed class RestartRoundCommand : LocalizedEntityCommands
 {
-    [Dependency] private ServerGameTicker _gameTicker = default!;
-    [Dependency] private RoundEndSystem _roundEndSystem = default!;
-    [Dependency] private SWEndRoundGameruleSystem _swEnd = default!;
+    [Dependency] private readonly GameTicker _gameTicker = default!;
+    [Dependency] private readonly RoundEndSystem _roundEndSystem = default!;
+    [Dependency] private readonly SWEndRoundGameruleSystem _swEnd = default!;
 
     public override string Command => "restartround";
 
@@ -24,15 +23,14 @@ public sealed partial class RestartRoundCommand : LocalizedEntityCommands
             return;
         }
         _swEnd.DispatchEndByCommandMessage();
-        _swEnd.DispatchEndByCommandMessage();
         _roundEndSystem.EndRound();
     }
 }
 
 [AdminCommand(AdminFlags.Round)]
-public sealed partial class RestartRoundNowCommand : LocalizedEntityCommands
+public sealed class RestartRoundNowCommand : LocalizedEntityCommands
 {
-    [Dependency] private ServerGameTicker _gameTicker = default!;
+    [Dependency] private readonly GameTicker _gameTicker = default!;
 
     public override string Command => "restartroundnow";
 

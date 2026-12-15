@@ -23,19 +23,21 @@ using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.Utility;
 using Content.Shared.Station.Components;
-using Content.Shared.Shuttles.Components;
 
 namespace Content.Server.Echo.Shipyard.Systems;
 
 public sealed partial class ShipyardSystem : SharedShipyardSystem
 {
-    [Dependency] private SharedMapSystem _mapManager = default!;
-    [Dependency] private DockingSystem _docking = default!;
-    [Dependency] private PricingSystem _pricing = default!;
-    [Dependency] private ShuttleSystem _shuttle = default!;
-    [Dependency] private ServerStationSystem _station = default!;
-    [Dependency] private MapLoaderSystem _map = default!;
-    [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private readonly IConfigurationManager _configManager = default!;
+    [Dependency] private readonly IMapManager _mapManager = default!;
+    [Dependency] private readonly CargoSystem _cargo = default!;
+    [Dependency] private readonly DockingSystem _docking = default!;
+    [Dependency] private readonly PricingSystem _pricing = default!;
+    [Dependency] private readonly ShuttleSystem _shuttle = default!;
+    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly MapLoaderSystem _map = default!;
+    [Dependency] private readonly MetaDataSystem _metaData = default!;
+    [Dependency] private readonly SectorWarRuleSystem _sectorWarRuleSystem = default!;
 
     public MapId? ShipyardMap { get; private set; }
     private float _shuttleIndex;
@@ -109,7 +111,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
 
         if (targetGrid == null) //how are we even here with no station grid
         {
-            Del((EntityUid) shuttleGrid);
+            _mapManager.DeleteGrid((EntityUid) shuttleGrid);
             shuttle = null;
             return false;
         }
@@ -154,7 +156,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         ShipyardSaleResult result = new ShipyardSaleResult();
         bill = 0;
 
-        if (!TryComp<StationDataComponent>(stationUid, out var stationGrid) || !HasComp<ShuttleComponent>(shuttleUid) || !TryComp(shuttleUid, out TransformComponent? xform) || ShipyardMap == null)
+        if (!TryComp<StationDataComponent>(stationUid, out var stationGrid) || !HasComp<ShuttleComponent>(shuttleUid) || !TryComp<TransformComponent>(shuttleUid, out var xform) || ShipyardMap == null)
         {
             result.Error = ShipyardSaleError.InvalidShip;
             return result;
@@ -214,7 +216,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         }
 
         bill = (int) _pricing.AppraiseGrid(shuttleUid);
-        Del(shuttleUid);
+        _mapManager.DeleteGrid(shuttleUid);
         _sawmill.Info($"Sold shuttle {shuttleUid} for {bill}");
         result.Error = ShipyardSaleError.Success;
         return result;
@@ -236,10 +238,9 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         if (ShipyardMap != null && _mapManager.MapExists(ShipyardMap.Value))
             return;
 
-        _mapManager.CreateMap(out var mapId);
-        ShipyardMap = mapId;
+        ShipyardMap = _mapManager.CreateMap();
 
-        _mapManager.SetPaused(ShipyardMap.Value, false);
+        _mapManager.SetMapPaused(ShipyardMap.Value, false);
     }
 
     // <summary>

@@ -22,15 +22,9 @@
     damage:
       types:
         Slash: 0.01
-  # BaseSword supplies Slicing; keep it inactive until the blade is switched on.
-  - type: Tool
-    qualities: []
   - type: ComponentToggler
     components:
-    - type: SWLegacySharp
-    - type: Tool
-      qualities:
-      - Slicing
+    - type: Sharp
     - type: DisarmMalus
       malus: 0.6
     - type: Execution

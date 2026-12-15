@@ -18,6 +18,8 @@ using Content.Shared.Speech.Components;
 using Content.Shared.Tag;
 using Content.Shared.Telephone;
 using Content.Shared.UserInterface;
+using Content.Shared.Verbs;
+using Content.Shared.Whistle;
 using Content.Shared.Whitelist;
 using Robust.Server.GameObjects;
 using Robust.Server.GameStates;
@@ -25,41 +27,78 @@ using Robust.Shared.Containers;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using System.Linq;
-using Content.Shared.Power.EntitySystems;
 
 namespace Content.Server.Holopad;
 
-public sealed partial class HolopadSystem : SharedHolopadSystem
+public sealed class HolopadSystem : SharedHolopadSystem
 {
-    private static readonly Robust.Shared.Prototypes.ProtoId<Content.Shared.Tag.TagPrototype> SWHolopadAdminTag = "SWHolopadAdmin";
+    [Dependency] private readonly TelephoneSystem _telephoneSystem = default!;
+    [Dependency] private readonly UserInterfaceSystem _userInterfaceSystem = default!;
+    [Dependency] private readonly TransformSystem _xformSystem = default!;
+    [Dependency] private readonly AppearanceSystem _appearanceSystem = default!;
+    [Dependency] private readonly SharedPointLightSystem _pointLightSystem = default!;
+    [Dependency] private readonly SharedAmbientSoundSystem _ambientSoundSystem = default!;
+    [Dependency] private readonly SharedStationAiSystem _stationAiSystem = default!;
+    [Dependency] private readonly AccessReaderSystem _accessReaderSystem = default!;
+    [Dependency] private readonly ChatSystem _chatSystem = default!;
+    [Dependency] private readonly PopupSystem _popupSystem = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    //SW start
+    [Dependency] private readonly TagSystem _tagSystem = default!;
+    [Dependency] private readonly IChatManager _chatManager = default!;
+    [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
+    //SW end
+    [Dependency] private readonly PvsOverrideSystem _pvs = default!;
 
-    [Dependency] private TelephoneSystem _telephone = default!;
-    [Dependency] private UserInterfaceSystem _ui = default!;
-    [Dependency] private TransformSystem _xform = default!;
-    [Dependency] private AppearanceSystem _appearance = default!;
-    [Dependency] private SharedPointLightSystem _pointLight = default!;
-    [Dependency] private SharedAmbientSoundSystem _ambientSound = default!;
-    [Dependency] private SharedStationAiSystem _stationAi = default!;
-    [Dependency] private AccessReaderSystem _accessReader = default!;
-    [Dependency] private ChatSystem _chat = default!;
-    [Dependency] private PopupSystem _popup = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private PvsOverrideSystem _pvs = default!;
-    [Dependency] private PowerStateSystem _powerState = default!;
-    [Dependency] private MetaDataSystem _meta = default!;
-    [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
-    [Dependency] private TagSystem _tagSystem = default!;
-    [Dependency] private IChatManager _chatManager = default!;
+    private float _updateTimer = 1.0f;
+    private const float UpdateTime = 1.0f;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        // Holopad UI and bound user interface messages
+        SubscribeLocalEvent<HolopadComponent, BeforeActivatableUIOpenEvent>(OnUIOpen);
+        SubscribeLocalEvent<HolopadComponent, HolopadStartNewCallMessage>(OnHolopadStartNewCall);
+        SubscribeLocalEvent<HolopadComponent, HolopadAnswerCallMessage>(OnHolopadAnswerCall);
+        SubscribeLocalEvent<HolopadComponent, HolopadEndCallMessage>(OnHolopadEndCall);
+        SubscribeLocalEvent<HolopadComponent, HolopadActivateProjectorMessage>(OnHolopadActivateProjector);
+        SubscribeLocalEvent<HolopadComponent, HolopadStartBroadcastMessage>(OnHolopadStartBroadcast);
+        SubscribeLocalEvent<HolopadComponent, HolopadStationAiRequestMessage>(OnHolopadStationAiRequest);
+
+        // Holopad telephone events
+        SubscribeLocalEvent<HolopadComponent, TelephoneStateChangeEvent>(OnTelephoneStateChange);
+        SubscribeLocalEvent<HolopadComponent, TelephoneCallCommencedEvent>(OnHoloCallCommenced);
+        SubscribeLocalEvent<HolopadComponent, TelephoneCallEndedEvent>(OnHoloCallEnded);
+        SubscribeLocalEvent<HolopadComponent, TelephoneMessageSentEvent>(OnTelephoneMessageSent);
+
+        // Networked events
+        SubscribeNetworkEvent<HolopadUserTypingChangedEvent>(OnTypingChanged);
+
+        // Component start/shutdown events
+        SubscribeLocalEvent<HolopadComponent, ComponentInit>(OnHolopadInit);
+        SubscribeLocalEvent<HolopadComponent, ComponentShutdown>(OnHolopadShutdown);
+        SubscribeLocalEvent<HolopadUserComponent, ComponentInit>(OnHolopadUserInit);
+        SubscribeLocalEvent<HolopadUserComponent, ComponentShutdown>(OnHolopadUserShutdown);
+
+        // Misc events
+        SubscribeLocalEvent<HolopadUserComponent, EmoteEvent>(OnEmote);
+        SubscribeLocalEvent<HolopadUserComponent, JumpToCoreEvent>(OnJumpToCore);
+        SubscribeLocalEvent<HolopadComponent, GetVerbsEvent<AlternativeVerb>>(AddToggleProjectorVerb);
+        SubscribeLocalEvent<HolopadComponent, EntRemovedFromContainerMessage>(OnAiRemove);
+        SubscribeLocalEvent<HolopadComponent, EntParentChangedMessage>(OnParentChanged);
+        SubscribeLocalEvent<HolopadComponent, PowerChangedEvent>(OnPowerChanged);
+        SubscribeLocalEvent<HolopadUserComponent, MobStateChangedEvent>(OnMobStateChanged);
+
+    }
 
     #region: Holopad UI bound user interface messages
 
-    [SubscribeLocalEvent]
     private void OnUIOpen(Entity<HolopadComponent> entity, ref BeforeActivatableUIOpenEvent args)
     {
         UpdateUIState(entity);
     }
 
-    [SubscribeLocalEvent]
     private void OnHolopadStartNewCall(Entity<HolopadComponent> source, ref HolopadStartNewCallMessage args)
     {
         if (IsHolopadControlLocked(source, args.Actor))
@@ -74,12 +113,15 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
             return;
 
         LinkHolopadToUser(source, args.Actor);
-        if (_tagSystem.HasTag(receiver, SWHolopadAdminTag))
+        //SW start
+        if (_tagSystem.HasTag(receiver, "SWHolopadAdmin"))
+        {
             _chatManager.SendAdminAnnouncement(Loc.GetString("admin-holopad-is-called"), null, null);
-        _telephone.CallTelephone((source, sourceTelephone), (receiver, receiverTelephone), args.Actor);
+            //SW end
+        }
+        _telephoneSystem.CallTelephone((source, sourceTelephone), (receiver, receiverTelephone), args.Actor);
     }
 
-    [SubscribeLocalEvent]
     private void OnHolopadAnswerCall(Entity<HolopadComponent> receiver, ref HolopadAnswerCallMessage args)
     {
         if (IsHolopadControlLocked(receiver, args.Actor))
@@ -88,36 +130,35 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
         if (!TryComp<TelephoneComponent>(receiver, out var receiverTelephone))
             return;
 
-        if (HasComp<StationAiHeldComponent>(args.Actor))
+        if (TryComp<StationAiHeldComponent>(args.Actor, out var userAiHeld))
         {
             var source = GetLinkedHolopads(receiver).FirstOrNull();
 
-            if (source is null)
-                return;
-
-            // Close any AI request windows
-            if (_stationAi.TryGetCore(args.Actor, out var stationAiCore))
-                _ui.CloseUi(receiver.Owner, HolopadUiKey.AiRequestWindow, args.Actor);
-
-            // Try to warn the AI if the source of the call is out of its range
-            if (TryComp<TelephoneComponent>(stationAiCore, out var stationAiTelephone) &&
-                TryComp<TelephoneComponent>(source, out var sourceTelephone) &&
-                !_telephone.IsSourceInRangeOfReceiver((stationAiCore.Owner, stationAiTelephone), (source.Value.Owner, sourceTelephone)))
+            if (source != null)
             {
-                _popup.PopupEntity(Loc.GetString("holopad-ai-is-unable-to-reach-holopad"), receiver, args.Actor);
-                return;
-            }
+                // Close any AI request windows
+                if (_stationAiSystem.TryGetCore(args.Actor, out var stationAiCore))
+                    _userInterfaceSystem.CloseUi(receiver.Owner, HolopadUiKey.AiRequestWindow, args.Actor);
 
-            ActivateProjector(source.Value, args.Actor);
+                // Try to warn the AI if the source of the call is out of its range
+                if (TryComp<TelephoneComponent>(stationAiCore, out var stationAiTelephone) &&
+                    TryComp<TelephoneComponent>(source, out var sourceTelephone) &&
+                    !_telephoneSystem.IsSourceInRangeOfReceiver((stationAiCore.Owner, stationAiTelephone), (source.Value.Owner, sourceTelephone)))
+                {
+                    _popupSystem.PopupEntity(Loc.GetString("holopad-ai-is-unable-to-reach-holopad"), receiver, args.Actor);
+                    return;
+                }
+
+                ActivateProjector(source.Value, args.Actor);
+            }
 
             return;
         }
 
         LinkHolopadToUser(receiver, args.Actor);
-        _telephone.AnswerTelephone((receiver, receiverTelephone), args.Actor);
+        _telephoneSystem.AnswerTelephone((receiver, receiverTelephone), args.Actor);
     }
 
-    [SubscribeLocalEvent]
     private void OnHolopadEndCall(Entity<HolopadComponent> entity, ref HolopadEndCallMessage args)
     {
         if (!TryComp<TelephoneComponent>(entity, out var entityTelephone))
@@ -126,41 +167,39 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
         if (IsHolopadControlLocked(entity, args.Actor))
             return;
 
-        _telephone.EndTelephoneCalls((entity, entityTelephone));
+        _telephoneSystem.EndTelephoneCalls((entity, entityTelephone));
 
         // If the user is an AI, end all calls originating from its
         // associated core to ensure that any broadcasts will end
-        if (!HasComp<StationAiHeldComponent>(args.Actor) ||
-            !_stationAi.TryGetCore(args.Actor, out var stationAiCore))
+        if (!TryComp<StationAiHeldComponent>(args.Actor, out var stationAiHeld) ||
+            !_stationAiSystem.TryGetCore(args.Actor, out var stationAiCore))
             return;
 
         if (TryComp<TelephoneComponent>(stationAiCore, out var telephone))
-            _telephone.EndTelephoneCalls((stationAiCore, telephone));
+            _telephoneSystem.EndTelephoneCalls((stationAiCore, telephone));
     }
 
-    [SubscribeLocalEvent]
     private void OnHolopadActivateProjector(Entity<HolopadComponent> entity, ref HolopadActivateProjectorMessage args)
     {
         ActivateProjector(entity, args.Actor);
     }
 
-    [SubscribeLocalEvent]
     private void OnHolopadStartBroadcast(Entity<HolopadComponent> source, ref HolopadStartBroadcastMessage args)
     {
         if (IsHolopadControlLocked(source, args.Actor) || IsHolopadBroadcastOnCoolDown(source))
             return;
 
-        if (!_accessReader.IsAllowed(args.Actor, source))
+        if (!_accessReaderSystem.IsAllowed(args.Actor, source))
             return;
 
         // AI broadcasting
-        if (HasComp<StationAiHeldComponent>(args.Actor))
+        if (TryComp<StationAiHeldComponent>(args.Actor, out var stationAiHeld))
         {
             // Link the AI to the holopad they are broadcasting from
             LinkHolopadToUser(source, args.Actor);
 
-            if (!_stationAi.TryGetCore(args.Actor, out var stationAiCore) ||
-                stationAiCore.Comp?.RemoteEntity is null ||
+            if (!_stationAiSystem.TryGetCore(args.Actor, out var stationAiCore) ||
+                stationAiCore.Comp?.RemoteEntity == null ||
                 !TryComp<HolopadComponent>(stationAiCore, out var stationAiCoreHolopad))
                 return;
 
@@ -168,8 +207,8 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
             ExecuteBroadcast((stationAiCore, stationAiCoreHolopad), args.Actor);
 
             // Switch the AI's perspective from free roaming to the target holopad
-            _xform.SetCoordinates(stationAiCore.Comp.RemoteEntity.Value, Transform(source).Coordinates);
-            _stationAi.SwitchRemoteEntityMode(stationAiCore, false);
+            _xformSystem.SetCoordinates(stationAiCore.Comp.RemoteEntity.Value, Transform(source).Coordinates);
+            _stationAiSystem.SwitchRemoteEntityMode(stationAiCore, false);
 
             return;
         }
@@ -178,7 +217,6 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
         ExecuteBroadcast(source, args.Actor);
     }
 
-    [SubscribeLocalEvent]
     private void OnHolopadStationAiRequest(Entity<HolopadComponent> entity, ref HolopadStationAiRequestMessage args)
     {
         if (IsHolopadControlLocked(entity, args.Actor))
@@ -196,31 +234,30 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
             var receiver = new Entity<TelephoneComponent>(receiverUid, receiverTelephone);
 
             // Check if the core can reach the call source, rather than the other way around
-            if (!_telephone.IsSourceAbleToReachReceiver(receiver, source))
+            if (!_telephoneSystem.IsSourceAbleToReachReceiver(receiver, source))
                 continue;
 
-            if (_telephone.IsTelephoneEngaged(receiver))
+            if (_telephoneSystem.IsTelephoneEngaged(receiver))
                 continue;
 
             reachableAiCores.Add((receiverUid, receiverTelephone));
 
-            if (!_stationAi.TryGetHeld((receiver, receiverStationAiCore), out var insertedAi))
+            if (!_stationAiSystem.TryGetHeld((receiver, receiverStationAiCore), out var insertedAi))
                 continue;
 
-            if (_ui.TryOpenUi(receiverUid, HolopadUiKey.AiRequestWindow, insertedAi.Value))
+            if (_userInterfaceSystem.TryOpenUi(receiverUid, HolopadUiKey.AiRequestWindow, insertedAi.Value))
                 LinkHolopadToUser(entity, args.Actor);
         }
 
         // Ignore range so that holopads that ignore other devices on the same grid can request the AI
         var options = new TelephoneCallOptions { IgnoreRange = true };
-        _telephone.BroadcastCallToTelephones(source, reachableAiCores, args.Actor, options);
+        _telephoneSystem.BroadcastCallToTelephones(source, reachableAiCores, args.Actor, options);
     }
 
     #endregion
 
     #region: Holopad telephone events
 
-    [SubscribeLocalEvent]
     private void OnTelephoneStateChange(Entity<HolopadComponent> holopad, ref TelephoneStateChangeEvent args)
     {
         // Update holopad visual and ambient states
@@ -239,35 +276,30 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
                 SetHolopadAmbientState(holopad, this.IsPowered(holopad, EntityManager));
                 break;
         }
-
-        UpdateUIState(holopad);
     }
 
-    [SubscribeLocalEvent]
     private void OnHoloCallCommenced(Entity<HolopadComponent> source, ref TelephoneCallCommencedEvent args)
     {
-        if (source.Comp.Hologram is null)
+        if (source.Comp.Hologram == null)
             GenerateHologram(source);
 
-        if (TryComp<HolopadComponent>(args.Receiver, out var receivingHolopad) && receivingHolopad.Hologram is null)
+        if (TryComp<HolopadComponent>(args.Receiver, out var receivingHolopad) && receivingHolopad.Hologram == null)
             GenerateHologram((args.Receiver, receivingHolopad));
 
         // Re-link the user to refresh the sprite data
         LinkHolopadToUser(source, source.Comp.User);
     }
 
-    [SubscribeLocalEvent]
     private void OnHoloCallEnded(Entity<HolopadComponent> entity, ref TelephoneCallEndedEvent args)
     {
         if (!TryComp<StationAiCoreComponent>(entity, out var stationAiCore))
             return;
 
         // Auto-close the AI request window
-        if (_stationAi.TryGetHeld((entity, stationAiCore), out var insertedAi))
-            _ui.CloseUi(entity.Owner, HolopadUiKey.AiRequestWindow, insertedAi);
+        if (_stationAiSystem.TryGetHeld((entity, stationAiCore), out var insertedAi))
+            _userInterfaceSystem.CloseUi(entity.Owner, HolopadUiKey.AiRequestWindow, insertedAi);
     }
 
-    [SubscribeLocalEvent]
     private void OnTelephoneMessageSent(Entity<HolopadComponent> holopad, ref TelephoneMessageSentEvent args)
     {
         LinkHolopadToUser(holopad, args.MessageSource);
@@ -277,7 +309,6 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
 
     #region: Networked events
 
-    [SubscribeNetworkEvent]
     private void OnTypingChanged(HolopadUserTypingChangedEvent ev, EntitySessionEventArgs args)
     {
         var uid = args.SenderSession.AttachedEntity;
@@ -294,10 +325,10 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
 
             foreach (var receiverHolopad in receiverHolopads)
             {
-                if (receiverHolopad.Comp.Hologram is null)
+                if (receiverHolopad.Comp.Hologram == null)
                     continue;
 
-                _appearance.SetData(receiverHolopad.Comp.Hologram.Value, TypingIndicatorVisuals.State, ev.State);
+                _appearanceSystem.SetData(receiverHolopad.Comp.Hologram.Value.Owner, TypingIndicatorVisuals.State, ev.State);
             }
         }
     }
@@ -306,34 +337,27 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
 
     #region: Component start/shutdown events
 
-    [SubscribeLocalEvent]
     private void OnHolopadInit(Entity<HolopadComponent> entity, ref ComponentInit args)
     {
-        if (entity.Comp.User is not null)
+        if (entity.Comp.User != null)
             LinkHolopadToUser(entity, entity.Comp.User.Value);
-
-        _meta.AddFlag(entity, MetaDataFlags.ExtraTransformEvents);
     }
 
-    [SubscribeLocalEvent]
     private void OnHolopadUserInit(Entity<HolopadUserComponent> entity, ref ComponentInit args)
     {
         foreach (var linkedHolopad in entity.Comp.LinkedHolopads)
             LinkHolopadToUser(linkedHolopad, entity);
     }
 
-    [SubscribeLocalEvent]
     private void OnHolopadShutdown(Entity<HolopadComponent> entity, ref ComponentShutdown args)
     {
-        if (TryComp<TelephoneComponent>(entity, out var telphone) && _telephone.IsTelephoneEngaged((entity.Owner, telphone)))
-            _telephone.EndTelephoneCalls((entity, telphone));
+        if (TryComp<TelephoneComponent>(entity, out var telphone) && _telephoneSystem.IsTelephoneEngaged((entity.Owner, telphone)))
+            _telephoneSystem.EndTelephoneCalls((entity, telphone));
 
         ShutDownHolopad(entity);
         SetHolopadAmbientState(entity, false);
-        UpdateAllUIStates();
     }
 
-    [SubscribeLocalEvent]
     private void OnHolopadUserShutdown(Entity<HolopadUserComponent> entity, ref ComponentShutdown args)
     {
         foreach (var linkedHolopad in entity.Comp.LinkedHolopads)
@@ -344,7 +368,6 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
 
     #region: Misc events
 
-    [SubscribeLocalEvent]
     private void OnEmote(Entity<HolopadUserComponent> entity, ref EmoteEvent args)
     {
         foreach (var linkedHolopad in entity.Comp.LinkedHolopads)
@@ -362,7 +385,7 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
 
             foreach (var receiver in receivingHolopads)
             {
-                if (receiver.Comp.Hologram is null)
+                if (receiver.Comp.Hologram == null)
                     continue;
 
                 // Name is based on the physical identity of the user
@@ -370,27 +393,59 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
                 var name = Loc.GetString("holopad-hologram-name", ("name", ent));
 
                 // Force the emote, because if the user can do it, the hologram can too
-                _chat.TryEmoteWithChat(receiver.Comp.Hologram.Value, args.Emote, range, false, name, true, true);
+                _chatSystem.TryEmoteWithChat(receiver.Comp.Hologram.Value, args.Emote, range, false, name, true, true);
             }
         }
     }
 
-    [SubscribeLocalEvent]
     private void OnJumpToCore(Entity<HolopadUserComponent> entity, ref JumpToCoreEvent args)
     {
-        if (!HasComp<StationAiHeldComponent>(entity))
+        if (!TryComp<StationAiHeldComponent>(entity, out var entityStationAiHeld))
             return;
 
-        if (!_stationAi.TryGetCore(entity, out var stationAiCore))
+        if (!_stationAiSystem.TryGetCore(entity, out var stationAiCore))
             return;
 
         if (!TryComp<TelephoneComponent>(stationAiCore, out var stationAiCoreTelephone))
             return;
 
-        _telephone.EndTelephoneCalls((stationAiCore, stationAiCoreTelephone));
+        _telephoneSystem.EndTelephoneCalls((stationAiCore, stationAiCoreTelephone));
     }
 
-    [SubscribeLocalEvent]
+    private void AddToggleProjectorVerb(Entity<HolopadComponent> entity, ref GetVerbsEvent<AlternativeVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract)
+            return;
+
+        if (!this.IsPowered(entity, EntityManager))
+            return;
+
+        if (HasComp<StationAiCoreComponent>(entity))
+            return;
+
+        if (!TryComp<TelephoneComponent>(entity, out var entityTelephone) ||
+            _telephoneSystem.IsTelephoneEngaged((entity, entityTelephone)))
+            return;
+
+        var user = args.User;
+
+        if (!TryComp<StationAiHeldComponent>(user, out var userAiHeld))
+            return;
+
+        if (!_stationAiSystem.TryGetCore(user, out var stationAiCore) ||
+            stationAiCore.Comp?.RemoteEntity == null)
+            return;
+
+        AlternativeVerb verb = new()
+        {
+            Act = () => ActivateProjector(entity, user),
+            Text = Loc.GetString("holopad-activate-projector-verb"),
+            Icon = new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/vv.svg.192dpi.png")),
+        };
+
+        args.Verbs.Add(verb);
+    }
+
     private void OnAiRemove(Entity<HolopadComponent> entity, ref EntRemovedFromContainerMessage args)
     {
         if (!HasComp<StationAiCoreComponent>(entity))
@@ -399,34 +454,20 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
         if (!TryComp<TelephoneComponent>(entity, out var entityTelephone))
             return;
 
-        _telephone.EndTelephoneCalls((entity, entityTelephone));
+        _telephoneSystem.EndTelephoneCalls((entity, entityTelephone));
     }
 
-    [SubscribeLocalEvent]
-    private void OnMapUidChanged(Entity<HolopadComponent> entity, ref MapUidChangedEvent args)
+    private void OnParentChanged(Entity<HolopadComponent> entity, ref EntParentChangedMessage args)
     {
         UpdateHolopadControlLockoutStartTime(entity);
-        UpdateAllUIStates();
     }
 
-    [SubscribeLocalEvent]
     private void OnPowerChanged(Entity<HolopadComponent> entity, ref PowerChangedEvent args)
     {
         if (args.Powered)
-        {
             UpdateHolopadControlLockoutStartTime(entity);
-        }
-
-        UpdateAllUIStates();
     }
 
-    [SubscribeLocalEvent]
-    private void OnAnchorChanged(Entity<HolopadComponent> entity, ref AnchorStateChangedEvent args)
-    {
-        UpdateAllUIStates();
-    }
-
-    [SubscribeLocalEvent]
     private void OnMobStateChanged(Entity<HolopadUserComponent> ent, ref MobStateChangedEvent args)
     {
         if (!HasComp<StationAiHeldComponent>(ent))
@@ -444,34 +485,24 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
     {
         base.Update(frameTime);
 
-        var query = AllEntityQuery<HolopadUserComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var holopadUser, out var xform))
-        {
-            if (HasComp<IgnoreUIRangeComponent>(uid))
-                continue;
+        _updateTimer += frameTime;
 
-            foreach (var holopad in holopadUser.LinkedHolopads)
+        if (_updateTimer >= UpdateTime)
+        {
+            _updateTimer -= UpdateTime;
+
+            var query = AllEntityQuery<HolopadComponent, TelephoneComponent, TransformComponent>();
+            while (query.MoveNext(out var uid, out var holopad, out var telephone, out var xform))
             {
-                if (TryComp<TelephoneComponent>(holopad, out var telephone) &&
-                    !_xform.InRange((holopad.Owner, Transform(holopad)), (uid, xform), telephone.ListeningRange))
+                UpdateUIState((uid, holopad), telephone);
+
+                if (holopad.User != null &&
+                    !HasComp<IgnoreUIRangeComponent>(holopad.User) &&
+                    !_xformSystem.InRange((holopad.User.Value, Transform(holopad.User.Value)), (uid, xform), telephone.ListeningRange))
                 {
-                    UnlinkHolopadFromUser(holopad, (uid, holopadUser));
+                    UnlinkHolopadFromUser((uid, holopad), holopad.User.Value);
                 }
             }
-        }
-    }
-
-    public void UpdateAllUIStates()
-    {
-        var querySources = AllEntityQuery<HolopadComponent, TelephoneComponent, UserInterfaceComponent>();
-        while (querySources.MoveNext(out var uid, out var holopad, out var telephone, out var ui))
-        {
-            var uiKey = HasComp<StationAiCoreComponent>(uid) ? HolopadUiKey.AiActionWindow : HolopadUiKey.InteractionWindow;
-
-            if (!_ui.IsUiOpen((uid, ui), uiKey))
-                continue;
-
-            UpdateUIState((uid, holopad), telephone);
         }
     }
 
@@ -499,7 +530,7 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
             if (source == receiver)
                 continue;
 
-            if (!_telephone.IsSourceInRangeOfReceiver(source, receiver))
+            if (!_telephoneSystem.IsSourceInRangeOfReceiver(source, receiver))
                 continue;
 
             var name = MetaData(receiverUid).EntityName;
@@ -511,13 +542,13 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
         }
 
         var uiKey = HasComp<StationAiCoreComponent>(entity) ? HolopadUiKey.AiActionWindow : HolopadUiKey.InteractionWindow;
-        _ui.SetUiState(entity.Owner, uiKey, new HolopadBoundInterfaceState(holopads));
+        _userInterfaceSystem.SetUiState(entity.Owner, uiKey, new HolopadBoundInterfaceState(holopads));
     }
 
     private void GenerateHologram(Entity<HolopadComponent> entity)
     {
-        if (entity.Comp.Hologram is not null ||
-            entity.Comp.HologramProtoId is null)
+        if (entity.Comp.Hologram != null ||
+            entity.Comp.HologramProtoId == null)
             return;
 
         var hologramUid = Spawn(entity.Comp.HologramProtoId, Transform(entity).Coordinates);
@@ -535,16 +566,12 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
         if (TryComp<SpeechComponent>(hologramUid, out var hologramSpeech) &&
             TryComp<TelephoneComponent>(entity, out var entityTelephone))
         {
-            _telephone.SetSpeakerForTelephone((entity, entityTelephone), (hologramUid, hologramSpeech));
+            _telephoneSystem.SetSpeakerForTelephone((entity, entityTelephone), (hologramUid, hologramSpeech));
         }
-
-        _powerState.SetWorkingState(entity.Owner, true);
     }
 
     private void DeleteHologram(Entity<HolopadHologramComponent> hologram, Entity<HolopadComponent> attachedHolopad)
     {
-        _powerState.SetWorkingState(attachedHolopad.Owner, false);
-
         attachedHolopad.Comp.Hologram = null;
 
         QueueDel(hologram);
@@ -552,32 +579,29 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
 
     private void LinkHolopadToUser(Entity<HolopadComponent> entity, EntityUid? user)
     {
-        if (user is null)
+        if (user == null)
         {
             UnlinkHolopadFromUser(entity, null);
             return;
         }
 
-        var holopadUser = EnsureComp<HolopadUserComponent>(user.Value);
-        var userEnt = (user.Value, holopadUser);
+        if (!TryComp<HolopadUserComponent>(user, out var holopadUser))
+            holopadUser = AddComp<HolopadUserComponent>(user.Value);
 
-        if (user != entity.Comp.User)
+        if (user != entity.Comp.User?.Owner)
         {
             // Removes the old user from the holopad
-            if (TryComp<HolopadUserComponent>(entity.Comp.User, out var oldHolopadUser))
-            {
-                UnlinkHolopadFromUser(entity, (entity.Comp.User.Value, oldHolopadUser));
-            }
+            UnlinkHolopadFromUser(entity, entity.Comp.User);
 
             // Assigns the new user in their place
             holopadUser.LinkedHolopads.Add(entity);
-            entity.Comp.User = user.Value;
+            entity.Comp.User = (user.Value, holopadUser);
         }
 
         // Add the new user to PVS and sync their appearance with any
         // holopads connected to the one they are using
         _pvs.AddGlobalOverride(user.Value);
-        SyncHolopadHologramAppearanceWithTarget(entity, userEnt);
+        SyncHolopadHologramAppearanceWithTarget(entity, entity.Comp.User);
     }
 
     private void UnlinkHolopadFromUser(Entity<HolopadComponent> entity, Entity<HolopadUserComponent>? user)
@@ -585,30 +609,30 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
         entity.Comp.User = null;
         SyncHolopadHologramAppearanceWithTarget(entity, null);
 
-        if (user is null)
+        if (user == null)
             return;
 
         user.Value.Comp.LinkedHolopads.Remove(entity);
 
-        if (user.Value.Comp.LinkedHolopads.Any() ||
-            user.Value.Comp.LifeStage >= ComponentLifeStage.Stopping)
-            return;
-
-        _pvs.RemoveGlobalOverride(user.Value);
-        RemComp<HolopadUserComponent>(user.Value);
+        if (!user.Value.Comp.LinkedHolopads.Any() &&
+            user.Value.Comp.LifeStage < ComponentLifeStage.Stopping)
+        {
+            _pvs.RemoveGlobalOverride(user.Value);
+            RemComp<HolopadUserComponent>(user.Value);
+        }
     }
     private void SyncHolopadHologramAppearanceWithTarget(Entity<HolopadComponent> entity, Entity<HolopadUserComponent>? user)
     {
         foreach (var linkedHolopad in GetLinkedHolopads(entity))
         {
-            if (!TryComp<HolopadHologramComponent>(linkedHolopad.Comp.Hologram, out var holopadHologram))
+            if (linkedHolopad.Comp.Hologram == null)
                 continue;
 
-            if (user is null)
-                _appearance.SetData(linkedHolopad.Comp.Hologram.Value, TypingIndicatorVisuals.State, false);
+            if (user == null)
+                _appearanceSystem.SetData(linkedHolopad.Comp.Hologram.Value.Owner, TypingIndicatorVisuals.State, false);
 
-            holopadHologram.LinkedEntity = user;
-            Dirty(linkedHolopad.Comp.Hologram.Value, holopadHologram);
+            linkedHolopad.Comp.Hologram.Value.Comp.LinkedEntity = user;
+            Dirty(linkedHolopad.Comp.Hologram.Value);
         }
     }
 
@@ -616,43 +640,43 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
     {
         entity.Comp.ControlLockoutOwner = null;
 
-        if (TryComp<HolopadHologramComponent>(entity.Comp.Hologram, out var holopadHologram))
-            DeleteHologram((entity.Comp.Hologram.Value, holopadHologram), entity);
+        if (entity.Comp.Hologram != null)
+            DeleteHologram(entity.Comp.Hologram.Value, entity);
 
         // Check if the associated holopad user is an AI
         if (HasComp<StationAiHeldComponent>(entity.Comp.User) &&
-            _stationAi.TryGetCore(entity.Comp.User.Value, out var stationAiCore))
+            _stationAiSystem.TryGetCore(entity.Comp.User.Value, out var stationAiCore))
         {
             // Return the AI eye to free roaming
-            _stationAi.SwitchRemoteEntityMode(stationAiCore, true);
+            _stationAiSystem.SwitchRemoteEntityMode(stationAiCore, true);
 
             // If the AI core is still broadcasting, end its calls
             if (TryComp<TelephoneComponent>(stationAiCore, out var stationAiCoreTelephone) &&
-                _telephone.IsTelephoneEngaged((stationAiCore.Owner, stationAiCoreTelephone)))
+                _telephoneSystem.IsTelephoneEngaged((stationAiCore.Owner, stationAiCoreTelephone)))
             {
-                _telephone.EndTelephoneCalls((stationAiCore.Owner, stationAiCoreTelephone));
+                _telephoneSystem.EndTelephoneCalls((stationAiCore.Owner, stationAiCoreTelephone));
             }
         }
-        else if (TryComp<HolopadUserComponent>(entity.Comp.User, out var holopadUser))
+        else
         {
-            UnlinkHolopadFromUser(entity, (entity.Comp.User.Value, holopadUser));
+            UnlinkHolopadFromUser(entity, entity.Comp.User);
         }
 
         Dirty(entity);
     }
 
-    protected override void ActivateProjector(Entity<HolopadComponent> entity, EntityUid user)
+    private void ActivateProjector(Entity<HolopadComponent> entity, EntityUid user)
     {
         if (!TryComp<TelephoneComponent>(entity, out var receiverTelephone))
             return;
 
         var receiver = new Entity<TelephoneComponent>(entity, receiverTelephone);
 
-        if (!HasComp<StationAiHeldComponent>(user))
+        if (!TryComp<StationAiHeldComponent>(user, out var userAiHeld))
             return;
 
-        if (!_stationAi.TryGetCore(user, out var stationAiCore) ||
-            stationAiCore.Comp?.RemoteEntity is null)
+        if (!_stationAiSystem.TryGetCore(user, out var stationAiCore) ||
+            stationAiCore.Comp?.RemoteEntity == null)
             return;
 
         if (!TryComp<TelephoneComponent>(stationAiCore, out var stationAiTelephone))
@@ -664,35 +688,35 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
         var source = new Entity<TelephoneComponent>(stationAiCore, stationAiTelephone);
 
         // Check if the AI is unable to activate the projector (unlikely this will ever pass; its just a safeguard)
-        if (!_telephone.IsSourceInRangeOfReceiver(source, receiver))
+        if (!_telephoneSystem.IsSourceInRangeOfReceiver(source, receiver))
         {
-            _popup.PopupEntity(Loc.GetString("holopad-ai-is-unable-to-activate-projector"), receiver, user);
+            _popupSystem.PopupEntity(Loc.GetString("holopad-ai-is-unable-to-activate-projector"), receiver, user);
             return;
         }
 
         // Terminate any calls that the core is hosting and immediately connect to the receiver
-        _telephone.TerminateTelephoneCalls(source);
+        _telephoneSystem.TerminateTelephoneCalls(source);
 
         var callOptions = new TelephoneCallOptions()
         {
             ForceConnect = true,
-            MuteReceiver = true,
+            MuteReceiver = true
         };
 
-        _telephone.CallTelephone(source, receiver, user, callOptions);
+        _telephoneSystem.CallTelephone(source, receiver, user, callOptions);
 
-        if (!_telephone.IsSourceConnectedToReceiver(source, receiver))
+        if (!_telephoneSystem.IsSourceConnectedToReceiver(source, receiver))
             return;
 
         LinkHolopadToUser((stationAiCore, stationAiHolopad), user);
 
         // Switch the AI's perspective from free roaming to the target holopad
-        _xform.SetCoordinates(stationAiCore.Comp.RemoteEntity.Value, Transform(entity).Coordinates);
-        _stationAi.SwitchRemoteEntityMode(stationAiCore, false);
+        _xformSystem.SetCoordinates(stationAiCore.Comp.RemoteEntity.Value, Transform(entity).Coordinates);
+        _stationAiSystem.SwitchRemoteEntityMode(stationAiCore, false);
 
         // Open the holopad UI if it hasn't been opened yet
         if (TryComp<UserInterfaceComponent>(entity, out var entityUserInterfaceComponent))
-            _ui.OpenUi((entity, entityUserInterfaceComponent), HolopadUiKey.InteractionWindow, user);
+            _userInterfaceSystem.OpenUi((entity, entityUserInterfaceComponent), HolopadUiKey.InteractionWindow, user);
     }
 
     private void ExecuteBroadcast(Entity<HolopadComponent> source, EntityUid user)
@@ -701,7 +725,7 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
             return;
 
         var sourceTelephoneEntity = new Entity<TelephoneComponent>(source, sourceTelephone);
-        _telephone.TerminateTelephoneCalls(sourceTelephoneEntity);
+        _telephoneSystem.TerminateTelephoneCalls(sourceTelephoneEntity);
 
         // Find all holopads in range of the source
         var receivers = new HashSet<Entity<TelephoneComponent>>();
@@ -712,7 +736,7 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
             var receiverTelephoneEntity = new Entity<TelephoneComponent>(receiver, receiverTelephone);
 
             if (sourceTelephoneEntity == receiverTelephoneEntity ||
-                !_telephone.IsSourceAbleToReachReceiver(sourceTelephoneEntity, receiverTelephoneEntity))
+                !_telephoneSystem.IsSourceAbleToReachReceiver(sourceTelephoneEntity, receiverTelephoneEntity))
                 continue;
 
             // If any holopads in range are on broadcast cooldown, exit
@@ -728,9 +752,9 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
             MuteReceiver = true,
         };
 
-        _telephone.BroadcastCallToTelephones(sourceTelephoneEntity, receivers, user, options);
+        _telephoneSystem.BroadcastCallToTelephones(sourceTelephoneEntity, receivers, user, options);
 
-        if (!_telephone.IsTelephoneEngaged(sourceTelephoneEntity))
+        if (!_telephoneSystem.IsTelephoneEngaged(sourceTelephoneEntity))
             return;
 
         // Link to the user after all the calls have been placed,
@@ -739,16 +763,14 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
 
         // Lock out the controls of all involved holopads for a set duration
         source.Comp.ControlLockoutOwner = user;
-        source.Comp.ControlLockoutEndTime = _timing.CurTime + source.Comp.ControlLockoutDuration;
-        source.Comp.ControlLockoutCoolDownEndTime = _timing.CurTime + source.Comp.ControlLockoutCoolDown;
+        source.Comp.ControlLockoutStartTime = _timing.CurTime;
 
         Dirty(source);
 
         foreach (var receiver in GetLinkedHolopads(source))
         {
             receiver.Comp.ControlLockoutOwner = user;
-            receiver.Comp.ControlLockoutEndTime = _timing.CurTime + source.Comp.ControlLockoutDuration;
-            receiver.Comp.ControlLockoutCoolDownEndTime = _timing.CurTime + source.Comp.ControlLockoutCoolDown;
+            receiver.Comp.ControlLockoutStartTime = _timing.CurTime;
 
             Dirty(receiver);
         }
@@ -781,36 +803,30 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
         var isDirty = false;
 
         var query = AllEntityQuery<HolopadComponent, TelephoneComponent>();
-
         while (query.MoveNext(out var receiver, out var receiverHolopad, out var receiverTelephone))
         {
             var receiverTelephoneEntity = new Entity<TelephoneComponent>(receiver, receiverTelephone);
 
-            if (!_telephone.IsSourceInRangeOfReceiver(sourceTelephoneEntity, receiverTelephoneEntity))
+            if (!_telephoneSystem.IsSourceInRangeOfReceiver(sourceTelephoneEntity, receiverTelephoneEntity))
                 continue;
 
-            if (receiverHolopad.ControlLockoutEndTime > source.Comp.ControlLockoutEndTime ||
-                receiverHolopad.ControlLockoutCoolDownEndTime > source.Comp.ControlLockoutCoolDownEndTime)
+            if (receiverHolopad.ControlLockoutStartTime > source.Comp.ControlLockoutStartTime)
             {
-                source.Comp.ControlLockoutEndTime = receiverHolopad.ControlLockoutEndTime;
-                source.Comp.ControlLockoutCoolDownEndTime = receiverHolopad.ControlLockoutCoolDownEndTime;
-
+                source.Comp.ControlLockoutStartTime = receiverHolopad.ControlLockoutStartTime;
                 isDirty = true;
             }
         }
 
         if (isDirty)
-        {
             Dirty(source);
-        }
     }
 
     private void SetHolopadAmbientState(Entity<HolopadComponent> entity, bool isEnabled)
     {
         if (TryComp<PointLightComponent>(entity, out var pointLight))
-            _pointLight.SetEnabled(entity, isEnabled, pointLight);
+            _pointLightSystem.SetEnabled(entity, isEnabled, pointLight);
 
         if (TryComp<AmbientSoundComponent>(entity, out var ambientSound))
-            _ambientSound.SetAmbience(entity, isEnabled, ambientSound);
+            _ambientSoundSystem.SetAmbience(entity, isEnabled, ambientSound);
     }
 }

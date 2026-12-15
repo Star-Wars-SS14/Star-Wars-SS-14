@@ -30,7 +30,7 @@ public partial class NavMapControl : MapGridControl
 {
     [Dependency] private IResourceCache _cache = default!;
     private readonly SharedTransformSystem _transformSystem;
-    private readonly NavMapSystem _navMapSystem;
+    private readonly SharedNavMapSystem _navMapSystem;
 
     public EntityUid? Owner;
     public EntityUid? MapUid;
@@ -82,7 +82,7 @@ public partial class NavMapControl : MapGridControl
     // Components
     private NavMapComponent? _navMap;
     private MapGridComponent? _grid;
-    protected TransformComponent? Xform;
+    private TransformComponent? _xform;
     private PhysicsComponent? _physics;
     private FixturesComponent? _fixtures;
 
@@ -119,7 +119,7 @@ public partial class NavMapControl : MapGridControl
         IoCManager.InjectDependencies(this);
 
         _transformSystem = EntManager.System<SharedTransformSystem>();
-        _navMapSystem = EntManager.System<NavMapSystem>();
+        _navMapSystem = EntManager.System<SharedNavMapSystem>();
 
         BackgroundColor = Color.FromSrgb(TileColor.WithAlpha(BackgroundOpacity));
 
@@ -179,7 +179,7 @@ public partial class NavMapControl : MapGridControl
     {
         EntManager.TryGetComponent(MapUid, out _navMap);
         EntManager.TryGetComponent(MapUid, out _grid);
-        EntManager.TryGetComponent(MapUid, out Xform);
+        EntManager.TryGetComponent(MapUid, out _xform);
         EntManager.TryGetComponent(MapUid, out _physics);
         EntManager.TryGetComponent(MapUid, out _fixtures);
 
@@ -194,12 +194,6 @@ public partial class NavMapControl : MapGridControl
         _recenter.Disabled = false;
     }
 
-    public void ClearTrackedData()
-    {
-        TrackedCoordinates.Clear();
-        TrackedEntities.Clear();
-    }
-
     protected override void KeyBindUp(GUIBoundKeyEventArgs args)
     {
         base.KeyBindUp(args);
@@ -209,7 +203,7 @@ public partial class NavMapControl : MapGridControl
             if (TrackedEntitySelectedAction == null)
                 return;
 
-            if (Xform == null || _physics == null || TrackedEntities.Count == 0)
+            if (_xform == null || _physics == null || TrackedEntities.Count == 0)
                 return;
 
             // If the cursor has moved a significant distance, exit
@@ -222,7 +216,7 @@ public partial class NavMapControl : MapGridControl
 
             // Convert to a world position
             var unscaledPosition = (localPosition - MidPointVector) / MinimapScale;
-            var worldPosition = Vector2.Transform(new Vector2(unscaledPosition.X, -unscaledPosition.Y) + offset, _transformSystem.GetWorldMatrix(Xform));
+            var worldPosition = Vector2.Transform(new Vector2(unscaledPosition.X, -unscaledPosition.Y) + offset, _transformSystem.GetWorldMatrix(_xform));
 
             // Find closest tracked entity in range
             var closestEntity = NetEntity.Invalid;
@@ -278,11 +272,11 @@ public partial class NavMapControl : MapGridControl
         // Get the components necessary for drawing the navmap
         EntManager.TryGetComponent(MapUid, out _navMap);
         EntManager.TryGetComponent(MapUid, out _grid);
-        EntManager.TryGetComponent(MapUid, out Xform);
+        EntManager.TryGetComponent(MapUid, out _xform);
         EntManager.TryGetComponent(MapUid, out _physics);
         EntManager.TryGetComponent(MapUid, out _fixtures);
 
-        if (_navMap == null || _grid == null || Xform == null)
+        if (_navMap == null || _grid == null || _xform == null)
             return;
 
         // Map re-centering
@@ -330,8 +324,8 @@ public partial class NavMapControl : MapGridControl
             {
                 foreach (var gridCoords in regionOverlay.GridCoords)
                 {
-                    var positionTopLeft = ScalePosition(new Vector2(gridCoords.Item1.X, -gridCoords.Item2.Y - _grid.TileSize) - new Vector2(offset.X, -offset.Y));
-                    var positionBottomRight = ScalePosition(new Vector2(gridCoords.Item2.X + _grid.TileSize, -gridCoords.Item1.Y) - new Vector2(offset.X, -offset.Y));
+                    var positionTopLeft = ScalePosition(new Vector2(gridCoords.Item1.X, -gridCoords.Item1.Y) - new Vector2(offset.X, -offset.Y));
+                    var positionBottomRight = ScalePosition(new Vector2(gridCoords.Item2.X + _grid.TileSize, -gridCoords.Item2.Y - _grid.TileSize) - new Vector2(offset.X, -offset.Y));
 
                     var box = new UIBox2(positionTopLeft, positionBottomRight);
                     handle.DrawRect(box, regionOverlay.Color);
@@ -399,7 +393,7 @@ public partial class NavMapControl : MapGridControl
 
                 if (mapPos.MapId != MapId.Nullspace)
                 {
-                    var position = Vector2.Transform(mapPos.Position, _transformSystem.GetInvWorldMatrix(Xform)) - offset;
+                    var position = Vector2.Transform(mapPos.Position, _transformSystem.GetInvWorldMatrix(_xform)) - offset;
                     position = ScalePosition(new Vector2(position.X, -position.Y));
 
                     handle.DrawCircle(position, float.Sqrt(MinimapScale) * 2f, value.Color);
@@ -420,7 +414,7 @@ public partial class NavMapControl : MapGridControl
 
             if (mapPos.MapId != MapId.Nullspace)
             {
-                var position = Vector2.Transform(mapPos.Position, _transformSystem.GetInvWorldMatrix(Xform)) - offset;
+                var position = Vector2.Transform(mapPos.Position, _transformSystem.GetInvWorldMatrix(_xform)) - offset;
                 position = ScalePosition(new Vector2(position.X, -position.Y));
 
                 var scalingCoefficient = MinmapScaleModifier * float.Sqrt(MinimapScale);
@@ -516,18 +510,18 @@ public partial class NavMapControl : MapGridControl
 
         foreach (var (chunkOrigin, chunk) in _navMap.Chunks)
         {
-            for (var i = 0; i < NavMapSystem.ArraySize; i++)
+            for (var i = 0; i < SharedNavMapSystem.ArraySize; i++)
             {
-                var tileData = chunk.TileData[i] & NavMapSystem.WallMask;
+                var tileData = chunk.TileData[i] & SharedNavMapSystem.WallMask;
                 if (tileData == 0)
                     continue;
 
                 tileData >>= (int) NavMapChunkType.Wall;
 
-                var relativeTile = NavMapSystem.GetTileFromIndex(i);
-                var tile = (chunk.Origin * NavMapSystem.ChunkSize + relativeTile) * _grid.TileSize;
+                var relativeTile = SharedNavMapSystem.GetTileFromIndex(i);
+                var tile = (chunk.Origin * SharedNavMapSystem.ChunkSize + relativeTile) * _grid.TileSize;
 
-                if (tileData != NavMapSystem.AllDirMask)
+                if (tileData != SharedNavMapSystem.AllDirMask)
                 {
                     AddRectForThinWall(tileData, tile);
                     continue;
@@ -538,10 +532,10 @@ public partial class NavMapControl : MapGridControl
 
                 // North edge
                 var neighborData = 0;
-                if (relativeTile.Y != NavMapSystem.ChunkSize - 1)
+                if (relativeTile.Y != SharedNavMapSystem.ChunkSize - 1)
                     neighborData = chunk.TileData[i+1];
                 else if (_navMap.Chunks.TryGetValue(chunkOrigin + Vector2i.Up, out neighborChunk))
-                    neighborData = neighborChunk.TileData[i + 1 - NavMapSystem.ChunkSize];
+                    neighborData = neighborChunk.TileData[i + 1 - SharedNavMapSystem.ChunkSize];
 
                 if ((neighborData & southMask) == 0)
                 {
@@ -552,10 +546,10 @@ public partial class NavMapControl : MapGridControl
 
                 // East edge
                 neighborData = 0;
-                if (relativeTile.X != NavMapSystem.ChunkSize - 1)
-                    neighborData = chunk.TileData[i + NavMapSystem.ChunkSize];
+                if (relativeTile.X != SharedNavMapSystem.ChunkSize - 1)
+                    neighborData = chunk.TileData[i + SharedNavMapSystem.ChunkSize];
                 else if (_navMap.Chunks.TryGetValue(chunkOrigin + Vector2i.Right, out neighborChunk))
-                    neighborData = neighborChunk.TileData[i + NavMapSystem.ChunkSize - NavMapSystem.ArraySize];
+                    neighborData = neighborChunk.TileData[i + SharedNavMapSystem.ChunkSize - SharedNavMapSystem.ArraySize];
 
                 if ((neighborData & westMask) == 0)
                 {
@@ -568,7 +562,7 @@ public partial class NavMapControl : MapGridControl
                 if (relativeTile.Y != 0)
                     neighborData = chunk.TileData[i - 1];
                 else if (_navMap.Chunks.TryGetValue(chunkOrigin + Vector2i.Down, out neighborChunk))
-                    neighborData = neighborChunk.TileData[i - 1 + NavMapSystem.ChunkSize];
+                    neighborData = neighborChunk.TileData[i - 1 + SharedNavMapSystem.ChunkSize];
 
                 if ((neighborData & northMask) == 0)
                 {
@@ -579,9 +573,9 @@ public partial class NavMapControl : MapGridControl
                 // West edge
                 neighborData = 0;
                 if (relativeTile.X != 0)
-                    neighborData = chunk.TileData[i - NavMapSystem.ChunkSize];
+                    neighborData = chunk.TileData[i - SharedNavMapSystem.ChunkSize];
                 else if (_navMap.Chunks.TryGetValue(chunkOrigin + Vector2i.Left, out neighborChunk))
-                    neighborData = neighborChunk.TileData[i - NavMapSystem.ChunkSize + NavMapSystem.ArraySize];
+                    neighborData = neighborChunk.TileData[i - SharedNavMapSystem.ChunkSize + SharedNavMapSystem.ArraySize];
 
                 if ((neighborData & eastMask) == 0)
                 {
@@ -613,19 +607,19 @@ public partial class NavMapControl : MapGridControl
 
         foreach (var chunk in _navMap.Chunks.Values)
         {
-            for (var i = 0; i < NavMapSystem.ArraySize; i++)
+            for (var i = 0; i < SharedNavMapSystem.ArraySize; i++)
             {
-                var tileData = chunk.TileData[i] & NavMapSystem.AirlockMask;
+                var tileData = chunk.TileData[i] & SharedNavMapSystem.AirlockMask;
                 if (tileData == 0)
                     continue;
 
                 tileData >>= (int) NavMapChunkType.Airlock;
 
-                var relative = NavMapSystem.GetTileFromIndex(i);
-                var tile = (chunk.Origin * NavMapSystem.ChunkSize + relative) * _grid.TileSize;
+                var relative = SharedNavMapSystem.GetTileFromIndex(i);
+                var tile = (chunk.Origin * SharedNavMapSystem.ChunkSize + relative) * _grid.TileSize;
 
                 // If the edges of an airlock tile are not all occupied, draw a thin airlock for each edge
-                if (tileData != NavMapSystem.AllDirMask)
+                if (tileData != SharedNavMapSystem.AllDirMask)
                 {
                     AddRectForThinAirlock(tileData, tile);
                     continue;
@@ -646,7 +640,7 @@ public partial class NavMapControl : MapGridControl
         var leftTop = new Vector2(-0.5f, 0.5f - ThinWallThickness);
         var rightBottom = new Vector2(0.5f, 0.5f);
 
-        for (var i = 0; i < NavMapSystem.Directions; i++)
+        for (var i = 0; i < SharedNavMapSystem.Directions; i++)
         {
             var dirMask = 1 << i;
             if ((tileData & dirMask) == 0)
@@ -668,7 +662,7 @@ public partial class NavMapControl : MapGridControl
         var centreTop = new Vector2(0f, 0.5f - FullWallInstep - ThinDoorThickness);
         var centreBottom = new Vector2(0f, 0.5f - FullWallInstep);
 
-        for (var i = 0; i < NavMapSystem.Directions; i++)
+        for (var i = 0; i < SharedNavMapSystem.Directions; i++)
         {
             var dirMask = 1 << i;
             if ((tileData & dirMask) == 0)

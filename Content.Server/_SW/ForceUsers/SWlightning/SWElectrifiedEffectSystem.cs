@@ -12,27 +12,27 @@ public sealed class SWElectrifiedEffectSystem : EntitySystem
         // Remove the old effect, if present
         if (TryComp<SWElectrifiedEffectComponent>(target, out var oldComp) && oldComp.EffectEntity.IsValid())
         {
-            Del(oldComp.EffectEntity);
+            EntityManager.DeleteEntity(oldComp.EffectEntity);
             RemComp<SWElectrifiedEffectComponent>(target);
         }
 
-        var transform = Comp<TransformComponent>(target);
-        var effect = Spawn("EffectElectrified", transform.Coordinates);
-
+        var transform = EntityManager.GetComponent<TransformComponent>(target);
+        var effect = EntityManager.SpawnEntity("EffectElectrified", transform.Coordinates);
+        
         // Attach the effect to the target
-        var effectTransform = Comp<TransformComponent>(effect);
+        var effectTransform = EntityManager.GetComponent<TransformComponent>(effect);
         effectTransform.AttachParent(target);
-
+        
         // Adding a tracking component
         var comp = EnsureComp<SWElectrifiedEffectComponent>(target);
         comp.EffectEntity = effect;
-
+        
         // Remove the effect after a specified time
         Timer.Spawn(TimeSpan.FromSeconds(duration), () =>
         {
             if (TryComp<SWElectrifiedEffectComponent>(target, out var c) && c.EffectEntity.IsValid())
             {
-                Del(c.EffectEntity);
+                EntityManager.DeleteEntity(c.EffectEntity);
                 RemComp<SWElectrifiedEffectComponent>(target);
             }
         });

@@ -8,7 +8,7 @@
     anchored: true
   - type: Sprite
     drawdepth: Overdoors
-    sprite: _SW/Legacy/Markers/arrow.rsi
+    sprite: Markers/arrow.rsi
     state: mono
     color: "#FFD800"
     noRot: true
@@ -124,12 +124,13 @@
   name: training injector
   description: Heals burns.
   components:
-  - type: Solution
-    solution:
-      maxVol: 15
-      reagents:
-      - ReagentId: Dermaline
-        Quantity: 15
+  - type: SolutionContainerManager
+    solutions:
+      pen:
+        maxVol: 15
+        reagents:
+        - ReagentId: Dermaline
+          Quantity: 15
 
 - type: entity
   parent: EncryptionKey

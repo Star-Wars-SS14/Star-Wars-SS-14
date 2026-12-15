@@ -31,7 +31,7 @@
       gun_magazine: !type:ContainerSlot
   - type: PointLight
     enabled: false
-    lightMask: ConeSingle
+    mask: /Textures/Effects/LightMasks/cone.png
     autoRot: true
     radius: 6
   - type: HandheldLight
@@ -66,7 +66,7 @@
     fireRate: 2.7
     angleIncrease: 0.5
     minAngle: 15
-    maxAngle: 25
+    maxAngle: 25    
     angleDecay: 4
   - type: GunWieldBonus
     minAngle: -13
@@ -99,7 +99,7 @@
     fireRate: 3
     angleIncrease: 0.5
     minAngle: 15
-    maxAngle: 25
+    maxAngle: 25    
     angleDecay: 4
   - type: GunWieldBonus
     minAngle: -13
@@ -133,7 +133,7 @@
     fireRate: 4
     angleIncrease: 0.5
     minAngle: 10
-    maxAngle: 15
+    maxAngle: 15    
     angleDecay: 4
   - type: GunWieldBonus
     minAngle: -10
@@ -167,7 +167,7 @@
     fireRate: 3.2
     angleIncrease: 0.5
     minAngle: 15
-    maxAngle: 20
+    maxAngle: 20 
     angleDecay: 4
   - type: GunWieldBonus
     minAngle: -14
@@ -201,7 +201,7 @@
     fireRate: 3
     angleIncrease: 0.5
     minAngle: 15
-    maxAngle: 25
+    maxAngle: 25    
     angleDecay: 4
   - type: GunWieldBonus
     minAngle: -13
@@ -235,7 +235,7 @@
     fireRate: 3
     angleIncrease: 0.5
     minAngle: 15
-    maxAngle: 25
+    maxAngle: 25    
     angleDecay: 4
   - type: GunWieldBonus
     minAngle: -13
@@ -279,7 +279,7 @@
     fireRate: 7.5
     angleIncrease: 0.2
     minAngle: 3
-    maxAngle: 10
+    maxAngle: 10    
     angleDecay: 4
   - type: SWAutoWieldOnPickup
   - type: Wieldable # MultiHandedItem kept both hands busy, so the gun could not be reloaded in hand.
@@ -325,7 +325,7 @@
     fireRate: 8.2
     angleIncrease: 0.2
     minAngle: 3
-    maxAngle: 10
+    maxAngle: 10    
     angleDecay: 4
   - type: ItemSlots
     slots:
@@ -405,7 +405,7 @@
     fireRate: 7
     angleIncrease: 0.2
     minAngle: 5
-    maxAngle: 10
+    maxAngle: 10    
     angleDecay: 4
   - type: ItemSlots
     slots:
@@ -443,7 +443,7 @@
     fireRate: 8.7
     angleIncrease: 0.2
     minAngle: 0
-    maxAngle: 10
+    maxAngle: 10  
     angleDecay: 4
   - type: SWAutoWieldOnPickup
   - type: Wieldable # MultiHandedItem kept both hands busy, so the gun could not be reloaded in hand.
@@ -489,7 +489,7 @@
     fireRate: 7
     angleIncrease: 0.2
     minAngle: 5
-    maxAngle: 10
+    maxAngle: 10  
     angleDecay: 4
   - type: ItemSlots
     slots:
@@ -537,7 +537,7 @@
     fireRate: 0.6
     angleIncrease: 0.0
     minAngle: 0
-    maxAngle: 0
+    maxAngle: 0 
     angleDecay: 4
   - type: ItemSlots
     slots:
@@ -569,7 +569,7 @@
     fireRate: 0.6
     angleIncrease: 0.0
     minAngle: 0
-    maxAngle: 0
+    maxAngle: 0   
     angleDecay: 4
   - type: ItemSlots
     slots:
@@ -599,7 +599,7 @@
     fireRate: 0.6
     angleIncrease: 0.0
     minAngle: 0
-    maxAngle: 0
+    maxAngle: 0  
     angleDecay: 4
   - type: Clothing
     sprite: _SW/Objects/Weapons/Guns/Snipers/k406.rsi
@@ -613,3 +613,4 @@
         whitelist:
           tags:
           - SWK406RipperMagazineTag
+

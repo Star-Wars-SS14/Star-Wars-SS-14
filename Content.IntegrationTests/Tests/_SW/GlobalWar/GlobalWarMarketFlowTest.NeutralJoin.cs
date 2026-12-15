@@ -9,11 +9,9 @@ public sealed partial class GlobalWarMarketFlowTest
 {
     private const string Waiting = "sw-global-war-economy-wait-ownership";
 
-    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "RA0039", Justification = "Synthetic, never registered; exercising calculation with scenario-specific data.")]
     private static SWGlobalWarMarketDefinition Farm(string id, SWGlobalWarFaction owner) =>
         new(id, [new("F", Q(500), 0)], owner, new() { HubCapacity = 150, Recipes = [new() { Output = "F", PerMinute = 30 }] });
 
-    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "RA0039", Justification = "Synthetic, never registered; exercising calculation with scenario-specific data.")]
     private static SWGlobalWarMarketSimulation FoodModel(Guid generation)
     {
         var model = new SWGlobalWarMarketSimulation([new("F", 1)],
@@ -85,7 +83,6 @@ public sealed partial class GlobalWarMarketFlowTest
     }
 
     [Test]
-    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "RA0039", Justification = "Synthetic, never registered; exercising calculation with scenario-specific data.")]
     public void JoinedIndustryGetsAllItsInputsFromTheOwnerAndSendsOutputOnlyToTheOwner()
     {
         var generation = Guid.NewGuid();
@@ -118,7 +115,6 @@ public sealed partial class GlobalWarMarketFlowTest
     }
 
     [Test]
-    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "RA0039", Justification = "Synthetic, never registered; exercising calculation with scenario-specific data.")]
     public void NeutralUpkeepBetweenNeutralsRunsOnlyWhileBothShareAnOwner()
     {
         var generation = Guid.NewGuid();
@@ -147,7 +143,6 @@ public sealed partial class GlobalWarMarketFlowTest
     }
 
     [Test]
-    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "RA0039", Justification = "Synthetic, never registered; exercising calculation with scenario-specific data.")]
     public void CapturedHomeWorldStillStopsItsContractsAndDoublesNothing()
     {
         var generation = Guid.NewGuid();

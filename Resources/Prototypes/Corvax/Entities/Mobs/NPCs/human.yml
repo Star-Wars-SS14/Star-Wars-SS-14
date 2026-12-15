@@ -1,6 +1,6 @@
 - type: entity
   name: syndicate smuggler
-  parent: MobHuman
+  parent: BaseMobHuman
   id: MobSyndicateSmuggler
   components:
     - type: NpcFactionMember

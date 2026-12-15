@@ -27,9 +27,8 @@
   - type: Transform
     anchored: true
     noRot: true
-  - type: Injurable
-    damageContainer: Inorganic
   - type: Damageable
+    damageContainer: Inorganic
     damageModifierSet: Metallic
   - type: Destructible
     thresholds:

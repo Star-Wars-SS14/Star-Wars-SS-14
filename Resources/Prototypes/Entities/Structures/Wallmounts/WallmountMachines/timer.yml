@@ -1,5 +1,5 @@
 - type: entity
-  parent: [ BaseWallmountMachine, StructureHealthMachineFlimsy ]
+  parent: BaseWallmountMachine
   id: SignalTimer
   name: signal timer
   description: It's a timer for sending timed signals to things.
@@ -16,8 +16,10 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 50
+        damage: 200
       behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
       - !type:PlaySoundBehavior
         sound:
           collection: MetalGlassBreak
@@ -61,28 +63,17 @@
   components:
   - type: SignalTimer
     canEditLabel: true
-  - type: TextScreenTimerVisuals
-    runningState: running
-    finishedState: finished
   - type: TextScreenVisuals
     color: FloralWhite
-    scrollEnabled: true
-    rowData: [{}]
-    horizontalScrollOffset: 1
-    leftInvisiblePixels: 2
-    rightInvisiblePixels: 1
-    maxScrollingCharacters: 16
-    frameState:
-      state: outer_frame
+    textOffset: 0,8
+    timerOffset: 0,8
+    # textLength: 5 This field does not exist. Bug?
+    rows: 1
   - type: Sprite
     drawdepth: WallMountedItems
     sprite: Structures/Wallmounts/signalscreen.rsi
-    layers:
-    - state: signalscreen
-    - state: finished
-      shader: unshaded
-      map: [ enum.TimerVisualLayers.Light ]
-    # noRot: true # TODO From an accessibility standpoint, screens with text shouldn't be rotatable; Mapping Lead already have concerns about this.
+    state: signalscreen
+    noRot: true
   - type: Construction
     graph: Timer
     node: screen

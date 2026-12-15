@@ -1,6 +1,7 @@
-<controls:FancyWindow xmlns="https://spacestation14.io"
+﻿<controls:FancyWindow xmlns="https://spacestation14.io"
     xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
     xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+    xmlns:customControls="clr-namespace:Content.Client.Administration.UI.CustomControls"
     Title="{Loc 'capture-console-title'}"
     MinSize="650 320"
     SetSize="650 320">
@@ -25,7 +26,7 @@
                 </ProgressBar>
             </BoxContainer>
         </BoxContainer>
-        <controls:Separator StyleClasses="LowDivider" Orientation="Vertical" />
+        <customControls:VSeparator StyleClasses="LowDivider" />
         <PanelContainer Margin="10 10 10 10" HorizontalExpand="True" SizeFlagsStretchRatio="3">
             <PanelContainer.PanelOverride>
                 <gfx:StyleBoxFlat BackgroundColor="#0C0E0F" />

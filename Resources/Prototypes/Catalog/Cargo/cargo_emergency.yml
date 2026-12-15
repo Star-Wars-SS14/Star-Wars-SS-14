@@ -19,12 +19,22 @@
   group: market
 
 - type: cargoProduct
-  id: EmergencyEVA
+  id: EmergencyInternals
   icon:
-    sprite: Clothing/Head/Helmets/eva_large.rsi
+    sprite: Clothing/Mask/breath.rsi
     state: icon
-  product: CrateEmergencyEVA
-  cost: 1000
+  product: CrateEmergencyInternals
+  cost: 600
+  category: cargoproduct-category-name-emergency
+  group: market
+
+- type: cargoProduct
+  id: EmergencyInternalsLarge
+  icon:
+    sprite: Clothing/Mask/breath.rsi
+    state: icon
+  product: CrateEmergencyInternalsLarge
+  cost: 1200
   category: cargoproduct-category-name-emergency
   group: market
 
@@ -40,15 +50,21 @@
 
 - type: cargoProduct
   id: EmergencyInflatablewall
-  description: cargoproduct-description-emergencyinflatablewall
   icon:
     sprite: Objects/Misc/inflatable_wall.rsi
     state: item_wall
-  product: BoxInflatable
-  container:
-    entity: WrappedParcel
-    containerId: contents
+  product: CrateEmergencyInflatablewall
   cost: 500
+  category: cargoproduct-category-name-emergency
+  group: market
+
+- type: cargoProduct
+  id: EmergencyNitrogenTanks
+  icon:
+    sprite: Objects/Tanks/red.rsi
+    state: icon
+  product: CrateNitrogenInternals
+  cost: 350
   category: cargoproduct-category-name-emergency
   group: market
 

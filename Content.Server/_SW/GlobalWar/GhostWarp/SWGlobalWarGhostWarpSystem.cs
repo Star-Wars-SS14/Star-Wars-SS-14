@@ -1,7 +1,5 @@
-using Content.Shared.Ghost.Components;
 using Content.Server.Administration.Managers;
 using Content.Server.Ghost;
-using Robust.Shared.Player;
 using Content.Server.Popups;
 using Content.Shared._SW.GlobalWar;
 using Content.Shared.Administration;
@@ -18,14 +16,14 @@ namespace Content.Server._SW.GlobalWar.GhostWarp;
 /// Lists every surface and orbit of the campaign in the ghost warp menu, loaded or not. A ghost that warps to one is
 /// placed at its planetary teleporter and keeps the map awake while it stays there, so it can watch and move.
 /// </summary>
-public sealed partial class SWGlobalWarGhostWarpSystem : EntitySystem
+public sealed class SWGlobalWarGhostWarpSystem : EntitySystem
 {
-    [Dependency] private SWGlobalWarGameruleSystem _rules = default!;
-    [Dependency] private SWGlobalWarPlanetSystem _planets = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private PopupSystem _popup = default!;
-    [Dependency] private IAdminManager _admins = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly SWGlobalWarGameruleSystem _rules = default!;
+    [Dependency] private readonly SWGlobalWarPlanetSystem _planets = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly IAdminManager _admins = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
 
     private const string LeaseReason = "ghost-warp";
 
@@ -36,6 +34,8 @@ public sealed partial class SWGlobalWarGhostWarpSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeNetworkEvent<GhostWarpsRequestEvent>(OnWarpsRequest, before: [typeof(GhostSystem)]);
+        SubscribeNetworkEvent<GhostWarpToTargetRequestEvent>(OnWarpRequest, before: [typeof(GhostSystem)]);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
         {
             _beacons.Clear();
@@ -43,37 +43,32 @@ public sealed partial class SWGlobalWarGhostWarpSystem : EntitySystem
         });
     }
 
-    public bool IsCampaignBeacon(EntityUid beacon)
+    private void OnWarpsRequest(GhostWarpsRequestEvent msg, EntitySessionEventArgs args)
     {
-        if (!_rules.TryGetGlobalWarGamerule(out var rule) ||
-            !TryComp<SWGlobalWarGhostWarpComponent>(beacon, out var warp) ||
-            !_beacons.TryGetValue((warp.Planet, warp.Location), out var registered) || registered != beacon ||
-            TerminatingOrDeleted(warp.Planet))
-            return false;
-
-        foreach (var planet in rule.Comp.PlanetEntities.Values)
-        {
-            if (planet == warp.Planet)
-                return true;
-        }
-        return false;
+        if (args.SenderSession.AttachedEntity is { } ghost && HasComp<GhostComponent>(ghost))
+            EnsureBeacons();
     }
 
-    public bool PrepareWarp(ICommonSession session, EntityUid ghost, EntityUid beacon)
+    /// <summary>Puts the beacon on its map before the ghost system moves the ghost to it.</summary>
+    private void OnWarpRequest(GhostWarpToTargetRequestEvent msg, EntitySessionEventArgs args)
     {
-        if (!IsCampaignBeacon(beacon) || !TryComp<SWGlobalWarGhostWarpComponent>(beacon, out var warp))
-            return false;
+        if (args.SenderSession.AttachedEntity is not { } ghost || !HasComp<GhostComponent>(ghost) ||
+            !TryGetEntity(msg.Target, out var beacon) || !TryComp<SWGlobalWarGhostWarpComponent>(beacon, out var warp))
+            return;
 
+        // A location nobody has visited yet costs a whole map load, so only an admin may start one.
         var loaded = _planets.TryGetPlanetMap(warp.Planet, warp.Location, out _);
-        if ((!loaded && !_admins.HasAdminFlag(session, AdminFlags.Admin)) ||
+        if (!loaded && !_admins.HasAdminFlag(args.SenderSession, AdminFlags.Admin) ||
             !TryWatch(ghost, warp.Planet, warp.Location, out var map))
         {
-            _popup.PopupEntity(Loc.GetString(loaded ? "sw-global-war-ghost-warp-failed" : "sw-global-war-ghost-warp-unloaded"), ghost, ghost);
-            return false;
+            // The ghost system still warps to the beacon, so leave it where the ghost already is.
+            _transform.SetCoordinates(beacon.Value, Transform(ghost).Coordinates);
+            _popup.PopupEntity(Loc.GetString(loaded ? "sw-global-war-ghost-warp-failed" : "sw-global-war-ghost-warp-unloaded"),
+                ghost, ghost);
+            return;
         }
 
-        _transform.SetCoordinates(beacon, ArrivalPoint(map));
-        return true;
+        _transform.SetCoordinates(beacon.Value, ArrivalPoint(map));
     }
 
     private bool TryWatch(EntityUid ghost, EntityUid planet, SWGlobalWarPlanetLocation location, out EntityUid map)
@@ -120,7 +115,7 @@ public sealed partial class SWGlobalWarGhostWarpSystem : EntitySystem
     }
 
     /// <summary>One beacon per surface and orbit of the active rule; a destroyed map takes its beacon with it.</summary>
-    public void EnsureBeacons()
+    private void EnsureBeacons()
     {
         if (!_rules.TryGetGlobalWarGamerule(out var rule))
             return;
@@ -138,12 +133,11 @@ public sealed partial class SWGlobalWarGhostWarpSystem : EntitySystem
                 var warp = AddComp<SWGlobalWarGhostWarpComponent>(beacon);
                 warp.Planet = planet;
                 warp.Location = location;
-                AddComp<WarpPointComponent>(beacon);
-                EntityManager.System<MetaDataSystem>().SetEntityName(beacon, Loc.GetString(
+                AddComp<WarpPointComponent>(beacon).Location = Loc.GetString(
                     location == SWGlobalWarPlanetLocation.Surface
                         ? "sw-global-war-ghost-warp-surface"
                         : "sw-global-war-ghost-warp-orbit",
-                    ("planet", Name(planet))));
+                    ("planet", Name(planet)));
                 _beacons[(planet, location)] = beacon;
             }
         }

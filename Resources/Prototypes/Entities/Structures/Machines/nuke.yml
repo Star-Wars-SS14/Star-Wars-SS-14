@@ -66,7 +66,7 @@
     radius: 4
     energy: 2.0
     color: "#FF4020"
-    lightMask: ConeDouble
+    mask: /Textures/Effects/LightMasks/double_cone.png
   - type: RotatingLight
     speed: 120
   - type: NavMapBeacon
@@ -88,8 +88,8 @@
       whitelist:
         components:
         - NukeDisk
-    alertLevelOnActivate: DeltaNuke
-    alertLevelOnDeactivate: Green
+    alertLevelOnActivate: delta
+    alertLevelOnDeactivate: red # Corvax-Announcements
   - type: InteractionOutline
   - type: ActivatableUI
     key: enum.NukeUiKey.Key
@@ -106,11 +106,16 @@
     containers:
       Nuke: !type:ContainerSlot
   - type: StealTarget
-    stealGroup:
-    - NuclearBomb
+    stealGroup: NuclearBomb
+  - type: Tag
+    tags:
+    - GhostOnlyWarp
   - type: WarpPoint
     follow: true
-    location: location-nuclear-bomb
+    location: nuclear bomb
+    blacklist:
+      tags:
+      - GhostOnlyWarp
   - type: FTLSmashImmune
 
 - type: entity
@@ -124,7 +129,7 @@
     bodyType: Dynamic
 
 - type: entity
-  parent: StorageTankBig
+  parent: StorageTank
   id: NuclearBombKeg
   name: nuclear fission explosive
   suffix: keg
@@ -170,11 +175,12 @@
         - MachineMask
         layer:
         - WallLayer
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: NuclearCola
-        Quantity: 3840
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        reagents:
+        - ReagentId: NuclearCola
+          Quantity: 3000
   - type: ReagentTank
     transferAmount: 100
   - type: StaticPrice

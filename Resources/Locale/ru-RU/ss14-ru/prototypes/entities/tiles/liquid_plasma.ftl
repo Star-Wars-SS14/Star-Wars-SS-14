@@ -1,2 +1,2 @@
-ent-FloorLiquidPlasmaEntity = жидкий форон
+ent-FloorLiquidPlasmaEntity = жидкая плазма
     .desc = Сладкий, дорогой нектар. Не употреблять.

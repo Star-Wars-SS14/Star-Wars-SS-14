@@ -1,7 +1,8 @@
 - type: marking
   id: PawSocks
+  markingCategory: Overlay
   bodyPart: RFoot #highest possible layer
-  groupWhitelist: [Vulpkanin]
+  speciesRestriction: [Vulpkanin] # Corvax-CorvaxVulp_Port CorvaxVulpkanin
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/vulpkanin.rsi
@@ -10,8 +11,9 @@
 - type: marking
   id: FoxTail
   bodyPart: Tail
-  groupWhitelist: [Vulpkanin]
-  sponsorOnly: false # Corvax-Sponsors
+  markingCategory: Tail
+  speciesRestriction: [Vulpkanin] # Corvax-CorvaxVulp_Port CorvaxVulpkanin
+  sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/vulpkanin.rsi
       state: vulp_tail
@@ -21,7 +23,8 @@
 - type: marking
   id: FoxEar
   bodyPart: HeadTop
-  groupWhitelist: [Vulpkanin]
+  markingCategory: HeadTop
+  speciesRestriction: [Vulpkanin] # Corvax-CorvaxVulp_Port CorvaxVulpkanin
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/vulpkanin.rsi
@@ -32,7 +35,8 @@
 - type: marking
   id: WolfTail
   bodyPart: Tail
-  groupWhitelist: [Vulpkanin]
+  markingCategory: Tail
+  speciesRestriction: [Vulpkanin] # Corvax-CorvaxVulp_Port CorvaxVulpkanin
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/vulpkanin.rsi
@@ -43,7 +47,8 @@
 - type: marking
   id: FoxBelly
   bodyPart: Chest
-  groupWhitelist: [Vulpkanin]
+  markingCategory: Chest
+  speciesRestriction: [Vulpkanin] # Corvax-CorvaxVulp_Port CorvaxVulpkanin
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/vulpkanin.rsi
@@ -52,8 +57,9 @@
 - type: marking
   id: FoxSnout
   bodyPart: Snout
-  groupWhitelist: [Vulpkanin]
-  sponsorOnly: false # Corvax-Sponsors
+  markingCategory: Snout
+  speciesRestriction: [Vulpkanin] # Corvax-CorvaxVulp_Port CorvaxVulpkanin
+  sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/vulpkanin.rsi
       state: vulp_face
@@ -62,7 +68,8 @@
 - type: marking
   id: FoxTailAnimated
   bodyPart: Tail
-  groupWhitelist: []
+  markingCategory: Tail
+  speciesRestriction: []
   sprites:
     - sprite: Corvax/Mobs/Customization/vulpkanin.rsi
       state: tail_fox_waggin
@@ -72,7 +79,8 @@
 - type: marking
   id: WolfTailAnimated
   bodyPart: Tail
-  groupWhitelist: []
+  markingCategory: Tail
+  speciesRestriction: []
   sprites:
     - sprite: Corvax/Mobs/Customization/vulpkanin.rsi
       state: tail_wolf_waggin

@@ -12,13 +12,12 @@
 
 let
   dependencies = with pkgs; [
-    dotnet-sdk_10
+    dotnetCorePackages.sdk_9_0
     icu
     glfw
     libGL
     openal
     freetype
-    fontconfig
     fluidsynth
     soundfont-fluid
     gtk3
@@ -34,17 +33,16 @@ let
     libdrm
     expat
     libxkbcommon
-    libxcb
-    libX11
-    libXcomposite
-    libXdamage
-    libXext
-    libXfixes
-    libXrandr
-    libxshmfence
+    xorg.libxcb
+    xorg.libX11
+    xorg.libXcomposite
+    xorg.libXdamage
+    xorg.libXext
+    xorg.libXfixes
+    xorg.libXrandr
+    xorg.libxshmfence
     mesa
     alsa-lib
-    pipewire
     dbus
     at-spi2-core
     cups

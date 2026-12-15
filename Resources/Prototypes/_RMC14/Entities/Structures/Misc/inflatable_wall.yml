@@ -26,9 +26,8 @@
         density: 15
         layer:
         - WallLayer
-  - type: Injurable
-    damageContainer: Inorganic
   - type: Damageable
+    damageContainer: Inorganic
     damageModifierSet: Inflatable
   - type: Destructible
     thresholds:
@@ -80,9 +79,8 @@
       path: /Audio/Misc/zip.ogg
     closeSound:
       path: /Audio/Misc/zip.ogg
-  - type: Injurable
-    damageContainer: Inorganic
   - type: Damageable
+    damageContainer: Inorganic
     damageModifierSet: Inflatable
   - type: Destructible
     thresholds:
@@ -118,9 +116,8 @@
   - type: Physics
     bodyType: Static
     canCollide: false
-  - type: Injurable
-    damageContainer: Inorganic
   - type: Damageable
+    damageContainer: Inorganic
     damageModifierSet: Inflatable
   - type: Destructible
     thresholds:

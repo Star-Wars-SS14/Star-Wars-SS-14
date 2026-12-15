@@ -8,10 +8,11 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Content.Shared._SW.TransferToVehiclePart;
-public sealed partial class SWTransferToVehiclePartSystem : EntitySystem
+public sealed class SWTransferToVehiclePartSystem : EntitySystem
 {
-    [Dependency] private SharedMindSystem _sharedMindSystem = default!;
-    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private readonly SharedMindSystem _sharedMindSystem = default!;
+    [Dependency] private readonly SharedActionsSystem _actions = default!;
+    [Dependency] private readonly SWSharedVehicleSystem _swSharedVehicleSystem = default!;
     public override void Initialize()
     {
         base.Initialize();

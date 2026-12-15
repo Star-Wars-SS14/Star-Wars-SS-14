@@ -7,8 +7,11 @@
       rarePrototypes:
         - CrateMaterialWood
         - CrateSalvageEquipment
+        - CrateServiceJanitorialSupplies
         - CrateHydroponicsSeedsMedicinal
+        - CrateEmergencyInternals
         - CrateFoodMRE
+        - CrateMaterialTextiles
         - CrateMedicalSupplies
         - CrateEngineeringCableBulk
         - CrateServiceSmokeables
@@ -19,6 +22,7 @@
         - CrateSecurityNonlethal
         - CrateEngineeringSolar
         - CrateEngineeringSingularityCollector
+        - CrateEngineeringShuttle
         - CrateEngineeringToolbox
         - CrateRCDAmmo
       rareChance: 0.4

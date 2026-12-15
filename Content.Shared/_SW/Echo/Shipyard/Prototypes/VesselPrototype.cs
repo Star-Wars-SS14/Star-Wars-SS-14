@@ -5,11 +5,11 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared.Echo.Shipyard.Prototypes;
 
-[Prototype]
-public sealed partial class VesselPrototype : IPrototype
+[Prototype("vessel")]
+public sealed class VesselPrototype : IPrototype
 {
     [IdDataField]
-    public string ID { get; private set; } = default!;
+    public string ID { get; } = default!;
 
     /// <summary>
     ///     Vessel name.

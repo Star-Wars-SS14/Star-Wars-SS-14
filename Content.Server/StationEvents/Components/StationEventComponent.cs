@@ -1,4 +1,3 @@
-using Content.Shared.Audio;
 using Robust.Shared.Audio;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
@@ -6,7 +5,6 @@ namespace Content.Server.StationEvents.Components;
 
 /// <summary>
 ///     Defines basic data for a station event
-///     // TODO: Cut this component into pieces, much of it already exists in GameRuleComponent, and we don't need activation conditions in the same component as Announcements
 /// </summary>
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class StationEventComponent : Component
@@ -33,11 +31,9 @@ public sealed partial class StationEventComponent : Component
     public Color EndAnnouncementColor = Color.Gold;
 
     [DataField]
-    [AllowStereo]
     public SoundSpecifier? StartAudio;
 
     [DataField]
-    [AllowStereo]
     public SoundSpecifier? EndAudio;
 
     /// <summary>
@@ -87,7 +83,7 @@ public sealed partial class StationEventComponent : Component
     public TimeSpan? EndTime;
 
     /// <summary>
-    /// If false, the event won't trigger after the evacuation shuttle is called and cannot be recalled anymore.
+    /// If false, the event won't trigger during ongoing evacuation.
     /// </summary>
     [DataField]
     public bool OccursDuringRoundEnd = true;

@@ -20,18 +20,19 @@ using Content.Shared.Physics;
 
 namespace Content.Server._SW.Targeting;
 
-public sealed partial class SWAutoTargetingGunSystem : EntitySystem
+public sealed class SWAutoTargetingGunSystem : EntitySystem
 {
-    [Dependency] private GunSystem _gun = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private InteractionSystem _interaction = default!;
-    [Dependency] private SharedBorgSystem _borg = default!;
-    [Dependency] private SharedMapSystem _map = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private RotateToFaceSystem _rotate = default!;
-    [Dependency] private NPCUtilitySystem _utility = default!;
-    [Dependency] private IPrototypeManager _prototype = default!;
-    [Dependency] private SWDroidLoyaltySystem _loyalty = default!;
+    [Dependency] private readonly GunSystem _gun = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly InteractionSystem _interaction = default!;
+    [Dependency] private readonly IMapManager _mapManager = default!;
+    [Dependency] private readonly SharedBorgSystem _borg = default!;
+    [Dependency] private readonly SharedMapSystem _map = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly RotateToFaceSystem _rotate = default!;
+    [Dependency] private readonly NPCUtilitySystem _utility = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly SWDroidLoyaltySystem _loyalty = default!;
 
     private EntityQuery<PhysicsComponent> _physicsQuery;
     private EntityQuery<RechargeBasicEntityAmmoComponent> _rechargeQuery;
@@ -84,15 +85,13 @@ public sealed partial class SWAutoTargetingGunSystem : EntitySystem
             return;
         }
 
-        if (!_gun.TryGetGun(uid, out var selected) &&
-            !TryGetBorgRangedModuleGun(uid, out selected))
+        if (!_gun.TryGetGun(uid, out var gunUid, out var gun) &&
+            !TryGetBorgRangedModuleGun(uid, out gunUid, out gun))
         {
             component.ShootAccumulator = 0f;
             return;
         }
 
-        var gunUid = selected.Owner;
-        var gun = selected.Comp;
         var ammo = new GetAmmoCountEvent();
         RaiseLocalEvent(gunUid, ref ammo);
         if (ammo.Count == 0)
@@ -145,7 +144,7 @@ public sealed partial class SWAutoTargetingGunSystem : EntitySystem
             return;
         }
 
-        _gun.AttemptShoot(uid, selected, GetTargetCoordinates(xform, targetPos, targetSpot), target);
+        _gun.AttemptShoot(uid, gunUid, gun, GetTargetCoordinates(xform, targetPos, targetSpot), target);
     }
 
     private bool TryGetTarget(
@@ -212,7 +211,7 @@ public sealed partial class SWAutoTargetingGunSystem : EntitySystem
         if (component.Target is { } target)
             blackboard.SetValue("Target", target);
 
-        var result = _utility.GetEntities(blackboard, component.UtilityQuery.Id, false);
+        var result = _utility.GetEntities(blackboard, component.UtilityQuery, false);
         foreach (var (candidate, _) in result.Entities.OrderByDescending(x => x.Value))
         {
             if (!candidate.IsValid() ||
@@ -253,7 +252,7 @@ public sealed partial class SWAutoTargetingGunSystem : EntitySystem
 
     private EntityCoordinates GetTargetCoordinates(TransformComponent xform, Vector2 targetPos, Vector2 targetSpot)
     {
-        if (_map.TryFindGridAt(xform.MapID, targetPos, out var gridUid, out var mapGrid))
+        if (_mapManager.TryFindGridAt(xform.MapID, targetPos, out var gridUid, out var mapGrid))
             return new EntityCoordinates(gridUid, _map.WorldToLocal(gridUid, mapGrid, targetSpot));
 
         return new EntityCoordinates(xform.MapUid!.Value, targetSpot);
@@ -261,9 +260,11 @@ public sealed partial class SWAutoTargetingGunSystem : EntitySystem
 
     private bool TryGetBorgRangedModuleGun(
         EntityUid uid,
-        out Entity<GunComponent> gun)
+        out EntityUid gunUid,
+        out GunComponent gun)
     {
-        gun = default;
+        gunUid = default;
+        gun = default!;
 
         if (!TryComp<BorgChassisComponent>(uid, out var chassis) || !chassis.Active)
             return false;
@@ -282,7 +283,7 @@ public sealed partial class SWAutoTargetingGunSystem : EntitySystem
                 _borg.InstallModule((uid, chassis), (moduleUid, module));
 
             _borg.SelectModule((uid, chassis), (moduleUid, module));
-            if (_gun.TryGetGun(uid, out var selectedGun))
+            if (_gun.TryGetGun(uid, out gunUid, out var selectedGun) && selectedGun != null)
             {
                 gun = selectedGun;
                 return true;
@@ -292,7 +293,8 @@ public sealed partial class SWAutoTargetingGunSystem : EntitySystem
             {
                 if (TryComp<GunComponent>(providedItem, out var providedGun))
                 {
-                    gun = (providedItem, providedGun);
+                    gunUid = providedItem;
+                    gun = providedGun;
                     return true;
                 }
             }
@@ -311,7 +313,7 @@ public sealed partial class SWAutoTargetingGunSystem : EntitySystem
                 continue;
             }
 
-            if (prototype.Components.ContainsKey(EntityManager.ComponentFactory.GetComponentName<GunComponent>()))
+            if (prototype.HasComponent<GunComponent>(EntityManager.ComponentFactory))
                 return true;
         }
 

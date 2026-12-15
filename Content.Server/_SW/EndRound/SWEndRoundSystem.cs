@@ -1,5 +1,3 @@
-using Content.Shared.GameTicking;
-using Content.Shared.GameTicking.Rules;
 using Content.Server._SW.Gamerules.TimerSpeedup;
 using Content.Server.Chat.Managers;
 using Content.Server.GameTicking;
@@ -13,26 +11,22 @@ using System.Linq;
 
 namespace Content.Server._SW.EndRound;
 
-public sealed partial class SWEndRoundGameruleSystem : GameRuleSystem<SWEndRoundGameruleComponent>
+public sealed class SWEndRoundGameruleSystem : GameRuleSystem<SWEndRoundGameruleComponent>
 {
-    [Dependency] private ServerGameTicker _gameTicker = default!;
-    [Dependency] private IChatManager _chatManager = default!;
-    [Dependency] private RoundEndSystem _roundEndSystem = default!;
-    [Dependency] private IVoteManager _voteManager = default!;
-    [Dependency] private SWTimerSpeedupSystem _timerSpeedup = default!;
+    [Dependency] private readonly GameTicker _gameTicker = default!;
+    [Dependency] private readonly IChatManager _chatManager = default!;
+    [Dependency] private readonly RoundEndSystem _roundEndSystem = default!;
+    [Dependency] private readonly IVoteManager _voteManager = default!;
+    [Dependency] private readonly SWTimerSpeedupSystem _timerSpeedup = default!;
 
     public override void Initialize()
     {
         base.Initialize();
     }
 
-    protected override void Started(Entity<SWEndRoundGameruleComponent, GameRuleComponent> rule, ref GameRuleStartedEvent args)
+    protected override void Started(EntityUid uid, SWEndRoundGameruleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
     {
-        var uid = rule.Owner;
-        var component = rule.Comp1;
-        var gameRule = rule.Comp2;
-
-        base.Started(rule, ref args);
+        base.Started(uid, component, gameRule, args);
         component.NextTimeStartVote = _timerSpeedup.Scale(component.DelayBeforeVote);
     }
 

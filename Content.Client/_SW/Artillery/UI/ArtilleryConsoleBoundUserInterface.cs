@@ -3,12 +3,13 @@ using Robust.Shared.Timing;
 using Content.Shared._SW.Artillery;
 using Content.Shared.Communications;
 using Content.Shared.Popups;
-using Content.Client.Popups;
 
 namespace Content.Client._SW.Artillery.UI
 {
-    public sealed partial class ArtilleryConsoleBoundUserInterface : BoundUserInterface
+    public sealed class ArtilleryConsoleBoundUserInterface : BoundUserInterface
     {
+        [Dependency] private readonly IGameTiming _gameTiming = default!;
+        [Dependency] private readonly IConfigurationManager _cfg = default!;
 
         [ViewVariables]
         private ArtilleryConsoleMenu? _menu;
@@ -21,7 +22,7 @@ namespace Content.Client._SW.Artillery.UI
 
         public ArtilleryConsoleBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
         {
-
+           
         }
 
         protected override void UpdateState(BoundUserInterfaceState state)
@@ -53,13 +54,13 @@ namespace Content.Client._SW.Artillery.UI
             int x, y;
             if (!Int32.TryParse(xInString, out x) || !Int32.TryParse(yInString, out y))
             {
-                EntMan.System<PopupSystem>().PopupCursor(Loc.GetString("sw-artillery-bad-coordinates"), PopupType.Medium);
+                EntMan.System<SharedPopupSystem>().PopupCursor(Loc.GetString("sw-artillery-bad-coordinates"), PopupType.Medium);
                 return;
             }
             SendMessage(new ArtilleryConsoleCallArtileryMessage(x, y));
         }
 
-
+        
         protected override void Dispose(bool disposing)
         {
             base.Dispose(disposing);

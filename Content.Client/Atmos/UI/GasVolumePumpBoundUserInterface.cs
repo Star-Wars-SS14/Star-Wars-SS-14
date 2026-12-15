@@ -1,4 +1,4 @@
-using Content.Shared.Atmos.Piping.Binary.Components;
+﻿using Content.Shared.Atmos.Piping.Binary.Components;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Localizations;
 using JetBrains.Annotations;
@@ -38,9 +38,11 @@ namespace Content.Client.Atmos.UI
             Update();
         }
 
-        private void OnToggleStatusButtonPressed(bool status)
+        private void OnToggleStatusButtonPressed()
         {
-            SendPredictedMessage(new GasVolumePumpToggleStatusMessage(status));
+            if (_window is null) return;
+
+            SendPredictedMessage(new GasVolumePumpToggleStatusMessage(_window.PumpStatus));
         }
 
         private void OnPumpTransferRatePressed(string value)

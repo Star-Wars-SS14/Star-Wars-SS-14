@@ -33,22 +33,31 @@
     - Cargo
 
 - type: entity
-  parent: [ BaseCargoPallet, StructureHealthMachineWeak ]
   id: CargoPallet
+  parent: BaseCargoPallet
   components:
   - type: Damageable
-    damageModifierSet: RodMetalMod
+    damageContainer: StructuralInorganic
+    damageModifierSet: Metallic
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 100
+        damage: 500
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawn:
           PartRodMetal: # takes two to construct, so drop less than that
             min: 0
             max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
 
 - type: entity
   id: CargoPalletSell
@@ -65,10 +74,7 @@
     state: cargo_pallet_sell
   - type: IconSmooth
     key: cargo_pallet_sell
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ cargo_pallet_sell ]
-      base: cargo_pallet_sell_
+    base: cargo_pallet_sell_
 
 - type: entity
   id: CargoPalletBuy
@@ -85,7 +91,4 @@
     state: cargo_pallet_buy
   - type: IconSmooth
     key: cargo_pallet_buy
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ cargo_pallet_buy ]
-      base: cargo_pallet_buy_
+    base: cargo_pallet_buy_

@@ -11,13 +11,13 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._SW.Droids;
 
-public sealed partial class SWDroidRepairableSystem : EntitySystem
+public sealed class SWDroidRepairableSystem : EntitySystem
 {
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private SharedHandsSystem _hands = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private SharedStackSystem _stack = default!;
-    [Dependency] private SharedToolSystem _tool = default!;
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedStackSystem _stack = default!;
+    [Dependency] private readonly SharedToolSystem _tool = default!;
 
     public override void Initialize()
     {
@@ -32,7 +32,7 @@ public sealed partial class SWDroidRepairableSystem : EntitySystem
         if (args.Handled ||
             !_tool.HasQuality(args.Used, ent.Comp.QualityNeeded) ||
             !TryComp<DamageableComponent>(ent.Owner, out var damageable) ||
-            _damageable.GetTotalDamage((ent.Owner, damageable)) <= 0)
+            damageable.TotalDamage <= 0)
         {
             return;
         }
@@ -61,7 +61,7 @@ public sealed partial class SWDroidRepairableSystem : EntitySystem
             return;
 
         if (!TryComp<DamageableComponent>(ent.Owner, out var damageable) ||
-            _damageable.GetTotalDamage((ent.Owner, damageable)) <= 0)
+            damageable.TotalDamage <= 0)
         {
             return;
         }
@@ -77,7 +77,7 @@ public sealed partial class SWDroidRepairableSystem : EntitySystem
         _damageable.HealEvenly(ent.Owner, ent.Comp.DamageValue, origin: args.User);
 
         args.Repeat = ent.Comp.AutoDoAfter &&
-                      _damageable.GetTotalDamage((ent.Owner, damageable)) > 0 &&
+                      damageable.TotalDamage > 0 &&
                       TryFindMaterialStack(args.User, ent.Comp, out _);
         args.Args.Event.Repeat = args.Repeat;
         args.Handled = true;

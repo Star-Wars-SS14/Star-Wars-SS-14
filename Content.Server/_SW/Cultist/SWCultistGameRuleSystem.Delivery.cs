@@ -1,8 +1,6 @@
 using System.Linq;
 using Content.Server._SW.ModularSaber;
 using Content.Server.Antag;
-using Content.Shared.Antag;
-using Content.Shared.Antag.Components;
 using Content.Server.Antag.Components;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
@@ -12,6 +10,7 @@ using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Body.Events;
 using Content.Shared.GameTicking;
+using static Content.Shared.GameTicking.SharedGameTicker;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Ghost;
 using Content.Shared.Hands.Components;

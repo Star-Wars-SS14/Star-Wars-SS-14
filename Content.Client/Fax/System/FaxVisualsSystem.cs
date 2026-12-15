@@ -8,11 +8,18 @@ namespace Content.Client.Fax.System;
 /// <summary>
 /// Visualizer for the fax machine which displays the correct sprite based on the inserted entity.
 /// </summary>
-public sealed partial class FaxVisualsSystem : EntitySystem
+public sealed class FaxVisualsSystem : EntitySystem
 {
-    [Dependency] private AnimationPlayerSystem _player = default!;
+    [Dependency] private readonly AnimationPlayerSystem _player = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
 
-    [SubscribeLocalEvent]
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<FaxMachineComponent, AppearanceChangeEvent>(OnAppearanceChanged);
+    }
+
     private void OnAppearanceChanged(EntityUid uid, FaxMachineComponent component, ref AppearanceChangeEvent args)
     {
         if (args.Sprite == null)
@@ -21,26 +28,27 @@ public sealed partial class FaxVisualsSystem : EntitySystem
         if (_player.HasRunningAnimation(uid, "faxecute"))
             return;
 
-        if (!args.TryGetData(FaxMachineVisuals.VisualState, out FaxMachineVisualState visuals)
-            || visuals != FaxMachineVisualState.Inserting)
-            return;
-
-        _player.Play(uid,
-            new Animation()
-            {
-                Length = TimeSpan.FromSeconds(2.4),
-                AnimationTracks =
+        if (_appearance.TryGetData(uid, FaxMachineVisuals.VisualState, out FaxMachineVisualState visuals) &&
+            visuals == FaxMachineVisualState.Inserting)
+        {
+            _player.Play(uid,
+                new Animation()
                 {
-                    new AnimationTrackSpriteFlick()
+                    Length = TimeSpan.FromSeconds(2.4),
+                    AnimationTracks =
                     {
-                        LayerKey = FaxMachineVisuals.VisualState,
-                        KeyFrames =
+                        new AnimationTrackSpriteFlick()
                         {
-                            new AnimationTrackSpriteFlick.KeyFrame(component.InsertingState, 0f)
+                            LayerKey = FaxMachineVisuals.VisualState,
+                            KeyFrames =
+                            {
+                                new AnimationTrackSpriteFlick.KeyFrame(component.InsertingState, 0f),
+                                new AnimationTrackSpriteFlick.KeyFrame("icon", 2.4f),
+                            },
                         },
                     },
                 },
-            },
-            "faxecute");
+                "faxecute");
+        }
     }
 }

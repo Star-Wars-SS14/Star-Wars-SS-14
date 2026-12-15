@@ -1,7 +1,7 @@
 - type: entity
   name: laser raptor
   id: MobLaserRaptor
-  parent: [SimpleMobBase, BaseSlicingRefinableButchering, BaseMobDestructible]
+  parent: SimpleMobBase
   description: From the Viking age.
   components:
     - type: NpcFactionMember
@@ -37,8 +37,8 @@
       thresholds:
         0: Alive
         100: Dead
-    - type: ToolRefinable
-      refineResult:
+    - type: Butcherable
+      spawned:
       - id: FoodMeatChicken
         amount: 2
     - type: MovementSpeedModifier
@@ -50,9 +50,9 @@
     - type: BatteryAmmoProvider
       proto: RedLightLaser
       fireCost: 50
-    - type: BatterySelfRecharger
+    - type: PredictedBatterySelfRecharger
       autoRechargeRate: 50
-    - type: Battery
+    - type: PredictedBattery
       maxCharge: 1000
       startingCharge: 1000
     - type: Gun
@@ -99,26 +99,29 @@
       Flammable: [ Touch ]
       Extinguish: [ Touch ]
     reactions:
-    - reagents: [ Water, Holywater ]
+    - reagents: [ Water ]
       methods: [ Touch ]
       effects:
-      - !type:EvenHealthChange
+      - !type:HealthChange
         damage:
-          Brute: -0.15
+          groups:
+            Brute: -0.15
     - reagents: [ Blood ]
       methods: [ Touch ]
       effects:
-      - !type:EvenHealthChange
+      - !type:HealthChange
         damage:
-          Brute: -0.25
-          Burn: -0.25
+          groups:
+            Brute: -0.25
+            Burn: -0.25
     - reagents: [ RobustHarvest ]
       methods: [ Touch ]
       effects:
-      - !type:EvenHealthChange
+      - !type:HealthChange
         damage:
-          Brute: -1
-          Burn: -1
+          groups:
+            Brute: -1
+            Burn: -1
     - reagents: [ WeedKiller, PlantBGone ]
       methods: [ Touch ]
       effects:
@@ -139,6 +142,10 @@
   - type: HTN
     rootTask:
       task: KillerTomatoCompound
+  - type: NPCImprintingOnSpawnBehaviour
+    whitelist:
+      components:
+      - HumanoidAppearance
   - type: Sprite
     sprite: Mobs/Demons/tomatokiller.rsi
     noRot: true
@@ -156,8 +163,8 @@
         Base: alive
       Dead:
         Base: dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatTomato
       amount: 2
   - type: Destructible
@@ -195,10 +202,8 @@
   - type: MeleeWeapon
     hidden: true
     damage:
-      types:
-        Blunt: 3
-        Piercing: 3
-        Slash: 3
+      groups:
+        Brute: 9
     animation: WeaponArcBite
   - type: Climbing
   - type: NameIdentifier
@@ -215,11 +220,12 @@
   - type: PotencyVisuals
   - type: Appearance
   - type: Produce
-    plantId: KillerTomatoPlants
+    seedId: killerTomato
   - type: PassiveDamage # Slight passive damage. 35 hp \ 5 min \ 60 sec = 0.08
     allowedStates:
     - Alive
     - Dead
+    damageCap: 50
     damage:
       types:
         Blunt: 0.11

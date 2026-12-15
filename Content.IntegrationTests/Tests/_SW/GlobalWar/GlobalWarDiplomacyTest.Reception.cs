@@ -1,5 +1,3 @@
-using Content.Shared.Tools.Systems;
-using Content.Shared.Body;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -389,9 +387,8 @@ public sealed partial class GlobalWarDiplomacyTest
             Prepare(false, "Closed unpowered exit must not require prying.");
             power = new PowerChangedEvent(true, 1000);
             server.EntMan.EventBus.RaiseLocalEvent(door, ref power);
-            server.System<WeldableSystem>().SetWeldedState(door, true);
+            doors.SetState(door, DoorState.Welded);
             Prepare(false, "Welded exit.");
-            server.System<WeldableSystem>().SetWeldedState(door, false);
             doors.SetState(door, DoorState.Closed);
             Prepare(true, "Public exit restored.");
 

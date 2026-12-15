@@ -8,6 +8,7 @@ using Robust.Client.UserInterface.XAML;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Prototypes;
 using Content.Client.Stylesheets;
+using Content.Shared.Humanoid;
 using System.Text.RegularExpressions;
 
 namespace Content.Client.Corvax.TTS;
@@ -15,7 +16,7 @@ namespace Content.Client.Corvax.TTS;
 [GenerateTypedNameReferences]
 public sealed partial class TTSTab : Control
 {
-    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
 
     public event Action<string>? OnVoiceSelected;
     public event Action<string>? OnPreviewRequested;
@@ -94,8 +95,9 @@ public sealed partial class TTSTab : Control
         {
             var name = Loc.GetString(voice.Name).ToLowerInvariant();
 
-            if (string.IsNullOrEmpty(searchText) || name.Contains(searchText)
-                || voice.ID.ToLowerInvariant().Contains(searchText))
+            if (string.IsNullOrEmpty(searchText) ||
+                name.Contains(searchText) ||
+                voice.ID.ToLowerInvariant().Contains(searchText))
             {
                 _filteredVoices.Add(voice);
             }
@@ -116,11 +118,16 @@ public sealed partial class TTSTab : Control
             var selectButton = new Button
             {
                 Text = displayName,
-                ToolTip = canSelectVoice ? voice.ID : GetSponsorOnlyTooltip(voice.ID),
+                ToolTip = canSelectVoice ? voice.ID : Loc.GetString("humanoid-profile-editor-voice-tooltip-sponsoronly"),
                 HorizontalExpand = true,
                 Disabled = !canSelectVoice,
                 StyleClasses = { StyleClass.ButtonOpenRight }
             };
+
+            if (voice.ID == _selectedVoiceId)
+            {
+                selectButton.AddStyleClass(StyleClass.Negative);
+            }
 
             selectButton.OnPressed += _ =>
             {
@@ -143,12 +150,6 @@ public sealed partial class TTSTab : Control
                 OnPreviewRequested?.Invoke(voice.ID);
             };
 
-            if (voice.ID == _selectedVoiceId)
-            {
-                selectButton.AddStyleClass(StyleClass.Negative);
-                previewButton.AddStyleClass(StyleClass.Negative);
-            }
-
             voiceContainer.AddChild(selectButton);
             voiceContainer.AddChild(previewButton);
 
@@ -157,17 +158,6 @@ public sealed partial class TTSTab : Control
 
         ResultsLabel.Text = Loc.GetString("humanoid-profile-editor-voice-match",
             ("filtered", _filteredVoices.Count), ("all", _allVoices.Count));
-    }
-
-    private string GetSponsorOnlyTooltip(string voiceId)
-    {
-        var sponsorsManager = IoCManager.Resolve<ISharedSponsorsManager>();
-        if (sponsorsManager?.TryGetTierNameForPrototype(voiceId, out var tier) == true)
-        {
-            return Loc.GetString("humanoid-profile-editor-voice-tooltip-sponsoronly-tier", ("tier", tier));
-        }
-
-        return Loc.GetString("humanoid-profile-editor-voice-tooltip-sponsoronly");
     }
 
     private bool CanUseVoice(TTSVoicePrototype voice)
@@ -179,16 +169,16 @@ public sealed partial class TTSTab : Control
         return sponsorsManager?.GetClientPrototypes().Contains(voice.ID) == true;
     }
 
-    public void UpdateControls(HumanoidCharacterProfile? profile, string voicePrototype)
+    public void UpdateControls(HumanoidCharacterProfile? profile, Sex sex)
     {
         if (profile == null)
             return;
 
-        _selectedVoiceId = profile.TTSVoice;
+        _selectedVoiceId = profile.Voice;
 
         _allVoices = _prototypeManager
             .EnumeratePrototypes<TTSVoicePrototype>()
-            .Where(o => o.RoundStart && HumanoidCharacterProfile.CanHaveVoice(o, voicePrototype))
+            .Where(o => o.RoundStart && HumanoidCharacterProfile.CanHaveVoice(o, sex))
             .OrderBy(o => Loc.GetString(o.Name))
             .ToList();
 

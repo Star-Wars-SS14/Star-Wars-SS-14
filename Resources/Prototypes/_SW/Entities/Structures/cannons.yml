@@ -14,14 +14,13 @@
     selectedMode: SemiAuto
     availableModes:
       - SemiAuto
-  - type: Injurable
-    damageContainer: StructuralInorganic
   - type: Damageable
+    damageContainer: StructuralInorganic
     damageModifierSet: Electronic
   - type: DeviceNetwork
     deviceNetId: Wireless
     receiveFrequencyId: BasicDevice
-  - type: WirelessNetwork
+  - type: WirelessNetworkConnection
     range: 200
   - type: DeviceLinkSink
     ports:
@@ -284,9 +283,8 @@
   - type: ContainerContainer
     containers:
       ballistic-ammo: !type:Container
-  - type: Injurable
-    damageContainer: StructuralInorganic
   - type: Damageable
+    damageContainer: StructuralInorganic
     damageModifierSet: Metallic
   - type: Destructible
     thresholds:

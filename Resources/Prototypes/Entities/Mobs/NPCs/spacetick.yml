@@ -1,7 +1,7 @@
 - type: entity
   name: space tick
   id: MobTick
-  parent: [SimpleSpaceMobBase, BaseSlicingRefinableButchering]
+  parent: SimpleSpaceMobBase
   description: It's a space tick, watch out for its nasty bite. CentComm reports that 90 percent of cargo leg amputations are due to space tick bites.
   components:
   - type: InputMover
@@ -61,9 +61,10 @@
         Base: alive
       Dead:
         Base: dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatXeno
+      amount: 1
   - type: Bloodstream
     bloodReferenceSolution:
       reagents:
@@ -76,11 +77,14 @@
     angle: 0
     animation: WeaponArcBite
     damage:
-      types:
-        Piercing: 2
-  - type: SolutionManager
+      groups:
+        Brute: 2
+  - type: SolutionContainerManager
     solutions:
-    - SolutionVenomTick
+      melee:
+        reagents:
+        - ReagentId: Toxin
+          Quantity: 5
   - type: MeleeChemicalInjector
     solution: melee
   - type: ReplacementAccent
@@ -90,20 +94,9 @@
   - type: NonSpreaderZombie
 
 - type: entity
-  parent: Solution
-  id: SolutionVenomTick
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Solution
-    id: melee
-    solution:
-      reagents:
-      - ReagentId: Toxin
-        Quantity: 5
-
-- type: entity
   id: MobTickSalvage
   parent: MobTick
   suffix: "Salvage Ruleset"
   components:
   - type: SalvageMobRestrictions
+

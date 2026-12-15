@@ -1,9 +1,9 @@
-using Robust.Shared.GameStates;
+﻿using Robust.Shared.GameStates;
 
 namespace Content.Shared._RMC14.NightVision;
 
 /// <summary>
-/// For rendering sprites on top of FOV when the user has a <see cref="RMCNightVisionComponent"/>.
+/// For rendering sprites on top of FOV when the user has a <see cref="NightVisionComponent"/>.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class RMCNightVisionVisibleComponent : Component

@@ -1,4 +1,4 @@
-- type: entity
+﻿- type: entity
   abstract: true
   parent: BaseStructure
   id: CMBaseDoor
@@ -69,7 +69,7 @@
   - type: Appearance
   - type: WiresVisuals
   - type: ApcPowerReceiver
-    powerLoad: 1
+    powerLoad: 0 # TODO RMC14 20
   - type: ExtensionCableReceiver
   - type: Electrified
     enabled: false
@@ -83,7 +83,7 @@
   - type: DeviceNetwork
     deviceNetId: Wireless
     receiveFrequencyId: BasicDevice
-  - type: WirelessNetwork
+  - type: WirelessNetworkConnection
     range: 200
   - type: DeviceLinkSink
     ports:
@@ -95,13 +95,8 @@
   - type: DeviceLinkSource
     ports:
     - DoorStatus
-  - type: EntityEffectOnDeviceOverload
-    effects:
-    - !type:SpawnEntity
-      entity: PuddleSparkle
-      predicted: false
-    - !type:PlaySound
-      sound: /Audio/Items/Defib/defib_zap.ogg
+  - type: SoundOnOverload
+  - type: SpawnOnOverload
   - type: UserInterface
     interfaces:
       enum.WiresUiKey.Key:
@@ -111,9 +106,8 @@
     noAirWhenFullyAirBlocked: false
   - type: RadiationBlocker
     resistance: 3
-  - type: Injurable
-    damageContainer: Inorganic
   - type: Damageable
+    damageContainer: Inorganic
     damageModifierSet: Metallic
   - type: Destructible
     thresholds:
@@ -127,7 +121,7 @@
     key: walls
   - type: IconSmooth
     key: walls
-    states: []
+    mode: NoSprite
   - type: Paintable
     group: AirlockStandard
   - type: AccessReader

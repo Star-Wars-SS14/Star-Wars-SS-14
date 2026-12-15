@@ -1,45 +1,40 @@
 using Content.Shared.Dragon;
-using Content.Shared.EntityTable.EntitySelectors;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
 namespace Content.Server.Dragon;
 
-// TODO: replace accumulators with timespan logic
 [RegisterComponent]
 public sealed partial class DragonRiftComponent : SharedDragonRiftComponent
 {
     /// <summary>
     /// Dragon that spawned this rift.
     /// </summary>
-    [DataField]
-    public EntityUid? Dragon;
+    [DataField("dragon")] public EntityUid? Dragon;
 
     /// <summary>
     /// How long the rift has been active.
     /// </summary>
-    [DataField]
+    [ViewVariables(VVAccess.ReadWrite), DataField("accumulator")]
     public float Accumulator = 0f;
 
     /// <summary>
     /// The maximum amount we can accumulate before becoming impervious.
     /// </summary>
-    [DataField("maxAccumualator")] // load bearing typo...
-    public float MaxAccumulator = 300f;
+    [ViewVariables(VVAccess.ReadWrite), DataField("maxAccumuluator")] public float MaxAccumulator = 300f;
 
     /// <summary>
     /// Accumulation of the spawn timer.
     /// </summary>
-    [DataField]
+    [ViewVariables(VVAccess.ReadWrite), DataField("spawnAccumulator")]
     public float SpawnAccumulator = 30f;
 
     /// <summary>
     /// How long it takes for a new spawn to be added.
     /// </summary>
-    [DataField]
+    [ViewVariables(VVAccess.ReadWrite), DataField("spawnCooldown")]
     public float SpawnCooldown = 30f;
 
-    /// <summary>
-    /// The table of entities to consider for spawning. One will be picked every spawn.
-    /// </summary>
-    [DataField(required: true)]
-    public EntityTableSelector Spawn;
+    [ViewVariables(VVAccess.ReadWrite), DataField("spawn", customTypeSerializer: typeof(PrototypeIdSerializer<EntityPrototype>))]
+    public string SpawnPrototype = "MobCarpDragon";
 }

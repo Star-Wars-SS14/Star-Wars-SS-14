@@ -7,8 +7,9 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Content.Shared._SW.CantEquipOnSlot;
-public sealed partial class SWDisableSlotSystem : EntitySystem
+public sealed class SWDisableSlotSystem : EntitySystem
 {
+    [Dependency] private readonly InventorySystem _inventorySystem = default!;
     public override void Initialize()
     {
         base.Initialize();

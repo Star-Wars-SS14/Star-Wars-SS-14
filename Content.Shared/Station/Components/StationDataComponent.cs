@@ -1,7 +1,4 @@
-using Content.Shared.Roles;
-using Content.Shared.Station.Systems;
-using Robust.Shared.GameStates;
-using Robust.Shared.Prototypes;
+﻿using Robust.Shared.GameStates;
 
 namespace Content.Shared.Station.Components;
 
@@ -9,7 +6,7 @@ namespace Content.Shared.Station.Components;
 /// Stores core information about a station, namely its config and associated grids.
 /// All station entities will have this component.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, Access(typeof(StationSystem))]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, Access(typeof(SharedStationSystem))]
 public sealed partial class StationDataComponent : Component
 {
     /// <summary>
@@ -17,12 +14,6 @@ public sealed partial class StationDataComponent : Component
     /// </summary>
     [DataField]
     public StationConfig? StationConfig;
-
-    /// <summary>
-    /// The map-specific profile used to order jobs on this station.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public ProtoId<JobWeightPrototype>? JobWeights;
 
     /// <summary>
     /// List of all grids this station is part of.

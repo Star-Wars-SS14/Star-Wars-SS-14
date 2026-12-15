@@ -21,10 +21,9 @@
     state: full
   - type: IconSmooth
     key: chasm
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ chasm, walls ]
-      base: chasm
+    additionalKeys:
+    - walls
+    base: chasm
   - type: Physics
     bodyType: Static
   # The drop of a city with no ground: it stops a body like deep water does, and nobody falls in by accident.

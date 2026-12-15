@@ -39,7 +39,7 @@
 
 - type: entity
   id: AnimationStaff
-  parent: BaseItem # Corvax-Contraband: do not inherit a marker for hidden properties.
+  parent: [ BaseItem, BaseMagicalContraband ]
   name: staff of animation
   description: Brings inanimate objects to life!
   components:

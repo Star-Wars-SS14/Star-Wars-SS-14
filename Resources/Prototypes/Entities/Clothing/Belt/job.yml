@@ -40,7 +40,7 @@
       - Welder
       - PowerCell
       - Geiger
-      - TRayScanner
+      - TrayScanner
       - GasAnalyzer
       - HandLabeler
   - type: ItemMapper
@@ -96,7 +96,7 @@
     - WhitelistChameleon
 
 - type: entity
-  parent: [BaseClothingBeltEngineering, BaseCommandContraband]
+  parent: BaseClothingBeltEngineering
   id: ClothingBeltChiefEngineer
   name: chief engineer's toolbelt
   description: Holds tools, looks snazzy.
@@ -109,8 +109,7 @@
     grid:
     - 0,0,9,1
   - type: StealTarget
-    stealGroup:
-    - ChiefEngineerToolBelt
+    stealGroup: ChiefEngineerToolBelt
 
 - type: entity
   parent: ClothingBeltStorageBase
@@ -136,14 +135,11 @@
       - WetFloorSign
       - HolosignProjector
       - Plunger
-      - TrashBagHolding
       - GoldenPlunger
       - WireBrush
-      - LightReplacer
-      - CleanerGrenade
       components:
-      - SprayPainter
-      - SprayPainterAmmo
+      - LightReplacer
+      - SmokeOnTrigger
   - type: ItemMapper
     sprite: *BeltOverlay
     mapLayers:
@@ -155,46 +151,10 @@
         whitelist:
           tags:
           - Spray
-      light_replacer:
+      wrench:
         whitelist:
           tags:
-          - LightReplacer
-      trashbag:
-        whitelist:
-          tags:
-          - TrashBag
-      trashbag_holding:
-        whitelist:
-          tags:
-          - TrashBagHolding
-      wetfloorsign:
-        whitelist:
-          tags:
-          - WetFloorSign
-      soap:
-        whitelist:
-          tags:
-          - Soap
-      wire_brush:
-        whitelist:
-          tags:
-          - WireBrush
-      holosign:
-        whitelist:
-          tags:
-          - HolosignProjector
-      plunger:
-        whitelist:
-          tags:
-          - Plunger
-      golden_plunger:
-        whitelist:
-          tags:
-          - GoldenPlunger
-      cleaner_grenade:
-        whitelist:
-          tags:
-          - CleanerGrenade
+          - Wrench
   - type: Appearance
 
 - type: entity
@@ -225,6 +185,7 @@
       - SurgeryTool
       - Dropper
       components:
+      - Hypospray
       - Injector
       - Pill
       - HandLabeler
@@ -237,7 +198,7 @@
           - Bottle
       hypo:
         whitelist:
-          tags:
+          components:
           - Hypospray
       pill:
         whitelist:
@@ -273,26 +234,6 @@
     sprite: Clothing/Belt/emt.rsi
   - type: Clothing
     sprite: Clothing/Belt/emt.rsi
-  - type: Storage
-    whitelist:
-      tags:
-      - Bottle
-      - Brutepack
-      - Bloodpack
-      - Gauze
-      - Ointment
-      - Tourniquet
-      - CigPack
-      - PillCanister
-      - Radio
-      - DiscreteHealthAnalyzer
-      - SurgeryTool
-      - Dropper
-      components:
-      - Injector
-      - Pill
-      - Prying
-      - SpraySafety
 
 - type: entity
   parent: ClothingBeltStorageBase
@@ -307,20 +248,19 @@
   - type: Storage
     whitelist:
       tags:
+      - PlantSampleTaker
       - BotanyShovel
+      - BotanyHoe
       - BotanyHatchet
+      - PlantBGone
       - Bottle
       - Syringe
       - CigPack
       - Dropper
       components:
-      - PlantAnalyzer
-      - BotanySampleTaker
-      - BotanyHoe
       - Seed
       - Smokable
       - HandLabeler
-      - Spray
   - type: ItemMapper
     sprite: *BeltOverlay
     mapLayers:
@@ -330,7 +270,7 @@
           - BotanyHatchet
       hoe:
         whitelist:
-          components:
+          tags:
           - BotanyHoe
       secateurs: # We don't have secateurs and this looks similar enough.
         whitelist:
@@ -446,9 +386,10 @@
       - MagazinePistol
       - MagazineMagnum
       - CombatKnife
+      - Truncheon
       - HandGrenade
-      - Stunbaton
       components:
+      - Stunbaton
       - FlashOnTrigger
       - SmokeOnTrigger
       - Flash
@@ -467,7 +408,7 @@
           - FlashOnTrigger
       stunbaton:
         whitelist:
-          tags:
+          components:
           - Stunbaton
       tear_gas_grenade:
         whitelist:

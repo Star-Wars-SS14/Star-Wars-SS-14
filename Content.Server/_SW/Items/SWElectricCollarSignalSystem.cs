@@ -18,17 +18,15 @@ namespace Content.Server._SW.Items;
 ///     Applies the shock to the wearer when the collar receives its device link signal,
 ///     and plays the equip sound server-side (single networked playback).
 /// </summary>
-public sealed partial class SWElectricCollarSignalSystem : EntitySystem
+public sealed class SWElectricCollarSignalSystem : EntitySystem
 {
-    private static readonly Robust.Shared.Prototypes.ProtoId<Content.Shared.Damage.Prototypes.DamageTypePrototype> ShockDamageType = "Shock";
-
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private StunSystem _stun = default!;
-    [Dependency] private SWElectrifiedEffectSystem _electrified = default!;
-    [Dependency] private SWLightningSparksSystem _sparks = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly StunSystem _stun = default!;
+    [Dependency] private readonly SWElectrifiedEffectSystem _electrified = default!;
+    [Dependency] private readonly SWLightningSparksSystem _sparks = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly IPrototypeManager _proto = default!;
 
     public override void Initialize()
     {
@@ -68,11 +66,11 @@ public sealed partial class SWElectricCollarSignalSystem : EntitySystem
         _audio.PlayPvs(ent.Comp.ShockSound, wearer);
 
         var damage = ent.Comp.Damage.Empty
-            ? new DamageSpecifier(_proto.Index<DamageTypePrototype>(ShockDamageType), 5)
+            ? new DamageSpecifier(_proto.Index<DamageTypePrototype>("Shock"), 5)
             : ent.Comp.Damage;
         _damageable.TryChangeDamage(wearer, damage, true);
 
-        _stun.TryAddStunDuration(wearer, ent.Comp.StunTime, dropHeldItems: false);
+        _stun.TryAddStunDuration(wearer, ent.Comp.StunTime, false);
         _stun.TryKnockdown(wearer, ent.Comp.StunTime, true);
     }
 }

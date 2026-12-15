@@ -1,19 +1,18 @@
 - type: entity
   name: stun baton
-  parent: [BaseCorvaxContraband432DepartmentsSecurity, BaseItem, BaseSecurityContraband] # Corvax-Contraband
+  parent: [BaseItem, BaseSecurityContraband]
   id: Stunbaton
-  description: A stun baton for incapacitating people with. Has advanced wrist strap technology to prevent cadets accidentally dropping it.
+  description: A stun baton for incapacitating people with. Actively harming with this is considered bad tone.
   components:
   - type: Sprite
     sprite: Objects/Weapons/Melee/stunbaton.rsi
     layers:
     - state: stunbaton_off
       map: [ "enum.ToggleableVisuals.Layer" ]
-  - type: ItemToggleExaminableStatus
-  - type: ItemToggleRequiresCharge
-    requiredCharge: 50
+  - type: Stunbaton
+    energyPerUse: 50
   - type: ItemToggle
-    onActivate: false
+    predictable: false
     soundActivate:
       collection: sparks
       params:
@@ -34,7 +33,6 @@
       types:
         Blunt: 0
   - type: MeleeWeapon
-    attackRate: 1.3
     wideAnimationRotation: -135
     damage:
       types:
@@ -42,19 +40,14 @@
     bluntStaminaDamageFactor: 2.0
     angle: 60
     animation: WeaponArcThrust
-    undamagedAlertThreshold: 0
-  - type: MeleeBatteryHitsLeft
-  - type: StaminaDamageOnHitRequiresToggle
-  - type: StaminaDamageOnHitRequiresCharge
-    requiredCharge: 40
   - type: StaminaDamageOnHit
-    damage: 23
+    damage: 35
     sound: /Audio/Weapons/egloves.ogg
   - type: StaminaDamageOnCollide
-    damage: 23
+    damage: 35
     sound: /Audio/Weapons/egloves.ogg
   - type: LandAtCursor # it deals stamina damage when thrown
-  - type: Battery
+  - type: PredictedBattery
     maxCharge: 1000
     startingCharge: 1000
   - type: UseDelay
@@ -78,9 +71,10 @@
   - type: StaticPrice
     price: 80
   - type: Riggable
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionRiggable
+      battery:
+        maxVol: 5
   - type: InjectableSolution
     solution: battery
   - type: DrawableSolution
@@ -97,10 +91,6 @@
     guides:
     - Security
     - Antagonists
-  - type: Tag
-    tags:
-    - Stunbaton
-  - type: PreventForcedThrow
 
 - type: entity
   name: truncheon
@@ -120,10 +110,7 @@
       collection: MetalThud
     bluntStaminaDamageFactor: 1.5
   - type: Item
-    size: Large
-    shape:
-    - 0,0,1,2
-    storedRotation: -45
+    size: Normal
   - type: Tag
     tags:
     - Truncheon
@@ -144,7 +131,7 @@
 
 - type: entity
   name: flash
-  parent: [BaseCorvaxContraband432DepartmentsSecurity, BaseItem, BaseSecurityScienceCommandContraband] # Corvax-Contraband
+  parent: [BaseItem, BaseSecurityScienceCommandContraband]
   id: Flash
   description: An ultrabright flashbulb with a trigger, which causes the victim to be dazed and lose their eyesight for a moment. Useless when burnt out.
   components:
@@ -158,7 +145,6 @@
         visible: false
         shader: unshaded
     - type: Flash
-    - type: RevolutionaryConverter
     - type: LimitedCharges
       maxCharges: 5
     - type: MeleeWeapon
@@ -201,7 +187,7 @@
 
 - type: entity
   name: portable flasher
-  parent: [BaseMachine, BaseSecurityContraband, BaseMachineDestructible]
+  parent: [BaseMachine, BaseSecurityContraband]
   id: PortableFlasher
   description: An ultrabright flashbulb with a proximity trigger, useful for making an area security-only.
   components:
@@ -245,11 +231,3 @@
       guides:
       - Security
       - Antagonists
-    - type: Destructible
-      thresholds:
-      - trigger: !type:DamageTrigger
-          damage: 175
-        behaviors:
-        - !type:PlaySoundBehavior
-          sound:
-            collection: MetalGlassBreak

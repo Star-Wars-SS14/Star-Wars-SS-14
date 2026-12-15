@@ -40,6 +40,12 @@
     - type: StationArrivals
 
 - type: entity
+  id: BaseStationGateway
+  abstract: true
+  components:
+    - type: GatewayGenerator
+
+- type: entity
   id: BaseStationShuttles
   abstract: true
   components:
@@ -87,6 +93,9 @@
           minCount: 12
           maxCount: 16
           addComponents:
+          - type: Gravity
+            enabled: true
+            inherent: true
           - type: IFF
             flags: HideLabel
             color: "#88b0d1"
@@ -110,7 +119,7 @@
         # Corvax-Mapping-Start
         mining: !type:GridSpawnGroup
           paths:
-          - /Maps/Corvax/Shuttles/Tara NT-KA.yml
+          - /Maps/Corvax/Shuttles/corvax_mining.yml
         # Corvax-Mapping-End
 
 - type: entity
@@ -125,6 +134,13 @@
   abstract: true
   components:
     - type: StationEmergencyShuttle
+
+- type: entity
+  id: BaseStationAlertLevels
+  abstract: true
+  components:
+    - type: AlertLevel
+      alertLevelPrototype: stationAlerts
 
 - type: entity
   id: BaseStationExpeditions

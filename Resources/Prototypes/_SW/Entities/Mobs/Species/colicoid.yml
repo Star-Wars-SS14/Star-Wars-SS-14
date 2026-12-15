@@ -1,17 +1,24 @@
 - type: entity
-  parent: [ AppearanceColicoid, BaseSpeciesMobOrganic ]
+  parent: BaseMobSpeciesOrganic
   id: BaseMobColicoid
   name: Urist McColicoid
   abstract: true
   components:
+  - type: Hunger
   - type: Icon # It will not have an icon in the adminspawn menu without this. Body parts seem fine for whatever reason.
     sprite: _SW/Mobs/Species/Colicoid/parts.rsi
     state: full
+  - type: Thirst
   - type: Butcherable
     butcheringType: Spike
     spawned:
     - id: FoodMeatHuman
       amount: 5
+  - type: HumanoidAppearance
+    species: Colicoid
+    hideLayersOnEquip:
+    - Hair
+    - Snout
   - type: Inventory
     femaleDisplacements:
       jumpsuit:
@@ -30,6 +37,8 @@
   - type: ProtectedFromStepTriggers
   - type: Damageable
     damageModifierSet: SWColicoid
+  - type: Body
+    prototype: SWColicoidBody
   - type: NpcFactionMember
     factions:
     - SWCollicoidSpeciesNPCFaction

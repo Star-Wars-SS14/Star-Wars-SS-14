@@ -31,8 +31,6 @@ namespace Content.IntegrationTests.Tests._SW;
 [TestFixture]
 public sealed class SWConsoleValidationTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoFactionsOnlyGamerule = "FactionsOnlyGamerule";
-
     private static readonly ProtoId<SWCurrencyPrototype> Ic = "SWEmpireCreditCurrency";
     private static readonly ProtoId<SWCurrencyPrototype> Rc = "SWRepublicCreditCurrency";
     private static readonly ProtoId<SWCurrencyPrototype> Rs = "SWReinforcementScore";
@@ -195,12 +193,12 @@ public sealed class SWConsoleValidationTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
         var map = await pair.CreateTestMap();
-        var ticker = server.System<ServerGameTicker>();
+        var ticker = server.System<GameTicker>();
         var bank = server.System<SWSharedBankSystem>();
 
         await server.WaitAssertion(() =>
         {
-            ticker.StartGameRule(TestProtoFactionsOnlyGamerule);
+            ticker.StartGameRule("FactionsOnlyGamerule");
             var console = server.EntMan.SpawnEntity("SWFinanceConsole", map.GridCoords);
             var account = server.EntMan.GetComponent<SWBankAccountAccessorComponent>(console).Account!.Value;
             var bills = server.EntMan.GetComponent<SWBillContainerComponent>(account).Bills;
@@ -297,7 +295,7 @@ public sealed class SWConsoleValidationTest
         var server = pair.Server;
         var map = await pair.CreateTestMap();
         var entMan = server.EntMan;
-        var stations = server.System<ServerStationSystem>();
+        var stations = server.System<StationSystem>();
 
         await server.WaitAssertion(() =>
         {

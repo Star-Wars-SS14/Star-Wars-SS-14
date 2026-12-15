@@ -1,4 +1,4 @@
-using Content.Client.Actions;
+﻿using Content.Client.Actions;
 using Content.Shared.Administration;
 using Robust.Shared.Console;
 
@@ -34,9 +34,9 @@ public sealed class SaveActionsCommand : IConsoleCommand
 */
 
 [AnyCommand]
-public sealed partial class LoadActionsCommand : LocalizedCommands
+public sealed class LoadActionsCommand : LocalizedCommands
 {
-    [Dependency] private IEntitySystemManager _entitySystemManager = default!;
+    [Dependency] private readonly IEntitySystemManager _entitySystemManager = default!;
 
     public override string Command => "loadacts";
 

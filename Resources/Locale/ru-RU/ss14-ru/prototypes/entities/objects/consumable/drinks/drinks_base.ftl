@@ -1,8 +1,8 @@
-ent-DrinkBase = { ent-SolutionDrink }
-    .desc = { ent-SolutionDrink.desc }
-ent-DrinkBaseEmptyTrash = { ent-SolutionDrink }
-    .desc = { ent-SolutionDrink.desc }
+ent-DrinkBase = { ent-BaseItem }
+    .desc = { ent-BaseItem.desc }
+ent-DrinkBaseEmptyTrash = { "" }
     .suffix = Пустой
+    .desc = { "" }
 ent-DrinkBaseOpenable = { "" }
     .desc = { "" }
 ent-DrinkBaseOpenableOpen = { ent-DrinkBaseOpenable }

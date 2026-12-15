@@ -20,7 +20,6 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 public sealed partial class GlobalWarEconomyIntegrationTest
 {
-
     [Test]
     public async Task SupplyPaymentOverflowRestoresExactPackedMagazineLocations()
     {
@@ -28,7 +27,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
         var server = pair.Server;
         await server.WaitAssertion(() =>
         {
-            var ticker = server.System<ServerGameTicker>();
+            var ticker = server.System<GameTicker>();
             var markets = server.System<SWGlobalWarMarketSystem>();
             var ledger = server.System<SWGlobalWarLedgerSystem>();
             var clock = server.System<SWGlobalWarCampaignSystem>();
@@ -40,7 +39,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
             EntityUid? rule = null;
             try
             {
-                Assert.That(ticker.StartGameRule(TestProtoSWSpawnTestSupplyRule), Is.True);
+                Assert.That(ticker.StartGameRule("SWSpawnTestSupplyRule"), Is.True);
                 Assert.That(clock.TryGetCampaign(out var campaign), Is.True);
                 rule = campaign.Owner;
                 var generation = campaign.Comp.Generation;

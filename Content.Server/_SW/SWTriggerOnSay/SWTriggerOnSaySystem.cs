@@ -11,9 +11,9 @@ using Content.Shared.Chat;
 
 namespace Content.Server._SW.SWTriggerOnSay;
 
-public sealed partial class SWTriggerOnSaySystem : EntitySystem
+public sealed class SWTriggerOnSaySystem : EntitySystem
 {
-    [Dependency] private TriggerSystem _triggerSystem = default!;
+    [Dependency] private readonly TriggerSystem _triggerSystem = default!;
     public override void Initialize()
     {
         base.Initialize();

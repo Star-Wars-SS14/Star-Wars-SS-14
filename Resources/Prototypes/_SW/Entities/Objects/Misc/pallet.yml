@@ -53,10 +53,7 @@
     state: cargo_pallet_sell
   - type: IconSmooth
     key: cargo_pallet_sell
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ cargo_pallet_sell ]
-      base: cargo_pallet_sell_
+    base: cargo_pallet_sell_
   - type: DeviceList
   - type: DeviceLinkSink
     ports:

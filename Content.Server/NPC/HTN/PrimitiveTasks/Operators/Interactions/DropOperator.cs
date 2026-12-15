@@ -1,4 +1,5 @@
-using Content.Shared.Hands.EntitySystems;
+using Content.Server.Hands.Systems;
+using Content.Shared.Hands.Components;
 
 namespace Content.Server.NPC.HTN.PrimitiveTasks.Operators.Interactions;
 
@@ -7,20 +8,20 @@ namespace Content.Server.NPC.HTN.PrimitiveTasks.Operators.Interactions;
 /// </summary>
 public sealed partial class DropOperator : HTNOperator
 {
-    [Dependency] private IEntityManager _entManager = default!;
-    [Dependency] private SharedHandsSystem _handsSystem = default!;
+    [Dependency] private readonly IEntityManager _entManager = default!;
 
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)
     {
-        if (!blackboard.TryGetValue(NPCBlackboard.ActiveHand, out string? _, _entManager))
+        if (!blackboard.TryGetValue(NPCBlackboard.ActiveHand, out string? activeHand, _entManager))
         {
             return HTNOperatorStatus.Finished;
         }
 
         var owner = blackboard.GetValueOrDefault<EntityUid>(NPCBlackboard.Owner, _entManager);
         // TODO: Need some sort of interaction cooldown probably.
+        var handsSystem = _entManager.System<HandsSystem>();
 
-        if (_handsSystem.TryDrop(owner))
+        if (handsSystem.TryDrop(owner))
         {
             return HTNOperatorStatus.Finished;
         }

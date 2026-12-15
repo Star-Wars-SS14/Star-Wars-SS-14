@@ -22,10 +22,11 @@
       inverted: true
       traits:
       - Muted
+  weight: 10
   startingGear: CMOGear
   icon: "JobIconChiefMedicalOfficer"
   supervisors: job-supervisors-captain
-  guides: [ Command ] # TODO: should have a more specific guidebook page instead of using the department itself
+  canBeAntag: false
   access:
   - Medical
   - Command
@@ -46,6 +47,7 @@
   equipment:
     id: CMOPDA
     ears: ClothingHeadsetCMO
+    belt: ClothingBeltMedicalFilled
   storage:
     back:
     - Flash

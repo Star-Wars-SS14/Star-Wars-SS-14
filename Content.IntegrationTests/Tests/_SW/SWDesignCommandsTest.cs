@@ -15,14 +15,12 @@ namespace Content.IntegrationTests.Tests._SW;
 [TestOf(typeof(SWMoneyCommand))]
 public sealed class SWDesignCommandsTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoTaskGamerule = "TaskGamerule";
-
     [Test]
     public async Task AddCompleteScoreAndMoney()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true, Dirty = true });
         var server = pair.Server;
-        var ticker = server.System<ServerGameTicker>();
+        var ticker = server.System<GameTicker>();
         var tasks = server.System<SWTasksGameRuleSystem>();
         var factions = server.System<SWFactionGameruleSystem>();
         var bank = server.System<SWBankSystem>();
@@ -30,7 +28,7 @@ public sealed class SWDesignCommandsTest
 
         await server.WaitAssertion(() =>
         {
-            ticker.StartGameRule(TestProtoTaskGamerule);
+            ticker.StartGameRule("TaskGamerule");
             ticker.StartRound();
         });
         await pair.RunTicksSync(5);

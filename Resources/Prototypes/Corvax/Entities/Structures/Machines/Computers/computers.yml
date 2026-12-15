@@ -1,11 +1,19 @@
-- type: entity
+﻿- type: entity
   parent: BaseComputerShuttle
   id: ComputerShuttleSalvage
   name: salvage shuttle console
   description: Used to pilot the salvage shuttle.
   components:
-    - type: ComputerVisuals
-      stateScreen: shuttle
+    - type: Sprite
+      layers:
+        - map: ["computerLayerBody"]
+          state: computer
+        - map: ["computerLayerKeyboard"]
+          state: generic_keyboard
+        - map: ["computerLayerScreen"]
+          state: shuttle
+        - map: ["computerLayerKeys"]
+          state: generic_keys
     - type: DroneConsole
       components:
         - type: SalvageShuttle

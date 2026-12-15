@@ -6,7 +6,7 @@ namespace Content.Server._SW.TaskSystem.ParallelTask;
 
 public sealed partial class SWParallelTaskSystem : EntitySystem
 {
-    [Dependency] private SWTasksGameRuleSystem _sWTasks = default!;
+    [Dependency] private readonly SWTasksGameRuleSystem _sWTasks = default!;
     public override void Initialize()
     {
         base.Initialize();

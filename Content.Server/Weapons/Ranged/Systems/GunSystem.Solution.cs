@@ -1,5 +1,4 @@
 using Content.Server.Chemistry.Components;
-using Content.Server.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.FixedPoint;
@@ -12,61 +11,75 @@ namespace Content.Server.Weapons.Ranged.Systems;
 
 public sealed partial class GunSystem
 {
-    [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
-    [Dependency] private VaporSystem _vapor = default!;
+    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
 
     protected override void InitializeSolution()
     {
         base.InitializeSolution();
 
         SubscribeLocalEvent<SolutionAmmoProviderComponent, MapInitEvent>(OnSolutionMapInit);
-        SubscribeLocalEvent<SolutionAmmoProviderComponent, SolutionChangedEvent>(OnSolutionChanged);
+        SubscribeLocalEvent<SolutionAmmoProviderComponent, SolutionContainerChangedEvent>(OnSolutionChanged);
     }
 
     private void OnSolutionMapInit(Entity<SolutionAmmoProviderComponent> entity, ref MapInitEvent args)
     {
-        UpdateSolutionShots(entity);
+        UpdateSolutionShots(entity.Owner, entity.Comp);
     }
 
-    private void OnSolutionChanged(Entity<SolutionAmmoProviderComponent> entity, ref SolutionChangedEvent args)
+    private void OnSolutionChanged(Entity<SolutionAmmoProviderComponent> entity, ref SolutionContainerChangedEvent args)
     {
-        if (args.Solution.Comp.Id == entity.Comp.SolutionId)
-            UpdateSolutionShots(entity, args.Solution.Comp.Solution);
+        if (args.Solution.Name == entity.Comp.SolutionId)
+            UpdateSolutionShots(entity.Owner, entity.Comp, args.Solution);
     }
 
-    protected override void UpdateSolutionShots(Entity<SolutionAmmoProviderComponent> ent, Solution? solution = null)
+    protected override void UpdateSolutionShots(EntityUid uid, SolutionAmmoProviderComponent component, Solution? solution = null)
     {
         var shots = 0;
         var maxShots = 0;
-        if (solution == null && !_solutionContainer.TryGetSolution(ent.Owner, ent.Comp.SolutionId, out _, out solution))
+        if (solution == null && !_solutionContainer.TryGetSolution(uid, component.SolutionId, out _, out solution))
         {
-            ent.Comp.Shots = shots;
-            DirtyField(ent.AsNullable(), nameof(SolutionAmmoProviderComponent.Shots));
-            ent.Comp.MaxShots = maxShots;
-            DirtyField(ent.AsNullable(), nameof(SolutionAmmoProviderComponent.MaxShots));
+            component.Shots = shots;
+            DirtyField(uid, component, nameof(SolutionAmmoProviderComponent.Shots));
+            component.MaxShots = maxShots;
+            DirtyField(uid, component, nameof(SolutionAmmoProviderComponent.MaxShots));
             return;
         }
 
-        shots = (int)(solution.Volume / ent.Comp.FireCost);
-        maxShots = (int)(solution.MaxVolume / ent.Comp.FireCost);
+        shots = (int) (solution.Volume / component.FireCost);
+        maxShots = (int) (solution.MaxVolume / component.FireCost);
 
-        ent.Comp.Shots = shots;
-        DirtyField(ent.AsNullable(), nameof(SolutionAmmoProviderComponent.Shots));
+        component.Shots = shots;
+        DirtyField(uid, component, nameof(SolutionAmmoProviderComponent.Shots));
 
-        ent.Comp.MaxShots = maxShots;
-        DirtyField(ent.AsNullable(), nameof(SolutionAmmoProviderComponent.MaxShots));
+        component.MaxShots = maxShots;
+        DirtyField(uid, component, nameof(SolutionAmmoProviderComponent.MaxShots));
 
-        UpdateSolutionAppearance(ent);
+        UpdateSolutionAppearance(uid, component);
     }
 
-    protected override (EntityUid Entity, IShootable) GetSolutionShot(Entity<SolutionAmmoProviderComponent> ent, EntityCoordinates position)
+    protected override (EntityUid Entity, IShootable) GetSolutionShot(EntityUid uid, SolutionAmmoProviderComponent component, EntityCoordinates position)
     {
-        var (shot, shootable) = base.GetSolutionShot(ent, position);
+        var (ent, shootable) = base.GetSolutionShot(uid, component, position);
 
-        if (!_solutionContainer.TryGetSolution(ent.Owner, ent.Comp.SolutionId, out var solution))
-            return (shot, shootable);
+        if (!_solutionContainer.TryGetSolution(uid, component.SolutionId, out var solution, out _))
+            return (ent, shootable);
 
-        _vapor.TryAddSolution(shot, solution.Value, ent.Comp.FireCost);
-        return (shot, shootable);
+        var newSolution = _solutionContainer.SplitSolution(solution.Value, component.FireCost);
+
+        if (newSolution.Volume <= FixedPoint2.Zero)
+            return (ent, shootable);
+
+        if (TryComp<AppearanceComponent>(ent, out var appearance))
+        {
+            Appearance.SetData(ent, VaporVisuals.Color, newSolution.GetColor(ProtoManager).WithAlpha(1f), appearance);
+            Appearance.SetData(ent, VaporVisuals.State, true, appearance);
+        }
+
+        // Add the solution to the vapor and actually send the thing
+        if (_solutionContainer.TryGetSolution(ent, VaporComponent.SolutionName, out var vaporSolution, out _))
+        {
+            _solutionContainer.TryAddSolution(vaporSolution.Value, newSolution);
+        }
+        return (ent, shootable);
     }
 }

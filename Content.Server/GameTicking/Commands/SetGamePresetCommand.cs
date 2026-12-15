@@ -1,14 +1,16 @@
+﻿using System.Linq;
 using Content.Server.Administration;
+using Content.Server.GameTicking.Presets;
 using Content.Shared.Administration;
-using Content.Shared.GameTicking.Prototypes;
+using Linguini.Shared.Util;
 using Robust.Shared.Console;
 
 namespace Content.Server.GameTicking.Commands
 {
     [AdminCommand(AdminFlags.Round)]
-    public sealed partial class SetGamePresetCommand : IConsoleCommand
+    public sealed class SetGamePresetCommand : IConsoleCommand
     {
-        [Dependency] private IEntityManager _entity = default!;
+        [Dependency] private readonly IEntityManager _entity = default!;
 
         public string Command => "setgamepreset";
         public string Description => Loc.GetString("set-game-preset-command-description", ("command", Command));
@@ -16,13 +18,13 @@ namespace Content.Server.GameTicking.Commands
 
         public void Execute(IConsoleShell shell, string argStr, string[] args)
         {
-            if (args.Length is < 1 or > 3)
+            if (!args.Length.InRange(1, 3))
             {
                 shell.WriteError(Loc.GetString("shell-need-between-arguments", ("lower", 1), ("upper", 3), ("currentAmount", args.Length)));
                 return;
             }
 
-            var ticker = _entity.System<ServerGameTicker>();
+            var ticker = _entity.System<GameTicker>();
 
             if (!ticker.TryFindGamePreset(args[0], out var preset))
             {

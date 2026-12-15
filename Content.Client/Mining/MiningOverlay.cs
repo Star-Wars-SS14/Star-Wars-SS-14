@@ -9,11 +9,11 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.Mining;
 
-public sealed partial class MiningOverlay : Overlay
+public sealed class MiningOverlay : Overlay
 {
-    [Dependency] private IEntityManager _entityManager = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private readonly IEntityManager _entityManager = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly IPlayerManager _player = default!;
     private readonly EntityLookupSystem _lookup;
     private readonly SpriteSystem _sprite;
     private readonly TransformSystem _xform;
@@ -91,5 +91,6 @@ public sealed partial class MiningOverlay : Overlay
             handle.DrawTexture(texture, -(Vector2)texture.Size / 2f / EyeManager.PixelsPerMeter, layer.Rotation, modulate: color);
 
         }
+        handle.SetTransform(Matrix3x2.Identity);
     }
 }

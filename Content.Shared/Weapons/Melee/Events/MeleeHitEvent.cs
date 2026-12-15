@@ -26,7 +26,7 @@ public sealed class TargetMeleeHitEvent : HandledEntityEventArgs
     {
         User = user;
         Weapon = weapon;
-    }
+    } 
 }
 
 //SW end
@@ -36,7 +36,6 @@ public sealed class TargetMeleeHitEvent : HandledEntityEventArgs
 ///     Raised directed on the melee weapon entity used to attack something in combat mode,
 ///     whether through a click attack or wide attack.
 /// </summary>
-[Virtual]
 public class MeleeHitEvent : HandledEntityEventArgs
 {
     /// <summary>
@@ -59,9 +58,9 @@ public class MeleeHitEvent : HandledEntityEventArgs
     public DamageSpecifier BonusDamage = new();
 
     /// <summary>
-    ///     A set containing every hit entity. Can be zero.
+    ///     A list containing every hit entity. Can be zero.
     /// </summary>
-    public IReadOnlySet<EntityUid> HitEntities;
+    public IReadOnlyList<EntityUid> HitEntities;
 
     /// <summary>
     ///     Used to define a new hit sound in case you want to override the default GenericHit.
@@ -94,7 +93,7 @@ public class MeleeHitEvent : HandledEntityEventArgs
     /// </remarks>
     public bool IsHit = true;
 
-    public MeleeHitEvent(HashSet<EntityUid> hitEntities, EntityUid user, EntityUid weapon, DamageSpecifier baseDamage, Vector2? direction)
+    public MeleeHitEvent(List<EntityUid> hitEntities, EntityUid user, EntityUid weapon, DamageSpecifier baseDamage, Vector2? direction)
     {
         HitEntities = hitEntities;
         User = user;

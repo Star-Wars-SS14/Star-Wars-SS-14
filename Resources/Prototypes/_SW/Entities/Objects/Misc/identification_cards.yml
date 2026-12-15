@@ -23,7 +23,7 @@
         - DoorBumpOpener
         - WhitelistChameleon
     - type: StealTarget
-      stealGroup: [IDCard]
+      stealGroup: IDCard
 
 #Sobrik
 - type: entity
@@ -515,6 +515,7 @@
     layers:
     - state: image3
   - type: AgentIDCard
+    canCopy: false
   - type: ActivatableUI
     key: enum.SWAgentIDCardUIKey.Key
     inHandsOnly: true
@@ -539,7 +540,7 @@
     layers:
     - state: image3
   - type: AgentIDCard
-  - type: AccessStealer
+    canCopy: true
   - type: ActivatableUI
     key: enum.SWAgentIDCardUIKey.Key
     inHandsOnly: true

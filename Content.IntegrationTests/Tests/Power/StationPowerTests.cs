@@ -1,9 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using Content.IntegrationTests.Fixtures;
 using Content.Server.GameTicking;
 using Content.Server.Power.Components;
-using Content.Server.Power.EntitySystems;
 using Content.Server.Power.NodeGroups;
 using Content.Server.Power.Pow3r;
 using Content.Shared.Maps;
@@ -14,7 +12,7 @@ using Robust.Shared.EntitySerialization;
 
 namespace Content.IntegrationTests.Tests.Power;
 
-public sealed class StationPowerTests : GameTest
+public sealed class StationPowerTests
 {
     /// <summary>
     /// How long the station should be able to survive on stored power if nothing is changed from round start.
@@ -26,34 +24,30 @@ public sealed class StationPowerTests : GameTest
         "Bagel",
         "Box",
         "Elkridge",
-        "Exo",
+        "Fland",
         "Marathon",
+        "Oasis",
         "Packed",
         "Plasma",
         "Relic",
         "Snowball",
-        "Sushi",
-        "Tram2",
-        "Hike",
-        "gear"
+        "Reach",
+        "Exo",
     ];
-
-    public override PoolSettings PoolSettings => new ()
-    {
-        Dirty = true,
-    };
 
     [Explicit]
     [Test, TestCaseSource(nameof(GameMaps))]
     public async Task TestStationStartingPowerWindow(string mapProtoId)
     {
-        var pair = Pair;
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            Dirty = true,
+        });
         var server = pair.Server;
 
         var entMan = server.EntMan;
         var protoMan = server.ProtoMan;
-        var ticker = entMan.System<ServerGameTicker>();
-        var batterySys = entMan.System<BatterySystem>();
+        var ticker = entMan.System<GameTicker>();
 
         // Load the map
         await server.WaitAssertion(() =>
@@ -77,8 +71,7 @@ public sealed class StationPowerTests : GameTest
             if (node.NodeGroup is not IBasePowerNet group)
                 continue;
             networks.TryGetValue(group.NetworkNode, out var charge);
-            var currentCharge = batterySys.GetCharge((uid, battery));
-            networks[group.NetworkNode] = charge + currentCharge;
+            networks[group.NetworkNode] = charge + battery.CurrentCharge;
         }
         var totalStartingCharge = networks.MaxBy(n => n.Value).Value;
 
@@ -100,17 +93,22 @@ public sealed class StationPowerTests : GameTest
             Assert.That(totalStartingCharge, Is.GreaterThanOrEqualTo(requiredStoredPower),
                 $"Needs at least {requiredStoredPower - totalStartingCharge} more stored power!");
         });
+
+        await pair.CleanReturnAsync();
     }
 
     [Test, TestCaseSource(nameof(GameMaps))]
     public async Task TestApcLoad(string mapProtoId)
     {
-        var pair = Pair;
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            Dirty = true,
+        });
         var server = pair.Server;
 
         var entMan = server.EntMan;
         var protoMan = server.ProtoMan;
-        var ticker = entMan.System<ServerGameTicker>();
+        var ticker = entMan.System<GameTicker>();
         var xform = entMan.System<TransformSystem>();
 
         // Load the map
@@ -144,5 +142,7 @@ public sealed class StationPowerTests : GameTest
                 }
             }
         });
+
+        await pair.CleanReturnAsync();
     }
 }

@@ -1,3 +1,3 @@
 ent-BaseElectronics = базовая электросхема
-    .desc = { ent-BaseItem.desc }
     .suffix = Электросхема
+    .desc = { ent-BaseItem.desc }

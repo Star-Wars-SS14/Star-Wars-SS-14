@@ -41,7 +41,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
         });
         var server = pair.Server;
         var client = pair.Client;
-        var ticker = server.System<ServerGameTicker>();
+        var ticker = server.System<GameTicker>();
         var originalPreset = ticker.Preset;
         var markets = server.System<SWGlobalWarMarketSystem>();
         var registry = server.System<SWGlobalWarAssignmentsSystem>();

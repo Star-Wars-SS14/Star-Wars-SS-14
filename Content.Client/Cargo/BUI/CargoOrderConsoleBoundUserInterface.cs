@@ -1,5 +1,5 @@
-using Content.Client.Cargo.UI;
 using Content.Shared.Cargo;
+using Content.Client.Cargo.UI;
 using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Events;
@@ -7,15 +7,15 @@ using Content.Shared.Cargo.Prototypes;
 using Content.Shared.IdentityManagement;
 using Robust.Client.GameObjects;
 using Robust.Client.Player;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using Robust.Shared.Prototypes;
+using static Robust.Client.UserInterface.Controls.BaseButton;
 
 namespace Content.Client.Cargo.BUI
 {
-    public sealed partial class CargoOrderConsoleBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
+    public sealed class CargoOrderConsoleBoundUserInterface : BoundUserInterface
     {
-        [Dependency] private SharedCargoSystem _cargoSystem = default!;
-        [Dependency] private IdentitySystem _identity = default!;
+        private readonly SharedCargoSystem _cargoSystem;
 
         [ViewVariables]
         private CargoConsoleMenu? _menu;
@@ -44,6 +44,11 @@ namespace Content.Client.Cargo.BUI
         [ViewVariables]
         private CargoProductPrototype? _product;
 
+        public CargoOrderConsoleBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
+        {
+            _cargoSystem = EntMan.System<SharedCargoSystem>();
+        }
+
         protected override void Open()
         {
             base.Open();
@@ -54,17 +59,20 @@ namespace Content.Client.Cargo.BUI
             var localPlayer = dependencies.Resolve<IPlayerManager>().LocalEntity;
             var description = new FormattedMessage();
 
-            var orderRequester = Loc.GetString("cargo-console-paper-approver-default");
+            string orderRequester;
+
             if (EntMan.EntityExists(localPlayer))
-                orderRequester = _identity.GetIdentityShortInfo(localPlayer.Value, Owner) ?? orderRequester;
+                orderRequester = Identity.Name(localPlayer.Value, EntMan);
+            else
+                orderRequester = string.Empty;
 
             _orderMenu = new CargoConsoleOrderMenu();
 
             _menu.OnClose += Close;
 
-            _menu.OnItemSelected += (row) =>
+            _menu.OnItemSelected += (args) =>
             {
-                if (row == null)
+                if (args.Button.Parent is not CargoProductRow row)
                     return;
 
                 description.Clear();
@@ -81,7 +89,6 @@ namespace Content.Client.Cargo.BUI
                 _orderMenu.Amount.Value = 1;
 
                 _orderMenu.OpenCentered();
-                _orderMenu.SetPositionLast();
             };
             _menu.OnOrderApproved += ApproveOrder;
             _menu.OnOrderCanceled += RemoveOrder;
@@ -135,11 +142,6 @@ namespace Content.Client.Cargo.BUI
                 return;
 
             _menu.ProductCatalogue = cState.Products;
-            _menu.ShuttleCapacityLabel.Text = Loc.GetString(
-                "cargo-console-menu-order-capacity-number",
-                ("count", OrderCount),
-                ("capacity", OrderCapacity)
-            );
 
             _menu?.UpdateStation(station);
             Populate(cState.Orders);
@@ -173,23 +175,23 @@ namespace Content.Client.Cargo.BUI
             return true;
         }
 
-        private void RemoveOrder(CargoOrderData? order)
+        private void RemoveOrder(ButtonEventArgs args)
         {
-            if (order == null)
+            if (args.Button.Parent?.Parent is not CargoOrderRow row || row.Order == null)
                 return;
 
-            SendMessage(new CargoConsoleRemoveOrderMessage(order.OrderId));
+            SendMessage(new CargoConsoleRemoveOrderMessage(row.Order.OrderId));
         }
 
-        private void ApproveOrder(CargoOrderData? order)
+        private void ApproveOrder(ButtonEventArgs args)
         {
-            if (order == null)
+            if (args.Button.Parent?.Parent is not CargoOrderRow row || row.Order == null)
                 return;
 
             if (OrderCount >= OrderCapacity)
                 return;
 
-            SendMessage(new CargoConsoleApproveOrderMessage(order.OrderId));
+            SendMessage(new CargoConsoleApproveOrderMessage(row.Order.OrderId));
         }
     }
 }

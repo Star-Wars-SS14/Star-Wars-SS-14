@@ -1,16 +1,9 @@
 - type: entity
   name: hydroponics tray
-  parent: [ BaseHydroponicsSoil, SmallConstructibleMachine, BaseSmallConstructibleMachineDestructible]
-  id: HydroponicsTray
+  parent: [ hydroponicsSoil, SmallConstructibleMachine]
+  id: hydroponicsTray
   description: An interstellar-grade space farmplot allowing for rapid growth and selective breeding of crops. Just... keep in mind the space weeds.
   components:
-  - type: ActivatableUI
-    key: enum.PlantTrayUiKey.Key
-  - type: UserInterface
-    interfaces:
-      enum.PlantTrayUiKey.Key:
-        type: PlantTrayBoundUserInterface
-        interactionRange: 2
   - type: Fixtures
     fixtures:
       fix1:
@@ -52,27 +45,27 @@
   - type: Appearance
   - type: GenericVisualizer
     visuals:
-      enum.PlantTrayVisuals.HealthLight:
+      enum.PlantHolderVisuals.HealthLight:
         health_alert:
           True: { visible: true }
           False: { visible: false }
-      enum.PlantTrayVisuals.WaterLight:
+      enum.PlantHolderVisuals.WaterLight:
         water_alert:
           True: { visible: true }
           False: { visible: false }
-      enum.PlantTrayVisuals.NutritionLight:
+      enum.PlantHolderVisuals.NutritionLight:
         nutri_alert:
           True: { visible: true }
           False: { visible: false }
-      enum.PlantTrayVisuals.AlertLight:
+      enum.PlantHolderVisuals.AlertLight:
         undefined_alert:
           True: { visible: true }
           False: { visible: false }
-      enum.PlantTrayVisuals.HarvestLight:
+      enum.PlantHolderVisuals.HarvestLight:
         harvest_alert:
           True: { visible: true }
           False: { visible: false }
-  - type: PlantTray
+  - type: PlantHolder
     drawWarnings: true
     wateringSound:
       path: /Audio/Effects/Fluids/slosh.ogg
@@ -85,9 +78,13 @@
         !type:DamageTrigger
         damage: 100
       behaviors:
+      - !type:ChangeConstructionNodeBehavior
+        node: machineFrame
       - !type:PlaySoundBehavior
         sound:
           collection: MetalGlassBreak
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: Machine
     board: HydroponicsTrayMachineCircuitboard
   - type: TTS # Corvax-TTS
@@ -104,10 +101,12 @@
     - Chemicals
 
 - type: entity
-  parent: HydroponicsTray
+  parent: hydroponicsTray
   id: HydroponicsTrayEmpty
   suffix: Empty
   components:
-  - type: PlantTray
+  - type: PlantHolder
     waterLevel: 0
     nutritionLevel: 0
+    # for the lights to update immediately
+    updateSpriteAfterUpdate: true

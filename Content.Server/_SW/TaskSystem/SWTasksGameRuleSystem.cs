@@ -5,7 +5,6 @@ using Content.Shared._SW.TaskSystem;
 using Content.Shared.Atmos.Components;
 using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking.Components;
-using Content.Shared.GameTicking.Rules;
 using Content.Shared.GameTicking;
 using Content.Shared.Random;
 using Content.Shared.Random.Helpers;
@@ -29,8 +28,7 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
     [Dependency] IGameTiming _timing = default!;
     [Dependency] SWFactionGameruleSystem _swFaction = default!;
     [Dependency] IPrototypeManager _prototypeManager = default!;
-    [Dependency] private Robust.Shared.Serialization.Manager.ISerializationManager _serialization = default!;
-    [Dependency] private SWTimerSpeedupSystem _timerSpeedup = default!;
+    [Dependency] private readonly SWTimerSpeedupSystem _timerSpeedup = default!;
     ISawmill _sawmill = default!;
     public static LocId TimeDescriptionId = "sw-time-limit-task";
 
@@ -46,7 +44,7 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
 
     private void OnTaskRemoved(Entity<SWTaskComponent> task, ref ComponentRemove args)
     {
-        var containers = AllEntityQuery<SWTaskContainerComponent>();
+        var containers = EntityManager.AllEntityQueryEnumerator<SWTaskContainerComponent>();
         while (containers.MoveNext(out _, out var container))
         {
             container.CurrentTasks.RemoveAll(entry => entry.Owner == task.Owner);
@@ -91,12 +89,8 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
         }
     }
 
-    protected override void Started(Entity<SWTaskGameruleComponent, GameRuleComponent> rule, ref GameRuleStartedEvent args)
+    protected override void Started(EntityUid uid, SWTaskGameruleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
     {
-        var uid = rule.Owner;
-        var component = rule.Comp1;
-        var gameRule = rule.Comp2;
-
         component.TimeToAddStartTasks = _timing.CurTime
             + TimeSpan.FromSeconds(_timerSpeedup.Scale(component.DelayBeforeAddingStartTasksInSeconds));
         var factions = _swFaction.GetFactions();
@@ -115,7 +109,7 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
         var notFilledFactions = _swFaction.GetFactions();
         var factionsNames = notFilledFactions.Keys.ToList();
         bool anyTaskAdded = true;
-        //we use it to avoid adding the same task multiple times
+        //we use it to avoid adding the same task multiple times 
         Dictionary<string, List<string>> addedTasksProtos =
             factionsNames.ToDictionary(key => key, key => new List<string>());
         while (anyTaskAdded && notFilledFactions.Count() > 0)
@@ -203,10 +197,8 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
         return taskComp.TimeOfBlocking == null || _timing.CurTime <= taskComp.TimeOfBlocking;
     }
 
-    protected override void AppendRoundEndText(Entity<SWTaskGameruleComponent> rule, ref RoundEndTextAppendEvent args)
+    protected override void AppendRoundEndText(EntityUid uid, SWTaskGameruleComponent component, GameRuleComponent gameRule, ref RoundEndTextAppendEvent args)
     {
-        if (!HasComp<GameRuleComponent>(rule))
-            return;
         var query = EntityQueryEnumerator<SWFactionComponent>();
         while (query.MoveNext(out var fuid, out var factionComp))
         {
@@ -465,8 +457,7 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
     public WeightedRandomPrototype FilterAvailableTasks(WeightedRandomPrototype proto, Entity<SWTaskContainerComponent> faction)
     {
         var keys = proto.Weights.Keys;
-        var weightedProto = _serialization.CreateCopy(proto, notNullableOverride: true);
-        weightedProto.Weights.Clear();
+        WeightedRandomPrototype weightedProto = new();
         var currentTasksProtolist = new List<string>();
         foreach (var task in faction.Comp.CurrentTasks)
         {
@@ -573,8 +564,7 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
         {
             return null;
         }
-        var proto = _serialization.CreateCopy(tasksSetProto, notNullableOverride: true);
-        proto.Weights.Clear();
+        var proto = new WeightedRandomPrototype();
 
         foreach (var (taskProto, count) in tasksSetProto.Weights)
         {
@@ -682,3 +672,5 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
         RaiseLocalEvent(taskGameruleUid, new SWTaskProgressUpdateEvent(task, progress));
     }
 }
+
+

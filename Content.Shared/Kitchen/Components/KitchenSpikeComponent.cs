@@ -7,7 +7,6 @@ using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
-using Content.Shared.Tools;
 
 namespace Content.Shared.Kitchen.Components;
 
@@ -28,12 +27,6 @@ public sealed partial class KitchenSpikeComponent : Component
     /// Default sound to play when the victim is butchered.
     /// </summary>
     private static readonly ProtoId<SoundCollectionPrototype> DefaultSpikeButcher = new("SpikeButcher");
-
-    /// <summary>
-    /// Tool quality that required for the entity that used for butchering.
-    /// </summary>
-    [DataField]
-    public ProtoId<ToolQualityPrototype> RequiredToolQuality = "Slicing";
 
     /// <summary>
     /// ID of the container where the victim will be stored.
@@ -65,7 +58,7 @@ public sealed partial class KitchenSpikeComponent : Component
     [DataField, AutoNetworkedField]
     public DamageSpecifier SpikeDamage = new()
     {
-        DamageDict = new()
+        DamageDict = new Dictionary<string, FixedPoint2>
         {
             { "Piercing", 10 },
         },
@@ -77,7 +70,7 @@ public sealed partial class KitchenSpikeComponent : Component
     [DataField, AutoNetworkedField]
     public DamageSpecifier ButcherDamage = new()
     {
-        DamageDict = new()
+        DamageDict = new Dictionary<string, FixedPoint2>
         {
             { "Slash", 20 },
         },
@@ -89,7 +82,7 @@ public sealed partial class KitchenSpikeComponent : Component
     [DataField, AutoNetworkedField]
     public DamageSpecifier TimeDamage = new()
     {
-        DamageDict = new()
+        DamageDict = new Dictionary<string, FixedPoint2>
         {
             { "Blunt", 1 }, // Mobs are only gibbed from blunt (at least for now).
         },

@@ -14,15 +14,15 @@
     - id: IonStorm # its calm like 90% of the time smh
     - id: KudzuGrowth
     - id: MassHallucinations
+    - id: MimicVendorRule
     - id: MouseMigration
     - id: PowerGridCheck
     - id: RandomSentience
-    - id: SlimesSpawnHorde
+    - id: SlimesSpawn
     - id: SolarFlare
-    - id: SnakeSpawnHorde
-    - id: SpiderClownSpawnHorde
-    - id: SpiderSpawnHorde
-    - id: VendorMalfunction
+    - id: SnakeSpawn
+    - id: SpiderClownSpawn
+    - id: SpiderSpawn
     - id: VentClog
 
 - type: entityTable
@@ -46,7 +46,6 @@
     - id: ZombieOutbreak
     - id: LoneOpsSpawn
     - id: WizardSpawn
-    - id: SpaceChangelingSpawn
     - !type:NestedSelector
       tableId: DerelictBorgEventTable
 
@@ -68,14 +67,6 @@
         - id: DerelictSyndicateAssaultCyborgSpawn
 
 - type: entity
-  abstract: true
-  parent: BaseGameRule
-  id: BaseAntagGhostRoleRule
-  components:
-  - type: AntagSelection
-    selectionTime: Never
-
-- type: entity
   id: BaseStationEvent
   parent: BaseGameRule
   abstract: true
@@ -84,16 +75,6 @@
     delay:
       min:  20 # Corvax-MRP # 10
       max:  30 # Corvax-MRP # 20
-
-- type: entity
-  abstract: true
-  parent: BaseGameRule
-  id: BaseStationEventVeryShortDelay
-  components:
-  - type: GameRule
-    delay:
-      min:  5
-      max:  10
 
 - type: entity
   id: BaseStationEventShortDelay
@@ -128,8 +109,6 @@
     weight: 8
     duration: 35
   - type: AnomalySpawnRule
-  - type: DynamicRuleCost
-    cost: 10
 
 - type: entity
   id: BluespaceArtifact
@@ -148,8 +127,6 @@
     weight: 8
     duration: 35
   - type: BluespaceArtifactRule
-  - type: DynamicRuleCost
-    cost: 10
 
 - type: entity
   id: BluespaceLocker
@@ -161,12 +138,10 @@
     earliestStart: 1
     duration: 1
   - type: BluespaceLockerRule
-  - type: DynamicRuleCost
-    cost: 10
 
 - type: entity
-  parent: BaseGameRule
   id: BreakerFlip
+  parent: BaseGameRule
   components:
   - type: StationEvent
     startAudio: # Corvax-Announcements
@@ -175,12 +150,10 @@
     duration: 1
     minimumPlayers: 15
   - type: BreakerFlipRule
-  - type: DynamicRuleCost
-    cost: 10
 
 - type: entity
-  parent: BaseGameRule
   id: BureaucraticError
+  parent: BaseGameRule
   components:
   - type: StationEvent
     startAnnouncement: station-event-bureaucratic-error-announcement
@@ -194,8 +167,6 @@
     - MedicalIntern
     - SecurityCadet
     - TechnicalAssistant
-  - type: DynamicRuleCost
-    cost: 10
 
 - type: entity
   id: ClericalError
@@ -207,8 +178,6 @@
     weight: 5
     duration: 1
   - type: ClericalErrorRule
-  - type: DynamicRuleCost
-    cost: 15
 
 - type: entity
   parent: BaseGameRule
@@ -217,15 +186,12 @@
   - type: StationEvent
     weight: 5
     duration: 1
-    occursDuringRoundEnd: false
     minimumPlayers: 10
   - type: RandomEntityStorageSpawnRule
     prototype: MobSkeletonCloset
-  - type: DynamicRuleCost
-    cost: 50
 
 - type: entity
-  parent: BaseAntagGhostRoleRule
+  parent: BaseGameRule
   id: DragonSpawn
   components:
   - type: StationEvent
@@ -234,7 +200,6 @@
     reoccurrenceDelay: 30 # Corvax-MRP # 20
     minimumPlayers: 20
     duration: null
-    occursDuringRoundEnd: false
   - type: SpaceSpawnRule
     spawnDistance: 0
   - type: AntagSpawner
@@ -246,53 +211,23 @@
     - DragonSurviveObjective
   - type: AntagSelection
     agentName: dragon-round-end-agent-name
-    antags:
-    - !type:FixedAntagCount
-      proto: Dragon
+    definitions:
+    - spawnerPrototype: SpawnPointGhostDragon
+      min: 1
+      max: 1
+      pickPlayer: false
+      mindRoles:
+      - MindRoleDragon
   - type: DynamicRuleCost
     cost: 75
 
 - type: entity
-  parent: BaseAntagGhostRoleRule
-  id: SpaceChangelingSpawn
-  components:
-  - type: StationEvent
-    weight: 6
-    earliestStart: 20 # can start early since lings need time to start doing stuff
-    reoccurrenceDelay: 40
-    minimumPlayers: 20
-    duration: null
-    occursDuringRoundEnd: false
-  - type: SpaceSpawnRule
-    spawnDistance: 80
-  - type: AntagSpawner
-    prototype: MobHeadSlugElder
-  - type: ChangelingRule
-  - type: AntagRandomObjectives
-    sets:
-    - groups: ChangelingObjectiveGroupDevourDummy
-      maxPicks: 1
-    - groups: ChangelingObjectiveGroupEscapeDummy
-      maxPicks: 1
-    - groups: ChangelingObjectiveGroupKillDummy
-      maxPicks: 1
-    maxDifficulty: 8
-  - type: AntagSelection
-    agentName: changeling-round-end-agent-name
-    antags:
-    - !type:FixedAntagCount
-      proto: SpaceChangeling
-  - type: DynamicRuleCost
-    cost: 75
-
-- type: entity
-  parent: BaseAntagGhostRoleRule
+  parent: BaseGameRule
   id: NinjaSpawn
   components:
   - type: StationEvent
     weight: 6
     duration: null
-    occursDuringRoundEnd: false
     earliestStart: 30
     reoccurrenceDelay: 20
     minimumPlayers: 30
@@ -308,20 +243,43 @@
     - NinjaSurviveObjective
   - type: AntagSelection
     agentName: ninja-round-end-agent-name
-    antags:
-    - !type:FixedAntagCount
-      proto: SpaceNinja
+    definitions:
+    - spawnerPrototype: SpawnPointGhostSpaceNinja
+      min: 1
+      max: 1
+      pickPlayer: false
+      startingGear: SpaceNinjaGear
+      roleLoadout:
+      - RoleSurvivalEVA
+      briefing:
+        text: ninja-role-greeting
+        color: Green
+        sound: /Audio/Misc/ninja_greeting.ogg
+      components:
+      - type: SpaceNinja
+      - type: NpcFactionMember
+        factions:
+        - Syndicate
+      - type: AutoImplant
+        implants:
+        - DeathAcidifierImplant
+      - type: RandomMetadata
+        nameSegments:
+        - NamesNinjaTitle
+        - NamesNinja
+        nameFormat: name-format-ninja
+      mindRoles:
+      - MindRoleNinja
   - type: DynamicRuleCost
     cost: 75
 
 - type: entity
-  parent: BaseAntagGhostRoleRule
+  parent: BaseGameRule
   id: ParadoxCloneSpawn
   components:
   - type: StationEvent
     weight: 5
     duration: null
-    occursDuringRoundEnd: false
     earliestStart: 20
     reoccurrenceDelay: 20
     minimumPlayers: 15
@@ -336,11 +294,22 @@
   - type: AntagRandomSpawn # TODO: improve spawning so they only start in maints
   - type: AntagSelection
     agentName: paradox-clone-round-end-agent-name
-    antags:
-    - !type:FixedAntagCount
-      proto: ParadoxClone
+    definitions:
+    - spawnerPrototype: SpawnPointGhostParadoxClone
+      min: 1
+      max: 1
+      pickPlayer: false
+      startingGear: ParadoxCloneGear
+      roleLoadout:
+      - RoleSurvivalVoxTank # give vox something to breath in case they don't get a copy
+      briefing:
+        text: paradox-clone-role-greeting
+        color: lightblue
+        sound: /Audio/Misc/paradox_clone_greeting.ogg
+      mindRoles:
+      - MindRoleParadoxClone
   - type: DynamicRuleCost
-    cost: 75
+    cost: 50
 
 - type: entity
   parent: BaseGameRule
@@ -349,25 +318,49 @@
   - type: StationEvent
     weight: 7.5
     duration: 1
-    occursDuringRoundEnd: false
     earliestStart: 45
     minimumPlayers: 30 # Corvax-MRP # 20
   - type: RandomSpawnRule
     prototype: MobRevenant
-  - type: DynamicRuleCost
-    cost: 75
 
 - type: entity
-  parent: [ BaseAntagGhostRoleRule, BaseWizardRule ]
+  parent: BaseWizardRule
   id: WizardSpawn
   components:
   - type: StationEvent
     weight: 1 # rare
-    duration: null
-    occursDuringRoundEnd: false
-    earliestStart: 30
+    duration: 1
+    earliestStart: 40 # Corvax-MRP # 30
     reoccurrenceDelay: 60
     minimumPlayers: 30
+  - type: AntagSelection
+    agentName: wizard-round-end-name
+    definitions:
+    - spawnerPrototype: SpawnPointGhostWizard
+      min: 1
+      max: 1
+      playerRatio: 1
+      pickPlayer: false
+      startingGear: WizardBlueGear
+      roleLoadout:
+      - RoleSurvivalExtended
+      briefing:
+        text: wizard-role-greeting
+        color: Turquoise
+        # TODO: Need Wizard Start sound
+        #sound: "/Audio/Ambience/Antag/wizard_start.ogg"
+      # TODO: WizardComp as needed
+      components:
+      - type: NpcFactionMember
+        factions:
+        - Wizard
+      - type: RandomMetadata
+        nameSegments:
+        - NamesWizardFirst
+        - NamesWizardLast
+        nameFormat: name-format-wizard
+      mindRoles:
+      - MindRoleWizard
 
 # disabled until event is rewritten to be more interesting
 #- type: entity
@@ -396,8 +389,6 @@
       params:
         volume: -4
   - type: GasLeakRule
-  - type: DynamicRuleCost
-    cost: 25
 
 - type: entity
   id: KudzuGrowth
@@ -409,8 +400,6 @@
     weight: 7
     duration: 240
   - type: KudzuGrowthRule
-  - type: DynamicRuleCost
-    cost: 40 #this shit can get insane
 
 - type: entity
   id: PowerGridCheck
@@ -424,11 +413,9 @@
       path: /Audio/Announcements/power_off.ogg
       params:
         volume: -4
-    duration: 50
-    maxDuration: 100
+    duration: 60
+    maxDuration: 120
   - type: PowerGridCheckRule
-  - type: DynamicRuleCost
-    cost: 20
 
 - type: entity
   parent: BaseGameRule
@@ -459,22 +446,6 @@
     extraCount: 2
     lightBreakChancePerSecond: 0.0003
     doorToggleChancePerSecond: 0.001
-  - type: DynamicRuleCost
-    cost: 10
-
-- type: entity
-  parent: BaseStationEventVeryShortDelay
-  id: VendorMalfunction
-  components:
-  - type: StationEvent
-    startAnnouncement: station-event-vendor-malfunction-announcement
-    startAudio:
-      path: /Audio/Announcements/announce.ogg
-    weight: 5
-    duration: 1
-  - type: VendorMalfunctionRule
-  - type: DynamicRuleCost
-    cost: 5
 
 - type: entity
   id: VentClog
@@ -491,126 +462,126 @@
     weight: 5
     duration: 60
   - type: VentClogRule
-  - type: DynamicRuleCost
-    cost: 15
-
-# Critters
 
 - type: entity
-  id: SlimesSpawnHorde
+  id: SlimesSpawn
   parent: BaseStationEventShortDelay
   components:
   - type: StationEvent
-    startAnnouncement: station-event-vent-creatures-start-horde-announcement
+    startAnnouncement: station-event-vent-creatures-start-announcement
     startAudio:
       path: /Audio/Announcements/attention.ogg
     earliestStart: 20
     minimumPlayers: 15
     weight: 5
-    duration: 5
-    maxDuration: 20
-  - type: VentHordeRule
-    table: !type:GroupSelector
-      rolls: 4, 8
-      children:
-      - id: MobAdultSlimesBlueAngry
-      - id: MobAdultSlimesGreenAngry
-      - id: MobAdultSlimesYellowAngry
-  - type: DynamicRuleCost
-    cost: 30
+    duration: 60
+  - type: VentCrittersRule
+    entries:
+    - id: MobAdultSlimesBlueAngry
+      prob: 0.02
+    - id: MobAdultSlimesGreenAngry
+      prob: 0.02
+    - id: MobAdultSlimesYellowAngry
+      prob: 0.02
 
 - type: entity
-  id: SnakeSpawnHorde
+  id: SnakeSpawn
   parent: BaseStationEventShortDelay
   components:
   - type: StationEvent
-    startAnnouncement: station-event-vent-creatures-start-horde-announcement
+    startAnnouncement: station-event-vent-creatures-start-announcement
     startAudio:
       path: /Audio/Announcements/attention.ogg
     earliestStart: 30 # Corvax-MRP # 20
     minimumPlayers: 15
     weight: 5
-    duration: 5
-    maxDuration: 20
-  - type: VentHordeRule
-    table: !type:GroupSelector
-      rolls: 4, 8
-      children:
-      - id: MobPurpleSnake
-      - id: MobSmallPurpleSnake
-      - id: MobCobraSpace
-  - type: DynamicRuleCost
-    cost: 30
+    duration: 60
+  - type: VentCrittersRule
+    entries:
+    - id: MobPurpleSnake
+      prob: 0.02
+    - id: MobSmallPurpleSnake
+      prob: 0.02
+    - id: MobCobraSpace
+      prob: 0.02
 
 - type: entity
-  id: SpiderSpawnHorde
+  id: SpiderSpawn
   parent: BaseStationEventShortDelay
   components:
   - type: StationEvent
-    startAnnouncement: station-event-vent-creatures-start-horde-announcement
+    startAnnouncement: station-event-vent-creatures-start-announcement
     startAudio:
       path: /Audio/Announcements/attention.ogg
     earliestStart: 20
     minimumPlayers: 15
     weight: 5
-    duration: 5
-    maxDuration: 20
-  - type: VentHordeRule
-    table: !type:GroupSelector
-      rolls: 4, 8
-      children:
-      - id: MobGiantSpiderTarantulaAngry
-      - id: MobGiantSpiderHunterAngry
-      - id: MobGiantSpiderGuardAngry
-      - id: MobGiantSpiderMidwifeAngry
-      - id: MobGiantSpiderNurseAngry
-  - type: DynamicRuleCost
-    cost: 30
+    duration: 60
+  - type: VentCrittersRule
+    entries:
+    - id: MobGiantSpiderAngry
+      prob: 0.05
 
 - type: entity
-  id: SpiderClownSpawnHorde
+  id: SpiderClownSpawn
   parent: BaseStationEventShortDelay
   components:
   - type: StationEvent
-    startAnnouncement: station-event-vent-creatures-start-horde-announcement
+    startAnnouncement: station-event-vent-creatures-start-announcement
     startAudio:
       path: /Audio/Announcements/attention.ogg
     earliestStart: 30 # Corvax-MRP # 20
     minimumPlayers: 20
     weight: 1.5
-    duration: 5
-    maxDuration: 20
-  - type: VentHordeRule
-    table: !type:GroupSelector
-      rolls: 4, 8
-      children:
-      - id: MobGiantSpiderClownAngry
-  - type: DynamicRuleCost
-    cost: 30
+    duration: 60
+  - type: VentCrittersRule
+    entries:
+    - id: MobClownSpider
+      prob: 0.05
 
 - type: entity
   id: ZombieOutbreak
   parent: BaseGameRule
   components:
   - type: StationEvent
-    earliestStart: 45
+    earliestStart: 90
     minimumPlayers: 40
-    weight: 1
+    weight: 1 # Zombies was happening basically every single survival round, so now it's super rare
     duration: 1
     occursDuringRoundEnd: false
   - type: ZombieRule
   - type: AntagSelection
-    antags:
-    - !type:LinearAntagCount
-      proto: InitialInfected
-      range:
-        min: 1
-        max: 3
+    definitions:
+    - prefRoles: [ InitialInfected ]
+      max: 3
+      playerRatio: 10
+      blacklist:
+        components:
+        - ZombieImmune
+        - AntagImmune
+      briefing:
+        text: zombie-patientzero-role-greeting
+        color: Plum
+        sound: "/Audio/Ambience/Antag/zombie_start.ogg"
+      components:
+      - type: PendingZombie #less time to prepare than normal
+        minInitialInfectedGrace: 300
+        maxInitialInfectedGrace: 450
+      - type: ZombifyOnDeath
+      - type: IncurableZombie
+      - type: InitialInfected
+      # Corvax-MRP
+      - type: NpcFactionMember
+        addFriendlyFactions:
+        - Zombie
+      # Corvax
+      mindRoles:
+      - MindRoleInitialInfected
   - type: DynamicRuleCost
     cost: 200
 
 - type: entity
-  parent: [ BaseAntagGhostRoleRule, BaseNukeopsRule ]
+  parent: BaseNukeopsRule
   id: LoneOpsSpawn
   components:
   - type: StationEvent
@@ -618,16 +589,32 @@
     weight: 5.5
     minimumPlayers: 20
     duration: null # LoneOpsSpawn needs an infinite duration so that it inherits the NukeOpsRule things of an actually appropriate end screen (not always "Neutral outcome!") and... ending the game if the station is nuked.
-    occursDuringRoundEnd: false
   - type: RuleGrids
   - type: LoadMapRule
     gridPath: /Maps/Shuttles/ShuttleEvent/striker.yml
   - type: NukeopsRule
     roundEndBehavior: Nothing
   - type: AntagSelection
-    antags:
-    - !type:FixedAntagCount
-      proto: LoneOp
+    definitions:
+    - spawnerPrototype: SpawnPointLoneNukeOperative
+      min: 1
+      max: 1
+      pickPlayer: false
+      startingGear: SyndicateLoneOperativeGearFull
+      roleLoadout:
+      - RoleSurvivalNukie
+      components:
+      - type: NukeOperative
+      - type: RandomMetadata
+        nameSegments:
+        - NamesSyndicatePrefix
+        - NamesSyndicateNormal
+        nameFormat: name-format-nukie-generic
+      - type: NpcFactionMember
+        factions:
+        - Syndicate
+      mindRoles:
+      - MindRoleLoneops
   - type: DynamicRuleCost
     cost: 75
 
@@ -647,14 +634,17 @@
     occursDuringRoundEnd: false
   - type: AlertLevelInterceptionRule
   - type: AntagSelection
-    antags:
-    - !type:LinearAntagCount
-      proto: TraitorSleeper
-      range:
-        min: 1
-        max: 2
-  - type: DynamicRuleCost
-    cost: 50
+    definitions:
+    - prefRoles: [ TraitorSleeper ]
+      fallbackRoles: [ Traitor ]
+      min: 1
+      max: 2
+      playerRatio: 10
+      blacklist:
+        components:
+        - AntagImmune
+      mindRoles:
+      - MindRoleTraitorSleeper
 
 - type: entity
   id: MassHallucinations
@@ -671,8 +661,6 @@
     maxSoundDistance: 7
     sounds:
       collection: Paracusia
-  - type: DynamicRuleCost
-    cost: 10
 
 - type: entity
   parent: BaseGameRule
@@ -683,8 +671,17 @@
     reoccurrenceDelay: 20
     duration: 1
   - type: IonStormRule
-  - type: DynamicRuleCost
-    cost: 25
+
+- type: entity
+  id: MimicVendorRule
+  parent: BaseGameRule
+  components:
+  - type: StationEvent
+    earliestStart: 0
+    minimumPlayers: 20
+    maxOccurrences: 1 # this event has diminishing returns on interesting-ness, so we cap it
+    weight: 5
+  - type: MobReplacementRule
 
 - type: entity
   id: GreytideVirus
@@ -706,8 +703,6 @@
     - Service
     blacklist:
     - External # don't space everything
-  - type: DynamicRuleCost
-    cost: 25
 
 - type: entity
   parent: BaseGameRule
@@ -716,15 +711,15 @@
   - type: StationEvent
     earliestStart: 0
     duration: 1
+    minimumPlayers: 1
     maxOccurrences: 2
     weight: 10
   - type: RandomSpawnRule
     prototype: RandomSatchelSpawner
 
 - type: entity
-  abstract: true
-  parent: BaseAntagGhostRoleRule
-  id: BaseDerelictCyborgSpawn
+  parent: BaseGameRule
+  id: DerelictEngineerCyborgSpawn
   components:
   - type: StationEvent
     weight: 2.5
@@ -732,77 +727,118 @@
     reoccurrenceDelay: 20
     minimumPlayers: 4
     duration: null
-    occursDuringRoundEnd: false
   - type: SpaceSpawnRule
     spawnDistance: 0
-  - type: DynamicRuleCost
-    cost: 45
-
-- type: entity
-  parent: BaseDerelictCyborgSpawn
-  id: DerelictEngineerCyborgSpawn
-  components:
   - type: AntagSpawner
     prototype: PlayerEngineeringBorgDerelictGhostRole
   - type: AntagSelection
-    antags:
-    - !type:FixedAntagCount
-      proto: DerelictEngineeringCyborg
+    definitions:
+    - spawnerPrototype: SpawnPointGhostDerelictEngineeringCyborg
+      min: 1
+      max: 1
+      pickPlayer: false
 
 - type: entity
-  parent: BaseDerelictCyborgSpawn
+  parent: BaseGameRule
   id: DerelictGenericCyborgSpawn
   components:
+  - type: StationEvent
+    weight: 2.5
+    earliestStart: 15
+    reoccurrenceDelay: 20
+    minimumPlayers: 4
+    duration: null
+  - type: SpaceSpawnRule
+    spawnDistance: 0
   - type: AntagSpawner
     prototype: PlayerBorgDerelictGhostRole
   - type: AntagSelection
-    antags:
-    - !type:FixedAntagCount
-      proto: DerelictGenericCyborg
+    definitions:
+    - spawnerPrototype: SpawnPointGhostDerelictCyborg
+      min: 1
+      max: 1
+      pickPlayer: false
 
 - type: entity
-  parent: BaseDerelictCyborgSpawn
+  parent: BaseGameRule
   id: DerelictJanitorCyborgSpawn
   components:
+  - type: StationEvent
+    weight: 2.5
+    earliestStart: 15
+    reoccurrenceDelay: 20
+    minimumPlayers: 4
+    duration: null
+  - type: SpaceSpawnRule
+    spawnDistance: 0
   - type: AntagSpawner
     prototype: PlayerJanitorBorgDerelictGhostRole
   - type: AntagSelection
-    antags:
-    - !type:FixedAntagCount
-      proto: DerelictJanitorCyborg
+    definitions:
+    - spawnerPrototype: SpawnPointGhostDerelictJanitorCyborg
+      min: 1
+      max: 1
+      pickPlayer: false
 
 - type: entity
-  parent: BaseDerelictCyborgSpawn
+  parent: BaseGameRule
   id: DerelictMedicalCyborgSpawn
   components:
+  - type: StationEvent
+    weight: 2.5
+    earliestStart: 15
+    reoccurrenceDelay: 20
+    minimumPlayers: 4
+    duration: null
+  - type: SpaceSpawnRule
+    spawnDistance: 0
   - type: AntagSpawner
     prototype: PlayerMedicalBorgDerelictGhostRole
   - type: AntagSelection
-    antags:
-    - !type:FixedAntagCount
-      proto: DerelictMedicalCyborg
+    definitions:
+    - spawnerPrototype: SpawnPointGhostDerelictMedicalCyborg
+      min: 1
+      max: 1
+      pickPlayer: false
 
 - type: entity
-  parent: BaseDerelictCyborgSpawn
+  parent: BaseGameRule
   id: DerelictMiningCyborgSpawn
   components:
+  - type: StationEvent
+    weight: 2.5
+    earliestStart: 15
+    reoccurrenceDelay: 20
+    minimumPlayers: 4
+    duration: null
+  - type: SpaceSpawnRule
+    spawnDistance: 0
   - type: AntagSpawner
     prototype: PlayerMiningBorgDerelictGhostRole
   - type: AntagSelection
-    antags:
-    - !type:FixedAntagCount
-      proto: DerelictMiningCyborg
+    definitions:
+    - spawnerPrototype: SpawnPointGhostDerelictMiningCyborg
+      min: 1
+      max: 1
+      pickPlayer: false
 
 - type: entity
-  parent: BaseDerelictCyborgSpawn
+  parent: BaseGameRule
   id: DerelictSyndicateAssaultCyborgSpawn
   components:
   - type: StationEvent
+    weight: 2.5
     earliestStart: 25
+    reoccurrenceDelay: 20
     minimumPlayers: 15
+    duration: null
+  - type: SpaceSpawnRule
+    spawnDistance: 0
   - type: AntagSpawner
     prototype: PlayerBorgSyndicateDerelictGhostRole
   - type: AntagSelection
-    antags:
-    - !type:FixedAntagCount
-      proto: DerelictSyndicateAssaultCyborg
+    definitions:
+    - spawnerPrototype: SpawnPointGhostDerelictSyndicateAssaultCyborg
+      min: 1
+      max: 1
+      pickPlayer: false

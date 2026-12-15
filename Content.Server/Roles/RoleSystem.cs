@@ -1,17 +1,15 @@
 using Content.Server.Chat.Managers;
-using Content.Shared.Administration.Logs;
 using Content.Shared.Chat;
-using Content.Shared.Database;
 using Content.Shared.Mind;
 using Content.Shared.Roles;
-using Robust.Shared.Network;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.Roles;
 
-public sealed partial class RoleSystem : SharedRoleSystem
+public sealed class RoleSystem : SharedRoleSystem
 {
-    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private IChatManager _chat = default!;
+    [Dependency] private readonly IChatManager _chat = default!;
+    [Dependency] private readonly IPrototypeManager _proto = default!;
 
     public string? MindGetBriefing(EntityUid? mindId)
     {
@@ -51,7 +49,7 @@ public sealed partial class RoleSystem : SharedRoleSystem
         if (!Player.TryGetSessionById(mind.UserId, out var session))
             return;
 
-        if (!ProtoMan.Resolve(mind.RoleType, out var proto))
+        if (!_proto.Resolve(mind.RoleType, out var proto))
             return;
 
         var roleText = Loc.GetString(proto.Name);
@@ -69,19 +67,43 @@ public sealed partial class RoleSystem : SharedRoleSystem
             false,
             session.Channel);
     }
+}
 
-    protected override void UpdateCharacterWindow(NetUserId? user, MindStringRepresentation mindString)
+/// <summary>
+/// Event raised on the mind to get its briefing.
+/// Handlers can either replace or append to the briefing, whichever is more appropriate.
+/// </summary>
+[ByRefEvent]
+public sealed class GetBriefingEvent
+{
+    /// <summary>
+    /// The text that will be shown on the Character Screen
+    /// </summary>
+    public string? Briefing;
+
+    /// <summary>
+    /// The Mind to whose Mind Role Entities the briefing is sent to
+    /// </summary>
+    public Entity<MindComponent> Mind;
+
+    public GetBriefingEvent(string? briefing = null)
     {
-        if (Player.TryGetSessionById(user, out var session))
+        Briefing = briefing;
+    }
+
+    /// <summary>
+    /// If there is no briefing, sets it to the string.
+    /// If there is a briefing, adds a new line to separate it from the appended string.
+    /// </summary>
+    public void Append(string text)
+    {
+        if (Briefing == null)
         {
-            RaiseNetworkEvent(new MindRoleTypeChangedEvent(), session.Channel);
+            Briefing = text;
         }
         else
         {
-            _adminLogger.Add(
-                LogType.Mind,
-                LogImpact.Medium,
-                $"The Character Window of {mindString} potentially did not update immediately : session error");
+            Briefing += "\n" + text;
         }
     }
 }

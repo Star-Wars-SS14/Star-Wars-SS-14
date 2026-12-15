@@ -18,8 +18,6 @@ namespace Content.Server._SW.Force.Systems;
 
 public sealed partial class ForceSystem
 {
-    private static readonly Robust.Shared.Prototypes.ProtoId<Content.Shared.Damage.Prototypes.DamageTypePrototype> HeatDamageType = "Heat";
-
     private void InitializeAbilities()
     {
         SubscribeLocalEvent<ForceComponent, DashAbilityEvent>(DashAbility);
@@ -60,7 +58,7 @@ public sealed partial class ForceSystem
         if (!TryComp<PhysicsComponent>(user, out var physicsComponent))
             return;
 
-        if (!TryComp(user, out TransformComponent? xform))
+        if (!TryComp<TransformComponent>(user, out var xform))
             return;
 
         if (physicsComponent.BodyStatus != BodyStatus.OnGround)
@@ -131,7 +129,7 @@ public sealed partial class ForceSystem
         var user = args.Performer;
         var lightningAbility = ent.Comp;
 
-        DamageSpecifier damage = new(_prototypeManager.Index<DamageTypePrototype>(HeatDamageType),
+        DamageSpecifier damage = new(_prototypeManager.Index<DamageTypePrototype>("Heat"),
             lightningAbility.DamageLighting);
 
         for (var i = 0; i < lightningAbility.BoltCount; i++)

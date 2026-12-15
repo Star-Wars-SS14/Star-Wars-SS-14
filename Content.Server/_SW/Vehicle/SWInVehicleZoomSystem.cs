@@ -6,9 +6,9 @@ using System.Numerics;
 
 namespace Content.Server._SW.Vehicle;
 
-public sealed partial class SWInVehicleZoomSystem : EntitySystem
+public sealed class SWInVehicleZoomSystem : EntitySystem
 {
-    [Dependency] private ContentEyeSystem _eye = default!;
+    [Dependency] private readonly ContentEyeSystem _eye = default!;
 
     public override void Initialize()
     {

@@ -1,11 +1,9 @@
 - type: entity
-  parent: SWBaseLegacyKeyboardComputer
+  parent: BaseComputer
   id: SWGlobalWarCaptureConsole
   name: sector control console
   description: Controls the local surface or orbital objective. Capturing requires a military presence.
   components:
-  - type: ComputerVisuals
-    statePanel: generic_panel_open
   - type: Sprite
     layers:
     - map: ["computerLayerBody"]
@@ -53,13 +51,11 @@
     Gold: 100
 
 - type: entity
-  parent: SWBaseLegacyKeyboardComputer
+  parent: BaseComputer
   id: SWGlobalWarShipyardConsole
   name: military shipyard console
   description: Orders real vessels against the faction's reserved military funds.
   components:
-  - type: ComputerVisuals
-    statePanel: generic_panel_open
   - type: Sprite
     layers:
     - map: ["computerLayerBody"]
@@ -106,13 +102,11 @@
     kind: Shipyard
 
 - type: entity
-  parent: SWBaseLegacyKeyboardComputer
+  parent: BaseComputer
   id: SWGlobalWarDefenceConsole
   name: droid defence console
   description: Commands friendly droids. A holder of the war budget can also order new ones here.
   components:
-  - type: ComputerVisuals
-    statePanel: generic_panel_open
   - type: Sprite
     layers:
     - map: ["computerLayerBody"]

@@ -1,6 +1,6 @@
 - type: entity
   abstract: true
-  parent: [BaseCorvaxContraband433DepartmentsSecurity, BaseItem] # Corvax-Contraband
+  parent: BaseItem
   id: BaseMagazineBoxRifle
   components:
   - type: BallisticAmmoProvider
@@ -107,3 +107,4 @@
     - state: mag-1
       map: ["enum.GunVisualLayers.Mag"]
     - state: uranium
+

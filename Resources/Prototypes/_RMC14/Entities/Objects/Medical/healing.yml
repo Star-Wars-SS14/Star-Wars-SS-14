@@ -231,10 +231,8 @@
     damageContainers:
       - Biological
     damage:
-      types:
-        Blunt: -10
-        Slash: -10
-        Piercing: -10
+      groups:
+        Brute: -30 # 10 for each type in the group
     bloodlossModifier: -10 # a suture should stop ongoing bleeding
     healingBeginSound:
       path: "/Audio/Items/Medical/brutepack_begin.ogg"

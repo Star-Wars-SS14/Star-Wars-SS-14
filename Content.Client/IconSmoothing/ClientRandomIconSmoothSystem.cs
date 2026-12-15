@@ -3,16 +3,27 @@ using Robust.Client.GameObjects;
 
 namespace Content.Client.IconSmoothing;
 
-public sealed partial class ClientRandomIconSmoothSystem : SharedRandomIconSmoothSystem
+public sealed class ClientRandomIconSmoothSystem : SharedRandomIconSmoothSystem
 {
-    [Dependency] private IconSmoothSystem _iconSmooth = default!;
+    [Dependency] private readonly IconSmoothSystem _iconSmooth = default!;
+    [Dependency] private readonly AppearanceSystem _appearance = default!;
 
-    [SubscribeLocalEvent]
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<RandomIconSmoothComponent, AppearanceChangeEvent>(OnAppearanceChange);
+    }
+
     private void OnAppearanceChange(Entity<RandomIconSmoothComponent> ent, ref AppearanceChangeEvent args)
     {
-        if (!args.TryGetData<string>(RandomIconSmoothState.State, out var state))
+        if (!TryComp<IconSmoothComponent>(ent, out var smooth))
             return;
 
-        _iconSmooth.SetStateBase(ent.Owner, ent.Comp.Index, state);
+        if (!_appearance.TryGetData<string>(ent, RandomIconSmoothState.State, out var state, args.Component))
+            return;
+
+        smooth.StateBase = state;
+        _iconSmooth.SetStateBase(ent, smooth, state);
     }
 }

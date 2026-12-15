@@ -1,4 +1,3 @@
-using Content.Shared.GameTicking.Rules;
 using Content.Server.GameTicking.Rules;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking.Components;
@@ -10,9 +9,9 @@ namespace Content.Server._SW.Gamerules.TimerSpeedup;
 /// Scales SW round timers for design tests. The engine has no time-scale cvar (only <c>net.tickrate</c>),
 /// so live play is accelerated here, game-side, by shortening the timers themselves.
 /// </summary>
-public sealed partial class SWTimerSpeedupSystem : GameRuleSystem<SWTimerSpeedupGameruleComponent>
+public sealed class SWTimerSpeedupSystem : GameRuleSystem<SWTimerSpeedupGameruleComponent>
 {
-    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private readonly IConfigurationManager _cfg = default!;
 
     private const float MinSpeedup = 0.01f;
 
@@ -31,7 +30,7 @@ public sealed partial class SWTimerSpeedupSystem : GameRuleSystem<SWTimerSpeedup
     {
         var speedup = _cvarSpeedup;
         var query = QueryActiveRules();
-        while (query.MoveNext(out _, out var comp, out _, out _))
+        while (query.MoveNext(out _, out _, out var comp, out _))
         {
             speedup *= comp.Speedup;
         }

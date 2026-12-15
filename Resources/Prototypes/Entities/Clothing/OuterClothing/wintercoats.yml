@@ -1,5 +1,5 @@
 - type: entity
-  parent: [ TemperatureProtection, ClothingOuterJacketBase ]
+  parent: ClothingOuterStorageBase
   id: ClothingOuterWinterCoat
   name: winter coat
   description: A heavy jacket made from 'synthetic' animal furs.
@@ -8,6 +8,11 @@
     sprite: Clothing/OuterClothing/WinterCoats/coat.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/WinterCoats/coat.rsi
+  - type: TemperatureProtection
+    heatingCoefficient: 1.1
+    coolingCoefficient: 0.1
+  - type: Item
+    size: Normal
   - type: Armor
     modifiers:
       coefficients:
@@ -16,6 +21,15 @@
     priceMultiplier: 0
   - type: ZombificationResistance
     zombificationResistanceCoefficient: 0.55
+  - type: Edible
+    requiresSpecialDigestion: true
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
+        - ReagentId: Fiber
+          Quantity: 30
   - type: Tag
     tags:
     - ClothMade
@@ -33,7 +47,6 @@
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHatHoodWinterDefault
     slot: head
-    verbText: toggle-clothing-verb-hood
   - type: ContainerContainer
     containers:
       toggleable-clothing: !type:ContainerSlot {}
@@ -41,7 +54,7 @@
         ents: []
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsAtmosphericTechnicianSeniorEngineer, ClothingOuterWinterCoatToggleable] # Corvax-Contraband
+  parent: ClothingOuterWinterCoatToggleable
   id: ClothingOuterWinterAtmos
   name: atmospherics winter coat
   components:
@@ -87,7 +100,7 @@
     clothingPrototype: ClothingHeadHatHoodWinterBartender
 
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsCommandJobsCaptain, ClothingOuterWinterCoatToggleable, BaseCommandContraband] # Corvax-Contraband
+  parent: [ClothingOuterWinterCoatToggleable, BaseCommandContraband]
   id: ClothingOuterWinterCap
   name: captain's winter coat
   components:
@@ -110,7 +123,7 @@
     clothingPrototype: ClothingHeadHatHoodWinterCaptain
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsCargoTechnician, ClothingOuterWinterCoatToggleable] # Corvax-Contraband
+  parent: ClothingOuterWinterCoatToggleable
   id: ClothingOuterWinterCargo
   name: cargo winter coat
   components:
@@ -133,7 +146,7 @@
     clothingPrototype: ClothingHeadHatHoodWinterCargo
 
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsCommandJobsChiefEngineer, ClothingOuterWinterCoatToggleable, BaseCommandContraband] # Corvax-Contraband
+  parent: [ClothingOuterWinterCoatToggleable, BaseCommandContraband]
   id: ClothingOuterWinterCE
   name: chief engineer's winter coat
   components:
@@ -179,7 +192,7 @@
     clothingPrototype: ClothingHeadHatHoodWinterCentcom
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsChef, ClothingOuterWinterCoat] # Corvax-Contraband
+  parent: ClothingOuterWinterCoat
   id: ClothingOuterWinterChef
   name: chef's freezer coat
   description: A coat specifically designed for work inside cold storage, sorely needed by cold-blooded lizard chefs.
@@ -201,7 +214,7 @@
       - state: CHEF-equipped-OUTERCLOTHING
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsChemist, ClothingOuterWinterCoatToggleable] # Corvax-Contraband
+  parent: ClothingOuterWinterCoatToggleable
   id: ClothingOuterWinterChem
   name: chemistry winter coat
   components:
@@ -231,7 +244,7 @@
     clothingPrototype: ClothingHeadHatHoodWinterChem
 
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsCommandJobsChiefMedicalOfficer, ClothingOuterWinterCoatToggleable, BaseCommandContraband] # Corvax-Contraband
+  parent: [ClothingOuterWinterCoatToggleable, BaseCommandContraband]
   id: ClothingOuterWinterCMO
   name: chief medical officer's winter coat
   components:
@@ -271,7 +284,7 @@
     sprite: Clothing/OuterClothing/WinterCoats/coatclown.rsi
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsSeniorEngineerStationEngineer, ClothingOuterWinterCoatToggleable] # Corvax-Contraband
+  parent: ClothingOuterWinterCoatToggleable
   id: ClothingOuterWinterEngi
   name: engineering winter coat
   components:
@@ -324,7 +337,7 @@
     clothingPrototype: ClothingHeadHatHoodWinterSci
 
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsCommandJobsHeadOfPersonnel, ClothingOuterWinterCoatToggleable, BaseCommandContraband] # Corvax-Contraband
+  parent: [ClothingOuterWinterCoatToggleable, BaseCommandContraband]
   id: ClothingOuterWinterHoP
   name: head of personnel's winter coat
   components:
@@ -349,7 +362,7 @@
 
 ##########################################################
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsCommandSecurityJobsHeadOfSecurity, ClothingOuterArmorHoS, ClothingOuterWinterCoatToggleable, BaseSecurityCommandContraband] # Corvax-Contraband
+  parent: [ClothingOuterArmorHoS, ClothingOuterWinterCoatToggleable, BaseSecurityCommandContraband]
   id: ClothingOuterWinterHoS
   name: head of security's armored winter coat
   description: A sturdy, utilitarian winter coat designed to protect a head of security from any brig-bound threats and hypothermic events.
@@ -360,11 +373,6 @@
     sprite: Clothing/OuterClothing/WinterCoats/coathosarmored.rsi
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHatHoodWinterHOS
-  - type: ContainerContainer
-    containers:
-      toggleable-clothing: !type:ContainerSlot { }
-      storagebase: !type:Container
-        ents: [ ]
 ##########################################################
 
 - type: entity
@@ -415,7 +423,7 @@
     clothingPrototype: ClothingHeadHatHoodWinterHydro
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsJanitor, ClothingOuterWinterCoatToggleable] # Corvax-Contraband
+  parent: ClothingOuterWinterCoatToggleable
   id: ClothingOuterWinterJani
   name: janitorial winter coat
   components:
@@ -428,7 +436,7 @@
       left:
       - state: JANI-inhand-left
       right:
-      - state: JANI-inhand-right
+      - state: CHEF-inhand-right
   - type: Clothing
     sprite: Clothing/OuterClothing/WinterCoats/coat.rsi
     clothingVisuals:
@@ -445,7 +453,7 @@
     clothingPrototype: ClothingHeadHatHoodWinterJani
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsMedicalDoctor, ClothingOuterWinterCoatToggleable] # Corvax-Contraband
+  parent: ClothingOuterWinterCoatToggleable
   id: ClothingOuterWinterMed
   name: medical winter coat
   components:
@@ -521,7 +529,7 @@
     clothingPrototype: ClothingHeadHatHoodWinterMiner
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsParamedic, ClothingOuterWinterCoatToggleable] # Corvax-Contraband
+  parent: ClothingOuterWinterCoatToggleable
   id: ClothingOuterWinterPara
   name: paramedic winter coat
   components:
@@ -551,7 +559,7 @@
     clothingPrototype: ClothingHeadHatHoodWinterPara
 
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsCommandJobsQuartermaster, ClothingOuterWinterCoatToggleable, BaseCommandContraband] # Corvax-Contraband
+  parent: [ClothingOuterWinterCoatToggleable, BaseCommandContraband]
   id: ClothingOuterWinterQM
   name: quartermaster's winter coat
   components:
@@ -575,7 +583,7 @@
 
 
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsCommandJobsResearchDirector, ClothingOuterWinterCoatToggleable, BaseCommandContraband] # Corvax-Contraband
+  parent: [ClothingOuterWinterCoatToggleable, BaseCommandContraband]
   id: ClothingOuterWinterRD
   name: research director's winter coat
   components:
@@ -629,7 +637,7 @@
 
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsScientist, ClothingOuterWinterCoatToggleable] # Corvax-Contraband
+  parent: ClothingOuterWinterCoatToggleable
   id: ClothingOuterWinterSci
   name: science winter coat
   components:
@@ -659,7 +667,7 @@
     clothingPrototype: ClothingHeadHatHoodWinterSci
 
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsSecurityJobsBrigmedicDetectiveSecurityOfficerSeniorOfficer, ClothingOuterWinterCoatToggleable, BaseSecurityContraband] # Corvax-Contraband
+  parent: [ClothingOuterWinterCoatToggleable, BaseSecurityContraband]
   id: ClothingOuterWinterSec
   name: security winter coat
   components:
@@ -713,7 +721,7 @@
 
 ################################################################
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsSecurityJobsWarden, ClothingOuterArmorWarden, ClothingOuterWinterCoatToggleable, BaseSecurityContraband] # Corvax-Contraband
+  parent: [ClothingOuterArmorWarden, ClothingOuterWinterCoatToggleable, BaseSecurityContraband]
   id: ClothingOuterWinterWarden
   name: warden's armored winter coat
   description: A sturdy, utilitarian winter coat designed to protect a warden from any brig-bound threats and hypothermic events.
@@ -724,11 +732,6 @@
     sprite: Clothing/OuterClothing/WinterCoats/coatwardenarmored.rsi
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHatHoodWinterWarden
-  - type: ContainerContainer
-    containers:
-      toggleable-clothing: !type:ContainerSlot { }
-      storagebase: !type:Container
-        ents: [ ]
 ################################################################
 
 - type: entity
@@ -756,10 +759,10 @@
     clothingPrototype: ClothingHeadHatHoodWinterWarden
 
 - type: entity
-  parent: [ClothingOuterWinterCoatToggleable] # Corvax-Contraband BaseSyndicateContraband
+  parent: [ClothingOuterWinterCoatToggleable, BaseSyndicateContraband]
   id: ClothingOuterWinterSyndieCap
-  name: syndicate formal winter coat
-  description: "A fancy winter coat made of durable fabric, coarse wool, and a touch of gilding worn by high ranking Syndicate operatives."
+  name: syndicate's winter coat
+  description: "The syndicate's winter coat is made of durable fabric, with gilded patterns, and coarse wool."
   components:
   - type: Sprite
     sprite: Clothing/OuterClothing/WinterCoats/coat.rsi
@@ -781,10 +784,10 @@
 
 ##############################################################
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsSecurity, BaseSyndicateContraband, ClothingOuterWinterWarden] # Corvax-Contraband
+  parent: [ BaseSyndicateContraband, ClothingOuterWinterWarden ]
   id: ClothingOuterWinterSyndieCapArmored
-  name: syndicate armored winter coat
-  description: "A sturdy reinforced winter coat made of durable fabric, coarse wool, and a touch of gilding worn by high ranking Syndicate operatives."
+  name: syndicate's armored winter coat
+  description: "The syndicate's armored winter coat is made of durable fabric, with gilded patterns, and coarse wool."
   components:
   - type: Sprite
     sprite: Clothing/OuterClothing/WinterCoats/syndicate/coatsyndiecaparmored.rsi
@@ -795,10 +798,10 @@
 ##############################################################
 
 - type: entity
-  parent: [ClothingOuterWinterCoatToggleable] # Corvax-Contraband BaseSyndicateContraband
+  parent: [ClothingOuterWinterCoatToggleable, BaseSyndicateContraband]
   id: ClothingOuterWinterSyndie
-  name: syndicate winter coat
-  description: Insulated winter coat, looks like a piece of merch from "Syndieland".
+  name: syndicate's winter coat
+  description: Insulated winter coat, looks like a merch from "Syndieland".
   components:
   - type: Sprite
     sprite: Clothing/OuterClothing/WinterCoats/coat.rsi
@@ -830,7 +833,7 @@
     sprite: Clothing/OuterClothing/WinterCoats/coatnomi.rsi
 
 - type: entity
-  parent: [ClothingOuterWinterCoatToggleable, BaseSlicingRefinable]
+  parent: ClothingOuterWinterCoatToggleable
   id: ClothingOuterWinterWeb
   name: web winter coat
   description: Feels like the inside of a cocoon, not that this would make you less afraid of being in one.
@@ -853,8 +856,8 @@
   - type: Construction
     graph: WebObjects
     node: coat
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: MaterialWebSilk1
       amount: 5
   - type: FlavorProfile
@@ -862,11 +865,13 @@
       - cobwebs
     ignoreReagents:
       - Fiber
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Fiber
-        Quantity: 50 # 50 (10 (fiber count of web) * 5 (to craft))
+  - type: SolutionContainerManager
+    solutions: # 15 (3 (fiber count of web) * 5 (to craft)) + 5 (magical crafting bonus)
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Fiber
+          Quantity: 20
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHatHoodWinterWeb
 

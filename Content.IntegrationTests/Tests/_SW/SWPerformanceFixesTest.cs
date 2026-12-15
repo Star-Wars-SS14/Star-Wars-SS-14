@@ -1,4 +1,3 @@
-using Content.Shared.Temperature.Components;
 #nullable enable
 using System.Linq;
 using Content.Server._SW.Artillery;
@@ -22,8 +21,6 @@ namespace Content.IntegrationTests.Tests._SW;
 [TestFixture]
 public sealed class SWPerformanceFixesTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWRespawnGamerule = "SWRespawnGamerule";
-
     private const string Barrel = "SWPerformanceTestBarrel";
 
     [TestPrototypes]
@@ -32,7 +29,7 @@ public sealed class SWPerformanceFixesTest
   id: {Barrel}
   components:
   - type: Temperature
-    temperature: 200
+    currentTemperature: 200
   - type: SWTriggerOnHighTemperature
     threshold: 270
   - type: DeleteOnTrigger
@@ -45,7 +42,7 @@ public sealed class SWPerformanceFixesTest
         var server = pair.Server;
         var map = await pair.CreateTestMap();
         var entMan = server.EntMan;
-        var ticker = server.System<ServerGameTicker>();
+        var ticker = server.System<GameTicker>();
         var ghosts = server.System<GhostSystem>();
         var minds = server.System<MindSystem>();
         var roles = server.System<RoleSystem>();
@@ -55,9 +52,8 @@ public sealed class SWPerformanceFixesTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(ticker.StartGameRule(TestProtoSWRespawnGamerule, out var rule), Is.True);
-            Assert.That(rule, Is.Not.Null);
-            entMan.GetComponent<SWRespawnGameruleComponent>(rule!.Value.Owner).DelayBeforeCanRespawn = 0;
+            ticker.StartGameRule("SWRespawnGamerule", out var rule);
+            entMan.GetComponent<SWRespawnGameruleComponent>(rule).DelayBeforeCanRespawn = 0;
 
             var playerMind = minds.CreateMind(null);
             player = ghosts.SpawnGhost((playerMind.Owner, playerMind.Comp), map.GridCoords)!.Value;
@@ -66,7 +62,7 @@ public sealed class SWPerformanceFixesTest
             observer = ghosts.SpawnGhost((observerMind.Owner, observerMind.Comp), map.GridCoords)!.Value;
             roles.MindAddRole(observerMind.Owner, "MindRoleObserver");
 
-            admin = entMan.SpawnEntity(ServerGameTicker.AdminObserverPrototypeName, map.GridCoords);
+            admin = entMan.SpawnEntity(GameTicker.AdminObserverPrototypeName, map.GridCoords);
             var adminMind = minds.CreateMind(null);
             minds.TransferTo(adminMind.Owner, admin);
         });
@@ -107,18 +103,13 @@ public sealed class SWPerformanceFixesTest
         await server.WaitAssertion(() =>
         {
             barrel = entMan.SpawnEntity(Barrel, map.GridCoords);
-            var current = entMan.GetComponent<TemperatureComponent>(barrel);
-            temperature.ChangeHeat((barrel, current), (260f - current.Temperature) * current.HeatCapacity, ignoreHeatResistance: true);
+            temperature.ForceChangeTemperature(barrel, 260);
         });
 
         await pair.RunTicksSync(2);
         Assert.That(entMan.Deleted(barrel), Is.False);
 
-        await server.WaitPost(() =>
-        {
-            var current = entMan.GetComponent<TemperatureComponent>(barrel);
-            temperature.ChangeHeat((barrel, current), (280f - current.Temperature) * current.HeatCapacity, ignoreHeatResistance: true);
-        });
+        await server.WaitPost(() => temperature.ForceChangeTemperature(barrel, 280));
         await pair.RunTicksSync(2);
         Assert.That(entMan.Deleted(barrel), Is.True);
 
@@ -167,7 +158,7 @@ public sealed class SWPerformanceFixesTest
         await server.WaitAssertion(() =>
         {
             Assert.That(ui.TryGetUiState<ArtilleryConsoleInterfaceState>(console, ArtilleryConsoleUiKey.Key, out var state));
-            Assert.That(state!.CountDownLeft, Is.LessThan(opened!.CountDownLeft!.Value), "An open console follows the countdown");
+            Assert.That(state!.CountDownLeft, Is.LessThan(opened!.CountDownLeft), "An open console follows the countdown");
         });
 
         await pair.CleanReturnAsync();

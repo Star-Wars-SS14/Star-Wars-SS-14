@@ -17,20 +17,22 @@ namespace Content.Shared.SubFloor
     ///     Entity system backing <see cref="SubFloorHideComponent"/>.
     /// </summary>
     [UsedImplicitly]
-    public abstract partial class SharedSubFloorHideSystem : EntitySystem
+    public abstract class SharedSubFloorHideSystem : EntitySystem
     {
-        [Dependency] private ITileDefinitionManager _tileDefinitionManager = default!;
-        [Dependency] private SharedAmbientSoundSystem _ambientSoundSystem = default!;
-        [Dependency] protected SharedMapSystem Map = default!;
-        [Dependency] protected SharedAppearanceSystem Appearance = default!;
-        [Dependency] private SharedVisibilitySystem _visibility = default!;
-        [Dependency] protected SharedPopupSystem _popup = default!;
+        [Dependency] private readonly ITileDefinitionManager _tileDefinitionManager = default!;
+        [Dependency] private readonly SharedAmbientSoundSystem _ambientSoundSystem = default!;
+        [Dependency] protected readonly SharedMapSystem Map = default!;
+        [Dependency] protected readonly SharedAppearanceSystem Appearance = default!;
+        [Dependency] private readonly SharedVisibilitySystem _visibility = default!;
+        [Dependency] protected readonly SharedPopupSystem _popup = default!;
 
-        [Dependency] private EntityQuery<SubFloorHideComponent> _hideQuery = default!;
+        private EntityQuery<SubFloorHideComponent> _hideQuery;
 
         public override void Initialize()
         {
             base.Initialize();
+
+            _hideQuery = GetEntityQuery<SubFloorHideComponent>();
 
             SubscribeLocalEvent<TileChangedEvent>(OnTileChanged);
             SubscribeLocalEvent<SubFloorHideComponent, ComponentStartup>(OnSubFloorStarted);
@@ -52,7 +54,7 @@ namespace Content.Shared.SubFloor
             if (TryComp<MapGridComponent>(xform.GridUid, out var grid)
                 && HasFloorCover(xform.GridUid.Value, grid, Map.TileIndicesFor(xform.GridUid.Value, grid, xform.Coordinates)))
             {
-                _popup.PopupEntity(Loc.GetString("subfloor-anchor-failure", ("entity", uid)), args.User, args.User);
+                _popup.PopupClient(Loc.GetString("subfloor-anchor-failure", ("entity", uid)), args.User);
                 args.Cancel();
             }
         }
@@ -63,7 +65,7 @@ namespace Content.Shared.SubFloor
             // despite being partially under the floor.
             if (component.IsUnderCover)
             {
-                _popup.PopupEntity(Loc.GetString("subfloor-unanchor-failure", ("entity", uid)), args.User, args.User);
+                _popup.PopupClient(Loc.GetString("subfloor-unanchor-failure", ("entity", uid)), args.User);
                 args.Cancel();
             }
         }
@@ -98,7 +100,7 @@ namespace Content.Shared.SubFloor
             EnsureComp<CollideOnAnchorComponent>(uid);
         }
 
-        private void OnSubFloorTerminating(EntityUid uid, SubFloorHideComponent component, ref ComponentShutdown _)
+        private void OnSubFloorTerminating(EntityUid uid, SubFloorHideComponent component, ComponentShutdown _)
         {
             // If component is being deleted don't need to worry about updating any component stuff because it won't matter very shortly.
             if (Comp<MetaDataComponent>(uid).EntityLifeStage >= EntityLifeStage.Terminating)

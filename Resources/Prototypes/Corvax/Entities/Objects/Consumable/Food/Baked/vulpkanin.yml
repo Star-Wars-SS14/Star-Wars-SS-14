@@ -17,9 +17,10 @@
       layers:
         - state: plate
         - state: baked_vulpkanin
-    - type: Solution
-      solution:
-          maxVol: 35
+    - type: SolutionContainerManager
+      solutions:
+        food:
+          maxVol: 30
           reagents:
             - ReagentId: Nutriment
               Quantity: 10

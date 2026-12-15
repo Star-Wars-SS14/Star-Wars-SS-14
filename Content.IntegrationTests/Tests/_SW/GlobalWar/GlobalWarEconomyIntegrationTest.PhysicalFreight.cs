@@ -1,4 +1,3 @@
-using Content.Shared.Station.Systems;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,8 +28,6 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 public sealed partial class GlobalWarEconomyIntegrationTest
 {
-    private static global::Robust.Shared.Prototypes.EntProtoId TestProtoSWSpawnTestSupplyTransportRule => "SWSpawnTestSupplyTransportRule";
-
     [TestPrototypes]
     private const string PhysicalFreightPrototypes = """
 - type: entity
@@ -68,7 +65,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
         {
             await server.WaitAssertion(() =>
             {
-                Assert.That(server.System<ServerGameTicker>().StartGameRule(TestProtoSWSpawnTestSupplyTransportRule), Is.True);
+                Assert.That(server.System<GameTicker>().StartGameRule("SWSpawnTestSupplyTransportRule"), Is.True);
                 Assert.That(clock.TryGetCampaign(out var campaign), Is.True);
                 rule = campaign.Owner;
                 generation = campaign.Comp.Generation;
@@ -150,7 +147,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
                 var origin = Orbit(sourceWorld);
                 Orbit("SWSpawnTestSupplyTransportTransit");
                 Orbit("SWSpawnTestSupplyTransportHome");
-                var grid = server.System<SharedMapSystem>().CreateGridEntity(server.Transform(origin).MapID);
+                var grid = server.ResolveDependency<IMapManager>().CreateGridEntity(server.Transform(origin).MapID);
                 ship = grid.Owner;
                 var maps = server.System<SharedMapSystem>();
                 for (var x = 0; x < 3; x++)
@@ -183,11 +180,11 @@ public sealed partial class GlobalWarEconomyIntegrationTest
                         out var map, out _), Is.True);
                     if (!planets.TryGetOrbitStation(planet.Value, out _))
                     {
-                        var stationGrid = server.System<SharedMapSystem>().CreateGridEntity(server.Transform(map!.Value).MapID);
+                        var stationGrid = server.ResolveDependency<IMapManager>().CreateGridEntity(server.Transform(map!.Value).MapID);
                         server.System<SharedMapSystem>().SetTile(stationGrid, Vector2i.Zero, new Tile(1));
                         var station = server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
                         server.EntMan.AddComponent<StationDataComponent>(station);
-                        server.System<ServerStationSystem>().AddGridToStation(station, stationGrid);
+                        server.System<StationSystem>().AddGridToStation(station, stationGrid);
 #pragma warning disable RA0002
                         server.EntMan.GetComponent<SWGlobalWarPlanetComponent>(planet.Value).StationGrids.Add(stationGrid);
 #pragma warning restore RA0002

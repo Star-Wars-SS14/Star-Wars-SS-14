@@ -1,9 +1,9 @@
-# SW: these markings are disabled.
 # - type: marking
 #   id: CatEarsStubby
 #   bodyPart: HeadTop
-#   groupWhitelist: [Human]
-#   sponsorOnly: true # Corvax-Sponsors
+#   markingCategory: HeadTop
+#   speciesRestriction: [Human]
+#   sponsorOnly: false # Corvax-Sponsors
 #   coloring:
 #     default:
 #       type:
@@ -25,8 +25,9 @@
 # - type: marking
 #   id: CatEarsCurled
 #   bodyPart: HeadTop
-#   groupWhitelist: [Human]
-#   sponsorOnly: true # Corvax-Sponsors
+#   markingCategory: HeadTop
+#   speciesRestriction: [Human]
+#   sponsorOnly: false # Corvax-Sponsors
 #   coloring:
 #     default:
 #       type:
@@ -48,8 +49,9 @@
 # - type: marking
 #   id: CatEarsTorn
 #   bodyPart: HeadTop
-#   groupWhitelist: [Human]
-#   sponsorOnly: true # Corvax-Sponsors
+#   markingCategory: HeadTop
+#   speciesRestriction: [Human]
+#   sponsorOnly: false # Corvax-Sponsors
 #   coloring:
 #     default:
 #       type:
@@ -71,8 +73,9 @@
 # - type: marking
 #   id: CatTailStripes
 #   bodyPart: Tail
-#   groupWhitelist: [Human]
-#   sponsorOnly: true # Corvax-Sponsors
+#   markingCategory: Tail
+#   speciesRestriction: [Human]
+#   sponsorOnly: false # Corvax-Sponsors
 #   coloring:
 #     default:
 #       type:

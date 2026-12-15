@@ -1,8 +1,3 @@
 - type: metabolizerType
   id: SWParasit
   name: sw-metabolizer-type-parasit
-
-# Preserve the old Food metabolism on the bloodstream at its own rate.
-- type: metabolismStage
-  id: SWParasitFood
-  name: metabolism-stage-digestion

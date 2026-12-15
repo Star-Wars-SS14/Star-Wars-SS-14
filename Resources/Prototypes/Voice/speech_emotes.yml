@@ -144,7 +144,6 @@
     # Corvax-Localization-Start
     - свистит
     - свистнул
-    - свистнула
     # Corvax-Localization-End
 
 - type: emote
@@ -190,8 +189,6 @@
     - squishes
     # Corvax-Localization-Start
     - хлюпает
-    - хлюпнул
-    - хлюпнула
     # Corvax-Localization-End
 
 - type: emote
@@ -213,8 +210,6 @@
    - chittered
    # Corvax-Localization-Start
    - стрекочет
-   - застрекотал
-   - застрекотала
    # Corvax-Localization-End
 
 - type: emote
@@ -236,8 +231,6 @@
    - squeaked
    # Corvax-Localization-Start
    - пищит
-   - пискнул
-   - пискнула
    # Corvax-Localization-End
 
 - type: emote
@@ -257,41 +250,9 @@
    - click
    - clicks
    # Corvax-Localization-Start
+   - клац
    - клацает
-   - клацнул
-   - клацнула
    # Corvax-Localization-End
-
-- type: emote
-  id: Hiss
-  name: chat-emote-name-hiss
-  category: Vocal
-  available: false
-  icon: Interface/Emotes/hiss.png
-  whitelist:
-    components:
-    - Vocal
-  blacklist:
-    tags:
-    - SiliconEmotes
-  chatMessages: [chat-emote-msg-hiss]
-  chatTriggers:
-  - hiss
-  - hisses
-  - hissed
-  - hissing
-  # Corvax-Localization-Start
-  - шипит
-  - шипят
-  - зашипел
-  - зашипела
-  - зашипело
-  - зашипели
-  - прошипел
-  - прошипела
-  - прошипело
-  - прошипели
-  # Corvax-Localization-End
 
 # Vulpkanin
 - type: emote
@@ -311,11 +272,6 @@
   - barks
   - barked
   - barking
-  # Corvax-Localization-Start
-  - лает
-  - залаял
-  - залаяла
-  # Corvax-Localization-End
 
 - type: emote
   id: Snarl
@@ -334,10 +290,6 @@
   - snarls
   - snarled
   - snarling
-  # Corvax-Localization-Start
-  - зарычал
-  - зарычала
-  # Corvax-Localization-End
 
 - type: emote
   id: Whine
@@ -356,11 +308,6 @@
   - whines
   - whined
   - whining
-  # Corvax-Localization-Start
-  - скулит
-  - заскулил
-  - заскулила
-  # Corvax-Localization-End
 
 - type: emote
   id: Howl
@@ -381,9 +328,11 @@
   - howled
 # Corvax-Localization-Start
   - воет
+  - воет.
+  - воет!
   - завывает
-  - завыл
-  - завыла
+  - завывает.
+  - завывает!
 # Corvax-Localization-End
 
 - type: emote
@@ -405,33 +354,8 @@
   - growling
   # Corvax-Localization-Start
   - рычит
-  # Corvax-Localization-End
-
-#vox
-- type: emote
-  id: Caw
-  name: chat-emote-name-caw
-  category: Vocal
-  icon: Interface/Emotes/caw.png
-  available: false
-  whitelist:
-    components:
-    - Vocal
-  blacklist:
-    tags:
-    - SiliconEmotes
-  chatMessages: [chat-emote-msg-caw]
-  chatTriggers:
-  - caw
-  - caws
-  - cawed
-  - cawing
-  # Corvax-Localization-Start
-  - каркает
-  - каркнул
-  - каркнула
-  - каркнуло
-  - каркнули
+  - рычит.
+  - рычит!
   # Corvax-Localization-End
 
 # hand emotes
@@ -453,9 +377,12 @@
     - clapped
     # Corvax-Localization-Start
     - хлопает
+    - хлопнул
+    - хлопнула
     - хлопает в ладоши
+    - хлопнул в ладоши
+    - хлопнула в ладоши
     - апплодирует
-    - аплодирует
     # Corvax-Localization-End
 
 - type: emote
@@ -476,14 +403,6 @@
     - claps her hands together
     - claps his hands together
     - claps its hands together
-    # Corvax-Localization-Start
-    - хлопнул
-    - хлопнула
-    - делает хлопок
-    - делает одиночный хлопок
-    - хлопнул в ладоши
-    - хлопнула в ладоши
-    # Corvax-Localization-End
 
 - type: emote
   id: Snap
@@ -590,14 +509,6 @@
    - gasp
    - gasps
    - gasped
-   # Corvax-Localization-Start
-   - задыхается
-   - не может вдохнуть
-   - ахает
-   - охает
-   - хватает ртом воздух
-   - вдыхает
-   # Corvax-Localization-End
 
 - type: emote
   id: DefaultDeathgasp
@@ -609,18 +520,6 @@
   chatMessages: ["chat-emote-msg-deathgasp"]
   chatTriggers:
   - deathgasp
-  # Corvax-Localization-Start
-  - издаёт предсмертный хрип
-  - хрипит
-  - умирает
-  - умер
-  # Corvax-Localization-End
-
-- type: emote
-  id: KoboldDeathgasp
-  name: chat-emote-name-deathgasp
-  icon: Interface/Emotes/deathgasp.png
-  chatMessages: ["chat-emote-msg-deathgasp-kobold"]
 
 - type: emote
   id: MonkeyDeathgasp
@@ -692,47 +591,7 @@
     - chirping
     # Corvax-Localization-Start
     - чирикает
-    - чирикнул
-    - чирикнула
     # Corvax-Localization-End
-
-- type: emote
-  id: Flap
-  name: chat-emote-name-flap
-  category: Hands # Not really "hands", but how far it to vocal? (moth mimes want to flap too!)
-  available: false
-  icon: Interface/Emotes/flap.png
-  whitelist:
-    components:
-    - Hands
-  blacklist:
-    tags:
-    - SiliconEmotes
-  chatMessages: ["chat-emote-msg-flap"]
-  chatTriggers:
-   - flap
-   - flaps
-   - flapped
-   - flapping
-   - flutter
-   - flutters
-   - fluttering
-   - fluttered
-   - flap wings
-   - flaps wings
-   - flutter wings
-   - flutters wings
-   - flaps his wings
-   - flaps her wings
-   - flaps their wings
-   - flaps its wings
-   - flutters his wings
-   - flutters her wings
-   - flutters their wings
-   - flutters its wings
-   # Corvax-Localization-Start
-   - махает крыльями
-   # Corvax-Localization-End
 
 # Machine Emotes
 - type: emote

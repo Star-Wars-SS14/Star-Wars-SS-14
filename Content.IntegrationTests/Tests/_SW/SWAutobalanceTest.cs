@@ -1,4 +1,3 @@
-using Content.Shared.Station.Components;
 #nullable enable
 using System.Collections.Generic;
 using System.Linq;
@@ -58,7 +57,7 @@ public sealed class SWAutobalanceTest
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
-        var ticker = server.System<ServerGameTicker>();
+        var ticker = server.System<GameTicker>();
 
         await server.WaitAssertion(() =>
         {
@@ -101,7 +100,7 @@ public sealed class SWAutobalanceTest
 
         var server = pair.Server;
         server.CfgMan.SetCVar(CCVars.GameMap, Map);
-        var ticker = server.System<ServerGameTicker>();
+        var ticker = server.System<GameTicker>();
         var mobState = server.System<MobStateSystem>();
 
         await server.AddDummySessions(2);
@@ -173,7 +172,7 @@ public sealed class SWAutobalanceTest
 
         var server = pair.Server;
         server.CfgMan.SetCVar(CCVars.GameMap, Map);
-        var ticker = server.System<ServerGameTicker>();
+        var ticker = server.System<GameTicker>();
 
         await pair.SetJobPriorities((Republic, JobPriority.High));
         ticker.ToggleReadyAll(true);
@@ -210,7 +209,7 @@ public sealed class SWAutobalanceTest
 
         var server = pair.Server;
         server.CfgMan.SetCVar(CCVars.GameMap, Map);
-        var ticker = server.System<ServerGameTicker>();
+        var ticker = server.System<GameTicker>();
         var autobalance = server.System<SWAutobalanceGameruleSystem>();
 
         // The graduate stays in the lobby through the round start, not ready.
@@ -245,7 +244,7 @@ public sealed class SWAutobalanceTest
 
     private static int? RepublicSlots(TestPair pair, ProtoId<JobPrototype> job)
     {
-        var jobs = pair.Server.System<ServerStationJobsSystem>();
+        var jobs = pair.Server.System<StationJobsSystem>();
         var query = pair.Server.EntMan.EntityQueryEnumerator<StationJobsComponent>();
         Assert.That(query.MoveNext(out var station, out _));
         Assert.That(jobs.TryGetJobSlot(station, job, out var slots));

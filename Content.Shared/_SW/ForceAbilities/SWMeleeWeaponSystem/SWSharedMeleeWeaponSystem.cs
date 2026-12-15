@@ -14,7 +14,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._SW.ForceAbilities.SWMeleeWeaponSystem;
 
-public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
+public abstract class SWSharedMeleeWeaponSystem : EntitySystem
 {
     private const string HitBlockedPopup = "sw-weapon-block-hit-blocked";
     private const string LowerBlockPopup = "sw-weapon-block-lower";
@@ -23,11 +23,11 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
     private const string RaiseBlockPopup = "sw-weapon-block-raise";
     private static readonly ProtoId<TagPrototype> LightsaberTag = "SWEnergySwordTag";
 
-    [Dependency] private IGameTiming _gameTiming = default!;
-    [Dependency] protected SharedPopupSystem PopupSystem = default!;
-    [Dependency] private ItemToggleSystem _toggle = default!;
-    [Dependency] private SharedHandsSystem _hands = default!;
-    [Dependency] private TagSystem _tag = default!;
+    [Dependency] private readonly IGameTiming _gameTiming = default!;
+    [Dependency] protected readonly SharedPopupSystem PopupSystem = default!;
+    [Dependency] private readonly ItemToggleSystem _toggle = default!;
+    [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly TagSystem _tag = default!;
 
     public override void Initialize()
     {
@@ -35,7 +35,6 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
         SubscribeAllEvent<SWTryReflectEvent>(OnTryBlock);
         SubscribeLocalEvent<SWWeaponBlockComponent, HandSelectedEvent>(OnSelectInHand);
         SubscribeLocalEvent<SWWeaponBlockComponent, HandDeselectedEvent>(OnDeselectInHand);
-        SubscribeLocalEvent<SWWeaponBlockComponent, GotUnequippedHandEvent>(OnUnequippedHand);
         SubscribeLocalEvent<MeleeWeaponComponent, MeleeHitEvent>(OnMeleeHit);
         SubscribeLocalEvent<SWWeaponBlockComponent, AttemptMeleeEvent>(OnAttemptMelee);
         SubscribeLocalEvent<SWForceUserBlockComponent, HitByLightningEvent>(OnLightningHit);
@@ -64,17 +63,7 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
 
     private void OnDeselectInHand(Entity<SWWeaponBlockComponent> ent, ref HandDeselectedEvent args)
     {
-        ClearBlockUser(ent, args.User);
-    }
-
-    private void OnUnequippedHand(Entity<SWWeaponBlockComponent> ent, ref GotUnequippedHandEvent args)
-    {
-        ClearBlockUser(ent, args.User);
-    }
-
-    private void ClearBlockUser(Entity<SWWeaponBlockComponent> ent, EntityUid user)
-    {
-        if (ent.Comp.CurrentUser != user)
+        if (ent.Comp.CurrentUser != args.User)
             return;
 
         DisableBlock(ent);
@@ -176,9 +165,6 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
         if (weapon.Comp.CurrentUser == null || !CanUseBlockWeapon(weapon.Comp.CurrentUser.Value, weapon.Comp))
             return false;
 
-        if (!_hands.TryGetActiveItem(weapon.Comp.CurrentUser.Value, out var activeItem) || activeItem != weapon.Owner)
-            return false;
-
         if (!weapon.Comp.BlocksMelee && !weapon.Comp.BlocksProjectiles)
             return false;
 
@@ -223,11 +209,13 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
 
     private bool TryGetCurrentBlockWeapon(EntityUid user, out Entity<SWWeaponBlockComponent> weapon)
     {
-        if (_hands.TryGetActiveItem(user, out var activeItem) &&
-            TryComp<SWWeaponBlockComponent>(activeItem.Value, out var comp) &&
-            comp.CurrentUser == user)
+        var query = EntityQueryEnumerator<SWWeaponBlockComponent>();
+        while (query.MoveNext(out var uid, out var comp))
         {
-            weapon = (activeItem.Value, comp);
+            if (comp.CurrentUser != user)
+                continue;
+
+            weapon = (uid, comp);
             return true;
         }
 

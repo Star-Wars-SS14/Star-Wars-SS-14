@@ -22,40 +22,28 @@
     - Structure
   - type: Sprite
     drawdepth: WallMountedItems
-  - type: Pullable
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.45,-0.45,0.45,0.45"
-        density: 5
-        mask:
-        - FullTileMask
 
 - type: entity
-  abstract: true
   parent: BaseWallmount
   id: BaseWallmountGlass
+  abstract: true
   components:
   - type: MeleeSound
     soundGroups:
       Brute:
         collection: GlassSmash
   - type: Damageable
-    damageModifierSet: GlassMod
+    damageContainer: StructuralInorganic
+    damageModifierSet: Glass
 
 - type: entity
-  abstract: true
   parent: BaseWallmount
   id: BaseWallmountMetallic
+  abstract: true
   components:
-  - type: MeleeSound
-    soundGroups:
-      Brute:
-        collection: MetalThud
   - type: Damageable
-    damageModifierSet: SteelMod
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallic
 
 - type: entity
   parent: BaseWallmountMetallic

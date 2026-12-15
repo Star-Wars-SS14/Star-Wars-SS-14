@@ -11,18 +11,14 @@
     state: full
   - type: IconSmooth
     key: full
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ full ]
-      base: carpet_
+    base: carpet_
   - type: Tag
     tags: [ Carpet ]
   - type: Physics
     canCollide: false
   - type: Fixtures
-  - type: Injurable
-    damageContainer: Inorganic
   - type: Damageable
+    damageContainer: Inorganic
   - type: Destructible
     thresholds:
       - trigger:
@@ -41,3 +37,4 @@
     sprite: _RMC14/Structures/Furniture/Carpets/prison_carpet.rsi
   - type: Icon
     sprite: _RMC14/Structures/Furniture/Carpets/prison_carpet.rsi
+

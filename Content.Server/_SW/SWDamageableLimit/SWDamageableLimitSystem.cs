@@ -1,16 +1,13 @@
 using Content.Shared._SW;
 using Content.Shared.Armor;
 using Content.Shared.Damage.Components;
-using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 
 namespace Content.Server._SW.SWDamageableLimit;
-public sealed partial class SWDamageableLimitSystem : EntitySystem
+public sealed class SWDamageableLimitSystem : EntitySystem
 {
-    [Dependency] private DamageableSystem _damageable = default!;
-
     public override void Initialize()
     {
         base.Initialize();
@@ -47,10 +44,9 @@ public sealed partial class SWDamageableLimitSystem : EntitySystem
         }
 
         var maxDamage = damageToDeath + ent.Comp.TotalDamageToDeadAdd;
-        var currentDamage = _damageable.GetAllDamage((ent.Owner, damageable));
-        var curDamage = currentDamage.GetTotal();
+        var curDamage = damageable.Damage.GetTotal();
 
-        if (currentDamage.DamageDict.TryGetValue("Structural", out var value2))
+        if (damageable.Damage.DamageDict.TryGetValue("Structural", out var value2))
         {
             curDamage -= value2;
         }
@@ -71,3 +67,4 @@ public sealed partial class SWDamageableLimitSystem : EntitySystem
         }
     }
 }
+

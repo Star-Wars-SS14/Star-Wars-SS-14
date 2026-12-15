@@ -11,9 +11,9 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Content.Server._SW.TaskSystem.Subtask;
-public sealed partial class SWSubtaskSystem : EntitySystem
+public sealed class SWSubtaskSystem : EntitySystem
 {
-    [Dependency] private SWTasksGameRuleSystem _taskSystem = default!;
+    [Dependency] private readonly SWTasksGameRuleSystem _taskSystem = default!;
     public override void Initialize()
     {
         base.Initialize();

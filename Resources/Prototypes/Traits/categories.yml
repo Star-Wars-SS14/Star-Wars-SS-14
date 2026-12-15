@@ -5,7 +5,6 @@
 - type: traitCategory
   id: SpeechTraits
   name: trait-category-speech
-  enabled: false # SW: speech traits are unavailable for character selection.
   maxTraitPoints: 2
 
 - type: traitCategory

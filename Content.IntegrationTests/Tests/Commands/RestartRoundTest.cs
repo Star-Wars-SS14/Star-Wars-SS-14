@@ -1,58 +1,65 @@
-#nullable enable
-using Content.IntegrationTests.Fixtures;
-using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Commands;
 using Content.Shared.CCVar;
-using Content.Shared.GameTicking;
+using Robust.Shared.Configuration;
+using Robust.Shared.GameObjects;
+using Robust.Shared.IoC;
 using Robust.Shared.Timing;
 
-namespace Content.IntegrationTests.Tests.Commands;
-
-[TestOf(typeof(RestartRoundNowCommand))]
-public sealed class RestartRoundNowTest : GameTest
+namespace Content.IntegrationTests.Tests.Commands
 {
-    public override PoolSettings PoolSettings => new()
+    [TestFixture]
+    [TestOf(typeof(RestartRoundNowCommand))]
+    public sealed class RestartRoundNowTest
     {
-        DummyTicker = false,
-        Dirty = true
-    };
-
-    [SidedDependency(Side.Server)] private GameTicker _sTicker = default!;
-
-    [Test]
-    [TestCase(true)]
-    [TestCase(false)]
-    public async Task RestartRoundAfterStart(bool lobbyEnabled)
-    {
-        GameTick tickBeforeRestart = default;
-
-        await Server.WaitAssertion(() =>
+        [Test]
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task RestartRoundAfterStart(bool lobbyEnabled)
         {
-            Assert.That(Server.CfgMan.GetCVar(CCVars.GameLobbyEnabled), Is.False);
-            Server.CfgMan.SetCVar(CCVars.GameLobbyEnabled, lobbyEnabled);
-
-            Assert.That(_sTicker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
-
-            tickBeforeRestart = SEntMan.CurrentTick;
-
-            _sTicker.RestartRound();
-
-            if (lobbyEnabled)
+            await using var pair = await PoolManager.GetServerClient(new PoolSettings
             {
-                Assert.That(_sTicker.RunLevel, Is.Not.EqualTo(GameRunLevel.InRound));
-            }
-        });
+                DummyTicker = false,
+                Dirty = true
+            });
+            var server = pair.Server;
 
-        await Pair.RunTicksSync(15);
+            var configManager = server.ResolveDependency<IConfigurationManager>();
+            var entityManager = server.ResolveDependency<IEntityManager>();
+            var gameTicker = entityManager.System<GameTicker>();
 
-        await Server.WaitAssertion(() =>
-        {
-            var tickAfterRestart = SEntMan.CurrentTick;
+            await pair.RunTicksSync(5);
 
-            Assert.That(tickBeforeRestart, Is.LessThan(tickAfterRestart));
-        });
+            GameTick tickBeforeRestart = default;
 
-        await Pair.RunUntilSynced();
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(configManager.GetCVar(CCVars.GameLobbyEnabled), Is.EqualTo(false));
+                configManager.SetCVar(CCVars.GameLobbyEnabled, lobbyEnabled);
+
+                Assert.That(gameTicker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
+
+                tickBeforeRestart = entityManager.CurrentTick;
+
+                gameTicker.RestartRound();
+
+                if (lobbyEnabled)
+                {
+                    Assert.That(gameTicker.RunLevel, Is.Not.EqualTo(GameRunLevel.InRound));
+                }
+            });
+
+            await pair.RunTicksSync(15);
+
+            await server.WaitAssertion(() =>
+            {
+                var tickAfterRestart = entityManager.CurrentTick;
+
+                Assert.That(tickBeforeRestart, Is.LessThan(tickAfterRestart));
+            });
+
+            await pair.RunTicksSync(5);
+            await pair.CleanReturnAsync();
+        }
     }
 }

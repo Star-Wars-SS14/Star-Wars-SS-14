@@ -15,7 +15,7 @@
   - type: Transform
     anchored: true
   - type: Sprite
-    sprite: _SW/Structures/conveyor_legacy.rsi
+    sprite: Structures/conveyor.rsi
     state: conveyor_stopped_cw
     drawdepth: HighFloorObjects
   - type: ApcPowerReceiver
@@ -52,9 +52,8 @@
   - type: Construction
     graph: SWLatheGraph
     node: conveyor
-  - type: Injurable
-    damageContainer: StructuralInorganic
   - type: Damageable
+    damageContainer: StructuralInorganic
     damageModifierSet: Metallic
   - type: Destructible
     thresholds:

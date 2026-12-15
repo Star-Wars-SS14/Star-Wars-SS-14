@@ -1,4 +1,4 @@
-- type: entity
+﻿- type: entity
   abstract: true
   parent: BaseObjective
   id: BaseParadoxCloneObjective
@@ -6,7 +6,7 @@
   - type: Objective
     # required but not used
     difficulty: 1
-    issuer: Paradox
+    issuer: objective-issuer-paradox
   - type: RoleRequirement
     roles:
     - ParadoxCloneRole
@@ -37,3 +37,4 @@
     requireDead: true
   - type: TargetObjective
     title: objective-condition-kill-head-title # kill <name>, <job>
+

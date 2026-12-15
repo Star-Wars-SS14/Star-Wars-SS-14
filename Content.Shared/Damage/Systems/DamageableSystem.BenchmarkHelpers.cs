@@ -1,4 +1,4 @@
-using Content.Shared.Damage.Components;
+﻿using Content.Shared.Damage.Components;
 
 namespace Content.Shared.Damage.Systems;
 
@@ -11,7 +11,7 @@ public sealed partial class DamageableSystem
     {
         foreach (var (uid, damageable) in damageables)
         {
-            ChangeDamage((uid, damageable), damage);
+            TryChangeDamage((uid, damageable), damage);
         }
     }
 }

@@ -1,11 +1,11 @@
-ent-PartBase = { ent-MaterialBase }
-    .desc = { ent-MaterialBase.desc }
+ent-PartBase = { ent-BaseItem }
+    .desc = { ent-BaseItem.desc }
 ent-PartRodMetal = металлический стержень
-    .desc = { ent-PartBase.desc }
     .suffix = Полный
+    .desc = { ent-PartBase.desc }
 ent-PartRodMetal10 = металлический стержень
-    .desc = { ent-PartRodMetal.desc }
     .suffix = 10
-ent-PartRodMetal1 = металлический стержень
     .desc = { ent-PartRodMetal.desc }
+ent-PartRodMetal1 = металлический стержень
     .suffix = Один
+    .desc = { ent-PartRodMetal.desc }

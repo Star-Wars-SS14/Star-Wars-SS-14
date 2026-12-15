@@ -15,6 +15,9 @@
   - type: PressureProtection
     highPressureMultiplier: 0.02
     lowPressureMultiplier: 1000
+  - type: TemperatureProtection
+    heatingCoefficient: 0.001
+    coolingCoefficient: 0.001
   - type: FireProtection
     reduction: 0.8
   - type: ExplosionResistance
@@ -35,6 +38,7 @@
     clothingPrototype: ClothingHeadHelmetHardsuitAtmos
   - type: Tag
     tags:
+    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
 
@@ -71,6 +75,7 @@
     clothingPrototype: ClothingHeadHelmetHardsuitEngineering
   - type: Tag
     tags:
+    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
 
@@ -107,10 +112,11 @@
     - Hardsuit
     - WhitelistChameleon
     - HardsuitSpatio
+    - CorgiWearable
 
 #Salvage Hardsuit
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsCargoSecurity, ClothingOuterHardsuitBase, BaseCargoContraband] # Corvax-Contraband
+  parent: [ClothingOuterHardsuitBase, BaseCargoContraband]
   id: ClothingOuterHardsuitSalvage
   name: mining hardsuit
   description: A special suit that protects against hazardous, low pressure environments. Has reinforced plating for wildlife encounters.
@@ -141,12 +147,13 @@
     clothingPrototype: ClothingHeadHelmetHardsuitSalvage
   - type: Tag
     tags:
+    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
 
 #Goliath Hardsuit
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsCargoSecurity, ClothingOuterHardsuitBase, BaseCargoContraband] # Corvax-Contraband
+  parent: [ClothingOuterHardsuitBase, BaseCargoContraband]
   id: ClothingOuterHardsuitGoliath
   name: goliath hardsuit
   description: A lightweight hardsuit, adorned with a patchwork of thick, chitinous goliath hide.
@@ -159,7 +166,7 @@
     highPressureMultiplier: 0.5
     lowPressureMultiplier: 1000
   - type: ExplosionResistance
-    damageCoefficient: 0.5
+    damageCoefficient: 0.3
   - type: Armor
     modifiers:
       coefficients:
@@ -180,6 +187,7 @@
     node: hardsuitGoliath
   - type: Tag
     tags:
+    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
 
@@ -210,12 +218,15 @@
         Radiation: 0.1
   - type: ExplosionResistance
     damageCoefficient: 0.2
+  - type: TemperatureProtection
+    heatingCoefficient: 0.001
+    coolingCoefficient: 0.001
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitMaxim
 
 #Security Hardsuit
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsSecurity, ClothingOuterHardsuitBase, BaseSecurityContraband] # Corvax-Contraband
+  parent: [ClothingOuterHardsuitBase, BaseSecurityContraband]
   id: ClothingOuterHardsuitSecurity
   name: security hardsuit
   description: A special suit that protects against hazardous, low pressure environments. Has an additional layer of armor.
@@ -228,7 +239,7 @@
     highPressureMultiplier: 0.5
     lowPressureMultiplier: 1000
   - type: ExplosionResistance
-    damageCoefficient: 0.5
+    damageCoefficient: 0.4
   - type: Armor
     modifiers:
       coefficients:
@@ -245,12 +256,13 @@
     clothingPrototype: ClothingHeadHelmetHardsuitSecurity
   - type: Tag
     tags:
+    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
 
 #Brigmedic Hardsuit
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsSecurity, ClothingOuterHardsuitBase, BaseSecurityContraband] # Corvax-Contraband
+  parent: [ClothingOuterHardsuitBase, BaseSecurityContraband]
   id: ClothingOuterHardsuitBrigmedic
   name: brigmedic hardsuit
   description: Special hardsuit of the guardian angel of the brig. It is the medical version of the security hardsuit.
@@ -269,15 +281,15 @@
         Slash: 0.8
         Piercing: 0.7
   - type: ClothingSpeedModifier
-    walkModifier: 0.8 # Corvax-Brigmedic
-    sprintModifier: 0.8 # Corvax-Brigmedic
+    walkModifier: 0.65
+    sprintModifier: 0.65
   - type: HeldSpeedModifier
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitBrigmedic
 
 #Warden's Hardsuit
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsSecurity, ClothingOuterHardsuitBase, BaseSecurityContraband] # Corvax-Contraband
+  parent: [ClothingOuterHardsuitBase, BaseSecurityContraband]
   id: ClothingOuterHardsuitWarden
   name: warden's hardsuit
   description: A specialized riot suit geared to combat low pressure environments.
@@ -290,7 +302,7 @@
     highPressureMultiplier: 0.5
     lowPressureMultiplier: 1000
   - type: ExplosionResistance
-    damageCoefficient: 0.5
+    damageCoefficient: 0.4
   - type: Armor
     modifiers:
       coefficients:
@@ -321,7 +333,7 @@
     highPressureMultiplier: 0.02
     lowPressureMultiplier: 1000
   - type: ExplosionResistance
-    damageCoefficient: 0.7
+    damageCoefficient: 0.5
   - type: Armor
     modifiers:
       coefficients:
@@ -339,15 +351,13 @@
     clothingPrototype: ClothingHeadHelmetHardsuitCap
   - type: Tag
     tags:
+    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
-  - type: StealTarget
-    stealGroup:
-    - HeadHardsuit
 
 #Chief Engineer's Hardsuit
 - type: entity
-  parent: [ TemperatureProtectionGreat, ClothingOuterHardsuitBase, BaseCommandContraband]
+  parent: [ClothingOuterHardsuitBase, BaseCommandContraband]
   id: ClothingOuterHardsuitEngineeringWhite
   name: chief engineer's hardsuit
   description: A special hardsuit that protects against hazardous, low pressure environments, made for the chief engineer of the station.
@@ -380,11 +390,9 @@
     clothingPrototype: ClothingHeadHelmetHardsuitEngineeringWhite
   - type: Tag
     tags:
+    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
-  - type: StealTarget
-    stealGroup:
-    - HeadHardsuit
 
 #Chief Medical Officer's Hardsuit
 - type: entity
@@ -414,11 +422,9 @@
     clothingPrototype: ClothingHeadHelmetHardsuitMedical
   - type: Tag
     tags:
+    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
-  - type: StealTarget
-    stealGroup:
-    - HeadHardsuit
 
 #Research Director's Hardsuit
 - type: entity
@@ -457,19 +463,18 @@
     tags:
     - WhitelistChameleon
     - HighRiskItem
+    - CorgiWearable
     - Hardsuit
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitRd
   - type: StaticPrice
     price: 750
   - type: StealTarget
-    stealGroup:
-    - ClothingOuterHardsuitRd
-    - HeadHardsuit
+    stealGroup: ClothingOuterHardsuitRd
 
 #Head of Security's Hardsuit
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsCommandSecurity, ClothingOuterHardsuitBase, BaseCommandContraband] # Corvax-Contraband
+  parent: [ClothingOuterHardsuitBase, BaseCommandContraband]
   id: ClothingOuterHardsuitSecurityRed
   name: head of security's hardsuit
   description: A special suit that protects against hazardous, low pressure environments. Has an additional layer of armor.
@@ -498,9 +503,6 @@
   - type: HeldSpeedModifier
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitSecurityRed
-  - type: StealTarget
-    stealGroup:
-    - HeadHardsuit
 
 #Luxury Mining Hardsuit
 - type: entity
@@ -547,8 +549,6 @@
     sprite: Clothing/OuterClothing/Hardsuits/syndicate.rsi
   - type: Item
     size: Huge
-    shape:
-    - 0,0,3,3
   - type: Clothing
     sprite: Clothing/OuterClothing/Hardsuits/syndicate.rsi
   - type: PressureProtection
@@ -578,6 +578,7 @@
     - MonkeyWearable
     - Hardsuit
     - WhitelistChameleon
+    - CorgiWearable
     - ScurretWearable
   - type: StaticPrice
     price: 5000
@@ -602,7 +603,7 @@
 
 #Syndicate Elite Hardsuit
 - type: entity
-  parent: [ TemperatureProtectionGreat, ClothingOuterHardsuitBase, BaseSyndicateContraband ]
+  parent: [ClothingOuterHardsuitBase, BaseSyndicateContraband]
   id: ClothingOuterHardsuitSyndieElite
   name: syndicate elite hardsuit
   description: An elite version of the blood-red hardsuit, with improved radiation resistance and fireproofing. Property of Gorlex Marauders.
@@ -614,8 +615,11 @@
   - type: PressureProtection
     highPressureMultiplier: 0.02
     lowPressureMultiplier: 1000
+  - type: TemperatureProtection
+    heatingCoefficient: 0.001
+    coolingCoefficient: 0.001
   - type: ExplosionResistance
-    damageCoefficient: 0.3
+    damageCoefficient: 0.2
   - type: FireProtection
     reduction: 0.8
   - type: StaminaResistance # do not add these to other equipment or mobs, we don't want to microbalance these everywhere
@@ -631,8 +635,6 @@
         Caustic: 0.5
   - type: Item
     size: Huge
-    shape:
-    - 0,0,3,3
   - type: ClothingSpeedModifier
     walkModifier: 0.9
     sprintModifier: 0.9
@@ -641,6 +643,7 @@
     clothingPrototype: ClothingHeadHelmetHardsuitSyndieElite
   - type: Tag
     tags:
+    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
 
@@ -679,6 +682,7 @@
     clothingPrototype: ClothingHeadHelmetHardsuitSyndieCommander
   - type: Tag
     tags:
+    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
 
@@ -697,6 +701,8 @@
   - type: PressureProtection
     highPressureMultiplier: 0.2
     lowPressureMultiplier: 1000
+  - type: ExplosionResistance
+    damageCoefficient: 0.3
   # - type: StaminaResistance # Should not have stamina resistance, this is purely so people know it was not forgotten.
   - type: Armor
     modifiers:
@@ -716,6 +722,7 @@
   - type: Tag
     tags:
     - MonkeyWearable
+    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
 
@@ -752,6 +759,7 @@
     clothingPrototype: ClothingHeadHelmetHardsuitWizard
   - type: Tag
     tags:
+    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
 
@@ -798,8 +806,6 @@
     sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
   - type: Item
     size: Huge
-    shape:
-    - 0,0,3,3
   - type: Clothing
     sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
   - type: ExplosionResistance
@@ -832,8 +838,6 @@
     sprite: Clothing/OuterClothing/Hardsuits/piratecaptain.rsi
   - type: Item
     size: Huge
-    shape:
-    - 0,0,3,3
   - type: Clothing
     sprite: Clothing/OuterClothing/Hardsuits/piratecaptain.rsi
   - type: PressureProtection
@@ -861,7 +865,7 @@
 #CENTCOMM / ERT HARDSUITS
 #ERT Leader Hardsuit
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsCentralCommand, BaseCentcommContraband, ClothingOuterHardsuitSyndieCommander] # Corvax-Contraband
+  parent: [ BaseCentcommContraband, ClothingOuterHardsuitSyndieCommander ]
   id: ClothingOuterHardsuitERTLeader
   name: ERT leader's hardsuit
   description: A protective hardsuit worn by the leader of an emergency response team.
@@ -870,19 +874,12 @@
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertleader.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertleader.rsi
-  - type: Item
-    size: Huge
-    shape:
-    - 0,0,3,3
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitERTLeader
-  - type: StealTarget
-    stealGroup:
-    - HeadHardsuit
 
 #ERT Chaplain Hardsuit
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsCentralCommand, BaseCentcommContraband, ClothingOuterHardsuitSyndie] # Corvax-Contraband
+  parent: [ BaseCentcommContraband, ClothingOuterHardsuitSyndie ]
   id: ClothingOuterHardsuitERTChaplain
   name: ERT chaplain's hardsuit
   description: A protective hardsuit worn by the chaplains of an Emergency Response Team.
@@ -891,19 +888,12 @@
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertchaplain.rsi #if you change this, please update the humanoid.yml with a better markers sprite.
   - type: Clothing
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertchaplain.rsi
-  - type: Item
-    size: Huge
-    shape:
-    - 0,0,3,3
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitERTChaplain
-  - type: StealTarget
-    stealGroup:
-    - HeadHardsuit
 
 #ERT Engineer Hardsuit
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsCentralCommand, BaseCentcommContraband, ClothingOuterHardsuitSyndieElite] # Corvax-Contraband
+  parent: [ BaseCentcommContraband, ClothingOuterHardsuitSyndieElite ]
   id: ClothingOuterHardsuitERTEngineer
   name: ERT engineer's hardsuit
   description: A protective hardsuit worn by the engineers of an emergency response team.
@@ -912,21 +902,14 @@
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertengineer.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertengineer.rsi
-  - type: Item
-    size: Huge
-    shape:
-    - 0,0,3,3
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitERTEngineer
   - type: FireProtection
     reduction: 0.8
-  - type: StealTarget
-    stealGroup:
-    - HeadHardsuit
 
 #ERT Medic Hardsuit
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsCentralCommand, BaseCentcommContraband, ClothingOuterHardsuitSyndieMedic] # Corvax-Contraband
+  parent: [ BaseCentcommContraband, ClothingOuterHardsuitSyndieMedic ]
   id: ClothingOuterHardsuitERTMedical
   name: ERT medic's hardsuit
   description: A protective hardsuit worn by the medics of an emergency response team.
@@ -935,19 +918,12 @@
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertmedical.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertmedical.rsi
-  - type: Item
-    size: Huge
-    shape:
-    - 0,0,3,3
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitERTMedical
-  - type: StealTarget
-    stealGroup:
-    - HeadHardsuit
 
 #ERT Security Hardsuit
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsCentralCommand, BaseCentcommContraband, ClothingOuterHardsuitSyndie] # Corvax-Contraband
+  parent: [ BaseCentcommContraband, ClothingOuterHardsuitSyndie ]
   id: ClothingOuterHardsuitERTSecurity
   name: ERT security's hardsuit
   description: A protective hardsuit worn by the security officers of an emergency response team.
@@ -956,23 +932,16 @@
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertsecurity.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertsecurity.rsi
-  - type: Item
-    size: Huge
-    shape:
-    - 0,0,3,3
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitERTSecurity
   - type: Tag
     tags:
     - Hardsuit
     - WhitelistChameleon
-  - type: StealTarget
-    stealGroup:
-    - HeadHardsuit
 
 #ERT Janitor Hardsuit
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsCentralCommand, BaseCentcommContraband, ClothingOuterHardsuitSyndieElite] # Corvax-Contraband
+  parent: [ BaseCentcommContraband, ClothingOuterHardsuitSyndieElite ]
   id: ClothingOuterHardsuitERTJanitor
   name: ERT janitor's hardsuit
   description: A protective hardsuit worn by the janitors of an emergency response team.
@@ -981,19 +950,12 @@
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertjanitor.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertjanitor.rsi
-  - type: Item
-    size: Huge
-    shape:
-    - 0,0,3,3
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitERTJanitor
-  - type: StealTarget
-    stealGroup:
-    - HeadHardsuit
 
 #Deathsquad
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsCentralCommand, BaseCentcommContraband, ClothingOuterHardsuitBase] # Corvax-Contraband
+  parent: [ BaseCentcommContraband, ClothingOuterHardsuitBase ]
   id: ClothingOuterHardsuitDeathsquad
   name: death squad hardsuit
   description: An advanced hardsuit favored by commandos for use in special operations.
@@ -1002,14 +964,12 @@
     sprite: Clothing/OuterClothing/Hardsuits/deathsquad.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Hardsuits/deathsquad.rsi
-  - type: Item
-    shape:
-    - 0,0,7,7
   - type: PressureProtection
     highPressureMultiplier: 0.02
     lowPressureMultiplier: 1000
   - type: TemperatureProtection
-    coefficient: 0.001
+    heatingCoefficient: 0.001
+    coolingCoefficient: 0.001
   - type: ExplosionResistance
     damageCoefficient: 0.2
   - type: FireProtection
@@ -1031,13 +991,10 @@
   - type: HeldSpeedModifier
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitDeathsquad
-  - type: StealTarget
-    stealGroup:
-    - HeadHardsuit
 
 #CBURN Hardsuit
 - type: entity
-  parent: [ BaseCBURNContraband, ClothingOuterHardsuitBase ]
+  parent: [ BaseCentcommContraband, ClothingOuterHardsuitBase ]
   id: ClothingOuterHardsuitCBURN
   name: CBURN exosuit
   description: A lightweight yet strong exosuit used for special cleanup operations.
@@ -1049,6 +1006,9 @@
   - type: PressureProtection
     highPressureMultiplier: 0.02
     lowPressureMultiplier: 1000
+  - type: TemperatureProtection
+    heatingCoefficient: 0.001
+    coolingCoefficient: 0.001
   - type: ExplosionResistance
     damageCoefficient: 0.7
   - type: Armor

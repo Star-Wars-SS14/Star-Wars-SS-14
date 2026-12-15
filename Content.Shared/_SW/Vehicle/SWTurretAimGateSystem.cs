@@ -13,10 +13,10 @@ namespace Content.Shared._SW.Vehicle;
 /// the turret fires only along the 8 compass directions.
 /// Lives in Content.Shared so client prediction and server agree.
 /// </summary>
-public sealed partial class SWTurretAimGateSystem : EntitySystem
+public sealed class SWTurretAimGateSystem : EntitySystem
 {
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SWVehicleSystem _vehicleSystem = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly SWVehicleSystem _vehicleSystem = default!;
 
     public override void Initialize()
     {

@@ -4,12 +4,12 @@ using Content.Server.Maps;
 using Content.Shared._SW.GlobalWar;
 using Content.Shared._SW.Lobby;
 using Content.Shared.GameTicking;
-using Content.Shared.GameTicking.Prototypes;
+using Content.Server.GameTicking.Presets;
 
 // ReSharper disable once CheckNamespace
 namespace Content.Server.GameTicking;
 
-public sealed partial class ServerGameTicker
+public sealed partial class GameTicker
 {
     private SWLobbyFactsEvent GetSWLobbyFacts()
     {
@@ -36,7 +36,7 @@ public sealed partial class ServerGameTicker
         var campaignName = EntityManager.ComponentFactory.GetComponentName<SWGlobalWarGameruleComponent>();
         foreach (var rule in preset?.Rules ?? [])
         {
-            if (!ProtoMan.TryIndex(rule, out var proto)
+            if (!_prototypeManager.TryIndex(rule, out var proto)
                 || !proto.Components.TryGetValue(campaignName, out var entry)
                 || entry.Component is not SWGlobalWarGameruleComponent campaign)
             {
@@ -44,7 +44,7 @@ public sealed partial class ServerGameTicker
             }
 
             var capitals = campaign.Planets
-                .Select(id => ProtoMan.Index(id))
+                .Select(id => _prototypeManager.Index(id))
                 .Where(world => world.Kind == SWGlobalWarSectorKind.Capital && world.InitialOwner != SWGlobalWarFaction.Neutral)
                 .OrderBy(world => world.InitialOwner)
                 .Select(world => world.Name)

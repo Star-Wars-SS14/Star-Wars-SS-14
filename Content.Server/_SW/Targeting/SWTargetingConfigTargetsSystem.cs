@@ -2,14 +2,11 @@ using System.Linq;
 using Content.Server._SW.TurretConsole;
 using Content.Shared.DeviceLinking;
 using Content.Shared.DeviceLinking.Events;
-using Content.Shared.DeviceLinking.Components;
 
 namespace Content.Server._SW.Targeting;
 
 public sealed class SWTargetingConfigTargetsSystem : EntitySystem
 {
-    private readonly HashSet<EntityUid> _pendingPortTargets = new();
-
     public override void Initialize()
     {
         base.Initialize();
@@ -17,7 +14,7 @@ public sealed class SWTargetingConfigTargetsSystem : EntitySystem
         SubscribeLocalEvent<SWTargetingConfigTargetsComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<SWTargetingConfigTargetsComponent, NewLinkEvent>(OnNewLink);
         SubscribeLocalEvent<SWTargetingConfigTargetsComponent, ComponentShutdown>(OnProviderShutdown);
-        SubscribeLocalEvent<DeviceLinkSourceComponent, SourcePortDisconnectedEvent>(OnTargetPortDisconnected);
+        SubscribeLocalEvent<DeviceLinkSourceComponent, PortDisconnectedEvent>(OnTargetPortDisconnected);
         SubscribeLocalEvent<SWTurretConsoleComponent, SWTargetingConsoleSettingsChangedEvent>(OnSettingsChanged);
     }
 
@@ -89,18 +86,9 @@ public sealed class SWTargetingConfigTargetsSystem : EntitySystem
         ent.Comp.Targets.Clear();
     }
 
-    private void OnTargetPortDisconnected(Entity<DeviceLinkSourceComponent> ent, ref SourcePortDisconnectedEvent args)
+    private void OnTargetPortDisconnected(Entity<DeviceLinkSourceComponent> ent, ref PortDisconnectedEvent args)
     {
-        // DeviceLinkSystem raises this before removing the link; reconcile on the next update.
-        _pendingPortTargets.Add(ent.Owner);
-    }
-
-    public override void Update(float frameTime)
-    {
-        base.Update(frameTime);
-        foreach (var target in _pendingPortTargets)
-            UnregisterPortTarget(target);
-        _pendingPortTargets.Clear();
+        UnregisterPortTarget(ent.Owner);
     }
 
     private void OnSettingsChanged(Entity<SWTurretConsoleComponent> ent, ref SWTargetingConsoleSettingsChangedEvent args)
@@ -125,7 +113,7 @@ public sealed class SWTargetingConfigTargetsSystem : EntitySystem
                 continue;
 
             ent.Comp.Targets.Remove(oldTarget);
-            RefreshTargetConfig(oldTarget);
+            DisableTargetConfig(oldTarget);
         }
 
         foreach (var source in sink.LinkedSources)
@@ -149,10 +137,9 @@ public sealed class SWTargetingConfigTargetsSystem : EntitySystem
     private void UnregisterPortTarget(EntityUid target)
     {
         var query = EntityQueryEnumerator<SWTargetingConfigTargetsComponent, DeviceLinkSinkComponent>();
-        while (query.MoveNext(out _, out var targets, out var sink))
+        while (query.MoveNext(out _, out var targets, out _))
         {
-            if (!HasLinkedSource(sink, target))
-                targets.Targets.Remove(target);
+            targets.Targets.Remove(target);
         }
 
         RefreshTargetConfig(target);

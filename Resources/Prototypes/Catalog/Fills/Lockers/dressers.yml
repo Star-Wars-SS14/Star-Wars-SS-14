@@ -14,12 +14,6 @@
         - id: ClothingHandsGlovesCaptain
         - id: ClothingOuterWinterCap
         - id: ClothingNeckCloakCap
-        # Corvax-Clothing-Start
-        - id: ClothingHeadHatCaptainBeret
-        - id: ClothingHeadCaptainHat
-        - id: ClothingUniformJumpsuitCaptain
-        - id: ClothingUniformJumpskirtCaptain
-        # Corvax-Clothing-End
 
 - type: entity
   id: DresserChiefEngineerFilled
@@ -35,10 +29,6 @@
         - id: ClothingHeadHatBeretEngineering
         - id: ClothingOuterWinterCE
         - id: ClothingNeckCloakCe
-        # Corvax-Clothing-Start
-        - id: ClothingUniformJumpsuitChiefEngineer
-        - id: ClothingUniformJumpskirtChiefEngineer
-        # Corvax-Clothing-End
 
 - type: entity
   id: DresserChiefMedicalOfficerFilled
@@ -53,14 +43,10 @@
         - id: ClothingUniformJumpsuitCMOTurtle
         - id: ClothingUniformJumpskirtCMOTurtle
         - id: ClothingHeadHatBeretCmo
-        # - id: ClothingHeadMirror # Corvax
+        - id: ClothingHeadMirror
         - id: ClothingEyesGlasses
         - id: ClothingOuterWinterCMO
         - id: ClothingCloakCmo
-        # Corvax-Clothing-Start
-        - id: ClothingUniformJumpsuitCMO
-        - id: ClothingUniformJumpskirtCMO
-        # Corvax-Clothing-End
 
 - type: entity
   id: DresserHeadOfPersonnelFilled
@@ -75,12 +61,6 @@
         - id: ClothingOuterWinterHoP
         - id: ClothingEyesGlasses
         - id: ClothingNeckCloakHop
-        # Corvax-Clothing-Start
-        - id: ClothingUniformJumpsuitHoP
-        - id: ClothingUniformJumpskirtHoP
-        - id: ClothingUniformJumpsuitHoPTurtleneck
-        - id: ClothingUniformJumpskirtHoPTurtleneck
-        # Corvax-Clothing-End
 
 - type: entity
   id: DresserHeadOfSecurityFilled
@@ -100,7 +80,6 @@
         - id: ClothingUniformJumpsuitHosFormal
         - id: ClothingOuterWinterHoS
         - id: ClothingNeckCloakHos
-        - id: ClothingHeadHatCapHoS # Corvax-Clothing
 
 - type: entity
   id: DresserQuarterMasterFilled
@@ -113,7 +92,6 @@
         children:
         - id: ClothingHeadHatBeretQM
         - id: ClothingUniformJumpsuitQMFormal
-        - id: ClothingUniformJumpskirtQMFormalDress
         - id: ClothingUniformJumpsuitQMTurtleneck
         - id: ClothingUniformJumpskirtQMTurtleneck
         - id: ClothingHandsGlovesColorBrown
@@ -135,12 +113,6 @@
         - id: ClothingOuterWinterRD
         - id: ClothingOuterCoatRD
         - id: ClothingNeckCloakRd
-        # Corvax-Clothing-Start
-        - id: ClothingUniformJumpsuitRDClassical
-        - id: ClothingUniformJumpskirtRDClassical
-        - id: ClothingUniformJumpsuitResearchDirector
-        - id: ClothingUniformJumpskirtResearchDirector
-        # Corvax-Clothing-End
 
 - type: entity
   id: DresserWardenFilled

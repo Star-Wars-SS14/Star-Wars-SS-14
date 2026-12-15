@@ -1,17 +1,16 @@
-using System.Linq;
+﻿using System.Linq;
 using Content.Server.Administration.Notes;
 using Content.Shared.Administration;
 using Robust.Server.Player;
 using Robust.Shared.Console;
-using Robust.Shared.Network;
 
 namespace Content.Server.Administration.Commands;
 
 [AdminCommand(AdminFlags.ViewNotes)]
-public sealed partial class OpenAdminNotesCommand : LocalizedCommands
+public sealed class OpenAdminNotesCommand : LocalizedCommands
 {
-    [Dependency] private IAdminNotesManager _adminNotes = default!;
-    [Dependency] private IPlayerLocator _locator = default!;
+    [Dependency] private readonly IAdminNotesManager _adminNotes = default!;
+    [Dependency] private readonly IPlayerLocator _locator = default!;
 
     public const string CommandName = "adminnotes";
 
@@ -47,7 +46,7 @@ public sealed partial class OpenAdminNotesCommand : LocalizedCommands
                 return;
         }
 
-        await _adminNotes.OpenEui(player, new NetUserId(notedPlayer));
+        await _adminNotes.OpenEui(player, notedPlayer);
     }
 
     public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)

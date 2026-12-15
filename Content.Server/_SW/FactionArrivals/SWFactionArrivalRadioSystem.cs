@@ -1,4 +1,3 @@
-using Content.Shared.GameTicking.Rules;
 using Content.Server.GameTicking.Rules;
 using Content.Server.Radio.EntitySystems;
 using Content.Server._SW.TaskSystem;
@@ -11,11 +10,11 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._SW.FactionArrivals;
 
-public sealed partial class SWFactionArrivalRadioSystem : GameRuleSystem<SWFactionArrivalRadioRuleComponent>
+public sealed class SWFactionArrivalRadioSystem : GameRuleSystem<SWFactionArrivalRadioRuleComponent>
 {
-    [Dependency] private SWFactionGameruleSystem _factionRule = default!;
-    [Dependency] private IPrototypeManager _prototype = default!;
-    [Dependency] private RadioSystem _radio = default!;
+    [Dependency] private readonly SWFactionGameruleSystem _factionRule = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly RadioSystem _radio = default!;
 
     public override void Initialize()
     {
@@ -27,7 +26,7 @@ public sealed partial class SWFactionArrivalRadioSystem : GameRuleSystem<SWFacti
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent args)
     {
         var rules = QueryActiveRules();
-        while (rules.MoveNext(out _, out var component, out _, out _))
+        while (rules.MoveNext(out _, out _, out var component, out _))
         {
             if (component.SkipSilent && args.Silent)
                 continue;

@@ -92,13 +92,13 @@
   id: SyndicateFootsoldierGearRuin
   equipment:
     jumpsuit: ClothingUniformJumpsuitOperative
-    head: ClothingHeadHelmetRiot # Corvax-Footsoldier
-    mask: ClothingMaskGasExplorer # Corvax-Footsoldier
+    head: ClothingHeadHelmetSwatSyndicate
+    mask: ClothingMaskGasSyndicate
     outerClothing: ClothingOuterArmorBasic
-    gloves: ClothingHandsGlovesColorBlack # Corvax-Footsoldier
+    gloves: ClothingHandsGlovesCombat
     back: ClothingBackpack
     shoes: ClothingShoesBootsCombat
-    # id: SyndiPDA # Corvax-Footsoldier
+    id: SyndiPDA
   storage:
     back:
     - BoxSurvival
@@ -232,7 +232,7 @@
   storage:
     back:
     - GasAnalyzer
-    - TRayScanner
+    - trayScanner
     - AccessConfiguratorUniversal
     - Multitool
 

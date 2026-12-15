@@ -1,3 +1,3 @@
 ent-BriefcaseIAAFilled = { ent-BriefcaseBrown }
-    .desc = { ent-BriefcaseBrown.desc }
     .suffix = АВД
+    .desc = { ent-BriefcaseBrown.desc }

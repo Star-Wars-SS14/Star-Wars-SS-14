@@ -13,8 +13,13 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Content.Shared._SW.Vehicle;
-public sealed partial class SWSharedVehicleSystem : EntitySystem
+public sealed class SWSharedVehicleSystem : EntitySystem
 {
+    [Dependency] private readonly SharedUserInterfaceSystem _uiSystem = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly SharedActionsSystem _actions = default!;
+    [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
+    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
 
     public const string ActionExitVehicle = "SWVehicleGetOffAction";
     public override void Initialize()

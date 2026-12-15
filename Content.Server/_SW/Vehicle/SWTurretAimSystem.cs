@@ -8,10 +8,10 @@ using Robust.Shared.Player;
 
 namespace Content.Server._SW.Vehicle;
 
-public sealed partial class SWTurretAimSystem : EntitySystem
+public sealed class SWTurretAimSystem : EntitySystem
 {
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
 
     public override void Initialize()
     {
@@ -50,7 +50,7 @@ public sealed partial class SWTurretAimSystem : EntitySystem
             if (!TryComp<SWTurretAimComponent>(turretUid, out var aim))
                 continue;
 
-            if (!TryComp(turretUid, out TransformComponent? turretXform))
+            if (!TryComp<TransformComponent>(turretUid, out var turretXform))
                 continue;
 
             var current = _transform.GetWorldRotation(turretXform).Theta;

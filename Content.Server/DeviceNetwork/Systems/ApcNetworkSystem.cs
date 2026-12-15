@@ -1,4 +1,5 @@
 using Content.Server.DeviceNetwork.Components;
+using Content.Server.NodeContainer;
 using Content.Server.NodeContainer.EntitySystems;
 using JetBrains.Annotations;
 using Content.Server.Power.EntitySystems;
@@ -9,9 +10,9 @@ using Content.Shared.NodeContainer;
 namespace Content.Server.DeviceNetwork.Systems
 {
     [UsedImplicitly]
-    public sealed partial class ApcNetworkSystem : EntitySystem
+    public sealed class ApcNetworkSystem : EntitySystem
     {
-        [Dependency] private NodeContainerSystem _nodeContainer = default!;
+        [Dependency] private readonly NodeContainerSystem _nodeContainer = default!;
 
         public override void Initialize()
         {
@@ -26,14 +27,13 @@ namespace Content.Server.DeviceNetwork.Systems
         /// <summary>
         /// Checks if both devices are connected to the same apc
         /// </summary>
-        private void OnBeforePacketSent(Entity<ApcNetworkComponent> ent, ref BeforePacketSentEvent args)
+        private void OnBeforePacketSent(EntityUid uid, ApcNetworkComponent receiver, BeforePacketSentEvent args)
         {
-            if (!TryComp(args.Sender, out ApcNetworkComponent? sender))
-                return;
+            if (!TryComp(args.Sender, out ApcNetworkComponent? sender)) return;
 
-            if (sender.ConnectedNode?.NodeGroup == null || !sender.ConnectedNode.NodeGroup.Equals(ent.Comp.ConnectedNode?.NodeGroup))
+            if (sender.ConnectedNode?.NodeGroup == null || !sender.ConnectedNode.NodeGroup.Equals(receiver.ConnectedNode?.NodeGroup))
             {
-                args.Cancelled = true;
+                args.Cancel();
             }
         }
 

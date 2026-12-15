@@ -1,4 +1,4 @@
-- type: entity
+﻿- type: entity
   abstract: true
   parent: BaseStructure
   id: BaseMaterialDoor
@@ -11,7 +11,7 @@
   - type: Rotatable
   - type: InteractionOutline
   - type: Sprite
-    sprite: Structures/Doors/MaterialDoors/silver-door.rsi
+    sprite: Structures/Doors/MineralDoors/metal_door.rsi
     layers:
     - state: closed
       map: ["enum.DoorVisualLayers.Base"]
@@ -44,18 +44,23 @@
       path: /Audio/Effects/stonedoor_openclose.ogg
   - type: Appearance
   - type: Airtight
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Metallic
   - type: RCDDeconstructable
     cost: 6
     delay: 6
     fx: EffectRCDDeconstruct6
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: Occluder
   - type: BlockWeather
-  - type: IconSmooth
-    key: doors
-  - type: PlacementReplacement
-    key: walls
-  - type: StructureAligner
-  - type: StructureAlignerPylon
 
 - type: entity
   abstract: true
@@ -65,84 +70,161 @@
   - type: NavMapDoor
 
 ### Metal doors ###
+
 - type: entity
-  parent: [ BaseMaterialDoorNavMap, StructureHealthDoorWeak ]
-  id: PlasmaDoor
-  name: plasma door
+  parent: BaseMaterialDoorNavMap
+  id: MetalDoor
+  name: metal door
   components:
-  - type: Sprite
-    sprite: Structures/Doors/MaterialDoors/plasma-door.rsi
   - type: Construction
     graph: DoorGraph
-    node: plasmaDoor
-  - type: Damageable
-    damageModifierSet: PlasmaMod
+    node: metalDoor
   - type: Destructible
     thresholds:
-    - trigger: &DamageDoorWeak
+    - trigger: &DamageTrigger200 # Overkill threshold
         !type:DamageTrigger
-        damage: 100
+        damage: 200
+      behaviors: &OverkillBehavior
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+    - trigger: &DamageTrigger150
+        !type:DamageTrigger
+        damage: 150
       behaviors:
-      - &SoundMetalBreak !type:PlaySoundBehavior
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
       - !type:SpawnEntitiesBehavior
         spawn:
-          SheetPlasma1: &BaseDoorSpawn
+          SheetSteel1:
             min: 3
             max: 5
 
 - type: entity
-  parent: [ BaseMaterialDoorNavMap, StructureHealthDoorWeak ]
+  parent: BaseMaterialDoorNavMap
+  id: PlasmaDoor
+  name: plasma door
+  components:
+  - type: Sprite
+    sprite: Structures/Doors/MineralDoors/plasma_door.rsi
+  - type: Construction
+    graph: DoorGraph
+    node: plasmaDoor
+  - type: Destructible
+    thresholds:
+    - trigger: *DamageTrigger200
+      behaviors: *OverkillBehavior
+    - trigger: *DamageTrigger150
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetPlasma1:
+            min: 3
+            max: 5
+
+- type: entity
+  parent: BaseMaterialDoorNavMap
   id: GoldDoor
   name: gold door
   components:
   - type: Sprite
-    sprite: Structures/Doors/MaterialDoors/gold-door.rsi
+    sprite: Structures/Doors/MineralDoors/gold_door.rsi
   - type: Construction
     graph: DoorGraph
     node: goldDoor
-  - type: Damageable
-    damageModifierSet: PreciousMetalMod
   - type: Destructible
     thresholds:
-    - trigger: *DamageDoorWeak
+    - trigger: *DamageTrigger200
+      behaviors: *OverkillBehavior
+    - trigger: *DamageTrigger150
       behaviors:
-      - *SoundMetalBreak
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
       - !type:SpawnEntitiesBehavior
         spawn:
-          IngotGold1: *BaseDoorSpawn
+          IngotGold1:
+            min: 3
+            max: 5
 
 - type: entity
-  parent: [ BaseMaterialDoorNavMap, StructureHealthDoorWeak ]
+  parent: BaseMaterialDoorNavMap
   id: SilverDoor
   name: silver door
   components:
   - type: Sprite
-    sprite: Structures/Doors/MaterialDoors/silver-door.rsi
+    sprite: Structures/Doors/MineralDoors/silver_door.rsi
   - type: Construction
     graph: DoorGraph
     node: silverDoor
-  - type: Damageable
-    damageModifierSet: PreciousMetalMod
   - type: Destructible
     thresholds:
-    - trigger: *DamageDoorWeak
+    - trigger: *DamageTrigger200
+      behaviors: *OverkillBehavior
+    - trigger: *DamageTrigger150
       behaviors:
-      - *SoundMetalBreak
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
       - !type:SpawnEntitiesBehavior
         spawn:
-          IngotSilver1: *BaseDoorSpawn
+          IngotSilver1:
+            min: 3
+            max: 5
+
+- type: entity
+  parent: BaseMaterialDoorNavMap
+  id: BananiumDoor
+  name: bananium door
+  components:
+  - type: Sprite
+    sprite: Structures/Doors/MineralDoors/bananium_door.rsi
+  - type: Door
+    openSound: &BikeHornSound
+      collection: BikeHorn
+      params:
+        variation: 0.125
+    closeSound: *BikeHornSound
+  - type: Construction
+    graph: DoorGraph
+    node: bananiumDoor
+  - type: Destructible
+    thresholds:
+    - trigger: *DamageTrigger200
+      behaviors: *OverkillBehavior
+    - trigger: *DamageTrigger150
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialBananium1:
+            min: 1
+            max: 2
 
 ### Other doors ###
 
 - type: entity
-  parent: [ BaseMaterialDoorNavMap, StructureHealthBarrierStrong ]
+  parent: BaseMaterialDoorNavMap
   id: WoodDoor
   name: wooden door
   components:
   - type: Sprite
-    sprite: Structures/Doors/MaterialDoors/wood-door.rsi
+    sprite: Structures/Doors/MineralDoors/wood_door.rsi
   - type: Door
     openSound:
       path: /Audio/Effects/door_open.ogg
@@ -152,27 +234,33 @@
     graph: DoorGraph
     node: woodDoor
   - type: Damageable
-    damageModifierSet: WoodMod
+    damageModifierSet: Wood
   - type: Destructible
     thresholds:
+    - trigger: *DamageTrigger150
+      behaviors: *OverkillBehavior
     - trigger:
         !type:DamageTrigger
-        damage: 120
+        damage: 75
       behaviors:
-      - &SoundWoodDestroy !type:PlaySoundBehavior
+      - !type:PlaySoundBehavior
         sound:
           collection: WoodDestroy
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
       - !type:SpawnEntitiesBehavior
         spawn:
-          MaterialWoodPlank1: *BaseDoorSpawn
+          MaterialWoodPlank1:
+            min: 3
+            max: 5
 
 - type: entity
-  parent: [ BaseMaterialDoorNavMap, StructureHealthBarrierWeak ]
+  parent: BaseMaterialDoorNavMap
   id: PaperDoor
   name: paper door
   components:
   - type: Sprite
-    sprite: Structures/Doors/MaterialDoors/paper-door.rsi
+    sprite: Structures/Doors/MineralDoors/paper_door.rsi
   - type: Door
     openSound:
       path: /Audio/Effects/paperdoor_openclose.ogg
@@ -182,28 +270,34 @@
     graph: DoorGraph
     node: paperDoor
   - type: Damageable
-    damageModifierSet: CardboardMod
+    damageModifierSet: Wood
   - type: Destructible
     thresholds:
+    - trigger: *DamageTrigger150
+      behaviors: *OverkillBehavior
     - trigger:
         !type:DamageTrigger
-        damage: 30
+        damage: 50
       behaviors:
       - !type:PlaySoundBehavior
         sound:
           path: /Audio/Effects/poster_broken.ogg
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
       - !type:SpawnEntitiesBehavior
         spawn:
-          SheetPaper1: *BaseDoorSpawn
+          SheetPaper1:
+            min: 3
+            max: 5
 
 - type: entity
-  parent: [ BaseMaterialDoorNavMap, StructureHealthBarrierWeak ]
+  parent: BaseMaterialDoorNavMap
   id: WebDoor
   name: web door
   description: A door, leading to the lands of the spiders... or a spaced room.
   components:
   - type: Sprite
-    sprite: Structures/Doors/MaterialDoors/web-door.rsi
+    sprite: Structures/Doors/web_door.rsi
   - type: Door
     closeSound:
       path: /Audio/Effects/rustle1.ogg
@@ -213,14 +307,20 @@
     graph: WebStructures
     node: door
   - type: Damageable
-    damageModifierSet: ThreadMod
+    damageModifierSet: Web
   - type: Destructible
     thresholds:
+    - trigger: *DamageTrigger150
+      behaviors: *OverkillBehavior
     - trigger:
         !type:DamageTrigger
-        damage: 30
+        damage: 50
       behaviors:
-      - *SoundWoodDestroy
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
       - !type:SpawnEntitiesBehavior
         spawn:
           MaterialWebSilk1:
@@ -228,12 +328,12 @@
             max: 2
 
 - type: entity
-  parent: [ BaseMaterialDoorNavMap, StructureHealthBarrierWeak ]
+  parent: BaseMaterialDoorNavMap
   id: CardDoor
   name: cardboard door
   components:
   - type: Sprite
-    sprite: Structures/Doors/MaterialDoors/card-door.rsi
+    sprite: Structures/Doors/MineralDoors/card_door.rsi
   - type: Door
     openSound:
       path: /Audio/Effects/card_drag.ogg
@@ -248,18 +348,22 @@
         path:
           "/Audio/Weapons/pierce.ogg"
   - type: Damageable
-    damageModifierSet: CardboardMod
+    damageModifierSet: Card
   - type: Destructible
     thresholds:
+    - trigger: *DamageTrigger150
+      behaviors: *OverkillBehavior
     - trigger:
         !type:DamageTrigger
         damage: 30
       behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
       - !type:PlaySoundBehavior
         sound:
           collection: WoodDestroy
       - !type:SpawnEntitiesBehavior
         spawn:
-          MaterialCardboard: *BaseDoorSpawn
-  - type: IconSmooth
-    key: cards
+          MaterialCardboard:
+            min: 3
+            max: 5

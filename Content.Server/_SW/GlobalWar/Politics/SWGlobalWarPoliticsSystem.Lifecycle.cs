@@ -1,4 +1,3 @@
-using Content.Shared.GameTicking;
 using System.Linq;
 using Content.Shared.CCVar;
 using Content.Server.GameTicking;

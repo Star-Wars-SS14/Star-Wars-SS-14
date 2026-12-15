@@ -4,9 +4,9 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.Corvax.Events
 {
-    public sealed partial class ShowEventIconSystem : EntitySystem
+    public sealed class ShowEventIconSystem : EntitySystem
     {
-        [Dependency] private IPrototypeManager _prototype = default!;
+        [Dependency] private readonly IPrototypeManager _prototype = default!;
 
         public override void Initialize()
         {

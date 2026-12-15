@@ -60,7 +60,4 @@
   - type: Occluder
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: cavewall
+    base: cavewall

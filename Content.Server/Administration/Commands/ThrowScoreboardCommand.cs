@@ -1,4 +1,4 @@
-using Content.Server.GameTicking;
+﻿using Content.Server.GameTicking;
 using Content.Server._SW.Cultist;
 using Content.Shared.GameTicking;
 using Content.Shared.Administration;
@@ -7,9 +7,9 @@ using Robust.Shared.Console;
 namespace Content.Server.Administration.Commands;
 
 [AdminCommand(AdminFlags.VarEdit)]
-public sealed partial class ThrowScoreboardCommand : IConsoleCommand
+public sealed class ThrowScoreboardCommand : IConsoleCommand
 {
-    [Dependency] private IEntityManager _e = default!;
+    [Dependency] private readonly IEntityManager _e = default!;
 
     public string Command => "throwscoreboard";
 
@@ -24,7 +24,7 @@ public sealed partial class ThrowScoreboardCommand : IConsoleCommand
             shell.WriteLine(Help);
             return;
         }
-        var ticker = _e.System<ServerGameTicker>();
+        var ticker = _e.System<GameTicker>();
         if (ticker.RunLevel == GameRunLevel.InRound && _e.System<SWCultistGameRuleSystem>().HasCultistRule())
         {
             shell.WriteLine(Loc.GetString("sw-task-console-final-only"));

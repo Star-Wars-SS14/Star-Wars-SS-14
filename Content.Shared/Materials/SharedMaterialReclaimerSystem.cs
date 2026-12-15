@@ -1,16 +1,12 @@
 using System.Linq;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Audio;
-using Content.Shared.Body;
-using Content.Shared.Chemistry.Components;
-using Content.Shared.Chemistry.EntitySystems;
-using Content.Shared.Construction.EntitySystems;
+using Content.Shared.Body.Components;
 using Content.Shared.Database;
+using Content.Shared.Emag.Components;
 using Content.Shared.Emag.Systems;
 using Content.Shared.Examine;
-using Content.Shared.Interaction;
 using Content.Shared.Mobs.Components;
-using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Stacks;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
@@ -25,90 +21,67 @@ namespace Content.Shared.Materials;
 /// Handles interactions and logic related to <see cref="MaterialReclaimerComponent"/>,
 /// <see cref="CollideMaterialReclaimerComponent"/>, and <see cref="ActiveMaterialReclaimerComponent"/>.
 /// </summary>
-public abstract partial class SharedMaterialReclaimerSystem : EntitySystem
+public abstract class SharedMaterialReclaimerSystem : EntitySystem
 {
-    [Dependency] private EmagSystem _emag = default!;
-    [Dependency] private EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private ISharedAdminLogManager _adminLog = default!;
-    [Dependency] private OpenableSystem _openable = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
-    [Dependency] protected IGameTiming Timing = default!;
-    [Dependency] protected SharedAmbientSoundSystem AmbientSound = default!;
-    [Dependency] protected SharedContainerSystem Container = default!;
-
-    [Dependency] private EntityQuery<MaterialReclaimerComponent> _materialReclaimerQuery;
-    [Dependency] private EntityQuery<SolutionTransferComponent> _solutionTransferQuery;
+    [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
+    [Dependency] protected readonly IGameTiming Timing = default!;
+    [Dependency] protected readonly SharedAmbientSoundSystem AmbientSound = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] protected readonly SharedContainerSystem Container = default!;
+    [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
+    [Dependency] private readonly EmagSystem _emag = default!;
 
     public const string ActiveReclaimerContainerId = "active-material-reclaimer-container";
 
-    [SubscribeLocalEvent(before: [typeof(SolutionTransferSystem), typeof(AnchorableSystem)])]
-    private void OnInteractUsing(Entity<MaterialReclaimerComponent> entity, ref InteractUsingEvent args)
+    /// <inheritdoc/>
+    public override void Initialize()
     {
-        if (args.Handled || !entity.Comp.ReclaimOnInteract)
-            return;
-
-        // if we're trying to get a solution out of the reclaimer, don't destroy it
-        if (entity.Comp.SolutionContainerId != null && _solutionContainer.TryGetSolution(entity.Owner, entity.Comp.SolutionContainerId, out _, out var outputSolution) && outputSolution.Contents.Any())
-        {
-            if (_solutionContainer.EnumerateSolutions(args.Used).Any(s => s.Solution.Comp.Solution.AvailableVolume > 0))
-            {
-                if (_openable.IsClosed(args.Used))
-                    return;
-
-                if (_solutionTransferQuery.TryComp(args.Used, out var transfer) &&
-                    transfer.CanSend)
-                    return;
-            }
-        }
-
-        args.Handled = TryStartProcessItem(entity.Owner, args.Used, entity.Comp, args.User);
+        SubscribeLocalEvent<MaterialReclaimerComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<MaterialReclaimerComponent, ExaminedEvent>(OnExamined);
+        SubscribeLocalEvent<MaterialReclaimerComponent, GotEmaggedEvent>(OnEmagged);
+        SubscribeLocalEvent<MaterialReclaimerComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<CollideMaterialReclaimerComponent, StartCollideEvent>(OnCollide);
+        SubscribeLocalEvent<ActiveMaterialReclaimerComponent, ComponentStartup>(OnActiveStartup);
     }
 
-    [SubscribeLocalEvent]
-    private void OnMapInit(Entity<MaterialReclaimerComponent> ent, ref MapInitEvent args)
+    private void OnMapInit(EntityUid uid, MaterialReclaimerComponent component, MapInitEvent args)
     {
-        ent.Comp.NextSound = Timing.CurTime;
+        component.NextSound = Timing.CurTime;
     }
 
-    [SubscribeLocalEvent]
-    private void OnShutdown(Entity<MaterialReclaimerComponent> ent, ref ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, MaterialReclaimerComponent component, ComponentShutdown args)
     {
-        _audio.Stop(ent.Comp.Stream);
+        _audio.Stop(component.Stream);
     }
 
-    [SubscribeLocalEvent]
-    private void OnExamined(Entity<MaterialReclaimerComponent> ent, ref ExaminedEvent args)
+    private void OnExamined(EntityUid uid, MaterialReclaimerComponent component, ExaminedEvent args)
     {
-        args.PushMarkup(Loc.GetString("recycler-count-items", ("items", ent.Comp.ItemsProcessed)));
+        args.PushMarkup(Loc.GetString("recycler-count-items", ("items", component.ItemsProcessed)));
     }
 
-    [SubscribeLocalEvent]
-    private void OnEmagged(Entity<MaterialReclaimerComponent> ent, ref GotEmaggedEvent args)
+    private void OnEmagged(EntityUid uid, MaterialReclaimerComponent component, ref GotEmaggedEvent args)
     {
         if (!_emag.CompareFlag(args.Type, EmagType.Interaction))
             return;
 
-        if (_emag.CheckFlag(ent, EmagType.Interaction))
+        if (_emag.CheckFlag(uid, EmagType.Interaction))
             return;
 
         args.Handled = true;
     }
 
-    [SubscribeLocalEvent]
-    private void OnCollide(Entity<CollideMaterialReclaimerComponent> ent, ref StartCollideEvent args)
+    private void OnCollide(EntityUid uid, CollideMaterialReclaimerComponent component, ref StartCollideEvent args)
     {
-        if (args.OurFixtureId != ent.Comp.FixtureId)
+        if (args.OurFixtureId != component.FixtureId)
             return;
-        if (!_materialReclaimerQuery.TryComp(ent, out var reclaimer))
+        if (!TryComp<MaterialReclaimerComponent>(uid, out var reclaimer))
             return;
-        TryStartProcessItem(ent, args.OtherEntity, reclaimer);
+        TryStartProcessItem(uid, args.OtherEntity, reclaimer);
     }
 
-    [SubscribeLocalEvent]
-    private void OnActiveStartup(Entity<ActiveMaterialReclaimerComponent> ent, ref ComponentStartup args)
+    private void OnActiveStartup(EntityUid uid, ActiveMaterialReclaimerComponent component, ComponentStartup args)
     {
-        ent.Comp.ReclaimingContainer = Container.EnsureContainer<Container>(ent, ActiveReclaimerContainerId);
+        component.ReclaimingContainer = Container.EnsureContainer<Container>(uid, ActiveReclaimerContainerId);
     }
 
     /// <summary>
@@ -116,20 +89,17 @@ public abstract partial class SharedMaterialReclaimerSystem : EntitySystem
     /// </summary>
     public bool TryStartProcessItem(EntityUid uid, EntityUid item, MaterialReclaimerComponent? component = null, EntityUid? user = null)
     {
-        if (EntityManager.IsQueuedForDeletion(item))
-            return false;
-
         if (!Resolve(uid, ref component))
             return false;
 
         if (!CanStart(uid, component))
             return false;
 
-        if (HasComp<MobStateComponent>(item) && !CanDamageAndGib(uid, item, component)) // whitelist? We be gibbing, boy!
+        if (HasComp<MobStateComponent>(item) && !CanGib(uid, item, component)) // whitelist? We be gibbing, boy!
             return false;
 
-        if (_whitelist.IsWhitelistFail(component.Whitelist, item) ||
-            _whitelist.IsWhitelistPass(component.Blacklist, item))
+        if (_whitelistSystem.IsWhitelistFail(component.Whitelist, item) ||
+            _whitelistSystem.IsWhitelistPass(component.Blacklist, item))
             return false;
 
         if (Container.TryGetContainingContainer((item, null, null), out _) && !Container.TryRemoveFromContainer(item))
@@ -238,7 +208,7 @@ public abstract partial class SharedMaterialReclaimerSystem : EntitySystem
     /// Whether or not the reclaimer satisfies the conditions
     /// allowing it to gib/reclaim a living creature.
     /// </summary>
-    public bool CanDamageAndGib(EntityUid uid, EntityUid victim, MaterialReclaimerComponent component)
+    public bool CanGib(EntityUid uid, EntityUid victim, MaterialReclaimerComponent component)
     {
         return component.Powered &&
                component.Enabled &&

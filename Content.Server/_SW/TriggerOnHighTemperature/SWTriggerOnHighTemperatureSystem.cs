@@ -7,16 +7,16 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Content.Server._SW.TriggerOnHighTemperature;
-public sealed partial class SWTriggerOnHighTemperatureSystem : EntitySystem
+public sealed class SWTriggerOnHighTemperatureSystem : EntitySystem
 {
-    [Dependency] private TriggerSystem _triggerSystem = default!;
+    [Dependency] private readonly TriggerSystem _triggerSystem = default!;
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<SWTriggerOnHighTemperatureComponent, TemperatureChangedEvent>(OnTempChange);
+        SubscribeLocalEvent<SWTriggerOnHighTemperatureComponent, OnTemperatureChangeEvent>(OnTempChange);
     }
 
-    private void OnTempChange(Entity<SWTriggerOnHighTemperatureComponent> ent, ref TemperatureChangedEvent args)
+    private void OnTempChange(Entity<SWTriggerOnHighTemperatureComponent> ent, ref OnTemperatureChangeEvent args)
     {
         if (args.CurrentTemperature > ent.Comp.TriggerThreshold)
         {

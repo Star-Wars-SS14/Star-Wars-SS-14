@@ -3,62 +3,82 @@ using Content.Client.VendingMachines.UI;
 using Content.Shared.VendingMachines;
 using Robust.Client.UserInterface;
 using Robust.Shared.Input;
+using System.Linq;
 
-namespace Content.Client.VendingMachines;
-
-public sealed class VendingMachineBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
+namespace Content.Client.VendingMachines
 {
-    [ViewVariables]
-    private VendingMachineMenu? _menu;
-
-    protected override void Open()
+    public sealed class VendingMachineBoundUserInterface : BoundUserInterface
     {
-        base.Open();
+        [ViewVariables]
+        private VendingMachineMenu? _menu;
 
-        _menu = this.CreateWindowCenteredLeft<VendingMachineMenu>();
-        _menu.Title = EntMan.GetComponent<MetaDataComponent>(Owner).EntityName;
-        _menu.OnItemSelected += OnItemSelected;
-        Refresh();
-    }
+        [ViewVariables]
+        private List<VendingMachineInventoryEntry> _cachedInventory = new();
 
-    public void Refresh()
-    {
-        var system = EntMan.System<VendingMachineSystem>();
-        var inventory = system.GetAllInventory(Owner);
+        public VendingMachineBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
+        {
+        }
 
-        _menu?.Populate(inventory, system.GetInventoryCategories(Owner), system.IsUiEnabled(Owner));
-    }
+        protected override void Open()
+        {
+            base.Open();
 
-    public void UpdateAmounts()
-    {
-        var system = EntMan.System<VendingMachineSystem>();
-        var inventory = system.GetAllInventory(Owner);
+            _menu = this.CreateWindowCenteredLeft<VendingMachineMenu>();
+            _menu.Title = EntMan.GetComponent<MetaDataComponent>(Owner).EntityName;
+            _menu.OnItemSelected += OnItemSelected;
+            Refresh();
+        }
 
-        _menu?.UpdateAmounts(inventory, system.IsUiEnabled(Owner));
-    }
+        public void Refresh()
+        {
+            var enabled = EntMan.TryGetComponent(Owner, out VendingMachineComponent? bendy) && !bendy.Ejecting;
 
-    private void OnItemSelected(GUIBoundKeyEventArgs args, ListData data)
-    {
-        if (args.Function != EngineKeyFunctions.UIClick)
-            return;
+            var system = EntMan.System<VendingMachineSystem>();
+            _cachedInventory = system.GetAllInventory(Owner);
 
-        if (data is not VendorItemsListData { ItemType: var type, ItemProtoID: var id })
-            return;
+            _menu?.Populate(_cachedInventory, enabled);
+        }
 
-        SendPredictedMessage(new VendingMachineEjectMessage(type, id));
-    }
+        public void UpdateAmounts()
+        {
+            var enabled = EntMan.TryGetComponent(Owner, out VendingMachineComponent? bendy) && !bendy.Ejecting;
 
-    protected override void Dispose(bool disposing)
-    {
-        base.Dispose(disposing);
-        if (!disposing)
-            return;
+            var system = EntMan.System<VendingMachineSystem>();
+            _cachedInventory = system.GetAllInventory(Owner);
+            _menu?.UpdateAmounts(_cachedInventory, enabled);
+        }
 
-        if (_menu == null)
-            return;
+        private void OnItemSelected(GUIBoundKeyEventArgs args, ListData data)
+        {
+            if (args.Function != EngineKeyFunctions.UIClick)
+                return;
 
-        _menu.OnItemSelected -= OnItemSelected;
-        _menu.OnClose -= Close;
-        _menu.Dispose();
+            if (data is not VendorItemsListData { ItemIndex: var itemIndex })
+                return;
+
+            if (_cachedInventory.Count == 0)
+                return;
+
+            var selectedItem = _cachedInventory.ElementAtOrDefault(itemIndex);
+
+            if (selectedItem == null)
+                return;
+
+            SendPredictedMessage(new VendingMachineEjectMessage(selectedItem.Type, selectedItem.ID));
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            if (!disposing)
+                return;
+
+            if (_menu == null)
+                return;
+
+            _menu.OnItemSelected -= OnItemSelected;
+            _menu.OnClose -= Close;
+            _menu.Dispose();
+        }
     }
 }

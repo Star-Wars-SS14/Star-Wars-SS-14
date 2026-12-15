@@ -1,5 +1,4 @@
 - type: entity
-  parent: SWLegacySingleIconAction
   id: ActionMarineBase
   categories:
   - HideSpawnMenu

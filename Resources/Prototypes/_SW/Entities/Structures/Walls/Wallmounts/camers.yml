@@ -25,5 +25,5 @@
 
 - type: deviceFrequency
   id: SWSurveillanceCameraSecurity
-  name: sw-device-frequency-security-name
+  name: aboba
   frequency: 9938

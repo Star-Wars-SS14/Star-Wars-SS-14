@@ -8,10 +8,10 @@ using Robust.Shared.Map.Components;
 
 namespace Content.Client.Radiation.Overlays;
 
-public sealed partial class RadiationDebugOverlay : Overlay
+public sealed class RadiationDebugOverlay : Overlay
 {
-    [Dependency] private IEntityManager _entityManager = default!;
-    [Dependency] private IResourceCache _cache = default!;
+    [Dependency] private readonly IEntityManager _entityManager = default!;
+    [Dependency] private readonly IResourceCache _cache = default!;
 
     private readonly SharedMapSystem _mapSystem;
     private readonly RadiationSystem _radiation;
@@ -58,7 +58,7 @@ public sealed partial class RadiationDebugOverlay : Overlay
             if (ray.ReachedDestination)
             {
                 var screenCenter = args.ViewportControl.WorldToScreen(ray.Destination);
-                handle.DrawString(_font, screenCenter, ray.Rads.ToString("F2"), 2f, Color.White, TextOutline.Default);
+                handle.DrawString(_font, screenCenter, ray.Rads.ToString("F2"), 2f, Color.White);
             }
 
             foreach (var (netGrid, blockers) in ray.Blockers)
@@ -72,7 +72,7 @@ public sealed partial class RadiationDebugOverlay : Overlay
                 {
                     var worldPos = _mapSystem.GridTileToWorldPos(gridUid, grid, tile);
                     var screenCenter = args.ViewportControl.WorldToScreen(worldPos);
-                    handle.DrawString(_font, screenCenter, rads.ToString("F2"), 1.5f, Color.White, TextOutline.Default);
+                    handle.DrawString(_font, screenCenter, rads.ToString("F2"), 1.5f, Color.White);
                 }
             }
         }

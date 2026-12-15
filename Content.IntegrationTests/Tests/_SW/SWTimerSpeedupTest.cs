@@ -1,9 +1,8 @@
-using Content.Shared.GameTicking;
 using System.Linq;
 using Content.Server._SW.Gamerules.TimerSpeedup;
 using Content.Server._SW.TaskSystem;
 using Content.Server.GameTicking;
-using Content.Shared.GameTicking.Prototypes;
+using Content.Server.GameTicking.Presets;
 using Content.Shared._SW.TaskSystem;
 using Content.Shared.CCVar;
 using Robust.Shared.Configuration;
@@ -17,8 +16,6 @@ namespace Content.IntegrationTests.Tests._SW;
 [TestOf(typeof(SWTimerSpeedupSystem))]
 public sealed class SWTimerSpeedupTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoTaskGamerule = "TaskGamerule";
-
     private const string TestPreset = "SWTestPreset";
     private const string SpeedupRule = "SWTimerSpeedupGamerule";
 
@@ -45,7 +42,7 @@ public sealed class SWTimerSpeedupTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true, Dirty = true });
         var server = pair.Server;
         var cfg = server.ResolveDependency<IConfigurationManager>();
-        var ticker = server.System<ServerGameTicker>();
+        var ticker = server.System<GameTicker>();
         var speedup = server.System<SWTimerSpeedupSystem>();
 
         await server.WaitAssertion(() =>
@@ -76,14 +73,14 @@ public sealed class SWTimerSpeedupTest
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true, Dirty = true });
         var server = pair.Server;
-        var ticker = server.System<ServerGameTicker>();
+        var ticker = server.System<GameTicker>();
         var factions = server.System<SWFactionGameruleSystem>();
         var timing = server.ResolveDependency<IGameTiming>();
 
         await server.WaitAssertion(() =>
         {
             ticker.StartGameRule(SpeedupRule);
-            ticker.StartGameRule(TestProtoTaskGamerule);
+            ticker.StartGameRule("TaskGamerule");
             ticker.StartRound();
         });
 

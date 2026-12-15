@@ -6,9 +6,9 @@ namespace Content.Shared._SW.Item;
 /// <summary>
 /// Prevents marked items from being activated in pocket slots.
 /// </summary>
-public sealed partial class SWItemToggleNoPocketSystem : EntitySystem
+public sealed class SWItemToggleNoPocketSystem : EntitySystem
 {
-    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private readonly InventorySystem _inventory = default!;
 
     public override void Initialize()
     {

@@ -7,9 +7,9 @@ using Robust.Shared.Player;
 namespace Content.Client._SW.GlobalWar.UI;
 
 /// <summary>Own drafts and request identities only. Received government pages and balances are never cached here.</summary>
-public sealed partial class SWGlobalWarGovernmentDraftSystem : EntitySystem
+public sealed class SWGlobalWarGovernmentDraftSystem : EntitySystem
 {
-    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private readonly IPlayerManager _players = default!;
     private readonly Dictionary<SWGlobalWarGovernmentConsoleKind, (Scope Scope, object Draft)> _drafts = new();
     private int _attachmentEpoch;
 

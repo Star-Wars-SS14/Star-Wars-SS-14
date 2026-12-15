@@ -1,2 +1,2 @@
 ent-CartridgeAntiMateriel = патрон (.60 крупнокалиберный)
-    .desc = Мощный патрон для высокоточных винтовок.
+    .desc = { ent-BaseCartridge.desc }

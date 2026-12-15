@@ -15,16 +15,18 @@ using System.Numerics;
 
 namespace Content.Shared.Trigger.Systems;
 
-public sealed partial class ScramOnTriggerSystem : XOnTriggerSystem<ScramOnTriggerComponent>
+public sealed class ScramOnTriggerSystem : XOnTriggerSystem<ScramOnTriggerComponent>
 {
-    [Dependency] private PullingSystem _pulling = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private SharedMapSystem _map = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private INetManager _net = default!;
+    [Dependency] private readonly PullingSystem _pulling = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly SharedMapSystem _map = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly INetManager _net = default!;
 
     private EntityQuery<PhysicsComponent> _physicsQuery;
+    private HashSet<Entity<MapGridComponent>> _targetGrids = new();
 
     public override void Initialize()
     {
@@ -38,7 +40,7 @@ public sealed partial class ScramOnTriggerSystem : XOnTriggerSystem<ScramOnTrigg
         // We need stop the user from being pulled so they don't just get "attached" with whoever is pulling them.
         // This can for example happen when the user is cuffed and being pulled.
         if (TryComp<PullableComponent>(target, out var pull) && _pulling.IsPulled(target, pull))
-            _pulling.TryStopPull(target, pull);
+            _pulling.TryStopPull(ent, pull);
 
         // Check if the user is pulling anything, and drop it if so.
         if (TryComp<PullerComponent>(target, out var puller) && TryComp<PullableComponent>(puller.Pulling, out var pullable))
@@ -60,15 +62,16 @@ public sealed partial class ScramOnTriggerSystem : XOnTriggerSystem<ScramOnTrigg
         }
     }
     //SW start
-    private EntityCoordinates? SelectRandomTileInRange(EntityUid uid, TransformComponent userXform, Vector2 radius)
+    private EntityCoordinates? SelectRandomTileInRange(EntityUid uid, TransformComponent userXform, float radius)
     {
         if (userXform.GridUid == null)
         {
             return null;
         }
+        _targetGrids.Clear();
 
-        var maxRadius = radius.Y;
-        var minRadius = radius.X;
+        float maxRadius = radius;
+        float minRadius = radius - 1.0f;
 
         EntityUid gridUid = userXform.GridUid.Value;
         if (!TryComp<MapGridComponent>(userXform.GridUid, out var grid))
@@ -76,10 +79,10 @@ public sealed partial class ScramOnTriggerSystem : XOnTriggerSystem<ScramOnTrigg
         Vector2 tmp = new Vector2(maxRadius, maxRadius);
         Vector2 tmp2 = new Vector2(minRadius, minRadius);
         var shapeMin = new Box2(userXform.LocalPosition - tmp, userXform.LocalPosition + tmp);
-        IEnumerable<TileRef> tilesInMaxRange = _map.GetLocalTilesIntersecting(gridUid, grid, shapeMin, false);
+        IEnumerable<TileRef> tilesInMaxRange = _map.GetLocalTilesIntersecting(uid, grid, shapeMin, false);
 
         var shapeMax = new Box2(userXform.LocalPosition - tmp2, userXform.LocalPosition + tmp2);
-        IEnumerable<TileRef> tilesInMinRange = _map.GetLocalTilesIntersecting(gridUid, grid, shapeMax, false);
+        IEnumerable<TileRef> tilesInMinRange = _map.GetLocalTilesIntersecting(uid, grid, shapeMax, false);
 
         IEnumerable<TileRef> tilesInRange = tilesInMaxRange.Except(tilesInMinRange);
 
@@ -129,3 +132,4 @@ public sealed partial class ScramOnTriggerSystem : XOnTriggerSystem<ScramOnTrigg
     }
     //SW end
 }
+

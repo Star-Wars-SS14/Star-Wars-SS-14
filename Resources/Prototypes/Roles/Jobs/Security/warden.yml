@@ -12,10 +12,11 @@
       inverted: true
       traits:
       - Muted
+  weight: 5
   startingGear: WardenGear
   icon: "JobIconWarden"
   supervisors: job-supervisors-hos
-  guides: [ Security ] # TODO: should have a more specific guidebook page instead of using the department itself
+  canBeAntag: false
   access:
   - Security
   - Brig

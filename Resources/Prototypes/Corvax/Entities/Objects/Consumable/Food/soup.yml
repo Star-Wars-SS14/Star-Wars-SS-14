@@ -18,8 +18,9 @@
       layers:
         - state: bowl
         - state: pelmeni
-    - type: Solution
-      solution:
+    - type: SolutionContainerManager
+      solutions:
+        food:
           maxVol: 30
           reagents:
             - ReagentId: Nutriment

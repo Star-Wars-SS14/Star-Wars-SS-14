@@ -1,5 +1,3 @@
-using Content.Shared.AlertLevel;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.Communications
@@ -18,26 +16,32 @@ namespace Content.Shared.Communications
         public readonly bool CanReinforcements;
         public readonly TimeSpan? ExpectedCountdownEnd;
         public readonly bool CountdownStarted;
+        public List<string>? AlertLevels;
+        public string CurrentAlert;
+        public float CurrentAlertDelay;
 
-
-        public CommunicationsConsoleInterfaceState(
-            bool canAnnounce,
-            bool canCall,
-            bool canReinforcements,
-            TimeSpan? expectedCountdownEnd = null)
+        public CommunicationsConsoleInterfaceState(bool canAnnounce, bool canCall, bool canReinforcements, List<string>? alertLevels, string currentAlert, float currentAlertDelay, TimeSpan? expectedCountdownEnd = null)
         {
             CanAnnounce = canAnnounce;
             CanCall = canCall;
             CanReinforcements = canReinforcements;
             ExpectedCountdownEnd = expectedCountdownEnd;
             CountdownStarted = expectedCountdownEnd != null;
+            AlertLevels = alertLevels;
+            CurrentAlert = currentAlert;
+            CurrentAlertDelay = currentAlertDelay;
         }
     }
 
     [Serializable, NetSerializable]
-    public sealed class CommunicationsConsoleSelectAlertLevelMessage(ProtoId<AlertLevelPrototype> level) : BoundUserInterfaceMessage
+    public sealed class CommunicationsConsoleSelectAlertLevelMessage : BoundUserInterfaceMessage
     {
-        public ProtoId<AlertLevelPrototype> Level = level;
+        public readonly string Level;
+
+        public CommunicationsConsoleSelectAlertLevelMessage(string level)
+        {
+            Level = level;
+        }
     }
 
     [Serializable, NetSerializable]
@@ -49,7 +53,7 @@ namespace Content.Shared.Communications
         {
             Message = message;
         }
-    }
+    } 
 
     [Serializable, NetSerializable]
     public sealed class CommunicationsConsoleBroadcastMessage : BoundUserInterfaceMessage

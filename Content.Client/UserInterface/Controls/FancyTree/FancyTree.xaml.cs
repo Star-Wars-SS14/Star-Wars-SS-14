@@ -18,7 +18,7 @@ namespace Content.Client.UserInterface.Controls.FancyTree;
 [GenerateTypedNameReferences]
 public sealed partial class FancyTree : Control
 {
-    [Dependency] private IResourceCache _resCache = default!;
+    [Dependency] private readonly IResourceCache _resCache = default!;
 
     public const string StylePropertyLineWidth = "LineWidth";
     public const string StylePropertyLineColor = "LineColor";
@@ -155,7 +155,7 @@ public sealed partial class FancyTree : Control
         SetSelectedIndex(item.Index);
     }
 
-    public void SetSelectedIndex(int? value, bool invokeEvent = true)
+    public void SetSelectedIndex(int? value)
     {
         if (value == null || value < 0 || value >= Items.Count)
             value = null;
@@ -174,8 +174,7 @@ public sealed partial class FancyTree : Control
                 newSelection.SetExpanded(true);
         }
 
-        if (invokeEvent)
-            OnSelectedItemChanged?.Invoke(newSelection);
+        OnSelectedItemChanged?.Invoke(newSelection);
     }
 
     /// <summary>

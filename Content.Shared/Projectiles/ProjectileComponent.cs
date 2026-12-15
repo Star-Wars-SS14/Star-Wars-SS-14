@@ -34,7 +34,7 @@ public sealed partial class ProjectileComponent : Component
     public EntityUid? Weapon;
 
     /// <summary>
-    /// Whether this projectile ignores its current shooter and weapon.
+    ///     The projectile spawns inside the shooter most of the time, this prevents entities from shooting themselves.
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool IgnoreShooter = true;

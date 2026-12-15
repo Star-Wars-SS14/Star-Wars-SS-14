@@ -25,10 +25,6 @@
       children:
       - id: BoxBeanbag
       - id: RagItem
-    - id: PlushieLizardJobBartender
-      prob: 0.02
-    - id: PlushieLizardJobServiceworker
-      prob: 0.02
 
 #- type: entity
 #  id: LockerFormalFilled
@@ -64,14 +60,10 @@
       - id: ReagentContainerFlour
       - id: BoxMousetrap
     - !type:AllSelector
-      rolls: 5
+      rolls: 3
       children:
       - id: FoodCondimentPacketSalt
       - id: FoodCondimentPacketPepper
-    - id: PlushieLizardJobChef
-      prob: 0.02
-    - id: PlushieLizardJobServiceworker
-      prob: 0.02
 
 - type: entity
   id: ClosetJanitorFilled
@@ -89,10 +81,9 @@
     children:
     - id: WetFloorSign
       amount: 3
-    - id: LightReplacerFilled
+    - id: LightReplacer
     - id: BoxLightMixed
     - id: Holoprojector
-    - id: WireBrush
     - !type:AllSelector
       rolls: 2
       children:
@@ -102,8 +93,7 @@
       - id: SoapNT
       - id: FlashlightLantern
       - id: Plunger
-    - id: PlushieLizardJobJanitor
-      prob: 0.02
+      - id: WireBrush
 
 - type: entity
   id: ClosetLegalFilled
@@ -122,8 +112,6 @@
     - id: BriefcaseBrownFilled
       prob: 0.80
     - id: ClothingOuterRobesJudge
-    - id: PlushieLizardJobLawyer
-      prob: 0.02
 
 - type: entity
   id: LockerBotanistFilled
@@ -144,7 +132,7 @@
     - id: ClothingHeadBandBotany
     - id: ChemistryBottleRobustHarvest
       prob: 0.3
-    - id: ClothingBeltPlantFilled
+    - id: ClothingBeltPlant
     - id: PlantBag ##Some maps don't have nutrivend
     - id: BoxMouthSwab
     - id: Dropper
@@ -152,10 +140,6 @@
     - id: ClothingUniformOveralls
     - id: ClothingHeadHatTrucker
       prob: 0.1
-    - id: PlushieLizardJobBotanist
-      prob: 0.02
-    - id: PlushieLizardJobServiceworker
-      prob: 0.02
 
 - type: entity
   id: LockerBotanistLoot

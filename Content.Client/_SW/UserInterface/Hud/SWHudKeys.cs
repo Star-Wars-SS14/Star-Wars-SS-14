@@ -24,6 +24,23 @@ public sealed class SWHudKeys
     private readonly Dictionary<string, StyleBoxTexture> _boxes = new();
     private Font? _font;
     private Font? _seasonFont;
+    private readonly Dictionary<Control, Action> _restore = new();
+
+    private void Remember(Control control, Action restore)
+    {
+        _restore.TryAdd(control, restore);
+    }
+
+    public void Restore()
+    {
+        foreach (var (control, restore) in _restore)
+        {
+            if (!control.Disposed)
+                restore();
+        }
+        _restore.Clear();
+    }
+
 
     private StyleBoxTexture Box(string look, string kind, string state)
     {
@@ -44,6 +61,11 @@ public sealed class SWHudKeys
         var look = console ? "console" : "light";
         var size = console ? new Vector2(46, 60) : new Vector2(48, 56);
         var wide = console ? new Vector2(72, 60) : new Vector2(84, 56);
+        if (!_restore.ContainsKey(bar))
+        {
+            var separation = bar.SeparationOverride;
+            Remember(bar, () => bar.SeparationOverride = separation);
+        }
         bar.SeparationOverride = Separation;
 
         foreach (var child in bar.Children)
@@ -51,6 +73,25 @@ public sealed class SWHudKeys
             if (child is not BaseButton { Visible: true } button)
                 continue;
 
+            if (!_restore.ContainsKey(button))
+            {
+                var sizeBefore = button.SetSize;
+                var minSize = button.MinSize;
+                var expand = button.HorizontalExpand;
+                var margin = button.Margin;
+                var box = (button as ContainerButton)?.StyleBoxOverride;
+                Remember(button, () =>
+                {
+                    button.SetSize = sizeBefore;
+                    button.MinSize = minSize;
+                    button.HorizontalExpand = expand;
+                    button.Margin = margin;
+                    if (button is SWBattlePassTopButton seasonButton)
+                        seasonButton.RestoreFrame();
+                    else if (button is ContainerButton containerButton)
+                        containerButton.StyleBoxOverride = box;
+                });
+            }
             var season = button is SWBattlePassTopButton;
             var kind = season ? "key_season" : child.Name == "AHelpButton" ? "key_amber" : "key";
             var state = button.Pressed || button.DrawMode == BaseButton.DrawModeEnum.Pressed ? "_pressed"
@@ -79,10 +120,23 @@ public sealed class SWHudKeys
             switch (part)
             {
                 case TextureRect { Texture: { } texture } icon:
+                    if (!_restore.ContainsKey(icon))
+                    {
+                        var scale = icon.TextureScale;
+                        var margin = icon.Margin;
+                        Remember(icon, () => { icon.TextureScale = scale; icon.Margin = margin; });
+                    }
                     icon.TextureScale = new Vector2(IconSize / Math.Max(texture.Width, texture.Height));
                     icon.Margin = new Thickness(0, 6, 0, 0);
                     break;
                 case Label label:
+                    if (!_restore.ContainsKey(label))
+                    {
+                        var font = label.FontOverride;
+                        var color = label.FontColorOverride;
+                        var margin = label.Margin;
+                        Remember(label, () => { label.FontOverride = font; label.FontColorOverride = color; label.Margin = margin; });
+                    }
                     label.FontOverride = _font;
                     label.FontColorOverride = LabelColor;
                     label.Margin = new Thickness(0, 0, 0, 4);
@@ -101,9 +155,24 @@ public sealed class SWHudKeys
             foreach (var piece in content.Children)
             {
                 if (piece is TextureRect icon)
+                {
+                    if (!_restore.ContainsKey(icon))
+                    {
+                        var visible = icon.Visible;
+                        Remember(icon, () => icon.Visible = visible);
+                    }
                     icon.Visible = false;
+                }
                 else if (piece is Label label)
                 {
+                    if (!_restore.ContainsKey(label))
+                    {
+                        var font = label.FontOverride;
+                        var color = label.FontColorOverride;
+                        var expand = label.VerticalExpand;
+                        var align = label.VAlign;
+                        Remember(label, () => { label.FontOverride = font; label.FontColorOverride = color; label.VerticalExpand = expand; label.VAlign = align; });
+                    }
                     label.FontOverride = _seasonFont;
                     label.FontColorOverride = Color.White;
                     label.VerticalExpand = true;

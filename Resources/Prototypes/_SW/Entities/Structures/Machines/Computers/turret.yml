@@ -1,6 +1,6 @@
 
 - type: entity
-  parent: BaseComputer
+  parent: SWBaseLegacyKeyboardComputer
   id: SWTurretConsole
   name: Консоль управления турелями
   components:
@@ -42,6 +42,12 @@
   name: Консоль управления турелями
   suffix: Империя
   components:
+  - type: GenericVisualizer
+    visuals:
+      enum.ComputerVisuals.Powered:
+        computerLayerScreen:
+          True: { visible: true, shader: unshaded }
+          False: { visible: false }
   - type: SWTurretConsole
     jobsAllowed:
       SWEmpireMoff: true
@@ -57,7 +63,7 @@
       SWCivialian: true
       SWSith: true
       SWMandalorianLeader: true
-      SWMandalorianVeteran: true  
+      SWMandalorianVeteran: true
       SWMandalorianWarrior: true
       SWMandalorianRecruit: true
       SWBlackSun: true
@@ -66,6 +72,7 @@
       SWExchangeOperative: true
       SWNeutralBartender: true
       SWFarmer: true
+      SWFactoryWorker: true
   - type: Sprite
     sprite: _SW/Structures/Machines/ImperialTurretComputer.rsi
     layers:
@@ -82,6 +89,12 @@
   name: Консоль управления турелями
   suffix: Республика
   components:
+  - type: GenericVisualizer
+    visuals:
+      enum.ComputerVisuals.Powered:
+        computerLayerScreen:
+          True: { visible: true, shader: unshaded }
+          False: { visible: false }
   - type: SWTurretConsole
     jobsAllowed:
       SWRepublicGeneral: true
@@ -97,7 +110,7 @@
       SWRepublicCommanderSniper: true
       SWJedi: true
       SWMandalorianLeader: true
-      SWMandalorianVeteran: true  
+      SWMandalorianVeteran: true
       SWMandalorianWarrior: true
       SWMandalorianRecruit: true
       SWBlackSun: true
@@ -106,6 +119,7 @@
       SWExchangeOperative: true
       SWNeutralBartender: true
       SWFarmer: true
+      SWFactoryWorker: true
   - type: Sprite
     sprite: _SW/Structures/Machines/RepublicTurretComputer.rsi
     layers:

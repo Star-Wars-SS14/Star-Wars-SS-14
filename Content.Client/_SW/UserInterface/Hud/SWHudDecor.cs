@@ -59,11 +59,37 @@ public sealed class SWHudDecor : Control
     private readonly SWHudKeys _keys = new();
     private readonly SWHudHands _hands = new();
     private SWGlobalWarFaction _side;
+    private float _chatMinWidth;
+    private float _chatMarginLeft;
+    private bool _chatCaptured;
+    private bool _restored;
 
     public SWHudDecor(DefaultGameScreen screen)
     {
         _screen = screen;
+        screen.OnChatResized += OnChatResized;
         MouseFilter = MouseFilterMode.Ignore;
+    }
+
+    private void OnChatResized(System.Numerics.Vector2 size)
+    {
+        if (_chatCaptured)
+            _chatMarginLeft = size.Y;
+    }
+
+    public void Restore()
+    {
+        if (_restored)
+            return;
+        _restored = true;
+        _screen.OnChatResized -= OnChatResized;
+        _keys.Restore();
+        _hands.Restore();
+        if (_chatCaptured && !_screen.ChatBox.Disposed)
+        {
+            _screen.ChatBox.MinWidth = _chatMinWidth;
+            LayoutContainer.SetMarginLeft(_screen.ChatBox, _chatMarginLeft);
+        }
     }
 
     private static StyleBoxTexture Plate(string name, float margin)
@@ -90,6 +116,12 @@ public sealed class SWHudDecor : Control
     protected override void FrameUpdate(Robust.Shared.Timing.FrameEventArgs args)
     {
         base.FrameUpdate(args);
+        if (!_chatCaptured)
+        {
+            _chatMinWidth = _screen.ChatBox.MinWidth;
+            _chatMarginLeft = _screen.ChatBox.GetValue<float>(LayoutContainer.MarginLeftProperty);
+            _chatCaptured = true;
+        }
         KeepChatOffTopBar();
         _keys.Apply(_screen.TopBar, _configuration.GetCVar(SWVars.HudStyle) == "console");
         if (_screen.GetWidget<HotbarGui>() is { } hands)
@@ -120,7 +152,7 @@ public sealed class SWHudDecor : Control
             DrawLight(handle);
     }
 
-    private UIBox2 Rect(Control control)
+    private new UIBox2 Rect(Control control)
     {
         var at = control.GlobalPixelPosition - GlobalPixelPosition;
         return UIBox2.FromDimensions(at, control.PixelSize);

@@ -1,54 +1,69 @@
-- type: seed
+- type: entity
+  parent: BasePlant
   id: SWBekbek
-  name: sw-seeds-bekbek-name
-  noun: seeds-noun-seeds
-  displayName: sw-seeds-bekbek-display-name
-  plantRsi: _SW/Objects/Hydroponics/bekbek.rsi
-  packetPrototype: SWBekbekSeeds
-  productPrototypes: [SWFoodBekbek]
-  lifespan: 25
-  maturation: 10
-  production: 3
-  yield: 3
-  potency: 10
-  growthStages: 3
-  waterConsumption: 0.6
-  chemicals:
-    Nutriment:
-      Min: 1
-      Max: 7
-      PotencyDivisor: 14
-    Vitamin:
-      Min: 1
-      Max: 3
-      PotencyDivisor: 33
+  categories: [HideSpawnMenu]
+  name: bekbek
+  components:
+  - type: Sprite
+    sprite: _SW/Objects/Hydroponics/bekbek.rsi
+  - type: PlantData
+    name: sw-seeds-bekbek-name
+    packetPrototype: SWBekbekSeeds
+    productPrototypes: [SWFoodBekbek]
+  - type: Plant
+    lifespan: 25
+    maturation: 10
+    production: 3
+    yield: 3
+    potency: 10
+    growthStages: 3
+  - type: PlantGrowth
+    waterConsumption: 0.6
+  - type: PlantChemicals
+    chemicals:
+      Nutriment:
+        min: 1
+        max: 7
+        potencyDivisor: 14
+      Vitamin:
+        min: 1
+        max: 3
+        potencyDivisor: 33
 
-- type: seed
+- type: entity
+  parent: BasePlant
   id: SWKibla
-  name: sw-seeds-kibla-name
-  noun: seeds-noun-seeds
-  displayName: sw-seeds-kibla-display-name
-  plantRsi: _SW/Objects/Hydroponics/kibla.rsi
-  packetPrototype: SWKiblaSeeds
-  productPrototypes: [SWFoodKibla]
-  harvestRepeat: Repeat
-  lifespan: 25
-  maturation: 8
-  production: 6
-  yield: 2
-  potency: 10
-  growthStages: 3
-  waterConsumption: 0.6
-  nutrientConsumption: 0.4
-  chemicals:
-    Nutriment:
-      Min: 1
-      Max: 7
-      PotencyDivisor: 14
-    Vitamin:
-      Min: 1
-      Max: 3
-      PotencyDivisor: 33
+  categories: [HideSpawnMenu]
+  name: kibla
+  components:
+  - type: Sprite
+    sprite: _SW/Objects/Hydroponics/kibla.rsi
+  - type: PlantData
+    name: sw-seeds-kibla-name
+    packetPrototype: SWKiblaSeeds
+    productPrototypes: [SWFoodKibla]
+  - type: Plant
+    lifespan: 25
+    maturation: 8
+    production: 6
+    yield: 2
+    potency: 10
+    growthStages: 3
+  - type: PlantHarvest
+    harvestRepeat: Repeat
+  - type: PlantGrowth
+    waterConsumption: 0.6
+    nutrientConsumption: 0.4
+  - type: PlantChemicals
+    chemicals:
+      Nutriment:
+        min: 1
+        max: 7
+        potencyDivisor: 14
+      Vitamin:
+        min: 1
+        max: 3
+        potencyDivisor: 33
 
 - type: entity
   parent: SeedBase
@@ -56,7 +71,7 @@
   name: packet of bekbek seeds
   components:
   - type: Seed
-    seedId: SWBekbek
+    plantId: SWBekbek
   - type: Sprite
     sprite: _SW/Objects/Hydroponics/bekbek.rsi
 
@@ -66,7 +81,7 @@
   name: packet of kibla seeds
   components:
   - type: Seed
-    seedId: SWKibla
+    plantId: SWKibla
   - type: Sprite
     sprite: _SW/Objects/Hydroponics/kibla.rsi
 
@@ -81,20 +96,19 @@
   - type: Item
     heldPrefix: produce
   - type: Produce
-    seedId: SWBekbek
+    plantId: SWBekbek
   - type: StaticPrice
     price: 20
   - type: FlavorProfile
     flavors: [potatoes]
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 15
-        reagents:
-        - ReagentId: Nutriment
-          Quantity: 6
-        - ReagentId: Vitamin
-          Quantity: 2
+  - type: Solution
+    solution:
+      maxVol: 15
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 6
+      - ReagentId: Vitamin
+        Quantity: 2
 
 - type: entity
   parent: FoodProduceBase
@@ -107,20 +121,19 @@
   - type: Item
     heldPrefix: produce
   - type: Produce
-    seedId: SWKibla
+    plantId: SWKibla
   - type: StaticPrice
     price: 20
   - type: FlavorProfile
     flavors: [leafy]
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 15
-        reagents:
-        - ReagentId: Nutriment
-          Quantity: 5
-        - ReagentId: Vitamin
-          Quantity: 3
+  - type: Solution
+    solution:
+      maxVol: 15
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 5
+      - ReagentId: Vitamin
+        Quantity: 3
 
 - type: entity
   parent: FoodMealPotatoLoaded
@@ -134,19 +147,17 @@
   name: kibla salad
   description: A bowl of fresh kibla greens and apple.
   components:
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 70
-        reagents:
-        - ReagentId: Nutriment
-          Quantity: 16
-        - ReagentId: Vitamin
-          Quantity: 12
+  - type: Solution
+    solution:
+      maxVol: 70
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 16
+      - ReagentId: Vitamin
+        Quantity: 12
 
 - type: microwaveMealRecipe
   id: SWRecipeBakedBekbek
-  name: baked bekbek recipe
   result: SWFoodBakedBekbek
   time: 15
   group: Savory
@@ -156,7 +167,6 @@
 
 - type: microwaveMealRecipe
   id: SWRecipeKiblaSalad
-  name: kibla salad recipe
   result: SWFoodKiblaSalad
   time: 5
   group: Salad

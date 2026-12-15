@@ -22,21 +22,21 @@ namespace Content.Client._SW.UserInterface;
 /// <summary>
 /// Puts the SW rules after the Nanotrasen ones, and follows the <c>sw.ui_terminal</c> cvar without a restart.
 /// </summary>
-public sealed class SWTerminalStyleUIController : UIController
+public sealed partial class SWTerminalStyleUIController : UIController
 {
     private const string TerminalTheme = "SWTerminalTheme";
     private const string HandPanelOutline = "HighlightPanel";
 
-    [Dependency] private readonly IComponentFactory _factory = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IResourceCache _res = default!;
-    [Dependency] private readonly IStateManager _state = default!;
-    [Dependency] private readonly IStylesheetManager _sheets = default!;
+    [Dependency] private IComponentFactory _factory = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IResourceCache _res = default!;
+    [Dependency] private IStateManager _state = default!;
+    [Dependency] private IStylesheetManager _sheets = default!;
 
     private readonly Dictionary<string, Stylesheet> _terminal = new();
     private Stylesheet? _plain;
-    private bool _themeApplied;
+    private bool _vanillaApplied;
     private string _playerAccent = SWTerminalStyle.NeutralAccent;
 
     public override void Initialize()
@@ -47,7 +47,8 @@ public sealed class SWTerminalStyleUIController : UIController
         _state.OnStateChanged += OnStateChanged;
         _cfg.OnValueChanged(SWVars.UITerminal, _ => Apply());
         _cfg.OnValueChanged(SWVars.UIPlayerAccent, _ => Apply());
-        _cfg.OnValueChanged(CVars.InterfaceTheme, _ => ApplyHandAccent());
+        _cfg.OnValueChanged(CVars.InterfaceTheme, _ => Apply());
+        _cfg.OnValueChanged(SWVars.HudStyle, _ => Apply());
     }
 
     /// <summary>
@@ -55,7 +56,7 @@ public sealed class SWTerminalStyleUIController : UIController
     /// </summary>
     public void ApplyOwnerAccent(Control window, EntityUid owner)
     {
-        if (!_cfg.GetCVar(SWVars.UITerminal))
+        if (!_cfg.GetCVar(SWVars.UITerminal) || _cfg.GetCVar(SWVars.HudStyle) == SWVars.VanillaHudStyle)
             return;
 
         if (!EntityManager.TryGetComponent<SWConsoleFactionComponent>(owner, out var console))
@@ -112,7 +113,7 @@ public sealed class SWTerminalStyleUIController : UIController
         if (_sheets.SheetNanotrasen == null)
             return;
 
-        var wanted = _cfg.GetCVar(SWVars.UITerminal)
+        var wanted = _cfg.GetCVar(SWVars.HudStyle) != SWVars.VanillaHudStyle && _cfg.GetCVar(SWVars.UITerminal)
             ? GetTerminal(_cfg.GetCVar(SWVars.UIPlayerAccent) ? _playerAccent : SWTerminalStyle.NeutralAccent)
             : _plain ??= Build(Array.Empty<StyleRule>());
 
@@ -132,7 +133,7 @@ public sealed class SWTerminalStyleUIController : UIController
             return;
 
         // Only our theme's outline is white. A tint would spoil the colours of any other theme.
-        var color = UIManager.CurrentTheme.ID == TerminalTheme ? SWTerminalStyle.AccentColor(_playerAccent) : Color.White;
+        var color = _cfg.GetCVar(SWVars.HudStyle) != SWVars.VanillaHudStyle && UIManager.CurrentTheme.ID == TerminalTheme ? SWTerminalStyle.AccentColor(_playerAccent) : Color.White;
         TintHandOutlines(hotbar, color);
     }
 
@@ -154,13 +155,21 @@ public sealed class SWTerminalStyleUIController : UIController
     /// </summary>
     private void ApplyTheme()
     {
-        var chosen = _cfg.GetCVar(CVars.InterfaceTheme);
-        var terminal = _cfg.GetCVar(SWVars.UITerminal);
-        if (chosen.Length > 0 || _themeApplied == terminal)
+        var vanilla = _cfg.GetCVar(SWVars.HudStyle) == SWVars.VanillaHudStyle;
+        if (vanilla)
+        {
+            _vanillaApplied = true;
+            UIManager.SetActiveTheme(UIManager.DefaultTheme.ID);
             return;
+        }
 
-        _themeApplied = terminal;
-        UIManager.SetActiveTheme(terminal ? TerminalTheme : UITheme.DefaultName);
+        var chosen = _cfg.GetCVar(CVars.InterfaceTheme);
+        if (_vanillaApplied || chosen.Length == 0)
+        {
+            _vanillaApplied = false;
+            UIManager.SetActiveTheme(chosen.Length > 0 ? chosen :
+                _cfg.GetCVar(SWVars.UITerminal) ? TerminalTheme : UIManager.DefaultTheme.ID);
+        }
     }
 
     private Stylesheet GetTerminal(string accent)

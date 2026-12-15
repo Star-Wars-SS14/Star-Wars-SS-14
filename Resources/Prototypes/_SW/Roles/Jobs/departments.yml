@@ -117,6 +117,7 @@
   color: "#8B0000"
   roles:
   - SWCivialian
+  - SWFactoryWorker
   - SWNeutralBartender
   - SWFarmer
   weight: 1100

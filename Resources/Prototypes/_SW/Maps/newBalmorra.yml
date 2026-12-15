@@ -54,8 +54,9 @@
           SWExchangeOperative: [ 4, 4 ]
 
           SWNeutralBartender: [1, 1]
-          SWFarmer: [1, 1]
           SWCivialian: [-1, -1]
+          SWFactoryWorker: [2, 2]
+          SWFarmer: [1, 1]
           SWJedi: [ 2, 2 ]
           SWSith: [ 2, 2 ]
       # - type: SWEndRound

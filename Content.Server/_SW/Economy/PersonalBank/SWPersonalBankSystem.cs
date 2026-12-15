@@ -1,7 +1,6 @@
-using System.Numerics;
 using Content.Server.Power.EntitySystems;
+using Content.Server.Stack;
 using Content.Shared._SW.Economy.PersonalBank;
-using Content.Shared._SW.Economy.Prototypes;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Cargo.Components;
 using Content.Shared.GameTicking;
@@ -14,8 +13,6 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Power;
 using Content.Shared.Stacks;
 using Robust.Server.GameObjects;
-using Robust.Shared.Containers;
-using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
@@ -31,18 +28,7 @@ public sealed class SWPersonalBankSystem : EntitySystem
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly SharedStackSystem _stacks = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedContainerSystem _containers = default!;
-    private sealed class Subscription(EntityUid terminal, Guid id)
-    {
-        public EntityUid Terminal = terminal;
-        public Guid Id = id;
-        public int LastSequence;
-    }
-
-    private readonly Dictionary<EntityUid, Subscription> _subscriptions = new();
-    private static readonly ProtoId<SWCurrencyPrototype> Currency = "SWEmpireCreditCurrency";
-
+    [Dependency] private readonly StackSystem _serverStacks = default!;
     public override void Initialize()
     {
         base.Initialize();
@@ -58,7 +44,9 @@ public sealed class SWPersonalBankSystem : EntitySystem
 
     private void OnRestart(RoundRestartCleanupEvent ev)
     {
-        _subscriptions.Clear();
+        var sessions = EntityQueryEnumerator<SWPersonalBankSessionComponent>();
+        while (sessions.MoveNext(out _, out var session))
+            session.Terminal = null;
         var accounts = EntityQueryEnumerator<SWPersonalBankAccountComponent>();
         while (accounts.MoveNext(out _, out var account))
             account.Balance = 0;
@@ -67,22 +55,19 @@ public sealed class SWPersonalBankSystem : EntitySystem
     private void OnClose(Entity<SWPersonalBankTerminalComponent> ent, ref BoundUIClosedEvent args)
     {
         if (Equals(args.UiKey, SWPersonalBankUiKey.Key) &&
-            _subscriptions.TryGetValue(args.Actor, out var subscription) && subscription.Terminal == ent.Owner)
-            _subscriptions.Remove(args.Actor);
+            TryComp<SWPersonalBankSessionComponent>(args.Actor, out var subscription) && subscription.Terminal == ent.Owner)
+            subscription.Terminal = null;
     }
 
     private bool TryAccount(EntityUid terminal, EntityUid actor, out SWPersonalBankAccountComponent account)
     {
         account = default!;
-        if (TerminatingOrDeleted(terminal) || TerminatingOrDeleted(actor) ||
-            !_ui.IsUiOpen(terminal, SWPersonalBankUiKey.Key, actor) ||
-            !this.IsPowered(terminal, EntityManager) || !_blocker.CanInteract(actor, terminal) ||
+        if (!this.IsPowered(terminal, EntityManager) || !_blocker.CanInteract(actor, terminal) ||
             !_interaction.InRangeUnobstructed(actor, terminal) || HasComp<GhostComponent>(actor) ||
             !_mobs.IsAlive(actor) || !TryComp<ActorComponent>(actor, out var player) ||
             player.PlayerSession.AttachedEntity != actor ||
-            !_minds.TryGetMind(actor, out var mind, out var mindComp) || mindComp.OwnedEntity != actor ||
-            mindComp.VisitingEntity != null || mindComp.UserId != player.PlayerSession.UserId ||
-            !_minds.TryGetMind(player.PlayerSession.UserId, out var current) || current.Value.Owner != mind)
+            !_minds.TryGetMind(player.PlayerSession, out var mind, out var mindComp) || mindComp.OwnedEntity != actor ||
+            mindComp.VisitingEntity != null)
             return false;
         account = EnsureComp<SWPersonalBankAccountComponent>(mind);
         return true;
@@ -93,7 +78,7 @@ public sealed class SWPersonalBankSystem : EntitySystem
         if (args.Subscription == Guid.Empty || !_ui.IsUiOpen(ent.Owner, SWPersonalBankUiKey.Key, args.Actor))
             return;
 
-        if (_subscriptions.TryGetValue(args.Actor, out var active))
+        if (TryComp<SWPersonalBankSessionComponent>(args.Actor, out var active) && active.Terminal != null)
         {
             if (active.Terminal == ent.Owner)
             {
@@ -107,16 +92,19 @@ public sealed class SWPersonalBankSystem : EntitySystem
                 return;
             }
 
-            if (_ui.IsUiOpen(active.Terminal, SWPersonalBankUiKey.Key, args.Actor))
-                _ui.CloseUi(active.Terminal, SWPersonalBankUiKey.Key, args.Actor);
-            _subscriptions.Remove(args.Actor);
+            if (_ui.IsUiOpen(active.Terminal.Value, SWPersonalBankUiKey.Key, args.Actor))
+                _ui.CloseUi(active.Terminal.Value, SWPersonalBankUiKey.Key, args.Actor);
+            active.Terminal = null;
         }
         if (!TryAccount(ent.Owner, args.Actor, out var account))
         {
             SendUnavailable(ent.Owner, args.Actor, args.Subscription);
             return;
         }
-        _subscriptions[args.Actor] = new Subscription(ent.Owner, args.Subscription);
+        var session = EnsureComp<SWPersonalBankSessionComponent>(args.Actor);
+        session.Terminal = ent.Owner;
+        session.Id = args.Subscription;
+        session.LastSequence = 0;
         Reply(ent.Owner, args.Actor, account, SWPersonalBankResult.Ready);
     }
 
@@ -125,7 +113,7 @@ public sealed class SWPersonalBankSystem : EntitySystem
         if (!Valid(ent.Owner, args.Actor, args.Subscription, args.Sequence, out var account))
             return;
         var result = SWPersonalBankResult.InvalidDeposit;
-        var cashProto = _prototypes.Index<EntityPrototype>(_prototypes.Index(Currency).CashEntity);
+        var cashProto = _prototypes.Index<EntityPrototype>(_prototypes.Index(account.Currency).CashEntity);
         cashProto.TryGetComponent<StackComponent>(out var cashStack, EntityManager.ComponentFactory);
         if (_hands.GetActiveItem(args.Actor) is { } item && !TerminatingOrDeleted(item) &&
             !EntityManager.IsQueuedForDeletion(item) &&
@@ -149,41 +137,18 @@ public sealed class SWPersonalBankSystem : EntitySystem
         if (!Valid(ent.Owner, args.Actor, args.Subscription, args.Sequence, out var account))
             return;
         var result = SWPersonalBankResult.InvalidAmount;
-        var cash = _prototypes.Index(Currency).CashEntity;
+        var cash = _prototypes.Index(account.Currency).CashEntity;
         if (args.Amount > 0 && args.Amount <= account.Balance && args.Amount <= _stacks.GetMaxCount(cash))
         {
-            // Prepare in nullspace so the initial one-credit entity cannot merge before its count is set.
-            var item = Spawn(cash, MapCoordinates.Nullspace);
-            var delivered = false;
-            try
+            var cashProto = _prototypes.Index<EntityPrototype>(cash);
+            if (cashProto.TryGetComponent<StackComponent>(out var cashStack, EntityManager.ComponentFactory) &&
+                cashStack.StackTypeId is { } stackType &&
+                _prototypes.Index(stackType).Spawn.Id == cash.Id &&
+                Transform(ent).MapID != Robust.Shared.Map.MapId.Nullspace)
             {
-                var target = Transform(ent).Coordinates;
-                var targetMap = Transform(ent).MapID;
-                var targetPosition = _transform.GetWorldPosition(ent);
-                if (targetMap != MapId.Nullspace && TryComp<StackComponent>(item, out var stack) &&
-                    !stack.Unlimited && HasComp<CashComponent>(item) && HasComp<ItemComponent>(item))
-                {
-                    _stacks.SetCount((item, stack), args.Amount);
-                    if (stack.Count == args.Amount && !TerminatingOrDeleted(item) &&
-                        !EntityManager.IsQueuedForDeletion(item))
-                    {
-                        _transform.SetCoordinates(item, target);
-                        if (!TerminatingOrDeleted(item) && !EntityManager.IsQueuedForDeletion(item) &&
-                            Transform(item).MapID == targetMap && stack.Count == args.Amount &&
-                            !_containers.IsEntityInContainer(item) &&
-                            Vector2.DistanceSquared(_transform.GetWorldPosition(item), targetPosition) <= 0.01f)
-                        {
-                            account.Balance -= args.Amount;
-                            delivered = true;
-                            result = SWPersonalBankResult.Withdrawn;
-                        }
-                    }
-                }
-            }
-            finally
-            {
-                if (!delivered && !TerminatingOrDeleted(item) && !EntityManager.IsQueuedForDeletion(item))
-                    Del(item);
+                _serverStacks.SpawnAtPosition(args.Amount, stackType, Transform(ent).Coordinates);
+                account.Balance -= args.Amount;
+                result = SWPersonalBankResult.Withdrawn;
             }
         }
         Reply(ent.Owner, args.Actor, account, result);
@@ -194,7 +159,7 @@ public sealed class SWPersonalBankSystem : EntitySystem
     {
         account = default!;
         if (subscription == Guid.Empty || sequence <= 0 ||
-            !_subscriptions.TryGetValue(actor, out var active) || active.Terminal != terminal ||
+            !TryComp<SWPersonalBankSessionComponent>(actor, out var active) || active.Terminal != terminal ||
             active.Id != subscription || sequence <= active.LastSequence)
             return false;
 
@@ -217,7 +182,7 @@ public sealed class SWPersonalBankSystem : EntitySystem
 
     private void Reply(EntityUid terminal, EntityUid actor, SWPersonalBankAccountComponent account, SWPersonalBankResult result)
     {
-        if (_subscriptions.TryGetValue(actor, out var subscription) && subscription.Terminal == terminal)
+        if (TryComp<SWPersonalBankSessionComponent>(actor, out var subscription) && subscription.Terminal == terminal)
             _ui.ServerSendUiMessage(terminal, SWPersonalBankUiKey.Key,
                 new SWPersonalBankReply(account.Balance, result, subscription.Id), actor);
     }

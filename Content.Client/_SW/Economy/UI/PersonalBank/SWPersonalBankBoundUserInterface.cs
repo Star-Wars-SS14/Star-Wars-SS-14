@@ -11,6 +11,9 @@ public sealed class SWPersonalBankBoundUserInterface(EntityUid owner, Enum uiKey
 
     protected override void Open()
     {
+        if (IsOpened)
+            return;
+
         base.Open();
         _subscription = Guid.NewGuid();
         _menu = this.CreateWindow<SWPersonalBankMenu>();
@@ -25,7 +28,6 @@ public sealed class SWPersonalBankBoundUserInterface(EntityUid owner, Enum uiKey
             if (_sequence < int.MaxValue)
                 SendPredictedMessage(new SWPersonalBankWithdraw(amount, _subscription, ++_sequence));
         };
-        _menu.OpenCentered();
         SendPredictedMessage(new SWPersonalBankOpen(_subscription));
     }
 

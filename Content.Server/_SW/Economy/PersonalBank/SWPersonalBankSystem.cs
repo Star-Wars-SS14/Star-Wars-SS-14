@@ -37,6 +37,7 @@ public sealed class SWPersonalBankSystem : EntitySystem
             subs.Event<SWPersonalBankWithdraw>(OnWithdraw);
         });
         SubscribeLocalEvent<SWPersonalBankTerminalComponent, BoundUIClosedEvent>(OnClose);
+        SubscribeLocalEvent<SWPersonalBankSessionComponent, PlayerDetachedEvent>(OnPlayerDetached);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRestart);
     }
 
@@ -55,6 +56,12 @@ public sealed class SWPersonalBankSystem : EntitySystem
         if (Equals(args.UiKey, SWPersonalBankUiKey.Key) &&
             TryComp<SWPersonalBankSessionComponent>(args.Actor, out var subscription) && subscription.Terminal == ent.Owner)
             subscription.Terminal = null;
+    }
+
+    private void OnPlayerDetached(Entity<SWPersonalBankSessionComponent> ent, ref PlayerDetachedEvent args)
+    {
+        if (ent.Comp.Terminal is { } terminal)
+            _ui.CloseUi(terminal, SWPersonalBankUiKey.Key, ent.Owner);
     }
 
     private bool TryAccount(EntityUid terminal, EntityUid actor, out SWPersonalBankAccountComponent account)

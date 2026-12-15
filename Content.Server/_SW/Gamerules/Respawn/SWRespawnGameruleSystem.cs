@@ -1,3 +1,5 @@
+using Content.Shared.Ghost.Components;
+using Content.Shared.GameTicking.Rules;
 using Content.Server._SW.Gamerules.TimerSpeedup;
 using Content.Server._SW.TaskSystem;
 using Content.Server.Actions;
@@ -27,22 +29,20 @@ using System.Threading.Tasks;
 namespace Content.Server._SW.Gamerules.Respawn;
 public sealed partial class SWRespawnGameruleSystem : GameRuleSystem<SWRespawnGameruleComponent>
 {
-    [Dependency] private readonly IChatManager _chatManager = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly ActionsSystem _actions = default!;
-    [Dependency] private readonly ISharedPlayerManager _player = default!;
-    [Dependency] private readonly GameTicker _gameTicker = default!;
-    [Dependency] private readonly MindSystem _mind = default!;
-    [Dependency] private readonly RoleSystem _roles = default!;
-    [Dependency] private readonly SWTimerSpeedupSystem _timerSpeedup = default!;
+    [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ActionsSystem _actions = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private ServerGameTicker _gameTicker = default!;
+    [Dependency] private MindSystem _mind = default!;
+    [Dependency] private RoleSystem _roles = default!;
+    [Dependency] private SWTimerSpeedupSystem _timerSpeedup = default!;
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<MobStateChangedEvent>(OnMobStateChanged);
         SubscribeLocalEvent<SWWaitingRespawnComponent, SWRequestRespawnActionEvent>(OnTryRespawn);
     }
-
-    public static SWRespawnGameruleComponent? GameRuleSingleton;
 
     private void OnMobStateChanged(MobStateChangedEvent ev)
     {
@@ -51,7 +51,8 @@ public sealed partial class SWRespawnGameruleSystem : GameRuleSystem<SWRespawnGa
             return;
         }
 
-        if (GameRuleSingleton == null)
+        var rules = QueryActiveRules();
+        if (!rules.MoveNext(out _, out var component, out _, out _))
         {
             return;
         }
@@ -67,20 +68,9 @@ public sealed partial class SWRespawnGameruleSystem : GameRuleSystem<SWRespawnGa
             return;
         }
 
-        var message = Loc.GetString(GameRuleSingleton.WaitMessage, ("count", _timerSpeedup.Scale(GameRuleSingleton.DelayBeforeCanRespawn)));
+        var message = Loc.GetString(component.WaitMessage, ("count", _timerSpeedup.Scale(component.DelayBeforeCanRespawn)));
         _chatManager.DispatchServerMessage(session, message);
     }
-
-    protected override void Started(EntityUid uid, SWRespawnGameruleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
-    {
-        base.Started(uid, component, gameRule, args);
-
-        if (GameRuleSingleton == null)
-        {
-            GameRuleSingleton = component;
-        }
-    }
-
 
     private void OnTryRespawn(Entity<SWWaitingRespawnComponent> ent, ref SWRequestRespawnActionEvent args)
     {
@@ -97,11 +87,6 @@ public sealed partial class SWRespawnGameruleSystem : GameRuleSystem<SWRespawnGa
     {
         base.ActiveTick(ruleUid, component, gameRule, frameTime);
 
-        if (GameRuleSingleton == null)
-        {
-            return;
-        }
-
         var query = EntityQueryEnumerator<GhostComponent>();
         while (query.MoveNext(out var uid, out var ghostComp))
         {
@@ -110,8 +95,8 @@ public sealed partial class SWRespawnGameruleSystem : GameRuleSystem<SWRespawnGa
                 continue;
             }
 
-            if (_timing.CurTime > ghostComp.TimeOfDeath +
-                TimeSpan.FromSeconds(_timerSpeedup.Scale(GameRuleSingleton.DelayBeforeCanRespawn))
+            if (_timing.RealTime > ghostComp.TimeOfDeath +
+                TimeSpan.FromSeconds(_timerSpeedup.Scale(component.DelayBeforeCanRespawn))
                 && IsDeadPlayerGhost(uid))
             {
                 var comp = EnsureComp<SWWaitingRespawnComponent>(uid);
@@ -125,7 +110,7 @@ public sealed partial class SWRespawnGameruleSystem : GameRuleSystem<SWRespawnGa
     /// </summary>
     private bool IsDeadPlayerGhost(EntityUid ghost)
     {
-        if (Prototype(ghost)?.ID == GameTicker.AdminObserverPrototypeName.Id)
+        if (Prototype(ghost)?.ID == ServerGameTicker.AdminObserverPrototypeName.Id)
         {
             return false;
         }
@@ -133,5 +118,3 @@ public sealed partial class SWRespawnGameruleSystem : GameRuleSystem<SWRespawnGa
         return _mind.TryGetMind(ghost, out var mind, out _) && !_roles.MindHasRole<ObserverRoleComponent>(mind);
     }
 }
-
-

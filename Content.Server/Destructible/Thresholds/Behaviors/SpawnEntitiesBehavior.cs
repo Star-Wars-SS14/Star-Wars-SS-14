@@ -1,8 +1,6 @@
 using System.Numerics;
-using Content.Server.Forensics;
-using Content.Server.Stack;
 using Content.Shared.Destructible.Thresholds;
-using Content.Shared.Prototypes;
+using Content.Shared.Forensics.Components;
 using Content.Shared.Stacks;
 using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
@@ -46,19 +44,21 @@ namespace Content.Server.Destructible.Thresholds.Behaviors
             {
                 for (var execution = 0; execution < executions; execution++)
                 {
+                    //SW start - keep spawned counts within the configured inclusive bounds
                     var count = minMax.Min >= minMax.Max
                         ? minMax.Min
-                        : system.Random.Next(minMax.Min, minMax.Max + 1);
+                        : minMax.Next(system.Random);
+                    //SW end
 
                     if (count == 0)
                         continue;
 
-                    if (EntityPrototypeHelpers.HasComponent<StackComponent>(entityId, system.PrototypeManager, system.EntityManager.ComponentFactory))
+                    if (system.PrototypeManager.TryIndex(entityId, out var prototype) && prototype.HasComp<StackComponent>(system.EntityManager.ComponentFactory))
                     {
                         var spawned = SpawnInContainer
                             ? system.EntityManager.SpawnNextToOrDrop(entityId, owner)
                             : system.EntityManager.SpawnEntity(entityId, position.Offset(getRandomVector()));
-                        system.StackSystem.SetCount((spawned, null), count);
+                        system.StackSystem.SetCount((spawned, null), (int) count);
 
                         TransferForensics(spawned, system, owner);
                     }

@@ -14,7 +14,14 @@
   - type: Sprite
     sprite: _SW/Structures/Machines/Bankomat.rsi
     layers:
-    - map: ["computerLayerBody"]
+    - map: ["enum.ComputerVisualLayers.Frame"]
       state: computer
-    - map: ["computerLayerScreen"]
+    - map: ["enum.ComputerVisualLayers.Screen"]
       state: bank_monitor
+
+  - type: ComputerVisuals
+    stateFrame: computer
+    stateKeyboard: null
+    stateScreen: bank_monitor
+    stateKeys: null
+    statePanel: null

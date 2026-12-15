@@ -4,4 +4,4 @@ sw-electric-collar-cannot-remove = Вы не можете снять ошейн�
 sw-collar-shock-port = Разряд
 sw-collar-shock-port-desc = Подаёт электрический разряд на носителя.
 ent-SWElectricCollar = Электрический ошейник
-ent-SWElectricCollar-desc = Ошейник с электродными контактами. Сам носитель снять его не может.
+    .desc = { sw-electric-collar-desc }

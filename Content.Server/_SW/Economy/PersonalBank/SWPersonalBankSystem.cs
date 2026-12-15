@@ -3,7 +3,7 @@ using Content.Server.Stack;
 using Content.Shared._SW.Economy.PersonalBank;
 using Content.Shared.Cargo.Components;
 using Content.Shared.GameTicking;
-using Content.Shared.Ghost;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Item;

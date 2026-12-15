@@ -98,6 +98,8 @@
   description: A modular hilt for a longer blade with slower swings.
   components:
   - type: Construction
+    graph: SWSaberDualPhaseHilt
+    node: finished
     deconstructionTarget: null
   - type: SWModularSaber
     baseAttackRate: 0.90
@@ -124,6 +126,8 @@
   description: An elongated modular hilt designed for reach and powerful strikes.
   components:
   - type: Construction
+    graph: SWSaberLongHilt
+    node: finished
     deconstructionTarget: null
   - type: SWModularSaber
     activatedDamageBonus:

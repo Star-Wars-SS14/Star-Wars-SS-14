@@ -17,16 +17,16 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._SW.Economy.PersonalBank;
 
-public sealed class SWPersonalBankSystem : EntitySystem
+public sealed partial class SWPersonalBankSystem : EntitySystem
 {
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly SharedMindSystem _minds = default!;
-    [Dependency] private readonly MobStateSystem _mobs = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedStackSystem _stacks = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly StackSystem _serverStacks = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private SharedMindSystem _minds = default!;
+    [Dependency] private MobStateSystem _mobs = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private StackSystem _stacks = default!;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -119,7 +119,7 @@ public sealed class SWPersonalBankSystem : EntitySystem
             return;
         var result = SWPersonalBankResult.InvalidDeposit;
         var cashProto = _prototypes.Index<EntityPrototype>(_prototypes.Index(account.Currency).CashEntity);
-        cashProto.TryGetComponent<StackComponent>(out var cashStack, EntityManager.ComponentFactory);
+        cashProto.TryComp<StackComponent>(out var cashStack, EntityManager.ComponentFactory);
         if (_hands.GetActiveItem(args.Actor) is { } item && !TerminatingOrDeleted(item) &&
             !EntityManager.IsQueuedForDeletion(item) &&
             HasComp<ItemComponent>(item) && HasComp<CashComponent>(item) &&
@@ -146,12 +146,12 @@ public sealed class SWPersonalBankSystem : EntitySystem
         if (args.Amount > 0 && args.Amount <= account.Balance && args.Amount <= _stacks.GetMaxCount(cash))
         {
             var cashProto = _prototypes.Index<EntityPrototype>(cash);
-            if (cashProto.TryGetComponent<StackComponent>(out var cashStack, EntityManager.ComponentFactory) &&
+            if (cashProto.TryComp<StackComponent>(out var cashStack, EntityManager.ComponentFactory) &&
                 cashStack.StackTypeId is { } stackType &&
                 _prototypes.Index(stackType).Spawn.Id == cash.Id &&
                 Transform(ent).MapID != Robust.Shared.Map.MapId.Nullspace)
             {
-                _serverStacks.SpawnAtPosition(args.Amount, stackType, Transform(ent).Coordinates);
+                _stacks.SpawnAtPosition(args.Amount, stackType, Transform(ent).Coordinates);
                 account.Balance -= args.Amount;
                 result = SWPersonalBankResult.Withdrawn;
             }

@@ -29,8 +29,9 @@
         hard: false
         layer:
         - MidImpassable
-  - type: Damageable
+  - type: Injurable
     damageContainer: SWVehicleArmored
+  - type: Damageable
     damageModifierSet: SWLightVehicle
   - type: Destructible
     thresholds:
@@ -119,7 +120,7 @@
   - type: SWVehicleHeadlight
   - type: PointLight
     enabled: false
-    mask: /Textures/Effects/LightMasks/cone.png
+    lightMask: ConeSingle
     autoRot: true
     radius: 10
     energy: 2

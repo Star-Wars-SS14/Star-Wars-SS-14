@@ -9,49 +9,57 @@ using Robust.Shared.Configuration;
 namespace Content.Client._SW.UserInterface.Hud;
 
 /// <summary>Puts the HUD's metal on the standard game screen, between the world and the widgets.</summary>
-public sealed class SWHudStyleUIController : UIController
+public sealed partial class SWHudStyleUIController : UIController
 {
     private const string TerminalTheme = "SWTerminalTheme";
 
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         UIManager.OnScreenChanged += OnScreenChanged;
         LeaveBaseLooks();
+        _cfg.OnValueChanged(SWVars.HudStyle, _ => UpdateDecor());
     }
 
-    /// <summary>
-    /// The options offer only our two looks. A theme or layout of the base game saved earlier would hide them, so it
-    /// gives way to the console look, once.
-    /// </summary>
+    // Existing preferences belong to the player. Only invalid values need migration.
     private void LeaveBaseLooks()
     {
-        var theme = _cfg.GetCVar(CVars.InterfaceTheme);
         var style = _cfg.GetCVar(SWVars.HudStyle);
-        if ((theme.Length == 0 || theme == TerminalTheme)
-            && _cfg.GetCVar(CCVars.UILayout) == nameof(ScreenType.Default)
-            && style is "light" or "console")
-        {
+        if (style is "light" or "console" or SWVars.VanillaHudStyle)
             return;
-        }
 
-        _cfg.SetCVar(CVars.InterfaceTheme, TerminalTheme);
-        _cfg.SetCVar(CCVars.UILayout, nameof(ScreenType.Default));
         _cfg.SetCVar(SWVars.HudStyle, "console");
         _cfg.SaveToFile();
     }
 
-    private void OnScreenChanged((UIScreen? Old, UIScreen? New) screens)
+    private SWHudDecor? _decor;
+
+    private void UpdateDecor()
     {
-        if (screens.New is not DefaultGameScreen screen)
+        // Both SW looks use the same live decoration; keep its original snapshots across changes.
+        if (_cfg.GetCVar(SWVars.HudStyle) != SWVars.VanillaHudStyle &&
+            _decor is { Disposed: false } && ReferenceEquals(_decor.Parent, UIManager.ActiveScreen))
             return;
 
-        var decor = new SWHudDecor(screen);
-        screen.AddChild(decor);
-        LayoutContainer.SetAnchorPreset(decor, LayoutContainer.LayoutPreset.Wide);
-        // Just over the viewport, which is always the first child.
-        decor.SetPositionInParent(1);
+        _decor?.Restore();
+        _decor?.Dispose();
+        _decor = null;
+        UIManager.GetUIController<SWTerminalStyleUIController>().ApplyHandAccent();
+
+        if (_cfg.GetCVar(SWVars.HudStyle) == SWVars.VanillaHudStyle ||
+            UIManager.ActiveScreen is not DefaultGameScreen screen)
+            return;
+
+        _decor = new SWHudDecor(screen);
+        screen.AddChild(_decor);
+        LayoutContainer.SetAnchorPreset(_decor, LayoutContainer.LayoutPreset.Wide);
+        _decor.SetPositionInParent(1);
+    }
+
+    private void OnScreenChanged((UIScreen? Old, UIScreen? New) screens)
+    {
+        UpdateDecor();
     }
 }

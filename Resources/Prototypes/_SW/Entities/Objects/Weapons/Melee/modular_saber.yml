@@ -75,6 +75,7 @@
   - type: MeleeWeapon
     range: 1.60
   - type: SWWeaponBlock
+    blockInhand: _SW/Objects/Weapons/Melee/saber_block_double.rsi
     blockDuration: 4.5
     delayBetweenBlocks: 0.9
   - type: SWSwordThrowable
@@ -104,6 +105,7 @@
   - type: MeleeWeapon
     range: 1.80
   - type: SWWeaponBlock
+    blockInhand: _SW/Objects/Weapons/Melee/saber_block_dual_phase.rsi
     blockDuration: 4
     delayBetweenBlocks: 1.2
   - type: Sprite
@@ -134,6 +136,7 @@
   - type: MeleeWeapon
     range: 1.55
   - type: SWWeaponBlock
+    blockInhand: _SW/Objects/Weapons/Melee/saber_block_long_hilt.rsi
     blockDuration: 4.75
     delayBetweenBlocks: 1.4
   - type: Sprite

@@ -23,6 +23,7 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
     private const string RaiseBlockPopup = "sw-weapon-block-raise";
     private static readonly ProtoId<TagPrototype> LightsaberTag = "SWEnergySwordTag";
 
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] protected SharedPopupSystem PopupSystem = default!;
     [Dependency] private ItemToggleSystem _toggle = default!;
@@ -106,6 +107,8 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
         RestoreProjectileReflection(ent);
         ent.Comp.NextReflectionAvailable = _gameTiming.CurTime + TimeSpan.FromSeconds(ent.Comp.DelayBetweenBlocks);
         ent.Comp.IsBlocking = false;
+        if (ent.Comp.BlockInhand != null)
+            _appearance.SetData(ent.Owner, SWWeaponBlockVisuals.Blocking, false);
     }
 
     private void OnTryBlock(SWTryReflectEvent ev)
@@ -152,6 +155,8 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
         PopupSystem.PopupPredicted(Loc.GetString(RaiseBlockPopup), weapon.Comp.CurrentUser ?? weapon.Owner, null, PopupType.Medium);
         EnableProjectileReflection(weapon);
         weapon.Comp.IsBlocking = true;
+        if (weapon.Comp.BlockInhand != null)
+            _appearance.SetData(weapon.Owner, SWWeaponBlockVisuals.Blocking, true);
         weapon.Comp.BlockEndTime = _gameTiming.CurTime + TimeSpan.FromSeconds(weapon.Comp.BlockDuration);
     }
 

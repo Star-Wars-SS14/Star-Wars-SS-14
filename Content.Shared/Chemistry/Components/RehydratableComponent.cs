@@ -2,6 +2,7 @@ using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
 namespace Content.Shared.Chemistry.Components;
 
@@ -13,14 +14,13 @@ namespace Content.Shared.Chemistry.Components;
 public sealed partial class RehydratableComponent : Component
 {
     /// <summary>
-    /// The reagents any of which count as a catalyst for hydration.
+    /// The reagent that must be present to count as hydrated.
     /// </summary>
-    [DataField("catalysts")]
-    public HashSet<ProtoId<ReagentPrototype>> CatalystPrototypes = new() { "Water", "Holywater" };
+    [DataField("catalyst")]
+    public ProtoId<ReagentPrototype> CatalystPrototype = "Water";
 
     /// <summary>
     /// The minimum amount of catalyst that must be present to be hydrated.
-    /// If there are multiple catalysts, their combined amount is compared against this value.
     /// </summary>
     [DataField]
     public FixedPoint2 CatalystMinimum = FixedPoint2.Zero;

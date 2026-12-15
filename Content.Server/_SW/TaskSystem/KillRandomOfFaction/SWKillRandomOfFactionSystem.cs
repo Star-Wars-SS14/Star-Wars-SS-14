@@ -3,6 +3,7 @@ using Content.Server._SW.TaskSystem.TargetSelector;
 using Content.Server.Administration.Commands;
 using Content.Shared._SW.TaskSystem;
 using Content.Shared.Damage;
+using Content.Shared.Gibbing.Events;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
@@ -11,6 +12,7 @@ using Content.Shared.Roles.Jobs;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Serialization;
+using SixLabors.ImageSharp.ColorSpaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,8 +24,8 @@ namespace Content.Server._SW.TaskSystem.KillRandomOfFaction;
 
 public sealed partial class SWKillRandomJobSystem : EntitySystem
 {
-    [Dependency] private SWTasksGameRuleSystem _sWTasks = default!;
-    [Dependency] private SWTargetSelectorSystem _swTargetSelector = default!;
+    [Dependency] private readonly SWTasksGameRuleSystem _sWTasks = default!;
+    [Dependency] private readonly SWTargetSelectorSystem _swTargetSelector = default!;
     ISawmill _s = default!;
     public override void Initialize()
     {

@@ -1,6 +1,6 @@
 - type: entity
   abstract: true
-  parent: MaterialBase
+  parent: BaseItem
   id: PartBase
   components:
   - type: Sprite
@@ -9,6 +9,7 @@
   - type: Item
     sprite: Objects/Materials/parts.rsi
   - type: Damageable
+    damageContainer: Inorganic
     damageModifierSet: FlimsyMetallic
   - type: Destructible
     thresholds:
@@ -46,10 +47,12 @@
     - state: rods_5
       map: ["base"]
   - type: Item
+    size: Normal
     heldPrefix: rods
   - type: Construction
     graph: MetalRod
     node: MetalRod
+  - type: Appearance
   - type: FloorTile
     outputs:
     - Lattice
@@ -58,16 +61,19 @@
     price: 0
   - type: StackPrice
     price: 7.5
-  - type: Edible # SW
-    solution: composite
-    requiresSpecialDigestion: true
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Iron
-        Quantity: 4.5
-      - ReagentId: Carbon
-        Quantity: 0.5
+  - type: Extractable
+    grindableSolutionName: rod
+  - type: Edible #SW
+    solution: rod #SW
+    requiresSpecialDigestion: true #SW
+  - type: SolutionContainerManager
+    solutions:
+      rod:
+        reagents:
+        - ReagentId: Iron
+          Quantity: 4.5
+        - ReagentId: Carbon
+          Quantity: 0.5
   - type: GuideHelp
     guides:
     - ExpandingRepairingStation

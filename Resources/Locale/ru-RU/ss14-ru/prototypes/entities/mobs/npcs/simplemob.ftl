@@ -1,11 +1,9 @@
-ent-BaseSimpleMob = { ent-BaseMob }
-    .desc = { ent-BaseMob.desc }
+ent-BaseSimpleMob = { "" }
     .suffix = ИИ
+    .desc = { "" }
 ent-SimpleSpaceMobBase = { ent-BaseSimpleMob }
+    .suffix = ИИ
     .desc = { ent-BaseSimpleMob.desc }
-    .suffix = ИИ
 ent-SimpleMobBase = { ent-SimpleSpaceMobBase }
-    .desc = { ent-SimpleSpaceMobBase.desc }
     .suffix = ИИ
-ent-SolutionVermin = { ent-SolutionFood }
-    .desc = { ent-SolutionFood.desc }
+    .desc = { ent-SimpleSpaceMobBase.desc }

@@ -10,20 +10,19 @@ using Content.Shared.PowerCell;
 using Robust.Server.GameObjects;
 using Robust.Shared.Map;
 using Content.Server.Popups;
-using Content.Server.Power.EntitySystems;
 using Content.Shared.Popups;
 
 namespace Content.Server._SW.Droids;
 
-public sealed partial class SWDroidControlDatapadUISystem : EntitySystem
+public sealed class SWDroidControlDatapadUISystem : EntitySystem
 {
-    [Dependency] private PowerCellSystem _powerCell = default!;
-    [Dependency] private BatterySystem _battery = default!;
-    [Dependency] private SWFactionGameruleSystem _factions = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private UserInterfaceSystem _ui = default!;
-    [Dependency] private PopupSystem _popup = default!;
-    [Dependency] private SWDroidCommandSystem _droidCommand = default!;
+    [Dependency] private readonly PowerCellSystem _powerCell = default!;
+    [Dependency] private readonly PredictedBatterySystem _battery = default!;
+    [Dependency] private readonly SWFactionGameruleSystem _factions = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly SWDroidCommandSystem _droidCommand = default!;
 
     private const float UpdateDelay = 1f;
     private float _accumulator;

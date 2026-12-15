@@ -18,7 +18,7 @@
   boilingPoint: 55.5
   meltingPoint: -50.0
   metabolisms:
-    Bloodstream:
+    Poison:
       effects:
       - !type:HealthChange
         damage:
@@ -35,7 +35,7 @@
   boilingPoint: 4200.0
   meltingPoint: 3550.0
   metabolisms:
-    Bloodstream:
+    Medicine:
       effects:
       - !type:HealthChange
         damage:
@@ -44,10 +44,6 @@
       - !type:CleanBloodstream
         excluded: Charcoal
         cleanseRate: 3
-      - !type:ModifyStatusEffect
-        effectProto: StatusEffectGlowing
-        time: 20 # three minutes per 5u
-        type: Remove
 
 - type: reagent
   id: Ash
@@ -58,14 +54,13 @@
 
 - type: reagent
   id: Lye
-  contrabandSeverity: Corvax442 # Corvax-Contraband
   name: reagent-name-lye
   desc: reagent-desc-lye
   flavor: alkaline
   physicalDesc: reagent-physical-desc-alkaline
   color: "#e5420b"
   metabolisms:
-    Bloodstream:
+    Poison:
       effects:
       - !type:HealthChange
         damage:
@@ -81,7 +76,6 @@
 
 - type: reagent
   id: Artifexium
-  contrabandSeverity: Corvax442 # Corvax-Contraband
   name: reagent-name-artifexium
   desc: reagent-desc-artifexium
   flavor: metallic
@@ -90,7 +84,7 @@
   - Science
   color: "#776291"
   metabolisms:
-    Bloodstream:
+    Poison:
       effects:
       - !type:HealthChange
         damage:
@@ -106,7 +100,6 @@
 - type: reagent
   parent: Artifexium
   id: ArtifactGlue
-  contrabandSeverity: Corvax442 # Corvax-Contraband
   name: reagent-name-artifact-glue
   desc: reagent-desc-artifact-glue
   flavor: artifactglue
@@ -130,7 +123,7 @@
   boilingPoint: 353.2
   meltingPoint: 278.7
   metabolisms:
-    Bloodstream:
+    Poison:
       effects:
       - !type:HealthChange
         damage:
@@ -155,12 +148,14 @@
   boilingPoint: 1661.0
   meltingPoint: 596.0
   metabolisms:
-    Bloodstream:
+    Poison:
       effects:
       - !type:HealthChange
         damage:
           types:
             Heat: 1.5
+    Medicine:
+      effects:
       - !type:Vomit
         conditions:
         - !type:ReagentCondition
@@ -186,10 +181,9 @@
   physicalDesc: reagent-physical-desc-grainy
   color: "#F0F0F0"
   metabolisms:
-    Bloodstream:
+    Poison:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: -5 # This is basically industrial dessicant
       - !type:PopupMessage
         visualType: MediumCaution
@@ -215,11 +209,13 @@
   physicalDesc: reagent-physical-desc-refreshing
   color: "#bf1365"
   metabolisms:
-    Bloodstream:
+    Medicine:
       effects:
-      - !type:EvenHealthChange
+      - !type:HealthChange
         damage:
-          Brute: -4
-      - !type:ModifyStatusEffect
-        effectProto: StatusEffectAdrenaline
+          groups:
+            Brute: -4
+      - !type:GenericStatusEffect
+        key: Adrenaline
+        component: IgnoreSlowOnDamage
         time: 120

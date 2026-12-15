@@ -22,7 +22,9 @@
       Heat:
         collection:
           MetalLaserImpact
-  - type: Wall
+  - type: Tag
+    tags:
+    - Wall
   - type: IsRoof
   - type: Sprite
     drawdepth: Walls
@@ -30,6 +32,9 @@
     state: full
   - type: PlacementReplacement
     key: walls
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallic
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -50,7 +55,6 @@
     resistance: 2
   - type: BlockWeather
   - type: SunShadowCast
-  - type: TrayScanReveal
 
 - type: entity
   abstract: true
@@ -58,12 +62,6 @@
   id: BaseWall
   components:
   - type: Occluder # Breaks on diagonal walls
-  - type: PlacementReplacement
-    key: walls
-  - type: StructureAlignerPylon
-    pylons:
-    - Door
-    - Firelock
 
 - type: entity
   abstract: true
@@ -73,302 +71,263 @@
   components:
   - type: Tag
     tags:
+    - Wall
     - Diagonal
   - type: IconSmooth
+    mode: Diagonal
     key: walls
-    states:
-    - !type:DiagonalSpriteSmoothing
-      mask:
-      - walls
-      - windows
-      - grilles
-      - marble
-      - doors
-      base: state
+    base: state
   - type: Airtight
     noAirWhenFullyAirBlocked: false
     airBlockedDirection:
     - South
     - East
-  - type: Occluder
-    polygon:
-    - "-0.5,-0.5"
-    - "0.5,0.5"
-    - "0.5,-0.5"
   - type: Fixtures
     fixtures:
       fix1:
         shape:
           !type:PolygonShape
-          vertices:
-          - "-0.5,-0.5"
-          - "0.5,0.5"
-          - "0.5,-0.5"
+            vertices:
+            - "-0.5,-0.5"
+            - "0.5,0.5"
+            - "0.5,-0.5"
         mask:
         - FullTileMask
         layer:
         - WallLayer
 
 - type: entity
-  parent: [ BaseWall, StructureHealthWallWeak ]
+  parent: BaseWall
   id: WallBrick
   name: brick wall
   components:
   - type: Sprite
-    sprite: _SW/LegacyWalls/brick.rsi
+    sprite: Structures/Walls/brick.rsi
   - type: Icon
-    sprite: _SW/LegacyWalls/brick.rsi
+    sprite: Structures/Walls/brick.rsi
   - type: RCDDeconstructable
     cost: 6
     delay: 8
     fx: EffectRCDDeconstruct8
-  - type: Damageable
-    damageModifierSet: RockMod
   - type: Destructible
     thresholds:
-    - trigger: &DamageWallWeak
+    - trigger:
         !type:DamageTrigger
-        damage: 150
+        damage: 300
       behaviors:
-      - &SoundBreakStone !type:PlaySoundBehavior
-        sound:
-          path: /Audio/Effects/break_stone.ogg
-      - &SpawnGirder !type:SpawnEntitiesBehavior
-        offset: 0
+      - !type:SpawnEntitiesBehavior
         spawn:
           Girder:
             min: 1
             max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: IconSmooth
-    key: walls-material
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - walls
-      - grilles
-      - doors
-      base: brick
+    key: walls
+    base: brick
 
 - type: entity
-  parent: [ BaseWall, StructureHealthWallWeak ]
-  id: WallBrass
-  name: brass wall
+  parent: BaseWall
+  id: WallClock
+  name: clock wall
   components:
   - type: Sprite
-    sprite: Structures/Walls/brass.rsi
+    sprite: Structures/Walls/clock.rsi
   - type: Icon
-    sprite: Structures/Walls/brass.rsi
+    sprite: Structures/Walls/clock.rsi
   - type: Construction
-    graph: Girder
-    node: brassWall
-  - type: Damageable
-    damageModifierSet: BrassMod
+    graph: ClockworkGirder
+    node: clockworkWall
   - type: Destructible
     thresholds:
-    - trigger: *DamageWallWeak
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
       behaviors:
-      - &SoundMetalSlam !type:PlaySoundBehavior
-        sound:
-          collection: MetalSlam
-          params:
-            volume: -4
-      - &ChangeNodeGirder !type:ChangeConstructionNodeBehavior
-        node: girder
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          ClockworkGirder:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: IconSmooth
-    key: walls-material
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - walls
-      - grilles
-      - doors
-      base: brass
+    key: walls
+    base: clock
 
 - type: entity
-  parent: [ BaseWall, StructureHealthWallWeak, EdibleBase ]
+  parent: BaseWall
+  id: WallClown
+  name: bananium wall
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/clown.rsi
+  - type: Icon
+    sprite: Structures/Walls/clown.rsi
+  - type: Construction
+    graph: Girder
+    node: bananiumWall
+  - type: RCDDeconstructable
+    cost: 6
+    delay: 8
+    fx: EffectRCDDeconstruct8
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          Girder:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: IconSmooth
+    key: walls
+    base: clown
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+        density: 8000 # really good ramming wall, bananium is rare so it's probably fine
+
+- type: entity
+  parent: BaseWall
   id: WallMeat
   name: meat wall
   description: Sticky.
   components:
   - type: Tag
     tags:
-    - Structure
+      - Wall
+      - Structure
   - type: Sprite
-    sprite: _SW/LegacyWalls/meat.rsi
+    sprite: Structures/Walls/meat.rsi
   - type: Icon
-    sprite: _SW/LegacyWalls/meat.rsi
+    sprite: Structures/Walls/meat.rsi
   - type: Construction
     graph: Girder
     node: meatWall
-  - type: Injurable
-    damageContainer: StructuralBiological
-  - type: Destructible
-    thresholds:
-    - trigger: *DamageWallWeak
-      behaviors:
-      - *ChangeNodeGirder
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          MaterialSheetMeat1: &BaseWallSpawn
-            min: 0
-            max: 1
-      - !type:PlaySoundBehavior
-        sound:
-          collection: gib
-      - !type:SpillBehavior
-        solution: wallmeat
-  - type: IconSmooth
-    key: walls-material
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - walls
-      - grilles
-      - doors
-      base: meat
-  - type: Edible
-    solution: wallmeat
-    trash:
-      - Girder
-  - type: BadFood # mice no eat
-  - type: FlavorProfile
-    flavors:
-    - chewy
-  - type: Solution
-    id: wallmeat
-    solution:
-      reagents:
-      - ReagentId: Blood
-        Quantity: 100
-      - ReagentId: UncookedAnimalProteins
-        Quantity: 60
-      - ReagentId: Fat
-        Quantity: 40
-
-- type: entity
-  parent: [ BaseWall, BaseStructureHealth ]
-  id: WallDebug
-  name: debug wall
-  suffix: DEBUG
-  components:
-  - type: Sprite
-    sprite: _SW/LegacyWalls/debug.rsi
-  - type: Icon
-    sprite: _SW/LegacyWalls/debug.rsi
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 1
+        damage: 100 # weak
       behaviors:
-      - *SpawnGirder
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          Girder:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - walls
-      - windows
-      - grilles
-      - marble
-      - doors
-      base: debug
+    base: meat
 
 - type: entity
-  parent: WallDebug
-  id: WallDebugA
-  name: debug wall
-  suffix: DEBUG, AltA
+  parent: BaseWall
+  id: WallCult
+  name: cult wall
   components:
   - type: Sprite
-    sprite: Structures/Walls/debugalt.rsi
+    sprite: Structures/Walls/cult.rsi
   - type: Icon
-    sprite: Structures/Walls/debugalt.rsi
+    sprite: Structures/Walls/cult.rsi
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          Girder:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CardinalCornerSpriteSmoothing
-      mask: [ walls ]
-      altMask: [
-        windows,
-        walls-marble,
-      ]
-      base: debug
+    base: cult
 
 - type: entity
-  parent: WallDebugA
-  id: WallDebugB
+  parent: BaseWall
+  id: WallDebug
   name: debug wall
-  suffix: DEBUG, AltB
+  suffix: DEBUG
   components:
+  - type: Tag
+    tags:
+      - Wall
+  - type: Sprite
+    sprite: Structures/Walls/debug.rsi
+  - type: Icon
+    sprite: Structures/Walls/debug.rsi
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          Girder:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: IconSmooth
-    key: walls-marble
-    states:
-    - !type:CardinalCornerSpriteSmoothing
-      mask: [ walls-marble ]
-      altMask: [
-        windows,
-        walls,
-      ]
-      base: debug
+    key: walls
+    base: debug
 
 - type: entity
-  parent: [ BaseWall, StructureHealthWallWeak ]
+  parent: BaseWall
+  id: WallDiamond
+  name: diamond wall
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/diamond.rsi
+  - type: Icon
+    sprite: Structures/Walls/diamond.rsi
+  - type: RCDDeconstructable
+    cost: 6
+    delay: 8
+    fx: EffectRCDDeconstruct8
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          Girder:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: IconSmooth
+    key: walls
+    base: diamond
+
+- type: entity
+  parent: BaseWall
   id: WallGold
   name: gold wall
   components:
   - type: Sprite
-    sprite: _SW/LegacyWalls/gold.rsi
+    sprite: Structures/Walls/gold.rsi
   - type: Icon
-    sprite: _SW/LegacyWalls/gold.rsi
+    sprite: Structures/Walls/gold.rsi
   - type: Construction
     graph: Girder
     node: goldWall
@@ -376,17 +335,28 @@
     cost: 6
     delay: 8
     fx: EffectRCDDeconstruct8
-  - type: Damageable
-    damageModifierSet: PreciousMetalMod
   - type: Destructible
     thresholds:
-    - trigger: *DamageWallWeak
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
       behaviors:
-      - *ChangeNodeGirder
-      - *SoundMetalSlam
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          IngotGold1: *BaseWallSpawn
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:ChangeConstructionNodeBehavior
+        node: girder
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: Fixtures
     fixtures:
       fix1:
@@ -399,40 +369,44 @@
         - WallLayer
         density: 4000
   - type: IconSmooth
-    key: walls-material
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - walls
-      - grilles
-      - doors
-      base: gold
+    key: walls
+    base: gold
 
 - type: entity
-  parent: [ BaseWall, StructureHealthWallWeak ]
+  parent: BaseWall
+  id: WallIce
+  name: ice wall
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/ice.rsi
+  - type: Icon
+    sprite: Structures/Walls/ice.rsi
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          Girder:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: IconSmooth
+    key: walls
+    base: ice
+
+- type: entity
+  parent: BaseWall
   id: WallPlasma
   name: plasma wall
   components:
   - type: Sprite
-    sprite: _SW/LegacyWalls/plasma.rsi
+    sprite: Structures/Walls/plasma.rsi
   - type: Icon
-    sprite: _SW/LegacyWalls/plasma.rsi
+    sprite: Structures/Walls/plasma.rsi
   - type: Construction
     graph: Girder
     node: plasmaWall
@@ -440,44 +414,75 @@
     cost: 6
     delay: 8
     fx: EffectRCDDeconstruct8
-  - type: Damageable
-    damageModifierSet: PlasmaMod
   - type: Destructible
     thresholds:
-    - trigger: *DamageWallWeak
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
       behaviors:
-      - *ChangeNodeGirder
-      - *SoundMetalSlam
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          SheetPlasma1: *BaseWallSpawn
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:ChangeConstructionNodeBehavior
+        node: girder
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: IconSmooth
-    key: walls-material
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - walls
-      - grilles
-      - doors
-      base: plasma
+    key: walls
+    base: plasma
   - type: RadiationBlocker
     resistance: 5
+
+- type: entity
+  parent: BaseWall
+  id: WallPlastic
+  name: plastic wall
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/plastic.rsi
+  - type: Icon
+    sprite: Structures/Walls/plastic.rsi
+  - type: Construction
+    graph: Girder
+    node: plasticWall
+  - type: RCDDeconstructable
+    cost: 6
+    delay: 8
+    fx: EffectRCDDeconstruct8
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:ChangeConstructionNodeBehavior
+        node: girder
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: IconSmooth
+    key: walls
+    base: plastic
 
 - type: entity
   parent: BaseWall
@@ -485,67 +490,49 @@
   name: plastitanium wall
   suffix: indestructible
   components:
-  - type: Sprite
-    sprite: _SW/LegacyWalls/plastitanium.rsi
-  - type: Icon
-    sprite: _SW/LegacyWalls/plastitanium.rsi
-  - type: IconSmooth
-    key: walls-plastitanium
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - walls-plastitanium
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-shuttle
-      - walls-material
-      - walls-marble
-      - walls
-      - grilles
-      - doors
+    - type: Sprite
+      sprite: Structures/Walls/plastitanium.rsi
+    - type: Icon
+      sprite: Structures/Walls/plastitanium.rsi
+    - type: IconSmooth
+      key: walls
       base: plastitanium
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.5,-0.5,0.5,0.5"
-        mask:
-        - FullTileMask
-        layer:
-        - WallLayer
-        density: 4000
-  - type: RadiationBlocker
-    resistance: 5
-  - type: Tag
-    tags:
-    - SmeltingImmune
+    - type: Fixtures
+      fixtures:
+        fix1:
+          shape:
+            !type:PhysShapeAabb
+            bounds: "-0.5,-0.5,0.5,0.5"
+          mask:
+          - FullTileMask
+          layer:
+          - WallLayer
+          density: 4000
+    - type: Damageable
+      damageContainer: StructuralInorganic
+      damageModifierSet: StructuralMetallicStrong
+    - type: RadiationBlocker
+      resistance: 5
 
 - type: entity
-  parent: [ WallPlastitaniumIndestructible, StructureHealthWallStrong ]
+  parent: WallPlastitaniumIndestructible
   id: WallPlastitanium
   name: plastitanium wall
   suffix: ""
   components:
-  - type: Damageable
-    damageModifierSet: PlastitaniumMod
-  - type: Destructible
-    thresholds:
-    - trigger: &DamageWallStrong
-        !type:DamageTrigger
-        damage: 350
-      behaviors:
-      - *SpawnGirder
+    - type: Destructible
+      thresholds:
+        - trigger:
+            !type:DamageTrigger
+            damage: 1000
+          behaviors:
+            - !type:SpawnEntitiesBehavior
+              spawn:
+                Girder:
+                  min: 1
+                  max: 1
+            - !type:DoActsBehavior
+              acts: [ "Destruction" ]
 
 - type: entity
   parent: WallDiagonalBase
@@ -555,89 +542,88 @@
   components:
   - type: Sprite
     drawdepth: Walls
-    sprite: _SW/LegacyWalls/plastitanium_diagonal.rsi
-  - type: Icon
-    sprite: _SW/LegacyWalls/plastitanium_diagonal.rsi
+    sprite: Structures/Walls/plastitanium_diagonal.rsi
     state: state0
+  - type: Icon
+    sprite: Structures/Walls/plastitanium_diagonal.rsi
+    state: state0
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallicStrong
   - type: RadiationBlocker
     resistance: 5
-  - type: Tag
-    tags:
-    - Diagonal
-    - SmeltingImmune
 
 - type: entity
-  parent: [ WallPlastitaniumDiagonalIndestructible, StructureHealthWallStrong ]
+  parent: WallPlastitaniumDiagonalIndestructible
   id: WallPlastitaniumDiagonal
   name: plastitanium wall
   suffix: diagonal
   components:
   - type: Sprite
     drawdepth: Walls
-    sprite: _SW/LegacyWalls/plastitanium_diagonal.rsi
+    sprite: Structures/Walls/plastitanium_diagonal.rsi
     state: state0
   - type: Icon
-    sprite: _SW/LegacyWalls/plastitanium_diagonal.rsi
+    sprite: Structures/Walls/plastitanium_diagonal.rsi
     state: state0
-  - type: Damageable
-    damageModifierSet: PlastitaniumMod
   - type: Destructible
     thresholds:
-    - trigger: *DamageWallStrong
+    - trigger:
+        !type:DamageTrigger
+        damage: 1000
       behaviors:
-      - *SoundMetalSlam
-      - *SpawnGirder
+        - !type:SpawnEntitiesBehavior
+          spawn:
+            Girder:
+              min: 1
+              max: 1
+        - !type:DoActsBehavior
+          acts: [ "Destruction" ]
+        - !type:PlaySoundBehavior
+          sound:
+            collection: MetalSlam
 
 - type: entity
-  parent: [ BaseWall, StructureHealthWallStrong ]
+  parent: BaseWall
   id: WallReinforced
   name: reinforced wall
   components:
   - type: Sprite
-    sprite: _SW/LegacyWalls/solid.rsi
+    sprite: Structures/Walls/solid.rsi
   - type: Icon
-    sprite: _SW/LegacyWalls/solid.rsi
+    sprite: Structures/Walls/solid.rsi
     state: rgeneric
   - type: Construction
     graph: Girder
     node: reinforcedWall
   - type: Damageable
-    damageModifierSet: PlasteelStaticMod
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallicStrong
   - type: Destructible
     thresholds:
-    - trigger: *DamageWallStrong
+    - trigger:
+        !type:DamageTrigger
+        damage: 600
       behaviors:
-      - &ChangeNodeReinforcedGirder !type:ChangeConstructionNodeBehavior
-        node: reinforcedGirder
-      - *SoundMetalSlam
-      - &SpawnPlasteel !type:SpawnEntitiesBehavior
-        spawn:
-          SheetPlasteel1: *BaseWallSpawn
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+    - trigger:
+        !type:DamageTrigger
+        damage: 400
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:ChangeConstructionNodeBehavior
+        node: girder
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - walls
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - grilles
-      - doors
-      base: reinf_over
+    base: reinf_over
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -673,139 +659,150 @@
   suffix: rusted
   components:
   - type: Sprite
-    sprite: _SW/LegacyWalls/solid_rust.rsi
+    sprite: Structures/Walls/solid_rust.rsi
   - type: Icon
-    sprite: _SW/LegacyWalls/solid_rust.rsi
+    sprite: Structures/Walls/solid_rust.rsi
     state: rgeneric
   - type: Construction
     graph: Girder
     node: reinforcedWallRust
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - walls
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - grilles
-      - doors
-      base: reinf_over
+    base: reinf_over
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 500
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+    - trigger:
+        !type:DamageTrigger
+        damage: 350
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:ChangeConstructionNodeBehavior
+        node: girder
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+
 - type: entity
-  parent: [ WallDiagonalBase, StructureHealthWallStrong ]
+  parent: WallDiagonalBase
   id: WallReinforcedDiagonal
   name: reinforced wall
   components:
   - type: Sprite
     drawdepth: Walls
-    sprite: _SW/LegacyWalls/reinforced_diagonal.rsi
+    sprite: Structures/Walls/reinforced_diagonal.rsi
+    state: state0
   - type: Icon
-    sprite: _SW/LegacyWalls/reinforced_diagonal.rsi
+    sprite: Structures/Walls/reinforced_diagonal.rsi
     state: state0
   - type: Damageable
-    damageModifierSet: PlasteelStaticMod
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallicStrong
   - type: Destructible
     thresholds:
-    - trigger: *DamageWallStrong
+    - trigger:
+        !type:DamageTrigger
+        damage: 600
       behaviors:
-      - *ChangeNodeReinforcedGirder
-      - *SoundMetalSlam
-      - *SpawnPlasteel
+        - !type:DoActsBehavior
+          acts: [ "Destruction" ]
+        - !type:PlaySoundBehavior
+          sound:
+            collection: MetalSlam
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:ChangeConstructionNodeBehavior
+        node: girder
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: RadiationBlocker
     resistance: 5
 
+# Riveting
 - type: entity
   parent: BaseWall
-  id: WallMarbleIndestructible
-  name: marble wall
-  suffix: indestructible
+  id: WallRiveted
+  name: riveted wall
   components:
   - type: Sprite
-    sprite: Structures/Walls/marble.rsi
+    sprite: Structures/Walls/riveted.rsi
   - type: Icon
-    sprite: Structures/Walls/marble.rsi
-  - type: IconSmooth
-    key: walls-marble
-    states:
-    - !type:CardinalCornerSpriteSmoothing
-      mask: [ walls-marble ]
-      altMask:
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls
-      - grilles
-      - doors
-      base: wall
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.5,-0.5,0.5,0.5"
-        mask:
-        - FullTileMask
-        layer:
-        - WallLayer
-        density: 4000
-  - type: RadiationBlocker
-    resistance: 5
-
-- type: entity
-  parent: [ WallMarbleIndestructible, StructureHealthWallStrong ]
-  id: WallMarble
-  name: marble wall
-  suffix: ""
-  components:
-  - type: Injurable
-    damageContainer: StructuralInorganic
+    sprite: Structures/Walls/riveted.rsi
   - type: Damageable
-    damageModifierSet: RockMod
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallicStrong
   - type: Destructible
     thresholds:
-    - trigger: *DamageWallStrong
+    - trigger:
+        !type:DamageTrigger
+        damage: 1000
       behaviors:
-      - *SoundMetalSlam
-      - *SpawnGirder
-      - *SpawnPlasteel
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          Girder:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: IconSmooth
+    key: walls
+    base: riveted
   - type: StaticPrice
     price: 150
 
 - type: entity
-  parent: [ BaseWall, StructureHealthWallWeak ]
+  parent: BaseWall
+  id: WallSandstone
+  name: sandstone wall
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/sandstone.rsi
+  - type: Icon
+    sprite: Structures/Walls/sandstone.rsi
+  - type: RCDDeconstructable
+    cost: 6
+    delay: 8
+    fx: EffectRCDDeconstruct8
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          Girder:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: IconSmooth
+    key: walls
+    base: sandstone
+
+- type: entity
+  parent: BaseWall
   id: WallSilver
   name: silver wall
   components:
   - type: Sprite
-    sprite: _SW/LegacyWalls/silver.rsi
+    sprite: Structures/Walls/silver.rsi
   - type: Icon
-    sprite: _SW/LegacyWalls/silver.rsi
+    sprite: Structures/Walls/silver.rsi
   - type: Construction
     graph: Girder
     node: silverWall
@@ -813,54 +810,44 @@
     cost: 6
     delay: 8
     fx: EffectRCDDeconstruct8
-  - type: Damageable
-    damageModifierSet: PreciousMetalMod
   - type: Destructible
     thresholds:
-    - trigger: *DamageWallWeak
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
       behaviors:
-      - *ChangeNodeGirder
-      - *SoundMetalSlam
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          IngotSilver1: *BaseWallSpawn
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:ChangeConstructionNodeBehavior
+        node: girder
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: IconSmooth
-    key: walls-material
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - walls
-      - grilles
-      - doors
-      base: silver
+    key: walls
+    base: silver
 
 #shuttle walls
 - type: entity
-  parent: [ WallDiagonalBase, StructureHealthWallStrong ]
+  parent: WallDiagonalBase
   id: WallShuttleDiagonal
   name: shuttle wall
   components:
   - type: Sprite
     drawdepth: Walls
-    sprite: _SW/LegacyWalls/shuttle_diagonal.rsi
+    sprite: Structures/Walls/shuttle_diagonal.rsi
+    state: state0
   - type: Icon
-    sprite: _SW/LegacyWalls/shuttle_diagonal.rsi
+    sprite: Structures/Walls/shuttle_diagonal.rsi
     state: state0
   - type: Reflect
     reflectProb: 1
@@ -875,24 +862,40 @@
       fix1:
         shape:
           !type:PolygonShape
-          vertices:
-          - "-0.5,-0.5"
-          - "0.5,0.5"
-          - "0.5,-0.5"
+            vertices:
+            - "-0.5,-0.5"
+            - "0.5,0.5"
+            - "0.5,-0.5"
         mask:
         - FullTileMask
         layer:
         - WallLayer
         density: 2000
   - type: Damageable
-    damageModifierSet: PlasteelStaticMod
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallicStrong
   - type: Destructible
     thresholds:
-    - trigger: *DamageWallStrong
+    - trigger:
+        !type:DamageTrigger
+        damage: 600
       behaviors:
-      - *ChangeNodeReinforcedGirder
-      - *SoundMetalSlam
-      - *SpawnPlasteel
+        - !type:DoActsBehavior
+          acts: [ "Destruction" ]
+        - !type:PlaySoundBehavior
+          sound:
+            collection: MetalSlam
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:ChangeConstructionNodeBehavior
+        node: girder
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: Construction
     graph: Girder
     node: diagonalshuttleWall
@@ -902,56 +905,50 @@
     price: 200
 
 - type: entity
-  parent: [ BaseWall, StructureHealthWallStrong ]
+  parent: BaseWall
   id: WallShuttle
   name: shuttle wall
   components:
   - type: Damageable
-    damageModifierSet: PlasteelStaticMod
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallicStrong
   - type: Destructible
     thresholds:
-    - trigger: *DamageWallStrong
+    - trigger:
+        !type:DamageTrigger
+        damage: 600
       behaviors:
-      - *ChangeNodeReinforcedGirder
-      - *SoundMetalSlam
-      - *SpawnPlasteel
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+    - trigger:
+        !type:DamageTrigger
+        damage: 400
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:ChangeConstructionNodeBehavior
+        node: girder
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: StaticPrice
-    price: 300
+    price: 250
   - type: RadiationBlocker
     resistance: 5
   - type: Sprite
-    sprite: _SW/LegacyWalls/shuttle.rsi
+    sprite: Structures/Walls/shuttle.rsi
   - type: Icon
-    sprite: _SW/LegacyWalls/shuttle.rsi
+    sprite: Structures/Walls/shuttle.rsi
     state: full
   - type: Construction
     graph: Girder
     node: shuttleWall
   - type: IconSmooth
-    key: walls-shuttle
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - walls-shuttle
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - walls
-      - grilles
-      - doors
-      base: state
+    key: walls
+    base: state
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -979,78 +976,82 @@
         density: 2000
 
 - type: entity
-  parent: [ BaseWall, StructureHealthWall ]
+  parent: BaseWall
   id: WallSolid
   name: solid wall
   components:
   - type: Sprite
-    sprite: _SW/LegacyWalls/solid.rsi
+    sprite: Structures/Walls/solid.rsi
   - type: WallReplacementMarker
   - type: Construction
     graph: Girder
     node: wall
   - type: Icon
-    sprite: _SW/LegacyWalls/solid.rsi
+    sprite: Structures/Walls/solid.rsi
   - type: RCDDeconstructable
     cost: 6
     delay: 8
     fx: EffectRCDDeconstruct8
-  - type: Damageable
-    damageModifierSet: SteelStaticMod
   - type: Destructible
     thresholds:
-    - trigger: &DamageWallNormal
+    - trigger:
         !type:DamageTrigger
-        damage: 250
+        damage: 400
       behaviors:
-      - *ChangeNodeGirder
-      - *SoundMetalSlam
-      - &SpawnSteel !type:SpawnEntitiesBehavior
-        spawn:
-          SheetSteel1: *BaseWallSpawn
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:ChangeConstructionNodeBehavior
+        node: girder
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - walls
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - grilles
-      - doors
-      base: solid
+    base: solid
+
 - type: entity
-  parent: [ WallDiagonalBase, StructureHealthWall ]
+  parent: WallDiagonalBase
   id: WallSolidDiagonal
   name: solid wall
   components:
   - type: Sprite
     drawdepth: Walls
-    sprite: _SW/LegacyWalls/solid_diagonal.rsi
+    sprite: Structures/Walls/solid_diagonal.rsi
+    state: state0
   - type: Icon
-    sprite: _SW/LegacyWalls/solid_diagonal.rsi
+    sprite: Structures/Walls/solid_diagonal.rsi
     state: state0
   - type: Destructible
     thresholds:
-    - trigger: *DamageWallNormal
+    - trigger:
+        !type:DamageTrigger
+        damage: 400
       behaviors:
-      - *ChangeNodeGirder
-      - *SoundMetalSlam
-      - *SpawnSteel
+        - !type:DoActsBehavior
+          acts: [ "Destruction" ]
+        - !type:PlaySoundBehavior
+          sound:
+            collection: MetalSlam
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:ChangeConstructionNodeBehavior
+        node: girder
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
 
 - type: entity
   parent: WallSolid
@@ -1058,83 +1059,76 @@
   suffix: rusted
   components:
   - type: Sprite
-    sprite: _SW/LegacyWalls/solid_rust.rsi
+    sprite: Structures/Walls/solid_rust.rsi
   - type: Icon
-    sprite: _SW/LegacyWalls/solid_rust.rsi
+    sprite: Structures/Walls/solid_rust.rsi
     state: full
   - type: Construction
     graph: Girder
     node: wallrust
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - walls
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - grilles
-      - doors
-      base: solid
-  # Rusted walls should be made weaker through a damage mod status effect.
-
-- type: entity
-  parent: [ BaseWall, StructureHealthWall ]
-  id: WallSolidChitin
-  name: exodermis wall
-  components:
-  - type: Damageable
-    damageModifierSet: SteelStaticMod
+    base: solid
   - type: Destructible
     thresholds:
-    - trigger: *DamageWallNormal
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
       behaviors:
-      - *ChangeNodeGirder
-      - *SoundMetalSlam
-      - *SpawnSteel
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:ChangeConstructionNodeBehavior
+        node: girder
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+
+- type: entity
+  parent: BaseWall
+  id: WallSolidChitin
+  name: solid chitin
+  components:
+  - type: Tag
+    tags:
+      - Wall
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 400
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:ChangeConstructionNodeBehavior
+        node: girder
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: Sprite
-    sprite: Structures/Walls/exo.rsi
+    sprite: Structures/Walls/xeno.rsi
   - type: Icon
-    sprite: Structures/Walls/exo.rsi
+    sprite: Structures/Walls/xeno.rsi
   - type: IconSmooth
-    key: walls-exo
-    states:
-    - !type:CardinalCornerSpriteSmoothing
-      mask: [ walls-exo ]
-      altMask:
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - walls
-      - grilles
-      - doors
-      base: wall
+    key: chitin
+    base: solid
   - type: Construction
     graph: Girder
     node: wallChitin
@@ -1144,24 +1138,40 @@
     fx: EffectRCDDeconstruct8
 
 - type: entity
-  parent: [ BaseWall, StructureHealthWallStrong ]
+  parent: BaseWall
   id: WallReinforcedChitin
-  name: reinforced exodermis
+  name: reinforced chitin
   components:
   - type: Sprite
-    sprite: Structures/Walls/exo-reinforced.rsi
+    sprite: Structures/Walls/xeno.rsi
   - type: Icon
-    sprite: Structures/Walls/exo-reinforced.rsi
-    state: full
+    sprite: Structures/Walls/xeno.rsi
+    state: rgeneric
   - type: Damageable
-    damageModifierSet: PlasteelStaticMod
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallicStrong
   - type: Destructible
     thresholds:
-    - trigger: *DamageWallStrong
+    - trigger:
+        !type:DamageTrigger
+        damage: 600
       behaviors:
-      - *ChangeNodeReinforcedGirder
-      - *SoundMetalSlam
-      - *SpawnPlasteel
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+    - trigger:
+        !type:DamageTrigger
+        damage: 400
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:ChangeConstructionNodeBehavior
+        node: girder
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -1179,30 +1189,8 @@
   - type: RadiationBlocker
     resistance: 5
   - type: IconSmooth
-    key: walls-exo
-    states:
-    - !type:CardinalCornerSpriteSmoothing
-      mask: [ walls-exo ]
-      altMask:
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - walls
-      - grilles
-      - doors
-      base: wall
+    key: chitin
+    base: reinf_over
   - type: Construction
     graph: Girder
     node: reinforcedWallChitin
@@ -1210,70 +1198,64 @@
 - type: entity
   parent: WallPlastitanium
   id: WallXenoborg
-  name: mechadermis wall
+  name: xenoborg wall
   components:
   - type: Sprite
-    sprite: Structures/Walls/exo-borg.rsi
+    sprite: Structures/Walls/xenoborg.rsi
   - type: Icon
-    sprite: Structures/Walls/exo-borg.rsi
+    sprite: Structures/Walls/xenoborg.rsi
   - type: IconSmooth
-    key: walls-exo-borg
-    states:
-    - !type:CardinalCornerSpriteSmoothing
-      mask: [ walls-exo-borg ]
-      altMask:
-      - windows-exo-borg
-      - grilles
-      - doors
-      base: wall
+    key: walls
+    base: xenoborg
 
 - type: entity
   parent: WallPlastitaniumDiagonal
   id: WallXenoborgDiagonal
-  name: mechadermis wall
+  name: xenoborg wall
   suffix: diagonal
   components:
   - type: Sprite
     drawdepth: Walls
-    sprite: Structures/Walls/exo-borg-diagonal.rsi
+    sprite: Structures/Walls/xenoborg_diagonal.rsi
     state: state0
   - type: Icon
-    sprite: Structures/Walls/exo-borg-diagonal.rsi
+    sprite: Structures/Walls/xenoborg_diagonal.rsi
     state: state0
-  - type: IconSmooth
-    key: walls-exo-borg
-    states:
-    - !type:DiagonalSpriteSmoothing
-      mask:
-      - walls-exo-borg
-      - windows-exo-borg
-      - grilles
-      - doors
-      base: state
 
 - type: entity
-  parent: [ BaseWall, StructureHealthWallWeak ]
+  parent: BaseWall
   id: WallUranium
   name: uranium wall
   components:
   - type: Sprite
-    sprite: _SW/LegacyWalls/uranium.rsi
+    sprite: Structures/Walls/uranium.rsi
   - type: Icon
-    sprite: _SW/LegacyWalls/uranium.rsi
+    sprite: Structures/Walls/uranium.rsi
   - type: Construction
     graph: Girder
     node: uraniumWall
-  - type: Damageable
-    damageModifierSet: PlasteelStaticMod
   - type: Destructible
     thresholds:
-    - trigger: *DamageWallWeak
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
       behaviors:
-      - *ChangeNodeGirder
-      - *SoundMetalSlam
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          SheetUranium1: *BaseWallSpawn
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:ChangeConstructionNodeBehavior
+        node: girder
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: Fixtures
     fixtures:
       fix1:
@@ -1286,90 +1268,52 @@
         - WallLayer
         density: 6000
   - type: IconSmooth
-    key: walls-material
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - walls
-      - grilles
-      - doors
-      base: uranium
+    key: walls
+    base: uranium
   - type: RadiationBlocker
     resistance: 6
 
 - type: entity
-  parent: [ BaseWall, StructureHealthBarrierStrong ]
+  parent: BaseWall
   id: WallWood
   name: wood wall
   description: The traditional greytide defense.
   components:
   - type: Sprite
-    sprite: _SW/LegacyWalls/wood.rsi
+    sprite: Structures/Walls/wood.rsi
   - type: Icon
-    sprite: _SW/LegacyWalls/wood.rsi
+    sprite: Structures/Walls/wood.rsi
   - type: Construction
     graph: Barricade
     node: woodWall
-  - type: Damageable
-    damageModifierSet: WoodMod
   - type: Destructible
     thresholds:
-    - trigger: &DamageBarrierStrong
+    - trigger:
         !type:DamageTrigger
-        damage: 120
+        damage: 300
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroyHeavy
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
       behaviors:
       - !type:PlaySoundBehavior
         sound:
           collection: WoodDestroyHeavy
       - !type:ChangeConstructionNodeBehavior
         node: Barricade
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          MaterialWoodPlank1: *BaseWallSpawn
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: IconSmooth
-    key: walls-material
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - walls
-      - grilles
-      - doors
-      base: wood
+    key: woods
+    base: wood
 
 - type: entity
-  parent: [ BaseWall, StructureHealthBarrier ]
+  parent: BaseWall
   id: WallWeb
   name: web wall
   description: Keeps the spiders in and the greytide out.
@@ -1380,115 +1324,196 @@
         path:
           "/Audio/Weapons/slash.ogg"
   - type: Damageable
-    damageModifierSet: ThreadMod
+    damageModifierSet: Web
   - type: Sprite
-    sprite: _SW/LegacyWalls/web.rsi
+    sprite: Structures/Walls/web.rsi
   - type: Icon
-    sprite: _SW/LegacyWalls/web.rsi
+    sprite: Structures/Walls/web.rsi
   - type: Destructible
     thresholds:
-    - trigger:
+    - trigger: # Excess damage, don't spawn entities
         !type:DamageTrigger
-        damage: 80
+        damage: 100
       behaviors:
       - !type:PlaySoundBehavior
         sound:
           collection: WoodDestroy
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
       - !type:SpawnEntitiesBehavior
         spawn:
-          MaterialWebSilk1: *BaseWallSpawn
+          MaterialWebSilk:
+            min: 1
+            max: 1
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
   - type: IconSmooth
-    key: walls-material
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - walls
-      - grilles
-      - doors
-      base: wall
+    key: webs
+    base: wall
   - type: Construction
     graph: WebStructures
     node: wall
 
+
+# Lavalend Walls
+
 - type: entity
-  parent: [ BaseWall, StructureHealthWall ]
+  parent: BaseWall
+  id: WallNecropolis
+  name: stone wall
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/necropolis.rsi
+  - type: Icon
+    sprite: Structures/Walls/necropolis.rsi
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1000
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: IconSmooth
+    key: walls
+    base: necropolis
+
+- type: entity
+  parent: BaseWall
   id: WallMining
   name: mining wall
   components:
   - type: Sprite
-    sprite: _SW/LegacyWalls/mining.rsi
+    sprite: Structures/Walls/mining.rsi
   - type: Icon
-    sprite: _SW/LegacyWalls/mining.rsi
-  - type: Damageable
-    damageModifierSet: SteelStaticMod
+    sprite: Structures/Walls/mining.rsi
   - type: Destructible
     thresholds:
-    - trigger: *DamageWallNormal
+    - trigger:
+        !type:DamageTrigger
+        damage: 700
       behaviors:
-      - *SoundMetalSlam
-      - *SpawnGirder
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - walls
-      - grilles
-      - doors
-      base: mining
+    base: mining
+  - type: RandomIconSmooth
+    randomStates:
+    - mining
+    - miningB
   - type: Appearance
 
 - type: entity
-  parent: [ WallDiagonalBase, StructureHealthWall ]
+  parent: WallDiagonalBase
   id: WallMiningDiagonal
   name: mining wall
   components:
   - type: Sprite
     drawdepth: Walls
-    sprite: Structures/Walls/mining-diagonal.rsi
+    sprite: Structures/Walls/mining_diagonal.rsi
+    state: state0
   - type: Icon
-    sprite: Structures/Walls/mining-diagonal.rsi
+    sprite: Structures/Walls/mining_diagonal.rsi
     state: state0
   - type: Damageable
-    damageModifierSet: SteelStaticMod
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallicStrong
   - type: Destructible
     thresholds:
-    - trigger: *DamageWallNormal
+    - trigger:
+        !type:DamageTrigger
+        damage: 600
       behaviors:
-      - *SpawnGirder
-      - *SoundMetalSlam
+        - !type:DoActsBehavior
+          acts: [ "Destruction" ]
+        - !type:PlaySoundBehavior
+          sound:
+            collection: MetalSlam
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          Girder:
+            min: 1
+            max: 1
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+
+
+# Vault Walls
+
+- type: entity
+  parent: BaseWall
+  id: WallVaultAlien
+  name: alien vault wall
+  description: A mysterious ornate looking wall. There may be ancient dangers inside.
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/vault.rsi
+    state: alienvault
+  - type: Icon
+    sprite: Structures/Walls/vault.rsi
+    state: alienvault
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 500
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  # Corvax-Resprite-start
+  - type: IconSmooth
+    key: walls
+    base: alienvault
+  # Corvax-Resprite-end
+
+- type: entity
+  parent: BaseWall # Corvax-Resprite
+  id: WallVaultRock
+  name: rock vault wall
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/vault.rsi
+    state: rockvault
+  - type: Icon
+    sprite: Structures/Walls/vault.rsi
+    state: rockvault
+  # Corvax-Resprite-start
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 500
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  # Corvax-Resprite-end
+
+- type: entity
+  parent: WallVaultRock # Corvax-Resprite
+  id: WallVaultSandstone
+  name: sandstone vault wall
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/vault.rsi
+    state: sandstonevault
+  - type: Icon
+    sprite: Structures/Walls/vault.rsi
+    state: sandstonevault
 
 # Mime
 
@@ -1498,7 +1523,9 @@
   components:
   - type: TimedDespawn
     lifetime: 15
-  - type: Wall
+  - type: Tag
+    tags:
+      - Wall
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -1506,7 +1533,7 @@
       fix1:
         shape:
           !type:PhysShapeAabb
-          bounds: "-0.5,-0.5,0.5,0.5"
+            bounds: "-0.5,-0.5,0.5,0.5"
         mask:
         - FullTileMask
         layer:
@@ -1519,7 +1546,9 @@
   components:
   - type: TimedDespawn
     lifetime: 10
-  - type: Wall
+  - type: Tag
+    tags:
+    - Wall
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -1541,56 +1570,115 @@
     state: forcewall
 
 - type: entity
-  parent: [ BaseWall, StructureHealthBarrierStrong ]
-  id: WallConcrete
-  name: concrete wall
+  parent: BaseWall
+  id: WallCobblebrick
+  name: cobblestone brick wall
+  description: Stone by stone, perfectly fitted together to form a wall.
   components:
   - type: Sprite
-    sprite: Structures/Walls/concrete.rsi
+    sprite: Structures/Walls/cobblebrick.rsi
   - type: Icon
-    sprite: Structures/Walls/concrete.rsi
+    sprite: Structures/Walls/cobblebrick.rsi
   - type: RCDDeconstructable
     cost: 6
     delay: 8
     fx: EffectRCDDeconstruct8
-  - type: Damageable
-    damageModifierSet: RockMod
   - type: Destructible
     thresholds:
-    - trigger: *DamageBarrierStrong
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
       behaviors:
-      - *SoundBreakStone
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: IconSmooth
-    key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - windows
-      - windows-reinf
-      - windows-tinted
-      - windows-plasma
-      - windows-plasma-reinf
-      - windows-uranium
-      - windows-uranium-reinf
-      - windows-exo
-      - windows-shuttle
-      - windows-plastitanium
-      - windows-regal
-      - walls-exo
-      - walls-shuttle
-      - walls-plastitanium
-      - walls-material
-      - walls-marble
-      - walls
-      - grilles
-      - doors
-      base: concrete
+    key: cobblebricks
+    base: cobblebrick
+
+- type: entity
+  parent: WallCobblebrick
+  id: WallBasaltCobblebrick
+  name: basalt brick wall
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/cobblebrick_basalt.rsi
+  - type: Icon
+    sprite: Structures/Walls/cobblebrick_basalt.rsi
+  - type: IconSmooth
+    key: cobblebricks
+    base: cobblebrick
+
+- type: entity
+  parent: WallCobblebrick
+  id: WallSnowCobblebrick
+  name: snow brick wall
+  description: A cold, not-so-impenetrable wall.
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/cobblebrick_snow.rsi
+  - type: Icon
+    sprite: Structures/Walls/cobblebrick_snow.rsi
+  - type: IconSmooth
+    key: cobblebricks
+    base: cobblebrick
+
+- type: entity
+  parent: WallCobblebrick
+  id: WallAsteroidCobblebrick
+  name: asteroid stone brick wall
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/cobblebrick_asteroid.rsi
+  - type: Icon
+    sprite: Structures/Walls/cobblebrick_asteroid.rsi
+  - type: IconSmooth
+    key: cobblebricks
+    base: cobblebrick
+
+- type: entity
+  parent: WallCobblebrick
+  id: WallSandCobblebrick
+  name: sandstone brick wall
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/cobblebrick_sand.rsi
+  - type: Icon
+    sprite: Structures/Walls/cobblebrick_sand.rsi
+  - type: IconSmooth
+    key: cobblebricks
+    base: cobblebrick
+
+- type: entity
+  parent: WallCobblebrick
+  id: WallChromiteCobblebrick
+  name: chromite brick wall
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/cobblebrick_chromite.rsi
+  - type: Icon
+    sprite: Structures/Walls/cobblebrick_chromite.rsi
+  - type: IconSmooth
+    key: cobblebricks
+    base: cobblebrick
+
+- type: entity
+  parent: WallCobblebrick
+  id: WallAndesiteCobblebrick
+  name: andesite brick wall
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/cobblebrick_andesite.rsi
+  - type: Icon
+    sprite: Structures/Walls/cobblebrick_andesite.rsi
+  - type: IconSmooth
+    key: cobblebricks
+    base: cobblebrick
 
 # Cardboard
 
 - type: entity
-  parent: [ BaseStructure, StructureHealthBarrierWeak ]
   id: Cardwall
+  parent: BaseStructure
   name: cardboard wall
   description: Budget cuts are hitting hard.
   placement:
@@ -1603,7 +1691,9 @@
       Brute:
         path:
           "/Audio/Weapons/pierce.ogg"
-  - type: Wall
+  - type: Tag
+    tags:
+    - Wall
   - type: Sprite
     drawdepth: SmallObjects #so bullets pass 'through'
     sprite: Structures/Walls/card.rsi
@@ -1614,6 +1704,9 @@
     graph: Cardwall
     node: cardwall
     deconstructionTarget: start
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Card
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -1626,29 +1719,28 @@
         - FullTileMask
         layer:
         - FlimsyLayer
-  - type: Damageable
-    damageModifierSet: CardboardMod
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 30
+        damage: 80 #excess damage (nuke?). avoid computational cost of spawning entities.
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 40
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawn:
-          MaterialCardboard1: *BaseWallSpawn
-      - !type:PlaySoundBehavior
-        sound:
-          path: /Audio/Effects/poster_broken.ogg
+          MaterialCardboard:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: IconSmooth
     key: cards
-    states:
-    - !type:CornerSpriteSmoothing
-      mask:
-      - cards
-      - grilles
-      - doors
-      base: card
+    base: card
   - type: Occluder
   - type: BlockWeather
   - type: SunShadowCast

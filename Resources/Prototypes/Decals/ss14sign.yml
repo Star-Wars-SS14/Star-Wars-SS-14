@@ -1,4 +1,4 @@
-- type: decal
+﻿- type: decal
   id: SpaceStationSign1
   tags: ["station"]
   sprite:
@@ -46,3 +46,5 @@
   sprite:
     sprite: Decals/ss14sign.rsi
     state: ss14sign7
+
+

@@ -17,7 +17,7 @@
   - type: Strap
     whitelist:
       components:
-      - HumanoidProfile
+      - HumanoidAppearance
   - type: Toilet
   - type: ContainerContainer
     containers:

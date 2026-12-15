@@ -10,7 +10,9 @@ namespace Content.Client.Atmos.UI;
 [GenerateTypedNameReferences]
 public sealed partial class GasThermomachineWindow : FancyWindow
 {
-    [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private readonly IEntityManager _entManager = default!;
+
+    public bool Active = true;
 
     public FloatSpinBox TemperatureSpinbox;
 
@@ -28,7 +30,15 @@ public sealed partial class GasThermomachineWindow : FancyWindow
 
     public void SetActive(bool active)
     {
-        ToggleStatusButton.Pressed = active;
+        Active = active;
+        if (active)
+        {
+            ToggleStatusButton.Text = Loc.GetString("comp-gas-thermomachine-ui-status-enabled");
+        }
+        else
+        {
+            ToggleStatusButton.Text = Loc.GetString("comp-gas-thermomachine-ui-status-disabled");
+        }
     }
 
     public void SetTemperature(float temperature)

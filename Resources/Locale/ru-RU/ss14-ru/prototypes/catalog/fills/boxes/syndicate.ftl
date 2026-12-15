@@ -1,6 +1,6 @@
 ent-ElectricalDisruptionKit = набор отключения электричества
-    .desc = { ent-BoxCardboard.desc }
     .suffix = Заполненный
+    .desc = { ent-BoxCardboard.desc }
 ent-ChemicalSynthesisKit = набор химического синтеза
     .desc = Стартовый набор начинающего химика, включающий две пробирки вестина для всех ваших преступных нужд!
 ent-ThrowingKnivesKit = набор метательных ножей
@@ -9,5 +9,3 @@ ent-BoxDeathRattleImplants = коробка имплантеров Предсм�
     .desc = Шесть имплантов Предсмертный хрип для всего отряда.
 ent-CombatBakeryKit = набор боевой выпечки
     .desc = Набор подпольного печёного оружия.
-ent-SyndimovCircuitKit = набор Синдимов
-    .desc = Комплект, содержащий электронную плату с набором законов Синдикат и ID карту Синдиката

@@ -1,8 +1,6 @@
 using System.Linq;
 using Content.Server._SW.ModularSaber;
 using Content.Server.Antag;
-using Content.Shared.Antag;
-using Content.Shared.Antag.Components;
 using Content.Server.Antag.Components;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
@@ -12,6 +10,7 @@ using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Body.Events;
 using Content.Shared.GameTicking;
+using static Content.Shared.GameTicking.SharedGameTicker;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Ghost;
 using Content.Shared.Hands.Components;
@@ -40,8 +39,6 @@ namespace Content.Server._SW.Cultist;
 
 public sealed partial class SWCultistGameRuleSystem
 {
-    private static readonly Robust.Shared.Prototypes.ProtoId<Content.Shared.Antag.AntagSpecifierPrototype> CultSpecifierAuto = "SWCultistSpecifier";
-
     private void Select(EntityUid uid, SWCultistGameRuleComponent rule)
     {
         var total = rule.NoCultistWeight + rule.OneCultistWeight + rule.TwoCultistWeight;
@@ -53,7 +50,8 @@ public sealed partial class SWCultistGameRuleSystem
             return;
         var template = Spawn(rule.SelectionTemplate);
         if (!TryComp<AntagSelectionComponent>(template, out var selection) ||
-            !ProtoMan.TryIndex<AntagSpecifierPrototype>(CultSpecifierAuto, out var definition))
+            !_antags.TryGetNextAvailableDefinition((template, selection), out var definition,
+                _players.Sessions.Count(session => TryPlayer(session, out _, out _, out _))))
         {
             QueueDel(template);
             return;
@@ -70,7 +68,7 @@ public sealed partial class SWCultistGameRuleSystem
             TrackCultistBody(mind, body);
             try
             {
-                if (!TryMakeCultist(rule, body, template, selection, session, definition))
+                if (!TryMakeCultist(rule, body, template, selection, session, definition.Value))
                     continue;
             }
             catch (Exception e)

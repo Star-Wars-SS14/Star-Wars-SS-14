@@ -147,8 +147,8 @@ tilemap:
   135: FloorBlue
   357: FloorBrassFilled
   111: FloorBrokenWood
-  15: SWLegacyFloorCave
-  363: SWLegacyFloorCaveDrought
+  15: FloorCave
+  363: FloorCaveDrought
   116: FloorConcrete
   129: FloorConcreteMono
   151: FloorConcreteSmooth
@@ -167,9 +167,9 @@ tilemap:
   65: FloorFreezer
   172: FloorGlass
   155: FloorGrassLight
-  63: SWLegacyFloorGrayConcrete
-  61: SWLegacyFloorGrayConcreteMono
-  174: SWLegacyFloorGrayConcreteSmooth
+  63: FloorGrayConcrete
+  61: FloorGrayConcreteMono
+  174: FloorGrayConcreteSmooth
   396: FloorHull
   95: FloorHullReinforced
   98: FloorKitchen
@@ -179,10 +179,10 @@ tilemap:
   13: FloorMining
   408: FloorMiningDark
   12: FloorMiningLight
-  412: SWLegacyFloorOldConcrete
-  41: SWLegacyFloorOldConcreteMono
-  170: SWLegacyFloorOldConcreteSmooth
-  17: SWLegacyFloorPlanetDirt
+  412: FloorOldConcrete
+  41: FloorOldConcreteMono
+  170: FloorOldConcreteSmooth
+  17: FloorPlanetDirt
   184: FloorPlastic
   173: FloorRGlass
   115: FloorReinforced
@@ -42730,7 +42730,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 17.5,-94.5
       parent: 2
-- proto: SWBalmorraLegacyAlwaysPoweredlightBlack
+- proto: AlwaysPoweredlightBlack
   entities:
   - uid: 219
     components:
@@ -42742,7 +42742,7 @@ entities:
     - type: Transform
       pos: -61.5,-257.5
       parent: 2
-- proto: SWBalmorraLegacyAlwaysPoweredlightGreen
+- proto: AlwaysPoweredlightGreen
   entities:
   - uid: 221
     components:
@@ -42767,7 +42767,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 37.5,-63.5
       parent: 2
-- proto: SWBalmorraLegacyAlwaysPoweredlightOrange
+- proto: AlwaysPoweredlightOrange
   entities:
   - uid: 225
     components:
@@ -42786,7 +42786,7 @@ entities:
     - type: Transform
       pos: 25.5,-71.5
       parent: 2
-- proto: SWBalmorraLegacyAlwaysPoweredlightPink
+- proto: AlwaysPoweredlightPink
   entities:
   - uid: 228
     components:
@@ -42794,7 +42794,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 55.5,-116.5
       parent: 2
-- proto: SWBalmorraLegacyAlwaysPoweredlightRed
+- proto: AlwaysPoweredlightRed
   entities:
   - uid: 229
     components:
@@ -42976,7 +42976,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 29.5,-77.5
       parent: 2
-- proto: SWBalmorraLegacyAlwaysPoweredlightYellow
+- proto: AlwaysPoweredlightYellow
   entities:
   - uid: 261
     components:
@@ -43003,7 +43003,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 11.5,16.5
       parent: 2
-- proto: SWBalmorraLegacyAlwaysPoweredWallLight
+- proto: AlwaysPoweredWallLight
   entities:
   - uid: 265
     components:
@@ -76565,7 +76565,7 @@ entities:
       pos: -13.050596,-163.96313
       parent: 2
     - type: Physics
-      bodyStatus: OnGround
+      bodyStatus: InAir
     - type: Fixtures
       fixtures:
         fix1:
@@ -76584,6 +76584,28 @@ entities:
           hard: True
           restitution: 0.3
           friction: 0.2
+        throw-fixture:
+          shape: !type:PolygonShape
+            radius: 0.01
+            vertices:
+            - -0.25,-0.25
+            - 0.25,-0.25
+            - 0.25,0.25
+            - -0.25,0.25
+          mask:
+          - Impassable
+          - HighImpassable
+          - BulletImpassable
+          layer: []
+          density: 1
+          hard: False
+          restitution: 0
+          friction: 0.4
+    - type: ThrownItem
+      playLandSound: True
+      landTime: 22353.9368238
+      thrownTime: 22353.7109796
+      thrower: invalid
   - uid: 6978
     components:
     - type: Transform
@@ -282695,7 +282717,7 @@ entities:
           showEnts: False
           occludes: False
           ent: 6893
-    - type: RMCNightVision
+    - type: NightVision
   - uid: 6897
     components:
     - type: Transform
@@ -282735,7 +282757,7 @@ entities:
           showEnts: False
           occludes: False
           ent: 6900
-    - type: RMCNightVision
+    - type: NightVision
   - uid: 45042
     components:
     - type: Transform
@@ -285259,7 +285281,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -189.53717,-65.33915
       parent: 2
-- proto: SWBalmorraLegacyPoweredDimSmallLight
+- proto: PoweredDimSmallLight
   entities:
   - uid: 45418
     components:
@@ -285451,7 +285473,7 @@ entities:
     - type: Transform
       pos: 48.5,-302.5
       parent: 2
-- proto: SWBalmorraLegacyPoweredLEDSmallLight
+- proto: PoweredLEDSmallLight
   entities:
   - uid: 45451
     components:
@@ -285464,7 +285486,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -185.5,-104.5
       parent: 2
-- proto: SWBalmorraLegacyPoweredlight
+- proto: Poweredlight
   entities:
   - uid: 45121
     components:
@@ -286114,7 +286136,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -35.5,-119.5
       parent: 2
-- proto: SWBalmorraLegacyPoweredlightBlue
+- proto: PoweredlightBlue
   entities:
   - uid: 45552
     components:
@@ -286139,7 +286161,7 @@ entities:
     - type: Transform
       pos: 111.5,-110.5
       parent: 2
-- proto: SWBalmorraLegacyPoweredlightCyan
+- proto: PoweredlightCyan
   entities:
   - uid: 45556
     components:
@@ -286167,7 +286189,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 103.5,-157.5
       parent: 2
-- proto: SWBalmorraLegacyPoweredlightOrange
+- proto: PoweredlightOrange
   entities:
   - uid: 45560
     components:
@@ -286199,7 +286221,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 28.5,-72.5
       parent: 2
-- proto: SWBalmorraLegacyPoweredlightPink
+- proto: PoweredlightPink
   entities:
   - uid: 45565
     components:
@@ -286239,7 +286261,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 94.5,-112.5
       parent: 2
-- proto: SWBalmorraLegacyPoweredlightRed
+- proto: PoweredlightRed
   entities:
   - uid: 45571
     components:
@@ -286277,7 +286299,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 151.5,-85.5
       parent: 2
-- proto: SWBalmorraLegacyPoweredlightSodium
+- proto: PoweredlightSodium
   entities:
   - uid: 45577
     components:
@@ -286303,7 +286325,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 115.5,-157.5
       parent: 2
-- proto: SWBalmorraLegacyPoweredSmallLight
+- proto: PoweredSmallLight
   entities:
   - uid: 45590
     components:
@@ -286488,7 +286510,7 @@ entities:
       parent: 2
     - type: PointLight
       color: '#FFB65CFF'
-- proto: SWBalmorraLegacyPoweredWarmSmallLight
+- proto: PoweredWarmSmallLight
   entities:
   - uid: 45589
     components:
@@ -293493,7 +293515,7 @@ entities:
       pos: 49.78122,-371.34705
       parent: 2
     - type: Physics
-      bodyStatus: OnGround
+      bodyStatus: InAir
     - type: Fixtures
       fixtures:
         fix1:
@@ -293512,6 +293534,28 @@ entities:
           hard: True
           restitution: 0.3
           friction: 0.2
+        throw-fixture:
+          shape: !type:PolygonShape
+            radius: 0.01
+            vertices:
+            - -0.25,-0.25
+            - 0.25,-0.25
+            - 0.25,0.25
+            - -0.25,0.25
+          mask:
+          - Impassable
+          - HighImpassable
+          - BulletImpassable
+          layer: []
+          density: 1
+          hard: False
+          restitution: 0
+          friction: 0.4
+    - type: ThrownItem
+      playLandSound: True
+      landTime: 2609.19081
+      thrownTime: 2609.1640575
+      thrower: invalid
   - uid: 46803
     components:
     - type: Transform
@@ -297256,7 +297300,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -184.5,-71.5
       parent: 2
-- proto: SWBalmorraLegacySmallLight
+- proto: SmallLight
   entities:
   - uid: 47288
     components:
@@ -299563,7 +299607,7 @@ entities:
     - type: Transform
       pos: 165.5,-92.5
       parent: 2
-- proto: SWBalmorraLegacySurveillanceCameraSecurity
+- proto: SurveillanceCameraSecurity
   entities:
   - uid: 47656
     components:
@@ -335684,7 +335728,7 @@ entities:
       pos: -14.721981,-163.96313
       parent: 2
     - type: Physics
-      bodyStatus: OnGround
+      bodyStatus: InAir
     - type: Fixtures
       fixtures:
         fix1:
@@ -335703,6 +335747,28 @@ entities:
           hard: True
           restitution: 0.3
           friction: 0.2
+        throw-fixture:
+          shape: !type:PolygonShape
+            radius: 0.01
+            vertices:
+            - -0.25,-0.25
+            - 0.25,-0.25
+            - 0.25,0.25
+            - -0.25,0.25
+          mask:
+          - Impassable
+          - HighImpassable
+          - BulletImpassable
+          layer: []
+          density: 1
+          hard: False
+          restitution: 0
+          friction: 0.4
+    - type: ThrownItem
+      playLandSound: True
+      landTime: 22357.1302816
+      thrownTime: 22356.9443097
+      thrower: invalid
   - uid: 54168
     components:
     - type: Transform
@@ -335948,7 +336014,7 @@ entities:
       pos: -11.465341,-163.96313
       parent: 2
     - type: Physics
-      bodyStatus: OnGround
+      bodyStatus: InAir
     - type: Fixtures
       fixtures:
         fix1:
@@ -335967,6 +336033,28 @@ entities:
           hard: True
           restitution: 0.3
           friction: 0.2
+        throw-fixture:
+          shape: !type:PolygonShape
+            radius: 0.01
+            vertices:
+            - -0.25,-0.25
+            - 0.25,-0.25
+            - 0.25,0.25
+            - -0.25,0.25
+          mask:
+          - Impassable
+          - HighImpassable
+          - BulletImpassable
+          layer: []
+          density: 1
+          hard: False
+          restitution: 0
+          friction: 0.4
+    - type: ThrownItem
+      playLandSound: True
+      landTime: 22350.8656892
+      thrownTime: 22350.644316
+      thrower: invalid
   - uid: 54216
     components:
     - type: Transform
@@ -339972,7 +340060,7 @@ entities:
       parent: 2
     - type: Paper
       content: >-
-        Записываю что бы не забыть
+        Записываю что бы не забыть 
 
         Тайный ход находится за книжной полкой, гермозатвор открывается пультом в шкафчике.
 
@@ -343555,7 +343643,7 @@ entities:
       parent: 2
     - type: Paper
       content: >
-        Неплохое место прямо за заваленным тоннелем, половина зданий тут тоже завалено, сюда имперцы и не суются, а вот нам самое то.
+        Неплохое место прямо за заваленным тоннелем, половина зданий тут тоже завалено, сюда имперцы и не суются, а вот нам самое то. 
 - proto: SWYellowDatapadTrash
   entities:
   - uid: 55229
@@ -343874,10 +343962,10 @@ entities:
         Отчет SIS о проэкте "Крысиные тропы"
 
 
-        Работа выполнена успешно. Мы изменили течение реки, и теперь перебраться через поток не представляется возможным. Альтернативные тоннели успешно введены в эксплуатацию.
+        Работа выполнена успешно. Мы изменили течение реки, и теперь перебраться через поток не представляется возможным. Альтернативные тоннели успешно введены в эксплуатацию. 
 
 
-        1) Первый Южный тоннель. Вход: На юге пляжа под скалой. Выход: Пещера на пляже.
+        1) Первый Южный тоннель. Вход: На юге пляжа под скалой. Выход: Пещера на пляже. 
 
 
         2) Второй Южный тоннель. Вход: Напротив пред последнего святильника перед второй дверью первого Южного тоннеля. Выход: Дорога в центр Фарнелл
@@ -343913,7 +344001,7 @@ entities:
       content: >-
         Распоряжение коменданта гарнизона:
 
-        Уничтожить подкоп в нижней части города.
+        Уничтожить подкоп в нижней части города. 
 
         Срок исполнение 10 часов.
   - uid: 55261

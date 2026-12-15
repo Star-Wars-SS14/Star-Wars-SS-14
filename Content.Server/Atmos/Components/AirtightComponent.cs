@@ -38,11 +38,16 @@ namespace Content.Server.Atmos.Components
         public bool FixVacuum { get; set; } = true;
         // I think fixvacuum exists to ensure that repeatedly closing/opening air-blocking doors doesn't end up
         // depressurizing a room. However it can also effectively be used as a means of generating gasses for free
-        // No clue why this exists, but I fixed the mass conservation issue.
+        // TODO ATMOS Mass conservation. Make it actually push/pull air from adjacent tiles instead of destroying & creating,
 
-        // TODO ATMOS slate for removal. Stuff doesn't use this.
+
+        // TODO ATMOS Do we need these two fields?
         [DataField("rotateAirBlocked")]
         public bool RotateAirBlocked { get; set; } = true;
+
+        // TODO ATMOS remove this? What is this even for??
+        [DataField("fixAirBlockedDirectionInitialize")]
+        public bool FixAirBlockedDirectionInitialize { get; set; } = true;
 
         /// <summary>
         /// If true, then the tile that this entity is on will have no air at all if all directions are blocked.

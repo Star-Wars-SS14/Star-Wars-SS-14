@@ -1,4 +1,3 @@
-using Content.Shared.DeviceLinking.Components;
 using Content.Server.Cargo.Components;
 using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Components;
@@ -23,14 +22,15 @@ using Content.Shared._SW.Economy.Messages;
 
 namespace Content.Server._SW.Economy.SellConsole;
 
-public sealed partial class SWSellConsoleSystem : EntitySystem
+public sealed class SWSellConsoleSystem : EntitySystem
 {
-    [Dependency] private UserInterfaceSystem _uiSystem = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private PricingSystem _pricing = default!;
-    [Dependency] private SWSharedBankSystem _bankSystem = default!;
-    [Dependency] private IPrototypeManager _prototypeManager = default!;
-    [Dependency] private StackSystem _stack = default!;
+    [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly CargoSystem _cargoSystem = default!;
+    [Dependency] private readonly PricingSystem _pricing = default!;
+    [Dependency] private readonly SWSharedBankSystem _bankSystem = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly StackSystem _stack = default!;
 
     private EntityQuery<TransformComponent> _xformQuery;
     private EntityQuery<MobStateComponent> _mobQuery;

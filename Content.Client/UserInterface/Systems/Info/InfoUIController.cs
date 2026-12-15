@@ -10,11 +10,11 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.UserInterface.Systems.Info;
 
-public sealed partial class InfoUIController : UIController, IOnStateExited<GameplayState>
+public sealed class InfoUIController : UIController, IOnStateExited<GameplayState>
 {
-    [Dependency] private IClientConsoleHost _consoleHost = default!;
-    [Dependency] private INetManager _netManager = default!;
-    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private readonly IClientConsoleHost _consoleHost = default!;
+    [Dependency] private readonly INetManager _netManager = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
 
     private RulesPopup? _rulesPopup;
     private RulesAndInfoWindow? _infoWindow;
@@ -37,7 +37,7 @@ public sealed partial class InfoUIController : UIController, IOnStateExited<Game
             "",
             (_, _, _) =>
         {
-            OnAcceptPressed(true);
+            OnAcceptPressed();
         });
     }
 
@@ -79,10 +79,9 @@ public sealed partial class InfoUIController : UIController, IOnStateExited<Game
         _consoleHost.ExecuteCommand("quit");
     }
 
-    private void OnAcceptPressed(bool fuckRules)
+    private void OnAcceptPressed()
     {
-        var message = new RulesAcceptedMessage() { FuckRules = fuckRules };
-        _netManager.ClientSendMessage(message);
+        _netManager.ClientSendMessage(new RulesAcceptedMessage());
 
         _rulesPopup?.Orphan();
         _rulesPopup = null;

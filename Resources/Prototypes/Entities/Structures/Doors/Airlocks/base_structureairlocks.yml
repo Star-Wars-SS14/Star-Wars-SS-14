@@ -1,13 +1,8 @@
-# Feature-reduced parent, compatible with the requirements of the High Security Door
-# You probably want to inherit from Airlock rather than this
-- type: entity
-  abstract: true
+﻿- type: entity
+  id: Airlock
   parent: BaseStructure
-  id: BaseAirlockIndestructible
   name: airlock
   description: It opens, it closes, and maybe crushes you.
-  placement:
-    mode: SnapgridCenter
   components:
   - type: Anchorable
     flags:
@@ -21,28 +16,24 @@
           "/Audio/Weapons/smash.ogg"
   - type: InteractionOutline
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/airlock-base.rsi
+    sprite: Structures/Doors/Airlocks/Standard/basic.rsi
+    snapCardinals: true
     layers:
     - state: closed
       map: ["enum.DoorVisualLayers.Base"]
     - state: closed_unlit
       shader: unshaded
-      sprite: Structures/Doors/Airlocks/Effects/airlock-effects.rsi
       map: ["enum.DoorVisualLayers.BaseUnlit"]
-      visible: true
+      visible: false
     - state: welded
-      sprite: Structures/Doors/Airlocks/Effects/airlock-effects.rsi
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: bolted_unlit
       shader: unshaded
-      sprite: Structures/Doors/Airlocks/Effects/airlock-effects.rsi
       map: ["enum.DoorVisualLayers.BaseBolted"]
     - state: emergency_unlit
-      sprite: Structures/Doors/Airlocks/Effects/airlock-effects.rsi
       map: ["enum.DoorVisualLayers.BaseEmergencyAccess"]
       shader: unshaded
     - state: panel_open
-      sprite: Structures/Doors/Airlocks/Effects/airlock-effects.rsi
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
     - state: electrified_ai
       sprite: Interface/Misc/ai_hud.rsi
@@ -55,12 +46,9 @@
       visible: false
       map: ["enum.ElectrifiedLayers.Sparks"]
     - state: sparks
-      sprite: Structures/Doors/Airlocks/Effects/airlock-effects.rsi
       map: ["enum.DoorVisualLayers.BaseEmagging"]
       shader: unshaded
       visible: false
-  - type: IconSmooth
-    key: doors
   - type: AnimationPlayer
   - type: Physics
   - type: Fixtures
@@ -73,13 +61,13 @@
         mask:
         - FullTileMask
         layer:
-        - WallLayer # Unlike airlocks, this blocks LowImpassable (mice, rat king etc)
+        - AirlockLayer
+  - type: LayerChangeOnWeld
+    unWeldedLayer: AirlockLayer
+    weldedLayer: WallLayer
   - type: ContainerFill
     containers:
       board: [ DoorElectronics ]
-  - type: ContainerContainer
-    containers:
-      board: !type:Container
   - type: AccessReader
     containerAccessProvider: board
   - type: Door
@@ -92,11 +80,14 @@
       path: /Audio/Machines/airlock_close.ogg
     denySound:
       path: /Audio/Machines/airlock_deny.ogg
+  - type: ContainerContainer
+    containers:
+      board: !type:Container
   - type: Weldable
     fuel: 5
     time: 3
   - type: Airlock
-    openUnlitVisible: true
+    openUnlitVisible: true # Corvax-Resprite-Airlocks
   - type: NavMapDoor
   - type: DoorBolt
   - type: Appearance
@@ -114,12 +105,31 @@
   - type: Electrified
     enabled: false
     usesApcPower: true
-    onActivateInWorld: true
   - type: WiresPanel
   - type: WiresPanelSecurity
   - type: Wires
     boardName: wires-board-name-airlock
     layoutId: Airlock
+  - type: DoorSignalControl
+  - type: DeviceNetwork
+    deviceNetId: Wireless
+    receiveFrequencyId: BasicDevice
+  - type: WirelessNetworkConnection
+    range: 200
+  - type: DeviceLinkSink
+    ports:
+      - Open
+      - Close
+      - Toggle
+      - AutoClose
+      - DoorBolt
+  - type: DeviceLinkSource
+    ports:
+      - DoorStatus
+    lastSignals:
+      DoorStatus: false
+  - type: SoundOnOverload
+  - type: SpawnOnOverload
   - type: UserInterface
     interfaces:
       enum.AiUi.Key:
@@ -132,75 +142,8 @@
     resistance: 3
   - type: Occluder
   - type: Damageable
-    damageModifierSet: SteelStaticMod
-  - type: Construction
-    graph: Airlock
-    node: airlock
-    containers:
-    - board
-  - type: PlacementReplacement
-    key: walls
-  - type: LightningTarget
-    priority: 1
-  - type: Tag
-    tags:
-    - Airlock # This tag is used to navigate the Airlock construction graph. It's needed because the construction graph is shared between Airlock, AirlockGlass, and HighSecDoor
-    - DoorRemoteWhitelist # This tag is used by door remotes to allow or not a door remote to normally be able to interact with a door
-    - ForceNoFixRotations # Doors are now directional after Respiting, remove this if doors are not directional, use Align command to fix rotation of doors
-  - type: BlockWeather
-  - type: GuideHelp
-    guides:
-    - Airlocks
-    - WirePanels
-  - type: StaticPrice
-    price: 150
-  - type: StructureAligner
-  - type: StructureAlignerPylon
-
-- type: entity
-  parent: [ BaseAirlockIndestructible, StructureHealthDoor ]
-  id: Airlock
-  description: It opens, it closes, and maybe crushes you.
-  components:
-  # SW: restore the historical door body while retaining the separate effect layers.
-  - type: Sprite
-    sprite: _SW/Structures/Doors/LegacyAirlocks/standard.rsi
-  - type: LayerChangeOnWeld
-    unWeldedLayer: AirlockLayer
-    weldedLayer: WallLayer
-  - type: Fixtures
-    fixtures:
-      fix1:
-        layer:
-        - AirlockLayer
-  - type: DoorSignalControl
-  - type: DeviceNetwork
-    deviceNetId: Wireless
-    receiveFrequencyId: BasicDevice
-  - type: WirelessNetwork
-    range: 200
-  - type: DeviceLinkSink
-    ports:
-    - Open
-    - Close
-    - Toggle
-    - AutoClose
-    - DoorBolt
-  - type: DeviceLinkSource
-    ports:
-    - DoorStatus
-    - DoorBoltStatus
-    lastSignals:
-      DoorStatus: false
-      DoorBoltStatus: false
-  - type: EntityEffectOnDeviceOverload
-    effects:
-    - !type:SpawnEntity
-      entity: EffectSparks
-      predicted: false
-    - !type:PlaySound
-      sound: /Audio/Items/Defib/defib_zap.ogg
-      predicted: false
+    damageContainer: StructuralInorganic
+    damageModifierSet: StrongMetallic
   - type: RCDDeconstructable
     cost: 6
     delay: 8
@@ -209,32 +152,52 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 200
+        damage: 500
       behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
       # TODO this should go to the broken node first
       - !type:PlaySoundBehavior
         sound:
           collection: MetalSlam
+  - type: Construction
+    graph: Airlock
+    node: airlock
+    containers:
+    - board
+  - type: PlacementReplacement
+    key: walls
   - type: Paintable
     group: AirlockStandard
+  - type: StaticPrice
+    price: 150
+  - type: LightningTarget
+    priority: 1
+  - type: Tag
+    tags:
+      - Airlock
+      # This tag is used to nagivate the Airlock construction graph. It's needed because the construction graph is shared between Airlock, AirlockGlass, and HighSecDoor
   - type: PryUnpowered
+  - type: BlockWeather
   - type: GuideHelp
     guides:
     - Airlocks
     - WirePanels
     - Networking
+  placement:
+    mode: SnapgridCenter
 
 - type: entity
-  abstract: true
-  parent: Airlock
   id: AirlockRCDResistant
+  parent: Airlock
+  abstract: true
   components:
   - type: RCDDeconstructable
     deconstructable: false
 
 - type: entity
-  parent: Airlock
   id: AirlockGlass
+  parent: Airlock
   name: glass airlock
   components:
   - type: MeleeSound
@@ -246,7 +209,8 @@
   - type: Occluder
     enabled: false
   - type: Sprite
-    sprite: _SW/Structures/Doors/LegacyAirlocks/glass.rsi # SW: historical door body
+    sprite: Structures/Doors/Airlocks/Glass/glass.rsi
+  - type: AnimationPlayer
   - type: Fixtures
     fixtures:
       fix1:
@@ -270,6 +234,5 @@
     resistance: 2
   - type: Tag
     tags:
-      - GlassAirlock # This tag is used to nagivate the Airlock construction graph. It's needed because the construction graph is shared between Airlock, AirlockGlass, and HighSecDoor
-      - DoorRemoteWhitelist # This tag is used by door remotes to allow or not a door remote to normally be able to interact with a door
-      - ForceNoFixRotations # Doors are now directional after Respiting, remove this if doors are not directional, use Align command to fix rotation of doors
+      - GlassAirlock
+      # This tag is used to nagivate the Airlock construction graph. It's needed because the construction graph is shared between Airlock, AirlockGlass, and HighSecDoor

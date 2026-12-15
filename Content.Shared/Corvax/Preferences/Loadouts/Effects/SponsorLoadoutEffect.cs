@@ -1,4 +1,4 @@
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using Content.Corvax.Interfaces.Shared;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -23,31 +23,21 @@ public sealed partial class SponsorLoadoutEffect : LoadoutEffect
         if (session == null)
             return true;
 
-        if (!collection.TryResolveType<ISharedSponsorsManager>(out var sponsorsManager))
-            return true;
-
-        var sponsorProtos = GetPrototypes(session, collection, sponsorsManager);
+        var sponsorProtos = GetPrototypes(session, collection);
         if (!sponsorProtos.Contains(proto.ID))
         {
-            if (sponsorsManager.TryGetTierNameForPrototype(proto.ID, out var tierName) && !string.IsNullOrEmpty(tierName))
-            {
-                reason = FormattedMessage.FromMarkupOrThrow(
-                    Loc.GetString("loadout-sponsor-only-tier", ("tierName", tierName)));
-            }
-            else
-            {
-                reason = FormattedMessage.FromMarkupOrThrow(
-                    Loc.GetString("loadout-sponsor-only"));
-            }
-
+            reason = FormattedMessage.FromMarkupOrThrow(Loc.GetString("loadout-sponsor-only"));
             return false;
         }
 
         return true;
     }
 
-    private List<string> GetPrototypes(ICommonSession session, IDependencyCollection collection, ISharedSponsorsManager sponsorsManager)
+    public List<string> GetPrototypes(ICommonSession session, IDependencyCollection collection)
     {
+        if (!collection.TryResolveType<ISharedSponsorsManager>(out var sponsorsManager))
+            return new List<string>();
+
         var net = collection.Resolve<INetManager>();
 
         if (net.IsClient)

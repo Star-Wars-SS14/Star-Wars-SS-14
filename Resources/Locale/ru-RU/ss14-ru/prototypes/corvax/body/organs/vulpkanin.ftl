@@ -1,2 +1,2 @@
-ent-OrganCorvaxVulpkaninStomach = { ent-OrganAnimalStomach }
+ent-OrganVulpkaninStomach = { ent-OrganAnimalStomach }
     .desc = { ent-OrganAnimalStomach.desc }

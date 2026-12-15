@@ -1,4 +1,4 @@
-- type: entity
+﻿- type: entity
   parent: BaseStructure
   id: CMWindoorAssembly
   name: раздвижное окно
@@ -24,9 +24,8 @@
   - type: Anchorable
   - type: Pullable
   - type: Rotatable
-  - type: Injurable
-    damageContainer: Inorganic
   - type: Damageable
+    damageContainer: Inorganic
     damageModifierSet: Metallic
   - type: Destructible
     thresholds:
@@ -79,3 +78,4 @@
   - type: Construction
     graph: CMWindoor
     node: assemblySecure
+

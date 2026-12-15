@@ -1,7 +1,4 @@
 ent-BaseXenoArtifactStructure = артефакт
-    .desc = { ent-BaseXenoArtifact.desc }
-ent-DummyArtifactStructure = артефакт
-    .desc = { ent-BaseXenoArtifactStructure.desc }
-    .suffix = Debug
+    .desc = { ent-BaseStructureDynamic.desc }
 ent-ComplexXenoArtifact = { ent-BaseXenoArtifactStructure }
     .desc = { ent-BaseXenoArtifactStructure.desc }

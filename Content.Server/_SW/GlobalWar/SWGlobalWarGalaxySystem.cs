@@ -7,11 +7,11 @@ using Robust.Shared.Player;
 namespace Content.Server._SW.GlobalWar;
 
 /// <summary>Sends the owners of every world to the players who have the galaxy map open, when they change.</summary>
-public sealed partial class SWGlobalWarGalaxySystem : EntitySystem
+public sealed class SWGlobalWarGalaxySystem : EntitySystem
 {
     private const float CheckSeconds = 1;
 
-    [Dependency] private SWGlobalWarGameruleSystem _rules = default!;
+    [Dependency] private readonly SWGlobalWarGameruleSystem _rules = default!;
 
     private readonly HashSet<ICommonSession> _viewers = new();
     private string _lastKey = string.Empty;

@@ -10,11 +10,11 @@ namespace Content.Shared._SW.Item;
 /// <summary>
 /// Prevents activation and active insertion in direct item slots on footwear.
 /// </summary>
-public sealed partial class SWItemToggleNoFootwearSlotSystem : EntitySystem
+public sealed class SWItemToggleNoFootwearSlotSystem : EntitySystem
 {
-    [Dependency] private SharedContainerSystem _containers = default!;
-    [Dependency] private ItemSlotsSystem _itemSlots = default!;
-    [Dependency] private ItemToggleSystem _itemToggle = default!;
+    [Dependency] private readonly SharedContainerSystem _containers = default!;
+    [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
+    [Dependency] private readonly ItemToggleSystem _itemToggle = default!;
 
     public override void Initialize()
     {

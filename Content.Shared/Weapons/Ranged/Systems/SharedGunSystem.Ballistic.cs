@@ -3,8 +3,6 @@ using Content.Shared.Emp;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
-using Content.Shared.Power;
-using Content.Shared.Stacks;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
@@ -16,9 +14,8 @@ namespace Content.Shared.Weapons.Ranged.Systems;
 
 public abstract partial class SharedGunSystem
 {
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private SharedInteractionSystem _interaction = default!;
-    [Dependency] private SharedStackSystem _stack = null!;
+    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
 
     [MustCallBase]
     protected virtual void InitializeBallistic()
@@ -37,31 +34,31 @@ public abstract partial class SharedGunSystem
 
         SubscribeLocalEvent<BallisticAmmoSelfRefillerComponent, MapInitEvent>(OnBallisticRefillerMapInit);
         SubscribeLocalEvent<BallisticAmmoSelfRefillerComponent, EmpPulseEvent>(OnRefillerEmpPulsed);
-
-        SubscribeLocalEvent<BallisticAmmoInteractLoaderComponent, AfterInteractEvent>(OnBallisticAmmoLoad);
     }
 
     private void OnBallisticRefillerMapInit(Entity<BallisticAmmoSelfRefillerComponent> entity, ref MapInitEvent args)
     {
         entity.Comp.NextAutoRefill = Timing.CurTime + entity.Comp.AutoRefillRate;
-        DirtyField(entity.AsNullable(), nameof(BallisticAmmoSelfRefillerComponent.NextAutoRefill));
     }
 
-    private void OnBallisticUse(Entity<BallisticAmmoProviderComponent> ent, ref UseInHandEvent args)
+    private void OnBallisticUse(EntityUid uid, BallisticAmmoProviderComponent component, UseInHandEvent args)
     {
-        if (args.Handled || !ent.Comp.bulletoutput)
-            return;
+        if (component.bulletoutput)
+        {
+            if (args.Handled)
+                return;
 
-        ManualCycle(ent, TransformSystem.GetMapCoordinates(ent), args.User);
-        args.Handled = true;
+            ManualCycle(uid, component, Transform(uid).MapPosition, args.User);
+            args.Handled = true;
+        }
     }
 
-    private void OnBallisticInteractUsing(Entity<BallisticAmmoProviderComponent> ent, ref InteractUsingEvent args)
+    private void OnBallisticInteractUsing(EntityUid uid, BallisticAmmoProviderComponent component, InteractUsingEvent args)
     {
         if (args.Handled)
             return;
 
-        if (TryBallisticInsert(ent, args.Used, args.User))
+        if (TryBallisticInsert((uid, component), args.Used, args.User))
             args.Handled = true;
     }
 
@@ -69,6 +66,7 @@ public abstract partial class SharedGunSystem
     {
         if (args.Handled ||
             !component.MayTransfer ||
+            !Timing.IsFirstTimePredicted ||
             args.Target == null ||
             args.Used == args.Target ||
             Deleted(args.Target) ||
@@ -101,17 +99,19 @@ public abstract partial class SharedGunSystem
 
         if (target.Entities.Count + target.UnspawnedCount == target.Capacity)
         {
-            PopupSystem.PopupEntity(
-                Loc.GetString("gun-ballistic-transfer-target-full", ("entity", args.Target.Value)),
-                args.Target.Value,
+            Popup(
+                Loc.GetString("gun-ballistic-transfer-target-full",
+                    ("entity", args.Target)),
+                args.Target,
                 args.User);
             return;
         }
 
         if (component.Entities.Count + component.UnspawnedCount == 0)
         {
-            PopupSystem.PopupEntity(
-                Loc.GetString("gun-ballistic-transfer-empty", ("entity", uid)),
+            Popup(
+                Loc.GetString("gun-ballistic-transfer-empty",
+                    ("entity", uid)),
                 uid,
                 args.User);
             return;
@@ -134,7 +134,7 @@ public abstract partial class SharedGunSystem
 
             if (_whitelistSystem.IsWhitelistFail(target.Whitelist, ent.Value))
             {
-                PopupSystem.PopupEntity(
+                Popup(
                     Loc.GetString("gun-ballistic-transfer-invalid",
                         ("ammoEntity", ent.Value),
                         ("targetEntity", args.Target.Value)),
@@ -171,65 +171,65 @@ public abstract partial class SharedGunSystem
             {
                 Text = Loc.GetString("gun-ballistic-cycle"),
                 Disabled = GetBallisticShots(component) == 0,
-                Act = () => ManualCycle((uid, component), TransformSystem.GetMapCoordinates(uid), args.User),
+                Act = () => ManualCycle(uid, component, TransformSystem.GetMapCoordinates(uid), args.User),
             });
 
         }
     }
 
-    private void OnBallisticExamine(Entity<BallisticAmmoProviderComponent> ent, ref ExaminedEvent args)
+    private void OnBallisticExamine(EntityUid uid, BallisticAmmoProviderComponent component, ExaminedEvent args)
     {
         if (!args.IsInDetailsRange)
             return;
 
-        args.PushMarkup(Loc.GetString("gun-magazine-examine", ("color", AmmoExamineColor), ("count", GetBallisticShots(ent.Comp))));
+        args.PushMarkup(Loc.GetString("gun-magazine-examine", ("color", AmmoExamineColor), ("count", GetBallisticShots(component))));
     }
 
-    private void ManualCycle(Entity<BallisticAmmoProviderComponent> ent, MapCoordinates coordinates, EntityUid? user = null, GunComponent? gunComp = null)
+    private void ManualCycle(EntityUid uid, BallisticAmmoProviderComponent component, MapCoordinates coordinates, EntityUid? user = null, GunComponent? gunComp = null)
     {
-        if (!ent.Comp.Cycleable || !ent.Comp.bulletoutput)
+        if (!component.Cycleable || !component.bulletoutput)
             return;
 
         // Reset shotting for cycling
-        if (Resolve(ent, ref gunComp, false) &&
+        if (Resolve(uid, ref gunComp, false) &&
             gunComp is { FireRateModified: > 0f } &&
-            !Paused(ent))
+            !Paused(uid))
         {
             gunComp.NextFire = Timing.CurTime + TimeSpan.FromSeconds(1 / gunComp.FireRateModified);
-            DirtyField(ent, gunComp, nameof(GunComponent.NextFire));
+            DirtyField(uid, gunComp, nameof(GunComponent.NextFire));
         }
 
-        Audio.PlayPredicted(ent.Comp.SoundRack, ent, user);
+        Audio.PlayPredicted(component.SoundRack, uid, user);
 
-        var shots = GetBallisticShots(ent.Comp);
-        Cycle(ent, coordinates);
+        var shots = GetBallisticShots(component);
+        Cycle(uid, component, coordinates);
 
         var text = Loc.GetString(shots == 0 ? "gun-ballistic-cycled-empty" : "gun-ballistic-cycled");
 
-        PopupSystem.PopupEntity(text, ent, user);
-        UpdateBallisticAppearance(ent);
-        UpdateAmmoCount(ent);
+        Popup(text, uid, user);
+        UpdateBallisticAppearance(uid, component);
+        UpdateAmmoCount(uid);
     }
 
-    protected abstract void Cycle(Entity<BallisticAmmoProviderComponent> ent, MapCoordinates coordinates);
+    protected abstract void Cycle(EntityUid uid, BallisticAmmoProviderComponent component, MapCoordinates coordinates);
 
-    private void OnBallisticInit(Entity<BallisticAmmoProviderComponent> ent, ref ComponentInit args)
+    private void OnBallisticInit(EntityUid uid, BallisticAmmoProviderComponent component, ComponentInit args)
     {
-        ent.Comp.Container = Containers.EnsureContainer<Container>(ent, "ballistic-ammo");
+        component.Container = Containers.EnsureContainer<Container>(uid, "ballistic-ammo");
         // TODO: This is called twice though we need to support loading appearance data (and we need to call it on MapInit
         // to ensure it's correct).
-        UpdateBallisticAppearance(ent);
+        UpdateBallisticAppearance(uid, component);
     }
 
-    private void OnBallisticMapInit(Entity<BallisticAmmoProviderComponent> ent, ref MapInitEvent args)
+    private void OnBallisticMapInit(EntityUid uid, BallisticAmmoProviderComponent component, MapInitEvent args)
     {
         // TODO this should be part of the prototype, not set on map init.
         // Alternatively, just track spawned count, instead of unspawned count.
-        if (ent.Comp.Proto != null)
+        if (component.Proto != null)
         {
-            ent.Comp.UnspawnedCount = Math.Max(0, ent.Comp.Capacity - ent.Comp.Container.ContainedEntities.Count);
-            UpdateBallisticAppearance(ent);
-            DirtyField(ent.AsNullable(), nameof(BallisticAmmoProviderComponent.UnspawnedCount));
+            component.UnspawnedCount = Math.Max(0, component.Capacity - component.Container.ContainedEntities.Count);
+            UpdateBallisticAppearance(uid, component);
+            DirtyField(uid, component, nameof(BallisticAmmoProviderComponent.UnspawnedCount));
         }
     }
 
@@ -238,43 +238,43 @@ public abstract partial class SharedGunSystem
         return component.Entities.Count + component.UnspawnedCount;
     }
 
-    private void OnBallisticTakeAmmo(Entity<BallisticAmmoProviderComponent> ent, ref TakeAmmoEvent args)
+    private void OnBallisticTakeAmmo(EntityUid uid, BallisticAmmoProviderComponent component, TakeAmmoEvent args)
     {
         for (var i = 0; i < args.Shots; i++)
         {
             EntityUid? ammoEntity = null;
-            if (ent.Comp.Entities.Count > 0)
+            if (component.Entities.Count > 0)
             {
-                var existingEnt = ent.Comp.Entities[^1];
-                ent.Comp.Entities.RemoveAt(ent.Comp.Entities.Count - 1);
-                DirtyField(ent.AsNullable(), nameof(BallisticAmmoProviderComponent.Entities));
-                Containers.Remove(existingEnt, ent.Comp.Container);
+                var existingEnt = component.Entities[^1];
+                component.Entities.RemoveAt(component.Entities.Count - 1);
+                DirtyField(uid, component, nameof(BallisticAmmoProviderComponent.Entities));
+                Containers.Remove(existingEnt, component.Container);
                 ammoEntity = existingEnt;
             }
-            else if (ent.Comp.UnspawnedCount > 0)
+            else if (component.UnspawnedCount > 0)
             {
-                ent.Comp.UnspawnedCount--;
-                DirtyField(ent.AsNullable(), nameof(BallisticAmmoProviderComponent.UnspawnedCount));
-                ammoEntity = PredictedSpawnAttachedTo(ent.Comp.Proto, args.Coordinates);
+                component.UnspawnedCount--;
+                DirtyField(uid, component, nameof(BallisticAmmoProviderComponent.UnspawnedCount));
+                ammoEntity = Spawn(component.Proto, args.Coordinates);
             }
 
-            if (ammoEntity is not { } ammoEnt)
-                continue;
-
-            args.Ammo.Add((ammoEnt, EnsureShootable(ammoEnt)));
-            if (TryComp<BallisticAmmoSelfRefillerComponent>(ent, out var refiller))
+            if (ammoEntity is { } ent)
             {
-                PauseSelfRefill((ent, refiller));
+                args.Ammo.Add((ent, EnsureShootable(ent)));
+                if (TryComp<BallisticAmmoSelfRefillerComponent>(uid, out var refiller))
+                {
+                    PauseSelfRefill((uid, refiller));
+                }
             }
         }
 
-        UpdateBallisticAppearance(ent);
+        UpdateBallisticAppearance(uid, component);
     }
 
-    private void OnBallisticAmmoCount(Entity<BallisticAmmoProviderComponent> ent, ref GetAmmoCountEvent args)
+    private void OnBallisticAmmoCount(EntityUid uid, BallisticAmmoProviderComponent component, ref GetAmmoCountEvent args)
     {
-        args.Count = GetBallisticShots(ent.Comp);
-        args.Capacity = ent.Comp.Capacity;
+        args.Count = GetBallisticShots(component);
+        args.Capacity = component.Capacity;
     }
 
     /// <summary>
@@ -327,36 +327,30 @@ public abstract partial class SharedGunSystem
         bool suppressInsertionSound = false
     )
     {
-        inserted = _stack.GetOne(inserted);
-        var ammoEv = new BeforeAmmoLoadedEvent();
-        RaiseLocalEvent(inserted, ref ammoEv);
-
-        if (!ammoEv.CanLoad)
+        if (!CanInsertBallistic(entity, inserted))
             return false;
 
-        var ammo = ammoEv.AmmoOverride ?? inserted;
-
-        if (!CanInsertBallistic(entity, ammo))
-            return false;
-
-        entity.Comp.Entities.Add(ammo);
-        Containers.Insert(ammo, entity.Comp.Container);
+        entity.Comp.Entities.Add(inserted);
+        Containers.Insert(inserted, entity.Comp.Container);
         if (!suppressInsertionSound)
         {
             Audio.PlayPredicted(entity.Comp.SoundInsert, entity, user);
         }
 
-        UpdateBallisticAppearance(entity);
+        UpdateBallisticAppearance(entity, entity.Comp);
         UpdateAmmoCount(entity);
         DirtyField(entity.AsNullable(), nameof(BallisticAmmoProviderComponent.Entities));
 
         return true;
     }
 
-    public void UpdateBallisticAppearance(Entity<BallisticAmmoProviderComponent> ent)
+    public void UpdateBallisticAppearance(EntityUid uid, BallisticAmmoProviderComponent component)
     {
-        Appearance.SetData(ent, AmmoVisuals.AmmoCount, GetBallisticShots(ent.Comp));
-        Appearance.SetData(ent, AmmoVisuals.AmmoMax, ent.Comp.Capacity);
+        if (!Timing.IsFirstTimePredicted || !TryComp<AppearanceComponent>(uid, out var appearance))
+            return;
+
+        Appearance.SetData(uid, AmmoVisuals.AmmoCount, GetBallisticShots(component), appearance);
+        Appearance.SetData(uid, AmmoVisuals.AmmoMax, component.Capacity, appearance);
     }
 
     public void SetBallisticUnspawned(Entity<BallisticAmmoProviderComponent> entity, int count)
@@ -365,7 +359,7 @@ public abstract partial class SharedGunSystem
             return;
 
         entity.Comp.UnspawnedCount = count;
-        UpdateBallisticAppearance(entity);
+        UpdateBallisticAppearance(entity.Owner, entity.Comp);
         UpdateAmmoCount(entity.Owner);
         Dirty(entity);
     }
@@ -376,21 +370,6 @@ public abstract partial class SharedGunSystem
             return;
 
         PauseSelfRefill(entity, args.Duration);
-    }
-
-    private void OnBallisticAmmoLoad(Entity<BallisticAmmoInteractLoaderComponent> ent, ref AfterInteractEvent args)
-    {
-        if (args.Handled || args.Target == null)
-            return;
-
-        if (!TryComp<BallisticAmmoProviderComponent>(ent, out var ballisticAmmoProviderComp))
-            return;
-
-        if (TryBallisticInsert(
-                (ent, ballisticAmmoProviderComp),
-                args.Target.Value,
-                args.User))
-            args.Handled = true;
     }
 
     private void UpdateBallistic(float frameTime)
@@ -417,9 +396,6 @@ public abstract partial class SharedGunSystem
         if (!refiller.AutoRefill || IsFull(entity))
             return;
 
-        if (refiller.PowerConsumption > 0 && _battery.GetCharge(entity).Charge < refiller.PowerConsumption)
-            return;
-
         if (refiller.AmmoProto is not { } refillerAmmoProto)
         {
             // No ammo proto on the refiller, so just increment the unspawned count on the provider
@@ -442,19 +418,14 @@ public abstract partial class SharedGunSystem
         {
             // Can't use unspawned ammo, so spawn an entity and try to insert it.
             var ammoEntity = PredictedSpawnAttachedTo(refiller.AmmoProto, Transform(entity).Coordinates);
-            if (!TryBallisticInsert(entity, ammoEntity, null, suppressInsertionSound: true))
+            var insertSucceeded = TryBallisticInsert(entity, ammoEntity, null, suppressInsertionSound: true);
+            if (!insertSucceeded)
             {
-                QueueDel(ammoEntity);
+                PredictedQueueDel(ammoEntity);
                 Log.Error(
                     $"Failed to insert ammo {ammoEntity} into non-full {entity}. This is a configuration error. Is the {nameof(BallisticAmmoSelfRefillerComponent)}'s {nameof(BallisticAmmoSelfRefillerComponent.AmmoProto)} incorrect for the {nameof(BallisticAmmoProviderComponent)}'s {nameof(BallisticAmmoProviderComponent.Whitelist)}?");
-                return;
             }
         }
-
-        Audio.PlayPredicted(entity.Comp2.RechargeSound, entity, entity);
-
-        if (refiller.PowerConsumption > 0)
-            TakeCharge(entity, refiller.PowerConsumption);
     }
 }
 

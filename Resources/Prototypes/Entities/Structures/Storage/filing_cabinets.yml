@@ -39,7 +39,7 @@
       - id: NanoTaskCartridge
 
 - type: entity
-  parent: [ BaseStructureDynamic, BaseBagOpenClose, StructureHealthContainerWeak ]
+  parent: [ BaseStructureDynamic, BaseBagOpenClose ]
   id: BaseFilingCabinet
   description: A cabinet for all your filing needs.
   suffix: Empty
@@ -75,13 +75,25 @@
     containers:
       storagebase: !type:Container
   - type: Damageable
-    damageModifierSet: SteelMod
+    damageContainer: StructuralInorganic
+    damageModifierSet: Metallic
   - type: Destructible
     thresholds:
+    - trigger: # Excess damage, don't spawn entities
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
     - trigger:
         !type:DamageTrigger
-        damage: 60
+        damage: 50
       behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
@@ -98,7 +110,7 @@
 - type: entity
   name: filing cabinet
   parent: BaseFilingCabinet
-  id: FilingCabinet
+  id: filingCabinet
   components:
   - type: Sprite
     state: filingcabinet
@@ -107,12 +119,12 @@
     - state: filingcabinet-open
       map: ["openLayer"]
   - type: Construction
-    node: FilingCabinet
+    node: filingCabinet
 
 - type: entity
   name: tall cabinet
   parent: BaseFilingCabinet
-  id: FilingCabinetTall
+  id: filingCabinetTall
   components:
   - type: Sprite
     state: tallcabinet
@@ -126,7 +138,7 @@
 - type: entity
   name: chest drawer
   parent: BaseFilingCabinet
-  id: FilingCabinetDrawer
+  id: filingCabinetDrawer
   description: A small drawer for all your filing needs, Now with wheels!
   components:
   - type: Sprite
@@ -161,13 +173,13 @@
         tableId: FilingCabinetFillTable
 
 - type: entity
-  parent: [BaseBureaucraticStorageFill, FilingCabinet]
-  id: FilingCabinetRandom
+  parent: [BaseBureaucraticStorageFill, filingCabinet]
+  id: filingCabinetRandom
 
 - type: entity
-  parent: [BaseBureaucraticStorageFill, FilingCabinetTall]
-  id: FilingCabinetTallRandom
+  parent: [BaseBureaucraticStorageFill, filingCabinetTall]
+  id: filingCabinetTallRandom
 
 - type: entity
-  parent: [BaseBureaucraticStorageFill, FilingCabinetDrawer]
-  id: FilingCabinetDrawerRandom
+  parent: [BaseBureaucraticStorageFill, filingCabinetDrawer]
+  id: filingCabinetDrawerRandom

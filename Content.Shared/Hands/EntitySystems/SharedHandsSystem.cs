@@ -1,10 +1,7 @@
-using System.Collections;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Logs;
-using Content.Shared.Cloning.Events;
 using Content.Shared.Hands.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
@@ -20,20 +17,19 @@ namespace Content.Shared.Hands.EntitySystems;
 
 public abstract partial class SharedHandsSystem
 {
-    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] protected SharedContainerSystem ContainerSystem = default!;
-    [Dependency] private SharedInteractionSystem _interactionSystem = default!;
-    [Dependency] private InventorySystem _inventory = default!;
-    [Dependency] private SharedStorageSystem _storage = default!;
-    [Dependency] protected SharedTransformSystem TransformSystem = default!;
-    [Dependency] private SharedVirtualItemSystem _virtualSystem = default!;
-    [Dependency] private EntityWhitelistSystem _entityWhitelist = default!;
+    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] protected readonly SharedContainerSystem ContainerSystem = default!;
+    [Dependency] private readonly SharedInteractionSystem _interactionSystem = default!;
+    [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private readonly SharedStorageSystem _storage = default!;
+    [Dependency] protected readonly SharedTransformSystem TransformSystem = default!;
+    [Dependency] private readonly SharedVirtualItemSystem _virtualSystem = default!;
+    [Dependency] private readonly EntityWhitelistSystem _entityWhitelist = default!;
 
     public event Action<Entity<HandsComponent>, string, HandLocation>? OnPlayerAddHand;
     public event Action<Entity<HandsComponent>, string>? OnPlayerRemoveHand;
     protected event Action<Entity<HandsComponent>?>? OnHandSetActive;
-    protected byte ActiveHandIdIndex;
 
     public override void Initialize()
     {
@@ -47,20 +43,6 @@ public abstract partial class SharedHandsSystem
 
         SubscribeLocalEvent<HandsComponent, ComponentInit>(OnInit);
         SubscribeLocalEvent<HandsComponent, MapInitEvent>(OnMapInit);
-        SubscribeLocalEvent<HandsComponent, CloningEvent>(OnClone);
-
-        // Needed for manual delta states.
-        EntityManager.ComponentFactory.RegisterNetworkedFields<HandsComponent>(
-            nameof(HandsComponent.ActiveHandId),
-            nameof(HandsComponent.Hands),
-            nameof(HandsComponent.SortedHands),
-            nameof(HandsComponent.ShowInHands),
-            nameof(HandsComponent.HandDisplacement),
-            nameof(HandsComponent.LeftHandDisplacement),
-            nameof(HandsComponent.RightHandDisplacement),
-            nameof(HandsComponent.CanBeStripped));
-
-        ActiveHandIdIndex = 0; // Corresponds to HandsComponentActiveHandDeltaState
     }
 
     public override void Shutdown()
@@ -74,43 +56,14 @@ public abstract partial class SharedHandsSystem
         var container = EnsureComp<ContainerManagerComponent>(ent);
         foreach (var id in ent.Comp.Hands.Keys)
         {
-            var slot = ContainerSystem.EnsureContainer<ContainerSlot>(ent, id, container);
-            slot.OccludesLight = false;
+            ContainerSystem.EnsureContainer<ContainerSlot>(ent, id, container);
         }
     }
 
     private void OnMapInit(Entity<HandsComponent> ent, ref MapInitEvent args)
     {
-        foreach (var (handId, hand) in ent.Comp.StartingHands)
-            AddHand(ent.AsNullable(), handId, hand);
-
         if (ent.Comp.ActiveHandId == null)
             SetActiveHand(ent.AsNullable(), ent.Comp.SortedHands.FirstOrDefault());
-    }
-
-    private void OnClone(Entity<HandsComponent> ent, ref CloningEvent args)
-    {
-        if (!args.Settings.EventComponents.Contains(Factory.GetRegistration(ent.Comp.GetType()).Name))
-            return;
-
-        var targetComp = EnsureComp<HandsComponent>(args.CloneUid);
-        // Don't copy the Hands or SortedHands datafields since those are dynamically added and removed on map init or through other components
-        // targetComp.StartingHands = ent.Comp.StartingHands;
-        // A lot of hand related stuff is done via organs.
-        // Because of that we cannot sanely clone hands, but we can still clone over displacements etc.
-        // Organ cloning logic cannot be worked on until body system work progresses enough to allow us to do that.
-        // TODO: Clone hands properly once we can do organ cloning.
-        targetComp.DisableExplosionRecursion = ent.Comp.DisableExplosionRecursion;
-        targetComp.BaseThrowspeed = ent.Comp.BaseThrowspeed;
-        targetComp.ThrowRange = ent.Comp.ThrowRange;
-        targetComp.ShowInHands = ent.Comp.ShowInHands;
-        targetComp.ThrowCooldown = ent.Comp.ThrowCooldown;
-        targetComp.HandDisplacement = ent.Comp.HandDisplacement;
-        targetComp.LeftHandDisplacement = ent.Comp.LeftHandDisplacement;
-        targetComp.RightHandDisplacement = ent.Comp.RightHandDisplacement;
-        targetComp.CanBeStripped = ent.Comp.CanBeStripped;
-
-        Dirty(args.CloneUid, targetComp);
     }
 
     /// <summary>
@@ -137,8 +90,6 @@ public abstract partial class SharedHandsSystem
 
         ent.Comp.Hands.Add(handName, hand);
         ent.Comp.SortedHands.Add(handName);
-        // we use LINQ + ToList instead of the list sort because it's a stable sort vs the list sort
-        ent.Comp.SortedHands = ent.Comp.SortedHands.OrderBy(handId => ent.Comp.Hands[handId].Location).ToList();
         Dirty(ent);
 
         OnPlayerAddHand?.Invoke((ent, ent.Comp), handName, hand.Location);
@@ -161,11 +112,11 @@ public abstract partial class SharedHandsSystem
 
         TryDrop(ent, handName, null, false);
 
-        if (ContainerSystem.TryGetContainer(ent, handName, out var container))
-            ContainerSystem.ShutdownContainer(container);
-
         if (!ent.Comp.Hands.Remove(handName))
             return;
+
+        if (ContainerSystem.TryGetContainer(ent, handName, out var container))
+            ContainerSystem.ShutdownContainer(container);
 
         ent.Comp.SortedHands.Remove(handName);
         if (ent.Comp.ActiveHandId == handName)
@@ -302,212 +253,39 @@ public abstract partial class SharedHandsSystem
     /// <summary>
     ///     Enumerate over hands, starting with the currently active hand.
     /// </summary>
-    public HandEnumerable EnumerateHands(Entity<HandsComponent?> ent)
-    {
-        return new HandEnumerable(this, ent);
-    }
-
-    private HandEnumerator GetHandEnumerator(Entity<HandsComponent?> ent)
+    public IEnumerable<string> EnumerateHands(Entity<HandsComponent?> ent)
     {
         if (!Resolve(ent, ref ent.Comp, false))
-            return default;
+            yield break;
 
-        return new HandEnumerator(ent.Comp, ent.Comp.SortedHands.GetEnumerator());
-    }
+        if (ent.Comp.ActiveHandId != null)
+            yield return ent.Comp.ActiveHandId;
 
-    public readonly struct HandEnumerable : IEnumerable<string>
-    {
-        private readonly SharedHandsSystem _handsSystem;
-        private readonly Entity<HandsComponent?> _entity;
-
-        internal HandEnumerable(SharedHandsSystem handsSystem, Entity<HandsComponent?> entity)
+        foreach (var name in ent.Comp.SortedHands)
         {
-            _handsSystem = handsSystem;
-            _entity = entity;
-        }
-
-        public HandEnumerator GetEnumerator()
-        {
-            return _handsSystem.GetHandEnumerator(_entity);
-        }
-
-        IEnumerator<string> IEnumerable<string>.GetEnumerator()
-        {
-            return GetEnumerator();
-        }
-
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            return GetEnumerator();
-        }
-    }
-
-    public struct HandEnumerator : IEnumerator<string>
-    {
-        private readonly HandsComponent _hands;
-        private List<string>.Enumerator _handEnumerator;
-        private bool _activeHandChecked;
-        private bool _valid;
-
-        internal HandEnumerator(HandsComponent hands, List<string>.Enumerator handEnumerator)
-        {
-            _hands = hands;
-            _handEnumerator = handEnumerator;
-            _activeHandChecked = false;
-            _valid = true;
-            Current = default!;
-        }
-
-        public string Current { get; private set; }
-
-        object IEnumerator.Current => Current;
-
-        public bool MoveNext()
-        {
-            if (!_valid)
-                return false;
-
-            if (!_activeHandChecked)
-            {
-                _activeHandChecked = true;
-                var activeHand = _hands.ActiveHandId;
-                if (activeHand != null)
-                {
-                    Current = activeHand;
-                    return true;
-                }
-            }
-
-            while (_handEnumerator.MoveNext())
-            {
-                var hand = _handEnumerator.Current;
-                if (hand == _hands.ActiveHandId)
-                    continue;
-
-                Current = hand;
-                return true;
-            }
-
-            return false;
-        }
-
-        void IEnumerator.Reset()
-        {
-            throw new NotSupportedException();
-        }
-
-        public void Dispose()
-        {
-            _handEnumerator.Dispose();
+            if (name != ent.Comp.ActiveHandId)
+                yield return name;
         }
     }
 
     /// <summary>
     ///     Enumerate over held items, starting with the item in the currently active hand (if there is one).
     /// </summary>
-    public HeldEnumerable EnumerateHeld(Entity<HandsComponent?> ent)
-    {
-        return new HeldEnumerable(this, ent);
-    }
-
-    private HeldEnumerator GetHeldEnumerator(Entity<HandsComponent?> ent)
+    public IEnumerable<EntityUid> EnumerateHeld(Entity<HandsComponent?> ent)
     {
         if (!Resolve(ent, ref ent.Comp, false))
-            return default;
+            yield break;
 
-        return new HeldEnumerator(this, ent, ent.Comp, ent.Comp.SortedHands.GetEnumerator());
-    }
+        if (TryGetActiveItem(ent, out var activeHeld))
+            yield return activeHeld.Value;
 
-    public readonly struct HeldEnumerable : IEnumerable<EntityUid>
-    {
-        private readonly SharedHandsSystem _handsSystem;
-        private readonly Entity<HandsComponent?> _entity;
-
-        internal HeldEnumerable(SharedHandsSystem handsSystem, Entity<HandsComponent?> entity)
+        foreach (var name in ent.Comp.SortedHands)
         {
-            _handsSystem = handsSystem;
-            _entity = entity;
-        }
+            if (name == ent.Comp.ActiveHandId)
+                continue;
 
-        public HeldEnumerator GetEnumerator()
-        {
-            return _handsSystem.GetHeldEnumerator(_entity);
-        }
-
-        IEnumerator<EntityUid> IEnumerable<EntityUid>.GetEnumerator()
-        {
-            return GetEnumerator();
-        }
-
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            return GetEnumerator();
-        }
-    }
-
-    public struct HeldEnumerator : IEnumerator<EntityUid>
-    {
-        private readonly SharedHandsSystem _handsSystem;
-        private readonly Entity<HandsComponent?> _entity;
-        private readonly HandsComponent _hands;
-        private List<string>.Enumerator _handEnumerator;
-        private bool _activeHandChecked;
-        private bool _valid;
-
-        internal HeldEnumerator(SharedHandsSystem handsSystem, Entity<HandsComponent?> entity, HandsComponent hands, List<string>.Enumerator handEnumerator)
-        {
-            _handsSystem = handsSystem;
-            _entity = entity;
-            _hands = hands;
-            _handEnumerator = handEnumerator;
-            _activeHandChecked = false;
-            _valid = true;
-            Current = default;
-        }
-
-        public EntityUid Current { get; private set; }
-
-        object IEnumerator.Current => Current;
-
-        public bool MoveNext()
-        {
-            if (!_valid)
-                return false;
-
-            if (!_activeHandChecked)
-            {
-                _activeHandChecked = true;
-                if (_handsSystem.TryGetActiveItem(_entity, out var activeHeld))
-                {
-                    Current = activeHeld.Value;
-                    return true;
-                }
-            }
-
-            while (_handEnumerator.MoveNext())
-            {
-                var hand = _handEnumerator.Current;
-                if (hand == _hands.ActiveHandId)
-                    continue;
-
-                if (_handsSystem.TryGetHeldItem(_entity, hand, out var held))
-                {
-                    Current = held.Value;
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        void IEnumerator.Reset()
-        {
-            throw new NotSupportedException();
-        }
-
-        public void Dispose()
-        {
-            _handEnumerator.Dispose();
+            if (TryGetHeldItem(ent, name, out var held))
+                yield return held.Value;
         }
     }
 
@@ -557,45 +335,7 @@ public abstract partial class SharedHandsSystem
         if (TryGetHeldItem(ent, handId, out var newHeld))
             RaiseLocalEvent(newHeld.Value, new HandSelectedEvent(ent));
 
-        DirtyField(ent, nameof(HandsComponent.ActiveHandId));
-        return true;
-    }
-
-    /// <summary>
-    ///     Cycles the currently active hand.
-    /// </summary>
-    public void SwapHands(Entity<HandsComponent?> ent, bool checkActionBlocker = false, bool reverse = false)
-    {
-        if (!Resolve(ent, ref ent.Comp))
-            return;
-
-        if (checkActionBlocker && !_actionBlocker.CanInteract(ent.Owner, null))
-            return;
-
-        if (ent.Comp.ActiveHandId == null || ent.Comp.Hands.Count < 2)
-            return;
-
-        var currentIndex = ent.Comp.SortedHands.IndexOf(ent.Comp.ActiveHandId);
-        var newActiveIndex = (currentIndex + (reverse ? -1 : 1) + ent.Comp.Hands.Count) % ent.Comp.Hands.Count;
-        var nextHand = ent.Comp.SortedHands[newActiveIndex];
-
-        TrySetActiveHand(ent, nextHand);
-    }
-
-    /// <summary>
-    /// Checks if an item is being held by another entity.
-    /// </summary>
-    /// <param name="item">Item that we are checking.</param>
-    /// <param name="user">User who is holding our item.</param>
-    /// <returns>Returns true if our item is being held.</returns>
-    public bool IsHeld(Entity<TransformComponent?> item, [NotNullWhen(true)] out EntityUid? user)
-    {
-        user = null;
-        item.Comp ??= Transform(item);
-        if (!IsHolding(item.Comp.ParentUid, item))
-            return false;
-
-        user = item.Comp.ParentUid;
+        Dirty(ent);
         return true;
     }
 
@@ -646,27 +386,18 @@ public abstract partial class SharedHandsSystem
     }
 
     /// <summary>
-    /// Retrieves the item currently held in the specified hand of an entity.
+    /// Gets the item currently held in the entity's specified hand. Returns null if no hands are present or there is no item.
     /// </summary>
-    /// <param name="ent">The entity whose hands are being checked.</param>
-    /// <param name="handId">The ID of the specific hand to check.</param>
-    /// <param name="hideVirtualItems">If true, treats hands holding virtual items as if they are empty.</param>
-    /// <returns>The UID of the held item, or null if the hand is empty, the hand ID is invalid, or the entity has no hands.</returns>
-    public EntityUid? GetHeldItem(Entity<HandsComponent?> ent, string? handId, bool hideVirtualItems = false)
+    public EntityUid? GetHeldItem(Entity<HandsComponent?> ent, string? handId)
     {
-        TryGetHeldItem(ent, handId, out var held, hideVirtualItems);
+        TryGetHeldItem(ent, handId, out var held);
         return held;
     }
 
     /// <summary>
-    /// Attempts to retrieve the item currently held in the specified hand of an entity.
+    /// Gets the item currently held in the entity's specified hand. Returns false if no hands are present or there is no item.
     /// </summary>
-    /// <param name="ent">The entity whose hands are being checked.</param>
-    /// <param name="handId">The ID of the specific hand to check.</param>
-    /// <param name="held">Outputs the UID of the held item, if one is found.</param>
-    /// <param name="hideVirtualItems">If true, ignores virtual items and returns false if only a virtual item is present.</param>
-    /// <returns>True if a valid item is found in the hand; otherwise, false.</returns>
-    public bool TryGetHeldItem(Entity<HandsComponent?> ent, string? handId, [NotNullWhen(true)] out EntityUid? held, bool hideVirtualItems = false)
+    public bool TryGetHeldItem(Entity<HandsComponent?> ent, string? handId, [NotNullWhen(true)] out EntityUid? held)
     {
         held = null;
         if (!Resolve(ent, ref ent.Comp, false))
@@ -680,21 +411,12 @@ public abstract partial class SharedHandsSystem
             return false;
 
         held = container.ContainedEntities.FirstOrNull();
-
-        if (hideVirtualItems && HasComp<VirtualItemComponent>(held))
-            held = null;
-
         return held != null;
     }
 
-    /// <summary>
-    /// Checks if the specified hand of the entity is empty.
-    /// Assumes that the entity has hands, and that the given hand exists.
-    /// </summary>
-    /// <returns>false if hand is holding something. true if hand is empty (or doesn't exist).</returns>
     public bool HandIsEmpty(Entity<HandsComponent?> ent, string handId)
     {
-        return !TryGetHeldItem(ent, handId, out _);
+        return GetHeldItem(ent, handId) == null;
     }
 
     /// <summary>
@@ -731,11 +453,8 @@ public abstract partial class SharedHandsSystem
     /// Unremoveable items will cause a hand to not be freeable.
     /// </summary>
     /// <param name="except">The hand this entity is in will be ignored when counting.</param>
-    public int CountFreeableHands(Entity<HandsComponent?> hands, EntityUid? except = null)
+    public int CountFreeableHands(Entity<HandsComponent> hands, EntityUid? except = null)
     {
-        if (!Resolve(hands, ref hands.Comp, false))
-            return 0;
-
         var freeable = 0;
         foreach (var name in hands.Comp.Hands.Keys)
         {

@@ -3,7 +3,6 @@ using Content.Server.GameTicking;
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.Dataset;
-using Content.Shared.GameTicking;
 using Content.Shared.Tips;
 using Robust.Shared.Configuration;
 using Robust.Shared.Player;
@@ -13,13 +12,14 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.Tips;
 
-public sealed partial class TipsSystem : SharedTipsSystem
+public sealed class TipsSystem : SharedTipsSystem
 {
-    [Dependency] private IChatManager _chat = default!;
-    [Dependency] private IConfigurationManager _cfg = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private ServerGameTicker _ticker = default!;
+    [Dependency] private readonly IChatManager _chat = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly GameTicker _ticker = default!;
 
     private bool _tipsEnabled;
     private float _tipTimeOutOfRound;
@@ -113,7 +113,7 @@ public sealed partial class TipsSystem : SharedTipsSystem
 
     public override void AnnounceRandomTip()
     {
-        if (!ProtoMan.TryIndex<LocalizedDatasetPrototype>(_tipsDataset, out var tips))
+        if (!_prototype.TryIndex<LocalizedDatasetPrototype>(_tipsDataset, out var tips))
             return;
 
         var tip = _random.Pick(tips.Values);

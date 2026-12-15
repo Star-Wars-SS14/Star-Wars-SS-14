@@ -82,6 +82,22 @@
       - Carp
 
 - type: cargoBounty
+  id: BountyClownCostume
+  reward: 1700
+  description: bounty-description-clown-costume
+  entries:
+  - name: bounty-item-clown-mask
+    amount: 1
+    whitelist:
+      tags:
+      - ClownMask
+  - name: bounty-item-clown-shoes
+    amount: 1
+    whitelist:
+      tags:
+      - ClownShoes
+
+- type: cargoBounty
   id: BountyCorn
   reward: 10000
   description: bounty-description-corn
@@ -192,8 +208,10 @@
   - name: bounty-item-knife
     amount: 5
     whitelist:
+      components:
+      - Sharp
       tags:
-      - Knife
+      - UtilityKnife # required because retracted utility knives are not Sharp
 
 - type: cargoBounty
   id: BountyLemon
@@ -255,11 +273,11 @@
 
 - type: cargoBounty
   id: BountyPancake
-  reward: 5000
+  reward: 10000
   description: bounty-description-pancake
   entries:
   - name: bounty-item-pancake
-    amount: 6
+    amount: 13
     whitelist:
       tags:
       - Pancake
@@ -501,6 +519,7 @@
     whitelist:
       components:
       - Battery
+      - PredictedBattery
 
 - type: cargoBounty
   id: BountyLaserGun
@@ -530,7 +549,7 @@
       - Meat
     blacklist:
       components:
-      - ToolRefinable
+      - SliceableFood
 
 - type: cargoBounty
   id: BountyFruit
@@ -578,6 +597,16 @@
     whitelist:
       tags:
       - ChiliBowl
+
+- type: cargoBounty
+  id: BountyRollerskates
+  reward: 900
+  description: bounty-description-rollerskates
+  entries:
+  - name: bounty-item-rollerskates
+    whitelist:
+      components:
+      - Skates
 
 - type: cargoBounty
   id: BountyBedsheet

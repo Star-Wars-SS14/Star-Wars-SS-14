@@ -16,13 +16,16 @@
   - type: ArrivalsBlacklist
   - type: WarpPoint
     follow: true
-    location: location-nuke-disk
+    location: nuke disk
+    blacklist:
+      tags:
+      - GhostOnlyWarp
   - type: Tag
     tags:
     - HighRiskItem
+    - GhostOnlyWarp
   - type: StealTarget
-    stealGroup:
-    - NukeDisk
+    stealGroup: NukeDisk
 
 - type: entity
   name: nuclear authentication disk

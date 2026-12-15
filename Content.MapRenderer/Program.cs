@@ -1,4 +1,4 @@
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -145,7 +145,7 @@ namespace Content.MapRenderer
                 {
                     Console.Write($"Following map files did not exist on disk directly, searching through prototypes: {string.Join(", ", lookupPrototypeFiles)}");
 
-                    await using var pair = await PoolManager.GetServerClient(testContext: testContext);
+                    await using var pair = await PoolManager.GetServerClient();
                     var mapPrototypes = pair.Server
                         .ResolveDependency<IPrototypeManager>()
                         .EnumeratePrototypes<GameMapPrototype>()
@@ -177,14 +177,8 @@ namespace Content.MapRenderer
                 }
             }
 
-            try
-            {
-                await Run(arguments, maps, testContext);
-            }
-            finally
-            {
-                PoolManager.Shutdown();
-            }
+            await Run(arguments, maps, testContext);
+            PoolManager.Shutdown();
         }
 
         private static async Task Run(
@@ -213,12 +207,11 @@ namespace Content.MapRenderer
                 mapNames.Add(mapShort);
 
                 var i = 0;
-                var painted = true;
                 try
                 {
                     await foreach (var renderedGrid in painter.Paint())
                     {
-                        using var grid = renderedGrid.Image;
+                        var grid = renderedGrid.Image;
                         Directory.CreateDirectory(directory);
 
                         var savePath = $"{directory}{Path.DirectorySeparatorChar}{mapShort}-{i}.{arguments.Format}";
@@ -244,19 +237,20 @@ namespace Content.MapRenderer
                                 break;
                         }
 
+                        grid.Dispose();
+
                         mapViewerData.Grids.Add(new GridLayer(renderedGrid, Path.Combine(mapShort, Path.GetFileName(savePath))));
                         i++;
                     }
                 }
                 catch (Exception ex)
                 {
-                    Environment.ExitCode = 1;
                     Console.WriteLine($"Painting map {map} failed due to an internal exception:");
                     Console.WriteLine(ex);
-                    painted = false;
+                    continue;
                 }
 
-                if (arguments.ExportViewerJson && painted)
+                if (arguments.ExportViewerJson)
                 {
                     var json = JsonSerializer.Serialize(mapViewerData);
                     await File.WriteAllTextAsync(Path.Combine(directory, "map.json"), json);
@@ -268,7 +262,6 @@ namespace Content.MapRenderer
                 }
                 catch (Exception e)
                 {
-                    Environment.ExitCode = 1;
                     Console.WriteLine($"Exception while shutting down painter: {e}");
                 }
             }

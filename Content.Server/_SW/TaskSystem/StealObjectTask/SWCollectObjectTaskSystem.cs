@@ -8,7 +8,9 @@ namespace Content.Server._SW.TaskSystem.StealObjectTask;
 
 public sealed partial class SWCollectObjectTaskSystem : EntitySystem
 {
-    [Dependency] private SWTasksGameRuleSystem _sWTasks = default!;
+    [Dependency] private readonly SWTasksGameRuleSystem _sWTasks = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly EntityManager _entity = default!;
     public override void Initialize()
     {
         base.Initialize();

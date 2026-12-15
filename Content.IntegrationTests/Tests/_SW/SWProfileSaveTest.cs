@@ -1,4 +1,3 @@
-#nullable enable annotations
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -155,7 +154,6 @@ public sealed class SWProfileSaveTest
             : method;
     }
 
-    [global::Robust.Shared.Analyzers.Virtual]
     public class SWWriteProxy : DispatchProxy
     {
         private static readonly HashSet<string> Writes =

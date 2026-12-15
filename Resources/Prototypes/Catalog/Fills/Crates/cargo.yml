@@ -6,12 +6,8 @@
   components:
   - type: EntityTableContainerFill
     containers:
-      entity_storage: !type:AllSelector
-        children:
-        - id: ClothingOuterHardsuitLuxury
-        - id: ClothingMaskBreath
-        - id: OxygenTankFilled
-        - id: NitrogenTankFilled
+      entity_storage:
+        id: ClothingOuterHardsuitLuxury
 
 - type: entity
   parent: CrateGenericSteel
@@ -111,8 +107,6 @@
       weight: 0.01
     - id: WeaponLauncherPirateCannon
       weight: 0.1
-    - id: Throngler
-      weight: 0.0001
     - id: WeaponPistolCHIMP
       weight: 0.1
     - id: WeaponSniperMosin
@@ -200,7 +194,7 @@
     - id: PlushieSharkBlue
     - id: PlushieMoth
     - id: PlushieVulp
-    - id: PlushieArachnid
+    - id: PlushieArachind
     - id: PlushieLizardJobMultiweh # the exceedingly rare multiweh!
     - id: PlushieThrongler #hehe
       weight: 0.05

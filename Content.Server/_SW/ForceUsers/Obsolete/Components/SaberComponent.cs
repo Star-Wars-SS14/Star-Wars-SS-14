@@ -1,10 +1,10 @@
-namespace Content.Server._SW.Force.Components;
+﻿namespace Content.Server._SW.Force.Components;
 
 [RegisterComponent]
 public sealed partial class SaberComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public new EntityUid? Owner;
+    public EntityUid? Owner;
 
     [DataField, AutoNetworkedField]
     public EntityUid? CallSaberActionEntity;

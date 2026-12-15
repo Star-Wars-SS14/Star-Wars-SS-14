@@ -1,6 +1,7 @@
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
 namespace Content.Server._SW.SWLightsaber;
 
@@ -13,8 +14,8 @@ public sealed partial class BlockComponent : Component
     [AutoNetworkedField]
     public bool IsCooldownBlocking;
 
-    [DataField("blockingToggleAction")]
-    public EntProtoId? BlockingAction; // ActionBlockLightSaber was removed in #311, so there is no default action.
+    [DataField("blockingToggleAction", customTypeSerializer: typeof(PrototypeIdSerializer<EntityPrototype>))]
+    public string? BlockingAction; // ActionBlockLightSaber was removed in #311, so there is no default action.
 
     [DataField, AutoNetworkedField]
     public EntityUid? BlockingActionEntity;

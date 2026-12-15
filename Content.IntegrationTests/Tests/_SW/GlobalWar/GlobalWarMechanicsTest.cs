@@ -45,13 +45,11 @@ using Robust.UnitTesting;
 namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 
 /// <summary>Force transport, the intelligence datapad and ordered defence droids, on the real campaign and real maps.</summary>
-[TestFixture]
+[TestFixture]
 // Client windows render text, and the client font cache is not safe for two clients at once.
 [NonParallelizable]
 public sealed partial class GlobalWarMechanicsTest
 {
-    private static readonly global::Robust.Shared.Prototypes.ProtoId<DamageTypePrototype> TestProtoHeat = "Heat";
-
     private sealed class Campaign
     {
         public required Pair.TestPair Pair;
@@ -151,7 +149,7 @@ public sealed partial class GlobalWarMechanicsTest
                 .Append(((ProtoId<JobPrototype>) jobs[i], JobPriority.High)).ToArray());
         }
         var campaign = new Campaign { Pair = pair, Sessions = sessions };
-        var ticker = server.System<ServerGameTicker>();
+        var ticker = server.System<GameTicker>();
         await server.WaitAssertion(() =>
         {
             server.CfgMan.SetCVar(CCVars.GameMap, "Empty");
@@ -398,7 +396,7 @@ public sealed partial class GlobalWarMechanicsTest
 
         // War: droids hold the objective with no operator until they are gone.
         await campaign.DeclareWar(1);
-        var damage = server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>(TestProtoHeat);
+        var damage = server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>("Heat");
         await server.WaitAssertion(() =>
         {
             var console = campaign.Anchor(home, location, "capturePrimary");
@@ -507,7 +505,7 @@ public sealed partial class GlobalWarMechanicsTest
                     inventory.TryEquip(body, suit, "outerClothing", silent: true, force: true);
                     var rifle = entities.SpawnEntity("SWE1BlasterRifle", firing[i * firing.Count / soldierCount]);
                     Assert.That(hands.TryPickupAnyHand(body, rifle), Is.True);
-                    server.System<SharedWieldableSystem>().TryWield((rifle, entities.GetComponent<WieldableComponent>(rifle)), body);
+                    server.System<SharedWieldableSystem>().TryWield(rifle, entities.GetComponent<WieldableComponent>(rifle), body);
                     soldiers.Add((body, rifle));
                 }
             });
@@ -526,7 +524,7 @@ public sealed partial class GlobalWarMechanicsTest
                     {
                         var from = transform.GetWorldPosition(body);
                         var target = targets.OrderBy(t => (transform.GetWorldPosition(t) - from).LengthSquared()).First();
-                        guns.AttemptShoot(body, (rifle, entities.GetComponent<GunComponent>(rifle)),
+                        guns.AttemptShoot(body, rifle, entities.GetComponent<GunComponent>(rifle),
                             entities.GetComponent<TransformComponent>(target).Coordinates, target);
                     }
                 });
@@ -546,7 +544,7 @@ public sealed partial class GlobalWarMechanicsTest
                     wins++;
                     lossesInWins.Add(soldierCount - soldiersLeft);
                 }
-                var hurt = string.Join("/", soldiers.Select(q => entities.TryGetComponent<DamageableComponent>(q.Body, out var d) ? server.System<DamageableSystem>().GetTotalDamage((q.Body, d)).Int() : -1));
+                var hurt = string.Join("/", soldiers.Select(q => entities.TryGetComponent<DamageableComponent>(q.Body, out var d) ? d.TotalDamage.Int() : -1));
                 var aim = string.Join("/", soldiers.Select(q => !entities.EntityExists(q.Body) ? -1 : (int) (transform.GetWorldPosition(q.Body) -
                     transform.GetWorldPosition(campaign.Anchor(world, location, "capturePrimary"))).Length()));
                 log.Add($"MODEL {soldierCount} soldiers, {droidCount} droids, attempt {attempt} {world}: droids left {droidsLeft}, soldiers left {soldiersLeft}, {elapsed / 30} s, soldier damage {hurt}, distance {aim}");
@@ -607,7 +605,7 @@ public sealed partial class GlobalWarMechanicsTest
         await pair.RunSeconds(6);
         await server.WaitAssertion(() =>
         {
-            Assert.That(server.System<DamageableSystem>().GetTotalDamage((stranger, entities.GetComponent<DamageableComponent>(stranger))).Int(), Is.GreaterThan(0),
+            Assert.That(entities.GetComponent<DamageableComponent>(stranger).TotalDamage.Int(), Is.GreaterThan(0),
                 "It fires on a stranger with no operator.");
             Assert.That(entities.HasComponent<Content.Shared.PowerCell.Components.PowerCellDrawComponent>(droid), Is.False);
             Assert.That(entities.HasComponent<Content.Server._SW.Targeting.SWTargetingConfigComponent>(built), Is.True,

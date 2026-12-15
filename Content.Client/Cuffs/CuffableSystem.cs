@@ -8,19 +8,25 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.Cuffs;
 
-public sealed partial class CuffableSystem : SharedCuffableSystem
+public sealed class CuffableSystem : SharedCuffableSystem
 {
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!;
 
-    [SubscribeLocalEvent]
-    private void OnCuffableShutdown(EntityUid uid, CuffableComponent component, ref ComponentShutdown args)
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<CuffableComponent, ComponentShutdown>(OnCuffableShutdown);
+        SubscribeLocalEvent<CuffableComponent, ComponentHandleState>(OnCuffableHandleState);
+    }
+
+    private void OnCuffableShutdown(EntityUid uid, CuffableComponent component, ComponentShutdown args)
     {
         if (TryComp<SpriteComponent>(uid, out var sprite))
             _sprite.LayerSetVisible((uid, sprite), HumanoidVisualLayers.Handcuffs, false);
     }
 
-    [SubscribeLocalEvent]
     private void OnCuffableHandleState(EntityUid uid, CuffableComponent component, ref ComponentHandleState args)
     {
         if (args.Current is not CuffableComponentState cuffState)
@@ -54,3 +60,4 @@ public sealed partial class CuffableSystem : SharedCuffableSystem
         }
     }
 }
+

@@ -1,6 +1,6 @@
 - type: entity
-  parent: LockerBase
   id: LockerBooze
+  parent: LockerBase
   name: booze storage
   description: This is where the bartender keeps the booze.
   components:
@@ -9,6 +9,7 @@
     stateBaseClosed: cabinet
     stateDoorOpen: cabinet_open
     stateDoorClosed: cabinet_door
+
   - type: AccessReader
     access: [["Bar"]]
   - type: EntityStorage
@@ -21,8 +22,8 @@
 
 # Basic
 - type: entity
-  parent: LockerBase
   id: LockerSteel
+  parent: LockerBaseSecure
   name: secure closet
   components:
   - type: Appearance
@@ -33,8 +34,8 @@
 
 # Cargo
 - type: entity
-  parent: LockerBase
   id: LockerQuarterMaster
+  parent: LockerBaseSecure
   name: quartermaster's locker
   components:
   - type: Appearance
@@ -46,8 +47,8 @@
     access: [["Quartermaster"]]
 
 - type: entity
-  parent: LockerBase
   id: LockerSalvageSpecialist
+  parent: LockerBase
   name: salvage specialist's equipment
   description: Nevermind the pickaxe.
   components:
@@ -61,8 +62,8 @@
 
 # Command
 - type: entity
-  parent: LockerBase
   id: LockerCaptain
+  parent: LockerBaseSecure
   name: captain's locker
   components:
   - type: Appearance
@@ -74,8 +75,8 @@
     access: [["Captain"]]
 
 - type: entity
-  parent: LockerBase
   id: LockerHeadOfPersonnel
+  parent: LockerBaseSecure
   name: head of personnel's locker
   components:
   - type: Appearance
@@ -88,8 +89,8 @@
 
 # CE
 - type: entity
-  parent: LockerBase
   id: LockerChiefEngineer
+  parent: LockerBaseSecure
   name: chief engineer's locker
   components:
   - type: Appearance
@@ -102,8 +103,8 @@
 
 # Electrical supplies
 - type: entity
-  parent: LockerBase
   id: LockerElectricalSupplies
+  parent: LockerBase
   name: electrical supplies locker
   components:
   - type: Appearance
@@ -116,8 +117,8 @@
 
 # Welding supplies
 - type: entity
-  parent: LockerBase
   id: LockerWeldingSupplies
+  parent: LockerBase
   name: welding supplies locker
   components:
   - type: Appearance
@@ -130,8 +131,8 @@
 
 # Atmos tech
 - type: entity
-  parent: LockerBase
   id: LockerAtmospherics
+  parent: LockerBase
   name: atmospheric technician's locker
   components:
   - type: Appearance
@@ -144,8 +145,8 @@
 
 # Engineer
 - type: entity
-  parent: LockerBase
   id: LockerEngineer
+  parent: LockerBase
   name: engineer's locker
   components:
   - type: Appearance
@@ -173,8 +174,8 @@
 
 # Freezer
 - type: entity
-  parent: LockerBase
   id: LockerFreezerBase
+  parent: LockerBase
   name: freezer
   suffix: No Access
   components:
@@ -195,8 +196,8 @@
     group: null
 
 - type: entity
-  parent: LockerFreezerBase
   id: LockerFreezer
+  parent: LockerFreezerBase
   name: freezer
   suffix: Kitchen, Locked
   components:
@@ -205,8 +206,8 @@
 
 # Botanist
 - type: entity
-  parent: LockerBase
   id: LockerBotanist
+  parent: LockerBase
   name: botanist's locker
   components:
   - type: Appearance
@@ -219,8 +220,8 @@
 
 # Medicine
 - type: entity
-  parent: LockerBase
   id: LockerMedicine
+  parent: LockerBase
   name: medicine locker
   description: Filled to the brim with medical junk.
   components:
@@ -234,8 +235,8 @@
 
 # Medical doctor
 - type: entity
-  parent: LockerBase
   id: LockerMedical
+  parent: LockerBase
   name: medical doctor's locker
   components:
   - type: Appearance
@@ -248,8 +249,8 @@
 
 # Paramedic
 - type: entity
-  parent: LockerBase
   id: LockerParamedic
+  parent: LockerBase
   name: paramedic's locker
   components:
   - type: Appearance
@@ -260,10 +261,11 @@
   - type: AccessReader
     access: [ [ "Medical" ] ]
 
+
 # Chemical
 - type: entity
-  parent: LockerBase
   id: LockerChemistry
+  parent: LockerBase
   name: chemical locker
   components:
   - type: Appearance
@@ -276,8 +278,8 @@
 
 # CMO
 - type: entity
-  parent: LockerBase
   id: LockerChiefMedicalOfficer
+  parent: LockerBaseSecure
   name: chief medical officer's locker
   components:
   - type: Appearance
@@ -290,8 +292,8 @@
 
 # Science
 - type: entity
-  parent: LockerBase
   id: LockerResearchDirector
+  parent: LockerBase
   name: research director's locker
   components:
   - type: Appearance
@@ -303,8 +305,8 @@
     access: [ [ "ResearchDirector" ] ]
 
 - type: entity
-  parent: LockerBase
   id: LockerScientist
+  parent: LockerBase
   name: scientist's locker
   components:
   - type: Appearance
@@ -317,8 +319,8 @@
 
 # HoS
 - type: entity
-  parent: LockerBase
   id: LockerHeadOfSecurity
+  parent: LockerBaseSecure
   name: head of security's locker
   components:
   - type: Appearance
@@ -331,8 +333,8 @@
 
 # Warden
 - type: entity
-  parent: LockerBase
   id: LockerWarden
+  parent: LockerBaseSecure
   name: warden's locker
   components:
   - type: Appearance
@@ -345,8 +347,8 @@
 
 # Brigmedic
 - type: entity
-  parent: LockerBase
   id: LockerBrigmedic
+  parent: LockerBaseSecure
   name: brigmedic locker
   components:
   - type: Appearance
@@ -359,8 +361,8 @@
 
 # Security Officer
 - type: entity
-  parent: LockerBase
   id: LockerSecurity
+  parent: LockerBaseSecure
   name: security officer's locker
   components:
   - type: Appearance
@@ -372,8 +374,8 @@
     access: [["Security"]]
 
 - type: entity
-  parent: LockerBase
   id: GunSafe
+  parent: LockerBaseSecure
   name: gun safe
   components:
   - type: Appearance
@@ -382,8 +384,6 @@
     stateDoorOpen: shotguncase_open
     stateDoorClosed: shotguncase_door
   - type: AccessReader
-  - type: Damageable
-    damageModifierSet: PlasteelMod
   - type: Construction
     graph: GunSafe
     node: done
@@ -393,8 +393,8 @@
     price: 660
 
 - type: entity
-  parent: GunSafe
   id: GunSafeBaseSecure
+  parent: GunSafe
   suffix: Armory, Locked
   components:
   - type: AccessReader
@@ -427,7 +427,7 @@
     isPlaceable: True
 
 - type: entity
-  parent: [ GenpopBase , LockerBase ]
+  parent: [ GenpopBase , LockerBaseSecure ]
   id: LockerPrisoner
   name: prisoner closet
   description: It's a secure locker for an inmate's personal belongings during their time in prison.
@@ -454,7 +454,6 @@
         hard: True
         restitution: 0
         friction: 0.4
-  - type: EntityStorage
 
 - type: entity
   parent: LockerPrisoner
@@ -514,8 +513,8 @@
 
 # Detective
 - type: entity
-  parent: LockerBooze
   id: LockerDetective
+  parent: LockerBooze
   name: detective's cabinet
   description: Usually cold and empty... like your heart.
   components:
@@ -523,8 +522,8 @@
     access: [["Detective"]]
 
 - type: entity
-  parent: LockerSecurity
   id: LockerEvidence
+  parent: LockerSecurity
   name: evidence locker
   description: To store bags of bullet casings and detainee belongings.
   components:
@@ -533,57 +532,49 @@
 
 # Syndicate
 - type: entity
-  parent: LockerBase
   id: LockerSyndicatePersonal
-  name: blood-red locker
-  suffix: "Locked"
-  description: It's a personal storage unit with a blood-red design.
+  name: armory closet
+  parent: LockerBaseSecure
+  description: It's a personal storage unit for operative gear.
   components:
   - type: Appearance
   - type: EntityStorageVisuals
     stateBaseClosed: syndicate
     stateDoorOpen: syndicate_open
     stateDoorClosed: syndicate_door
-  - type: AccessReader
-    access: [["SyndicateAgent"]]
 
 # Bluespace
 - type: entity
-  parent: LockerBase
   id: LockerBluespaceStation
   name: bluespace locker
-  description: Advanced locker technology.
   suffix: once to station
+  parent: LockerSyndicatePersonal
+  description: Advanced locker technology.
   components:
-  - type: Appearance
-  - type: EntityStorageVisuals
-    stateBaseClosed: syndicate
-    stateDoorOpen: syndicate_open
-    stateDoorClosed: syndicate_door
-  - type: ArrivalsBlacklist
-  - type: BluespaceLocker
-    minBluespaceLinks: 1
-    behaviorProperties:
-      delay: 1
-      actOnOpen: false
-      bluespaceEffectOnInit: true
-      bluespaceEffectOnTeleportSource: true
-      bluespaceEffectOnTeleportTarget: true
-      destroyAfterUses: 1
-      destroyAfterUsesMinItemsToCountUse: 1
-      destroyType: Delete
-    autoLinksUseProperties: true
-    autoLinkProperties:
-      actOnOpen: false
-      actOnClose: false
-      destroyAfterUses: 2
-      destroyType: DeleteComponent
+    - type: ArrivalsBlacklist
+    - type: BluespaceLocker
+      minBluespaceLinks: 1
+      behaviorProperties:
+        delay: 1
+        actOnOpen: false
+        bluespaceEffectOnInit: true
+        bluespaceEffectOnTeleportSource: true
+        bluespaceEffectOnTeleportTarget: true
+        destroyAfterUses: 1
+        destroyAfterUsesMinItemsToCountUse: 1
+        destroyType: Delete
+      autoLinksUseProperties: true
+      autoLinkProperties:
+        actOnOpen: false
+        actOnClose: false
+        destroyAfterUses: 2
+        destroyType: DeleteComponent
 
 # Clown
 - type: entity
-  parent: LockerBase
   id: LockerClown
   name: clown locker
+  parent: LockerBaseSecure
   components:
   - type: Appearance
   - type: AccessReader
@@ -595,9 +586,9 @@
 
 # Mime
 - type: entity
-  parent: LockerBase
   id: LockerMime
   name: mime locker
+  parent: LockerBaseSecure
   components:
   - type: Appearance
   - type: AccessReader
@@ -609,9 +600,9 @@
 
 # Representative
 - type: entity
-  parent: LockerBase
   id: LockerRepresentative
   name: representative locker
+  parent: LockerBaseSecure
   components:
   - type: Appearance
   - type: AccessReader

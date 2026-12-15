@@ -9,10 +9,10 @@ namespace Content.Server._SW.Cultist;
 
 /// <summary>Explicit manual setup for exercising the ordinary cultist rule.</summary>
 [AdminCommand(AdminFlags.Fun)]
-public sealed partial class SWCultistTestCommand : LocalizedEntityCommands
+public sealed class SWCultistTestCommand : LocalizedEntityCommands
 {
-    [Dependency] private IPlayerManager _players = default!;
-    [Dependency] private SWCultistGameRuleSystem _cultists = default!;
+    [Dependency] private readonly IPlayerManager _players = default!;
+    [Dependency] private readonly SWCultistGameRuleSystem _cultists = default!;
 
     public override string Command => "swcultisttest";
 

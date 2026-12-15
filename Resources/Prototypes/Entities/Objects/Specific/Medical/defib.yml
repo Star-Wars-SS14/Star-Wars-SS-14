@@ -24,7 +24,6 @@
       size: Large
     - type: Speech
       speechVerb: Robotic
-    - type: ItemToggleExaminableStatus
     - type: ItemToggle
       soundActivate:
         path: /Audio/Items/Defib/defib_safety_on.ogg
@@ -98,7 +97,7 @@
 
 - type: entity
   id: DefibrillatorSyndicate
-  parent: [BaseCorvaxContraband131, DefibrillatorCompact, BaseSyndicateContraband] # Corvax-Contraband
+  parent: [ DefibrillatorCompact, BaseSyndicateContraband ]
   name: interdyne defibrillator
   description: Doubles as a self-defense weapon against war-crime inclined tiders.
   components:

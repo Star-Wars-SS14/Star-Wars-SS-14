@@ -1,5 +1,5 @@
 ent-ShuttleWindow = окно шаттла
-    .desc = { ent-BaseWindowStructure.desc }
+    .desc = { ent-BaseDeltaPressureReinforcedGlass.desc }
 ent-ShuttleWindowDiagonal = { ent-ShuttleWindow }
-    .desc = { ent-ShuttleWindow.desc }
     .suffix = Диагональ
+    .desc = { ent-ShuttleWindow.desc }

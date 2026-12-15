@@ -1,6 +1,6 @@
 - type: entity
   abstract: true
-  parent: [BaseCorvaxContraband433DepartmentsSecurity, BaseItem, BaseSecurityContraband] # Corvax-Contraband
+  parent: [ BaseItem, BaseSecurityContraband ]
   id: BaseMagazineRifle
   name: "magazine (.20 rifle)"
   components:

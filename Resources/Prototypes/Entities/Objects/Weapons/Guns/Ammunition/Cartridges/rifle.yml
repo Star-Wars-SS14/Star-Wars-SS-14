@@ -1,6 +1,6 @@
 - type: entity
   abstract: true
-  parent: [BaseCorvaxContraband433DepartmentsSecurity, BaseCartridge, BaseSecurityContraband] # Corvax-Contraband
+  parent: [ BaseCartridge, BaseSecurityContraband ]
   id: BaseCartridgeRifle
   name: cartridge (.20 rifle)
   components:

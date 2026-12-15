@@ -9,9 +9,6 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [TestFixture]
 public sealed class GlobalWarAideTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWGlobalWarAideRepublic = "SWGlobalWarAideRepublic";
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWGlobalWarAideEmpire = "SWGlobalWarAideEmpire";
-
     private static readonly TimeSpan Start = TimeSpan.FromMinutes(30);
 
     [Test]
@@ -89,8 +86,8 @@ public sealed class GlobalWarAideTest
                 }
             }
 
-            Assert.That(prototypes.HasIndex<EntityPrototype>(TestProtoSWGlobalWarAideRepublic), Is.True);
-            Assert.That(prototypes.HasIndex<EntityPrototype>(TestProtoSWGlobalWarAideEmpire), Is.True);
+            Assert.That(prototypes.HasIndex<EntityPrototype>("SWGlobalWarAideRepublic"), Is.True);
+            Assert.That(prototypes.HasIndex<EntityPrototype>("SWGlobalWarAideEmpire"), Is.True);
             Assert.That(config.GetCVar(CCVars.TipsEnabled), Is.False, "Upstream tips talk about another game.");
         });
 

@@ -81,9 +81,6 @@
     interfaces:
       enum.DeimplantUiKey.Key:
         type: DeimplantBoundUserInterface
-  - type: Tag
-    tags:
-    - SmeltingImmune
 
 - type: entity
   id: Implanter
@@ -156,8 +153,7 @@
           True: {state: broken}
           False: {state: implanter1}
   - type: Tag
-    tags:
-    - SmeltingImmune
+    tags: []
 
 #Fun implanters
 
@@ -224,7 +220,7 @@
 - type: entity
   id: UplinkImplanter
   name: uplink implanter
-  parent: [BaseCorvaxContraband436, BaseImplantOnlyImplanterSyndi] # Corvax-Contraband
+  parent: BaseImplantOnlyImplanterSyndi
   components:
   - type: Implanter
     implant: UplinkImplant
@@ -263,7 +259,7 @@
 
 - type: entity
   id: VoiceMaskImplanter
-  name: identity mask implanter
+  name: voice mask implanter
   parent: BaseImplantOnlyImplanterSyndi
   components:
   - type: Implanter

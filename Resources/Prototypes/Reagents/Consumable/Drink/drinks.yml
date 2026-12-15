@@ -8,17 +8,17 @@
   color: "#664300"
   recognizable: true
   metabolisms:
-    Digestion:
-      metabolites:
-        Theobromine: 0.1
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
         time: 2
         type: Remove
+      - !type:AdjustReagent
+        reagent: Theobromine
+        amount: 0.05
   metamorphicSprite:
     sprite: Objects/Consumable/Drinks/coffeeglass.rsi
     state: icon_empty
@@ -36,9 +36,13 @@
   color: "#664300"
   recognizable: true
   metabolisms:
-    Digestion:
-      metabolites:
-        Theobromine: 0.1
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Theobromine
+        amount: 0.05
 
 - type: reagent
   id: Cream
@@ -49,10 +53,9 @@
   flavor: creamy
   color: "#DFD7AF"
   metabolisms:
-    Digestion:
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 1
 
 - type: reagent
@@ -64,10 +67,9 @@
   flavor: nutty
   color: "#f4eadb"
   metabolisms:
-    Digestion:
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 4 # Coconut water is 94% water
 
 - type: reagent
@@ -79,10 +81,9 @@
   flavor: creamy
   color: "#FFEABF"
   metabolisms:
-    Digestion:
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
 
 - type: reagent
@@ -100,10 +101,9 @@
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
   metabolisms:
-    Digestion:
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
@@ -157,13 +157,13 @@
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
   metabolisms:
-    Digestion:
-      metabolites:
-        Theobromine: 0.1
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
+      - !type:AdjustReagent
+        reagent: Theobromine
+        amount: 0.05
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
         time: 2
@@ -199,10 +199,13 @@
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
   metabolisms:
-    Digestion:
-      metabolites:
-        Theobromine: 0.1
-
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Theobromine
+        amount: 0.05
 
 - type: reagent
   id: JuiceBerryPoison
@@ -214,10 +217,11 @@
   flavor: bitter
   color: "#6600CC"
   metabolisms:
-    Digestion:
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
+    Poison:
+      effects:
       - !type:HealthChange
         damage:
           types:
@@ -239,10 +243,9 @@
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
   metabolisms:
-    Digestion:
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
 
 - type: reagent
@@ -260,10 +263,9 @@
     - !type:PlantAdjustWater
       amount: 0.9
   metabolisms:
-    Digestion:
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 4
 
 - type: reagent
@@ -271,12 +273,6 @@
   parent: Milk
   name: reagent-name-milk-goat
   desc: reagent-desc-milk-goat
-
-- type: reagent
-  id: MilkSheep
-  parent: Milk
-  name: reagent-name-milk-sheep
-  desc: reagent-desc-milk-sheep
 
 - type: reagent
   id: MilkOat
@@ -288,10 +284,9 @@
   color: "#DEDACD"
   recognizable: true
   metabolisms:
-    Digestion:
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 4
 
 - type: reagent
@@ -312,10 +307,9 @@
   flavor: terrible
   color: "#faffba"
   metabolisms:
-    Digestion:
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: -2
 
 - type: reagent
@@ -325,10 +319,9 @@
   group: Drinks
   physicalDesc: reagent-physical-desc-nothing
   metabolisms:
-    Digestion:
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
         # TODO heal mimes
 
@@ -348,15 +341,16 @@
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
   metabolisms:
-    Digestion:
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 6
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
         time: 3
         type: Remove
+    Poison:
+      effects:
       - !type:HealthChange
         damage:
           types:
@@ -388,10 +382,9 @@
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
   metabolisms:
-    Digestion:
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
@@ -408,9 +401,13 @@
   color: "#8a5a3a"
   recognizable: true
   metabolisms:
-    Digestion:
-      metabolites:
-        Theobromine: 0.1
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Theobromine
+        amount: 0.05
   metamorphicSprite:
     sprite: Objects/Consumable/Drinks/teaglass.rsi
     state: icon_empty
@@ -435,9 +432,9 @@
   metamorphicChangeColor: false
 
 - type: reagent
-  parent: BaseDrink
   id: Water
   name: reagent-name-water
+  parent: BaseDrink
   desc: reagent-desc-water
   evaporationSpeed: 0.3
   absorbent: true
@@ -449,12 +446,11 @@
   meltingPoint: 0.0
   friction: 0.4
   metabolisms:
-    Digestion:
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 4
-    Respiration:
+    Gas:
       effects:
       - !type:HealthChange
         ignoreResistances: true
@@ -480,10 +476,9 @@
   boilingPoint: 100.0
   friction: 0.05 # Copied from Ice Crust
   metabolisms:
-    Digestion:
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 3 # Slightly worse for quenching thirst than just straight water
   plantMetabolism:
   - !type:PlantAdjustWater
@@ -504,10 +499,9 @@
   flavor: cheapnoodles
   color: "#664300"
   metabolisms:
-    Digestion:
+    Food:
       effects:
-      - !type:Satiate
-        satiationType: Hunger
+      - !type:SatiateHunger
         factor: 1
 
 - type: reagent
@@ -519,10 +513,9 @@
   flavor: cheapnoodles
   color: "#664300"
   metabolisms:
-    Digestion:
+    Food:
       effects:
-      - !type:Satiate
-        satiationType: Hunger
+      - !type:SatiateHunger
         factor: 4
 
 - type: reagent
@@ -540,13 +533,13 @@
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
   metabolisms:
-    Digestion:
-      metabolites:
-        Theobromine: 0.1
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 4
+      - !type:AdjustReagent
+        reagent: Theobromine
+        amount: 0.05
 
 - type: reagent
   id: Pilk
@@ -557,10 +550,9 @@
   flavor: pilk
   color: "#e7c69f"
   metabolisms:
-    Digestion:
+    Drink:
       effects:
-        - !type:Satiate
-          satiationType: Thirst
+        - !type:SatiateThirst
           factor: 1
   fizziness: 0.3
 
@@ -614,10 +606,9 @@
   flavor: mopwata
   color: "#59502b"
   metabolisms:
-    Digestion:
+    Drink:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 0.6
 
 - type: reagent
@@ -634,63 +625,3 @@
   metamorphicMaxFillLevels: 4
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
-
-- type: reagent
-  parent: BaseDrink
-  id: ShakeBlue
-  name: reagent-name-shake-blue
-  desc: reagent-desc-shakeblue
-  physicalDesc: reagent-physical-desc-creamy
-  flavor: creamy
-  color: "#74A1E8"
-  metabolisms:
-    Digestion:
-      effects:
-      - !type:Satiate
-        satiationType: Thirst
-        factor: 1
-
-- type: reagent
-  parent: BaseDrink
-  id: ShakeMeat
-  name: reagent-name-shake-meat
-  desc: reagent-desc-shakemeat
-  physicalDesc: reagent-physical-desc-gloopy
-  flavor: meaty
-  color: "#E88274"
-  metabolisms:
-    Digestion:
-      effects:
-      - !type:Satiate
-        satiationType: Hunger
-        factor: 1
-
-- type: reagent
-  parent: BaseDrink
-  id: ShakeRobo
-  name: reagent-name-shake-robo
-  desc: reagent-desc-shakerobo
-  physicalDesc: reagent-physical-desc-electric
-  flavor: metallic
-  color: "#5B445C"
-  metabolisms:
-    Digestion:
-      effects:
-      - !type:Satiate
-        satiationType: Hunger
-        factor: 1
-
-- type: reagent
-  parent: BaseDrink
-  id: ShakeWhite
-  name: reagent-name-shake-white
-  desc: reagent-desc-shakewhite
-  physicalDesc: reagent-physical-desc-cold
-  flavor: cold
-  color: "#FFFFFF"
-  metabolisms:
-    Digestion:
-      effects:
-      - !type:Satiate
-        satiationType: Thirst
-        factor: 1

@@ -7,12 +7,12 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._SW.Economy;
 
-public sealed partial class SWSpireMonitorSystem : EntitySystem
+public sealed class SWSpireMonitorSystem : EntitySystem
 {
-    [Dependency] private SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private IPrototypeManager _prototype = default!;
-    [Dependency] private IComponentFactory _componentFactory = default!;
+    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly IComponentFactory _componentFactory = default!;
 
     private const float PushInterval = 1.0f;
     private float _pushAccumulator;

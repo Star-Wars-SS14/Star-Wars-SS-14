@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared.Body.Part;
 using Content.Shared.Destructible;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
@@ -16,11 +17,11 @@ namespace Content.Server.Tools.Innate;
 ///     Spawns a list unremovable tools in hands if possible. Used for drones,
 ///     borgs, or maybe even stuff like changeling armblades!
 /// </summary>
-public sealed partial class InnateToolSystem : EntitySystem
+public sealed class InnateToolSystem : EntitySystem
 {
-    [Dependency] private IRobustRandom _robustRandom = default!;
-    [Dependency] private SharedHandsSystem _sharedHandsSystem = default!;
-    [Dependency] private TagSystem _tagSystem = default!;
+    [Dependency] private readonly IRobustRandom _robustRandom = default!;
+    [Dependency] private readonly SharedHandsSystem _sharedHandsSystem = default!;
+    [Dependency] private readonly TagSystem _tagSystem = default!;
 
     private static readonly ProtoId<TagPrototype> InnateDontDeleteTag = "InnateDontDelete";
 
@@ -61,7 +62,7 @@ public sealed partial class InnateToolSystem : EntitySystem
         component.ToolUids.Add(item);
     }
 
-    private void OnShutdown(EntityUid uid, InnateToolComponent component, ref ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, InnateToolComponent component, ComponentShutdown args)
     {
         foreach (var tool in component.ToolUids)
         {

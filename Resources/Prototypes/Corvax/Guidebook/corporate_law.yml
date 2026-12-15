@@ -1,6 +1,6 @@
 - type: guideEntry
   id: CorporateLaw
-  name: guide-entry-corporate-law
+  name: Корпоративный закон
   text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/CorporateLaw.xml"
   children:
   - CLOPRS
@@ -11,28 +11,28 @@
 
 - type: guideEntry
   id: CLOPRS
-  name: guide-entry-cl-oprs
+  name: ОПРС
   text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/OPRS.xml"
 
 - type: guideEntry
   id: CLPunishments
-  name: guide-entry-cl-punishments
+  name: Наказания
   text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/Punishments.xml"
 
 - type: guideEntry
   id: CLModificators
-  name: guide-entry-cl-modificators
+  name: Модификаторы
   text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/Modificators.xml"
 
 - type: guideEntry
   id: CLMisc
-  name: guide-entry-cl-misc
+  name: Разное
   text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/Misc.xml"
 
 # Основная страница с таблицей статьей
 - type: guideEntry
   id: CLCrimeList
-  name: guide-entry-cl-crime-list
+  name: Статьи
   text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/CrimeList.xml"
   children:
   - CLChapter11
@@ -46,65 +46,59 @@
   - CLChapter41
   - CLChapter42
   - CLChapter43
-  - CLChapter44
 
 # Список глав со списками статьей
 - type: guideEntry
   id: CLChapter11
-  name: guide-entry-cl-chapter-11
+  name: Раздел 1, Глава 1
   text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/Chapter11.xml"
 
 - type: guideEntry
   id: CLChapter12
-  name: guide-entry-cl-chapter-12
+  name: Раздел 1, Глава 2
   text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/Chapter12.xml"
 
 - type: guideEntry
   id: CLChapter13
-  name: guide-entry-cl-chapter-13
+  name: Раздел 1, Глава 3
   text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/Chapter13.xml"
 
 - type: guideEntry
   id: CLChapter14
-  name: guide-entry-cl-chapter-14
+  name: Раздел 1, Глава 4
   text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/Chapter14.xml"
 
 - type: guideEntry
   id: CLChapter21
-  name: guide-entry-cl-chapter-21
+  name: Раздел 2, Глава 1
   text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/Chapter21.xml"
 
 - type: guideEntry
   id: CLChapter22
-  name: guide-entry-cl-chapter-22
+  name: Раздел 2, Глава 2
   text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/Chapter22.xml"
 
 - type: guideEntry
   id: CLChapter31
-  name: guide-entry-cl-chapter-31
+  name: Раздел 3, Глава 1
   text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/Chapter31.xml"
 
 - type: guideEntry
   id: CLChapter32
-  name: guide-entry-cl-chapter-32
+  name: Раздел 3, Глава 2
   text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/Chapter32.xml"
 
 - type: guideEntry
   id: CLChapter41
-  name: guide-entry-cl-chapter-41
+  name: Раздел 4, Глава 1
   text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/Chapter41.xml"
 
 - type: guideEntry
   id: CLChapter42
-  name: guide-entry-cl-chapter-42
+  name: Раздел 4, Глава 2
   text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/Chapter42.xml"
 
 - type: guideEntry
   id: CLChapter43
-  name: guide-entry-cl-chapter-43
+  name: Раздел 4, Глава 3
   text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/Chapter43.xml"
-
-- type: guideEntry
-  id: CLChapter44
-  name: guide-entry-cl-chapter-44
-  text: "/ServerInfo/Corvax/Guidebook/CorporateLaw/Chapter44.xml"

@@ -1,6 +1,6 @@
 - type: entity
   name: improvised pneumatic cannon
-  parent: [BaseCorvaxContraband434DepartmentsSecurity, BaseStorageItem, BaseMinorContraband] # Corvax-Contraband
+  parent: [BaseStorageItem, BaseMinorContraband]
   id: WeaponImprovisedPneumaticCannon
   description: Improvised using nothing but a pipe, some zipties, and a pneumatic cannon. Doesn't accept tanks without enough gas.
   components:
@@ -129,10 +129,10 @@
   - type: BatteryAmmoProvider
     proto: FoodPieBananaCream
     fireCost: 30
-  - type: Battery
+  - type: PredictedBattery
     maxCharge: 90
     startingCharge: 90
-  - type: BatterySelfRecharger
+  - type: PredictedBatterySelfRecharger
     autoRechargeRate: 1
   - type: AmmoCounter
   - type: Item
@@ -140,7 +140,7 @@
 
 - type: entity
   name: syringe gun
-  parent: [BaseCorvaxContraband432DepartmentsMedical, BaseStorageItem] # Corvax-Contraband
+  parent: BaseStorageItem
   id: LauncherSyringe
   description: Load full of poisoned syringes for optimal fun.
   components:
@@ -193,7 +193,7 @@
   suffix: Admeme
   components:
   - type: Item
-    size: Colossal
+    size: Ginormous
   - type: Storage
     maxItemSize: Ginormous
     grid:

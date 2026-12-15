@@ -4,6 +4,14 @@
   graph:
   - node: start
     edges:
+    - to: assembly
+      completed:
+      - !type:SetAnchor
+        value: false
+      steps:
+      - material: Steel
+        amount: 4
+        doAfter: 2
     - to: assemblySecure
       completed:
       - !type:SetAnchor
@@ -19,15 +27,6 @@
         value: false
       steps:
       - material: Brass
-        amount: 4
-        doAfter: 2
-
-    - to: assembly
-      completed:
-      - !type:SetAnchor
-        value: false
-      steps:
-      - material: Steel
         amount: 4
         doAfter: 2
 
@@ -78,7 +77,7 @@
       - tool: Welding
         doAfter: 2
 
-  #region normal windoor node
+  #normal windoor node
   - node: glass
     entity: WindoorAssembly
     edges:
@@ -152,16 +151,7 @@
       - tool: Anchoring
         doAfter: 1
 
-    - to: medSecurityUnfinished
-      conditions:
-      - !type:WirePanel {}
-      steps:
-      - material: Steel
-        amount: 2
-        doAfter: 2
-
-  #endregion
-  #region plasma windoor node
+  #plasma windoor node
   - node: pglass
     entity: WindoorAssemblyPlasma
     edges:
@@ -235,16 +225,7 @@
       - tool: Anchoring
         doAfter: 1
 
-    - to: medSecurityUnfinished
-      conditions:
-      - !type:WirePanel {}
-      steps:
-      - material: Steel
-        amount: 2
-        doAfter: 2
-
-  #endregion
-  #region uranium windoor node
+  #uranium windoor node
   - node: uglass
     entity: WindoorAssemblyUranium
     edges:
@@ -318,96 +299,7 @@
       - tool: Anchoring
         doAfter: 1
 
-    - to: medSecurityUnfinished
-      conditions:
-      - !type:WirePanel {}
-      steps:
-      - material: Steel
-        amount: 2
-        doAfter: 2
-
-  #endregion
-  #region Security Panels
-  - node: medSecurityUnfinished
-    actions:
-    - !type:SetWiresPanelSecurity
-      examine: wires-panel-component-on-examine-security-level1
-      wiresAccessible: false
-    edges:
-    - to: windoorSecure
-      completed:
-      - !type:GivePrototype
-        prototype: SheetSteel1
-        amount: 2
-      conditions:
-      - !type:WirePanel {}
-      - !type:HasTag
-        tag: SecureWindoor
-      steps:
-      - tool: Prying
-        doAfter: 4
-
-    - to: windoor
-      completed:
-      - !type:GivePrototype
-        prototype: SheetSteel1
-        amount: 2
-      conditions:
-      - !type:WirePanel {}
-      - !type:HasTag
-        tag: Windoor
-      steps:
-      - tool: Prying
-        doAfter: 4
-
-    - to: pwindoor
-      completed:
-      - !type:GivePrototype
-        prototype: SheetSteel1
-        amount: 2
-      conditions:
-      - !type:WirePanel {}
-      - !type:HasTag
-        tag: WindoorPlasma
-      steps:
-      - tool: Prying
-        doAfter: 4
-
-    - to: uwindoor
-      completed:
-      - !type:GivePrototype
-        prototype: SheetSteel1
-        amount: 2
-      conditions:
-      - !type:WirePanel {}
-      - !type:HasTag
-        tag: WindoorUranium
-      steps:
-      - tool: Prying
-        doAfter: 4
-
-    - to: medSecurity
-      conditions:
-      - !type:WirePanel {}
-      steps:
-      - tool: Welding
-        doAfter: 3
-
-  - node: medSecurity
-    actions:
-    - !type:SetWiresPanelSecurity
-      examine: wires-panel-component-on-examine-security-level2
-      wiresAccessible: false
-    edges:
-    - to: medSecurityUnfinished
-      conditions:
-      - !type:WirePanel {}
-      steps:
-      - tool: Welding
-        doAfter: 10
-
-  #endregion
-
+  #secure windoor nodes
   - node: assemblySecure
     entity: WindoorAssemblySecure
     actions:
@@ -424,6 +316,24 @@
         doAfter: 1
 
     #to secure plasma
+    - to: pglassSecure
+      conditions:
+      - !type:EntityAnchored { }
+      steps:
+      - material: ReinforcedPlasmaGlass
+        amount: 5
+        doAfter: 1
+
+    #to secure uranium
+    - to: uglassSecure
+      conditions:
+      - !type:EntityAnchored { }
+      steps:
+      - material: ReinforcedUraniumGlass
+        amount: 5
+        doAfter: 1
+
+    #back to start
     - to: start
       conditions:
       - !type:EntityAnchored
@@ -438,7 +348,6 @@
         doAfter: 10
 
   #secure node
-
   - node: glassSecure
     entity: WindoorAssemblySecure
     edges:
@@ -460,7 +369,6 @@
       steps:
       - tool: Screwing
         doAfter: 4
-
 
   - node: wiredSecure
     entity: WindoorAssemblySecure
@@ -485,7 +393,6 @@
       - tool: Cutting
         doAfter: 3
 
-
   - node: electronicsSecure
     entity: WindoorAssemblySecure
     edges:
@@ -495,7 +402,6 @@
       steps:
       - tool: Screwing
         doAfter: 4
-
 
   - node: windoorSecure
     entity: WindoorSecure
@@ -527,7 +433,7 @@
         amount: 2
         doAfter: 2
 
-
+#Clockwork
   - node: assemblyClockwork
     entity: WindoorAssemblyClockwork
     actions:
@@ -554,7 +460,6 @@
       - tool: Welding
         doAfter: 10
 
-
   - node: glassClockwork
     entity: WindoorAssemblyClockwork
     edges:
@@ -576,7 +481,6 @@
       steps:
       - tool: Screwing
         doAfter: 4
-
 
   - node: wiredClockwork
     entity: WindoorAssemblyClockwork
@@ -601,7 +505,6 @@
       - tool: Cutting
         doAfter: 3
 
-
   - node: electronicsClockwork
     entity: WindoorAssemblyClockwork
     edges:
@@ -611,7 +514,6 @@
       steps:
       - tool: Screwing
         doAfter: 4
-
 
   - node: windoorClockwork
     entity: WindoorClockwork
@@ -630,3 +532,226 @@
       steps:
       - tool: Anchoring
         doAfter: 4
+
+  #secure plasma node
+  - node: pglassSecure
+    entity: WindoorAssemblySecurePlasma
+    edges:
+    - to: pwiredSecure
+      conditions:
+      - !type:EntityAnchored { }
+      steps:
+      - material: Cable
+        amount: 5
+        doAfter: 1
+
+    - to: assemblySecure
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetRPGlass1
+        amount: 5
+      steps:
+      - tool: Screwing
+        doAfter: 4
+
+  - node: pwiredSecure
+    entity: WindoorAssemblySecurePlasma
+    edges:
+    - to: pelectronicsSecure
+      conditions:
+      - !type:EntityAnchored { }
+      steps:
+      - tag: DoorElectronics
+        store: board
+        name: construction-graph-tag-door-electronics-circuit-board
+        icon:
+          sprite: "Objects/Misc/module.rsi"
+          state: "door_electronics"
+        doAfter: 1
+    - to: pglassSecure
+      completed:
+      - !type:SpawnPrototype
+        prototype: CableApcStack1
+        amount: 5
+      steps:
+      - tool: Cutting
+        doAfter: 3
+
+  - node: pelectronicsSecure
+    entity: WindoorAssemblySecurePlasma
+    edges:
+    - to: pwindoorSecure
+      conditions:
+      - !type:EntityAnchored { }
+      steps:
+      - tool: Screwing
+        doAfter: 4
+
+  - node: pwindoorSecure
+    entity: WindoorSecurePlasma
+    doNotReplaceInheritingEntities: true
+    actions:
+    - !type:SetWiresPanelSecurity
+      wiresAccessible: true
+    edges:
+    - to: pwiredSecure
+      conditions:
+      - !type:EntityAnchored {}
+      - !type:DoorBolted
+        value: false
+      - !type:WirePanel {}
+      - !type:AllWiresCut
+      completed:
+      - !type:EmptyAllContainers
+        pickup: true
+        emptyAtUser: true
+      steps:
+      - tool: Anchoring
+        doAfter: 4
+
+  #secure Uranium node
+  - node: uglassSecure
+    entity: WindoorAssemblySecureUranium
+    edges:
+    - to: uwiredSecure
+      conditions:
+      - !type:EntityAnchored { }
+      steps:
+      - material: Cable
+        amount: 5
+        doAfter: 1
+    - to: assemblySecure
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetRUGlass1
+        amount: 5
+      steps:
+      - tool: Screwing
+        doAfter: 4
+
+  - node: uwiredSecure
+    entity: WindoorAssemblySecureUranium
+    edges:
+    - to: uelectronicsSecure
+      conditions:
+      - !type:EntityAnchored { }
+      steps:
+      - tag: DoorElectronics
+        store: board
+        name: construction-graph-tag-door-electronics-circuit-board
+        icon:
+          sprite: "Objects/Misc/module.rsi"
+          state: "door_electronics"
+        doAfter: 1
+    - to: uglassSecure
+      completed:
+      - !type:SpawnPrototype
+        prototype: CableApcStack1
+        amount: 5
+      steps:
+      - tool: Cutting
+        doAfter: 3
+
+  - node: uelectronicsSecure
+    entity: WindoorAssemblySecureUranium
+    edges:
+    - to: uwindoorSecure
+      conditions:
+      - !type:EntityAnchored { }
+      steps:
+      - tool: Screwing
+        doAfter: 4
+
+  - node: uwindoorSecure
+    entity: WindoorSecureUranium
+    doNotReplaceInheritingEntities: true
+    actions:
+    - !type:SetWiresPanelSecurity
+      wiresAccessible: true
+    edges:
+    - to: uwiredSecure
+      conditions:
+      - !type:EntityAnchored {}
+      - !type:DoorBolted
+        value: false
+      - !type:WirePanel {}
+      - !type:AllWiresCut
+      completed:
+      - !type:EmptyAllContainers
+        pickup: true
+        emptyAtUser: true
+      steps:
+      - tool: Anchoring
+        doAfter: 4
+
+#Security Panels
+  - node: medSecurityUnfinished
+    actions:
+    - !type:SetWiresPanelSecurity
+      examine: wires-panel-component-on-examine-security-level1
+      wiresAccessible: false
+    edges:
+    - to: windoorSecure
+      completed:
+      - !type:GivePrototype
+        prototype: SheetSteel1
+        amount: 2
+      conditions:
+      - !type:WirePanel {}
+      - !type:HasTag
+        tag: SecureWindoor
+      steps:
+      - tool: Prying
+        doAfter: 4
+
+    - to: pwindoorSecure
+      completed:
+      - !type:GivePrototype
+        prototype: SheetSteel1
+        amount: 2
+      conditions:
+      - !type:WirePanel {}
+      - !type:HasTag
+        tag: SecurePlasmaWindoor
+      steps:
+      - tool: Prying
+        doAfter: 4
+
+    - to: uwindoorSecure
+      completed:
+      - !type:GivePrototype
+        prototype: SheetSteel1
+        amount: 2
+      conditions:
+      - !type:WirePanel {}
+      - !type:HasTag
+        tag: SecureUraniumWindoor
+      steps:
+      - tool: Prying
+        doAfter: 4
+
+    - to: medSecurity
+      conditions:
+      - !type:WirePanel {}
+      steps:
+      - tool: Welding
+        doAfter: 3
+
+  - node: medSecurity
+    actions:
+    - !type:SetWiresPanelSecurity
+      examine: wires-panel-component-on-examine-security-level2
+      wiresAccessible: false
+    edges:
+    - to: medSecurityUnfinished
+      conditions:
+      - !type:WirePanel {}
+      steps:
+      - tool: Welding
+        doAfter: 10

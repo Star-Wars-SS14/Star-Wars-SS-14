@@ -2,7 +2,7 @@
 - type: entity
   name: burrower
   id: MobXeno
-  parent: [ SimpleSpaceMobBase, MobNightVision, BaseMobDestructible ]
+  parent: SimpleSpaceMobBase
   description: They mostly come at night. Mostly.
   components:
   - type: Insulated
@@ -70,7 +70,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: FluorosulfuricAcid
-        Quantity: 1300
+        Quantity: 650
   - type: MeleeWeapon
     altDisarm: false
     angle: 0
@@ -78,8 +78,8 @@
      collection: AlienClaw
     animation: WeaponArcBite
     damage:
-      types:
-        Piercing: 6
+      groups:
+        Brute: 6
   - type: DamageStateVisuals
     states:
       Alive:
@@ -90,6 +90,7 @@
         Base: dead
   - type: Puller
   - type: Butcherable
+    butcheringType: Spike
     spawned:
     - id: FoodMeatXeno
       amount: 5
@@ -105,9 +106,10 @@
   - type: GhostTakeoverAvailable
   - type: TypingIndicator
     proto: alien
-  - type: TemperatureDamage
+  - type: Temperature
     heatDamageThreshold: 360
     coldDamageThreshold: -150
+    currentTemperature: 310.15
   - type: Tag
     tags:
       - CannotSuicide
@@ -173,8 +175,8 @@
       40: 0.7
   - type: MeleeWeapon
     damage:
-      types:
-        Slash: 6
+      groups:
+        Brute: 6
   - type: MovementSpeedModifier
     baseSprintSpeed: 4
   - type: Fixtures
@@ -211,8 +213,8 @@
   - type: MovementSpeedModifier
   - type: MeleeWeapon
     damage:
-      types:
-        Slash: 12
+     groups:
+       Brute: 12
   - type: Fixtures
     fixtures:
       fix1:
@@ -248,8 +250,8 @@
     baseSprintSpeed: 4
   - type: MeleeWeapon
     damage:
-      types:
-        Slash: 10
+     groups:
+       Brute: 10
   - type: SlowOnDamage
     speedModifierThresholds:
       50: 0.7
@@ -281,8 +283,8 @@
     baseSprintSpeed: 6.0
   - type: MeleeWeapon
     damage:
-      types:
-        Slash: 5
+     groups:
+       Brute: 5
   - type: Fixtures
     fixtures:
       fix1:
@@ -305,6 +307,7 @@
     sprite: Mobs/Aliens/Xenos/rouny.rsi
     offset: 0,0.6
   - type: Butcherable
+    butcheringType: Spike
     spawned:
     - id: FoodMeatRouny
       amount: 3
@@ -358,7 +361,7 @@
 
 - type: entity
   name: space adder
-  parent: [SimpleSpaceMobBase, BaseSlicingRefinableButchering, BaseMobDestructible]
+  parent: SimpleSpaceMobBase
   id: MobPurpleSnake
   description: A menacing purple snake from Kepler-283c.
   components:
@@ -376,8 +379,8 @@
         Base: dead_purple_snake
       Dead:
         Base: dead_purple_snake
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatSnake
       amount: 4
   - type: Grammar
@@ -399,9 +402,12 @@
     damage:
       types:
         Piercing: 5
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionVenomPurpleSnake
+      melee:
+        reagents:
+        - ReagentId: Toxin
+          Quantity: 50
   - type: MeleeChemicalInjector
     solution: melee
   - type: Fixtures
@@ -424,19 +430,8 @@
     - FootstepSound
 
 - type: entity
-  parent: [SolutionWeapon, SolutionTiny]
-  id: SolutionVenomPurpleSnake
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Toxin
-        Quantity: 30
-
-- type: entity
   name: space adder
-  parent: [MobPurpleSnake, BaseSlicingRefinableButchering]
+  parent: MobPurpleSnake
   id: MobSmallPurpleSnake
   suffix: small
   description: A smaller version of the menacing purple snake from Kepler-283c.
@@ -455,8 +450,8 @@
         Base: dead_small_purple_snake
       Dead:
         Base: dead_small_purple_snake
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatSnake
       amount: 2
   - type: SolutionTransfer
@@ -467,7 +462,7 @@
 - type: entity
   name: '"Dale"'
   description: A praetorian left over from the station's initial security sweep. Has a pair of bloodied dog tags engraved with the name "Pvt. Dale" stuck in its maw.
-  parent: [SimpleSpaceMobBase, BaseMobDestructible]
+  parent: SimpleSpaceMobBase
   id: MobXenoLonePraetorianNoGhost
   components:
   - type: Insulated
@@ -502,7 +497,7 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: FluorosulfuricAcid
-        Quantity: 600
+        Quantity: 300
   - type: MeleeWeapon
     altDisarm: false
     angle: 0
@@ -510,8 +505,8 @@
      collection: AlienClaw
     animation: WeaponArcBite
     damage:
-      types:
-        Slash: 5
+     groups:
+       Brute: 5
   - type: DamageStateVisuals
     states:
       Alive:
@@ -522,14 +517,16 @@
         Base: dead
   - type: Puller
   - type: Butcherable
+    butcheringType: Spike
     spawned:
     - id: FoodMeatXeno
       amount: 5
   - type: TypingIndicator
     proto: alien
-  - type: TemperatureDamage
+  - type: Temperature
     heatDamageThreshold: 360
     coldDamageThreshold: -150
+    currentTemperature: 310.15
   - type: NoSlip
   - type: Perishable #Ummmm the acid kills a lot of the bacteria or something
     molsPerSecondPerUnitMass: 0.0005
@@ -566,23 +563,15 @@
   - type: Tag
     tags:
     - CannotSuicide
-  - type: SolutionManager # Being hit speeds you up so you can escape
+  - type: SolutionContainerManager # Being hit speeds you up so you can escape
     solutions:
-    - SolutionVenomDale
+      bite:
+        reagents:
+        - ReagentId: Stimulants
+          Quantity: 50
+        - ReagentId: TranexamicAcid
+          Quantity: 50
   - type: MeleeChemicalInjector
     transferAmount: 1
-    solution: melee
+    solution: bite
     pierceArmor: true
-
-- type: entity
-  parent: [SolutionWeapon, SolutionNormal]
-  id: SolutionVenomDale
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Stimulants
-        Quantity: 50
-      - ReagentId: TranexamicAcid
-        Quantity: 50

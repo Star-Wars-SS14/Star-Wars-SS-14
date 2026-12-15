@@ -9,5 +9,5 @@ ent-ShadowBasaltFour = { ent-ShadowBasaltOne }
 ent-ShadowBasaltFive = { ent-ShadowBasaltOne }
     .desc = { ent-ShadowBasaltOne.desc }
 ent-ShadowBasaltRandom = { ent-ShadowBasaltOne }
-    .desc = { ent-ShadowBasaltOne.desc }
     .suffix = Случайный
+    .desc = { ent-ShadowBasaltOne.desc }

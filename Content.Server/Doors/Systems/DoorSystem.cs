@@ -8,9 +8,9 @@ using Robust.Shared.Physics.Components;
 
 namespace Content.Server.Doors.Systems;
 
-public sealed partial class DoorSystem : SharedDoorSystem
+public sealed class DoorSystem : SharedDoorSystem
 {
-    [Dependency] private AirtightSystem _airtightSystem = default!;
+    [Dependency] private readonly AirtightSystem _airtightSystem = default!;
 
     public override void Initialize()
     {
@@ -43,7 +43,7 @@ public sealed partial class DoorSystem : SharedDoorSystem
         if (args.Powered)
         {
             if (ent.Comp.BoltWireCut)
-                TrySetBoltDown(ent, true);
+                SetBoltsDown(ent, true);
         }
 
         ent.Comp.Powered = args.Powered;

@@ -12,7 +12,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Content.Client._SW.Economy.UI.ExchangeConsole;
-public sealed partial class SWExchangeConsoleBoundUserInterface : SWBasePayableBoundUserInterface
+public sealed class SWExchangeConsoleBoundUserInterface : SWBasePayableBoundUserInterface
 {
     [Dependency] IPrototypeManager _prototypeManager = default!;
     private SWExchangeMenu? _menu;

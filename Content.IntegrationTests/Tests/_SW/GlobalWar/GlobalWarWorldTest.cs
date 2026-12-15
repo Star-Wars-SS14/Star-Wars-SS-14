@@ -1,5 +1,3 @@
-using Content.Shared.Station.Systems;
-using Content.Shared.Atmos.Components;
 using System;
 using System.Linq;
 using System.Numerics;
@@ -27,10 +25,6 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 [TestFixture]
 public sealed class GlobalWarWorldTest
 {
-    private static global::Robust.Shared.Prototypes.EntProtoId TestProtoWorldTestRule => "WorldTestRule";
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoSWGlobalWarCampaign = "SWGlobalWarCampaign";
-    private static readonly global::Robust.Shared.Prototypes.ProtoId<SWGlobalWarPlanetPrototype> TestProtoSWGlobalWarN1 = "SWGlobalWarN1";
-
     [TestPrototypes]
     private const string Prototypes = """
 - type: swGlobalWarPlanet
@@ -62,13 +56,13 @@ public sealed class GlobalWarWorldTest
         SWGlobalWarLocationLease setup = default;
         await server.WaitAssertion(() =>
         {
-            server.System<ServerGameTicker>().StartGameRule(TestProtoWorldTestRule, out _);
+            server.System<GameTicker>().StartGameRule("WorldTestRule", out _);
             Assert.That(planets.TryGetPlanet("WorldTestHome", out var planet), Is.True);
             var owner = server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
             Assert.That(planets.TryAcquireLocationLease(planet!.Value, SWGlobalWarPlanetLocation.Surface,
                 owner, Guid.NewGuid(), "test-room-setup", out setup), Is.True);
             surface = setup.Map;
-            var room = server.System<SharedMapSystem>().CreateGridEntity(server.Transform(surface).MapID);
+            var room = server.ResolveDependency<IMapManager>().CreateGridEntity(server.Transform(surface).MapID);
             grid = room.Owner;
             var tiles = new List<(Vector2i, Tile)>();
             for (var x = -1; x <= 1; x++)
@@ -124,7 +118,7 @@ public sealed class GlobalWarWorldTest
             var planets = server.System<SWGlobalWarPlanetSystem>();
             var entities = server.EntMan;
             var failure = server.System<SWGlobalWarLoadFailureTestSystem>();
-            server.System<ServerGameTicker>().StartGameRule(TestProtoWorldTestRule, out _);
+            server.System<GameTicker>().StartGameRule("WorldTestRule", out _);
             Assert.That(planets.TryGetPlanet("WorldTestHome", out var planet), Is.True);
             Assert.That(planets.TryEnsureLocation(planet!.Value, SWGlobalWarPlanetLocation.Surface, out var neighbor, out _), Is.True);
             var item = entities.SpawnEntity("Screwdriver", new EntityCoordinates(neighbor!.Value, 3, 4));
@@ -154,7 +148,7 @@ public sealed class GlobalWarWorldTest
         await server.WaitAssertion(() =>
         {
             var planets = server.System<SWGlobalWarPlanetSystem>();
-            server.System<ServerGameTicker>().StartGameRule(TestProtoWorldTestRule, out _);
+            server.System<GameTicker>().StartGameRule("WorldTestRule", out _);
             Assert.That(planets.TryGetPlanet("WorldTestHome", out var planet), Is.True);
             Assert.That(planets.TryEnsureLocation(planet!.Value, SWGlobalWarPlanetLocation.Surface, out var map, out _), Is.True);
             surface = map!.Value;
@@ -187,8 +181,8 @@ public sealed class GlobalWarWorldTest
         var server = pair.Server;
         await server.WaitAssertion(() =>
         {
-            Assert.That(server.System<ServerGameTicker>().StartGameRule(TestProtoSWGlobalWarCampaign, out var rule), Is.True);
-            var registry = server.EntMan.GetComponent<SWGlobalWarGameruleComponent>(rule!.Value);
+            Assert.That(server.System<GameTicker>().StartGameRule("SWGlobalWarCampaign", out var rule), Is.True);
+            var registry = server.EntMan.GetComponent<SWGlobalWarGameruleComponent>(rule);
             var expected = Enumerable.Range(0, 10).Select(i => $"SWGlobalWarR{i}")
                 .Concat(Enumerable.Range(0, 10).Select(i => $"SWGlobalWarE{i}"))
                 .Concat(new[] { "SWGlobalWarN0", "SWGlobalWarN1" }).ToArray();
@@ -217,7 +211,7 @@ public sealed class GlobalWarWorldTest
                 Assert.That(force.Enclave, Is.False);
                 Assert.That(force.Kind, Is.EqualTo(SWGlobalWarSectorKind.Force));
             }
-            Assert.That(prototypes.Index<SWGlobalWarPlanetPrototype>(TestProtoSWGlobalWarN1).Kind,
+            Assert.That(prototypes.Index<SWGlobalWarPlanetPrototype>("SWGlobalWarN1").Kind,
                 Is.EqualTo(SWGlobalWarSectorKind.Industry));
         });
         await pair.CleanReturnAsync();
@@ -230,12 +224,12 @@ public sealed class GlobalWarWorldTest
         var server = pair.Server;
         await server.WaitAssertion(() =>
         {
-            var ticker = server.System<ServerGameTicker>();
+            var ticker = server.System<GameTicker>();
             var planets = server.System<SWGlobalWarPlanetSystem>();
-            Assert.That(ticker.StartGameRule(TestProtoWorldTestRule, out var rule), Is.True);
+            Assert.That(ticker.StartGameRule("WorldTestRule", out var rule), Is.True);
             Assert.That(planets.TryGetPlanet("WorldTestHome", out var uid), Is.True);
             var planet = server.EntMan.GetComponent<SWGlobalWarPlanetComponent>(uid!.Value);
-            var generation = server.EntMan.GetComponent<SWGlobalWarGameruleComponent>(rule!.Value).Generation;
+            var generation = server.EntMan.GetComponent<SWGlobalWarGameruleComponent>(rule).Generation;
             var operation = Guid.NewGuid();
             var listener = server.System<SWGlobalWarLoadFailureTestSystem>();
             listener.OwnershipChanges.Clear();
@@ -256,7 +250,7 @@ public sealed class GlobalWarWorldTest
             Assert.That(planets.TryChangeOwnership(uid.Value, SWGlobalWarPlanetLocation.Surface,
                 SWGlobalWarFaction.Empire, 0, generation, Guid.NewGuid(), out _), Is.False);
             Assert.That(planet.SurfaceOwner, Is.EqualTo(SWGlobalWarFaction.Republic));
-            Assert.That(ticker.EndGameRule(rule!.Value), Is.True);
+            Assert.That(ticker.EndGameRule(rule), Is.True);
             Assert.That(planets.TryChangeOwnership(uid.Value, SWGlobalWarPlanetLocation.Surface,
                 SWGlobalWarFaction.Empire, 1, generation, Guid.NewGuid(), out _), Is.False);
             Assert.That(planet.OrbitOwner, Is.EqualTo(SWGlobalWarFaction.Empire));
@@ -280,7 +274,7 @@ public sealed class GlobalWarWorldTest
         SWGlobalWarLocationLease second = default;
         await server.WaitAssertion(() =>
         {
-            server.System<ServerGameTicker>().StartGameRule(TestProtoWorldTestRule, out _);
+            server.System<GameTicker>().StartGameRule("WorldTestRule", out _);
             Assert.That(planets.TryGetPlanet("WorldTestHome", out var uid), Is.True);
             planet = uid!.Value;
             Assert.That(planets.TryGetPlanetMap(planet, SWGlobalWarPlanetLocation.Surface, out _), Is.False);
@@ -322,13 +316,14 @@ public sealed class GlobalWarWorldTest
 /// <summary>Injects an exception after station creation but before LoadGameMap returns to its caller.</summary>
 public sealed class SWGlobalWarLoadFailureTestSystem : EntitySystem
 {
+    [Dependency] private readonly SharedStationSystem _stations = default!;
     public bool FailNext;
     public EntityUid? FailedStation;
     public readonly List<SWGlobalWarOwnershipChangedEvent> OwnershipChanges = new();
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<PostGameMapLoad>(OnLoaded, after: [typeof(ServerStationSystem)]);
+        SubscribeLocalEvent<PostGameMapLoad>(OnLoaded, after: [typeof(StationSystem)]);
         SubscribeLocalEvent<SWGlobalWarOwnershipChangedEvent>(OnOwnershipChanged);
     }
 
@@ -342,8 +337,7 @@ public sealed class SWGlobalWarLoadFailureTestSystem : EntitySystem
         if (!FailNext)
             return;
         FailNext = false;
-        var stations = EntityManager.System<ServerStationSystem>();
-        FailedStation = args.Grids.Select(grid => stations.GetOwningStation(grid)).FirstOrDefault(s => s != null);
+        FailedStation = args.Grids.Select(grid => _stations.GetOwningStation(grid)).FirstOrDefault(s => s != null);
         throw new InvalidOperationException("Deliberate GlobalWar load failure after station creation.");
     }
 }

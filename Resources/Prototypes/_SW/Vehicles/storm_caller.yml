@@ -29,9 +29,8 @@
         hard: false
         layer:
         - MidImpassable
-  - type: Injurable
-    damageContainer: SWVehicleArmored
   - type: Damageable
+    damageContainer: SWVehicleArmored
     damageModifierSet: SWHeavyVehicle
   - type: Construction
     graph: SWStormCallerGraph
@@ -102,7 +101,7 @@
   - type: SWVehicleHeadlight
   - type: PointLight
     enabled: false
-    lightMask: ConeSingle
+    mask: /Textures/Effects/LightMasks/cone.png
     autoRot: true
     radius: 15
     energy: 10
@@ -196,13 +195,13 @@
       path: /Audio/Weapons/Guns/Gunshots/ship_perforator.ogg
       params:
         variation: 0.05
-  - type: Battery
+  - type: PredictedBattery
     maxCharge: 2000
     startingCharge: 2000
   - type: BatteryAmmoProvider
     proto: SWStormCallerCannonBlast
     fireCost: 250
-  - type: BatterySelfRecharger
+  - type: PredictedBatterySelfRecharger
     autoRechargeRate: 35
   - type: SWShootByVehicleGun
     angle: 60
@@ -235,3 +234,4 @@
     color: Red
     radius: 3
     energy: 2
+

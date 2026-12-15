@@ -19,9 +19,8 @@
         - LowImpassable
         - BulletImpassable
   - type: Barricade
-  - type: Injurable
-    damageContainer: Inorganic
   - type: Damageable
+    damageContainer: Inorganic
     damageModifierSet: CMBarricade
   - type: InteractionOutline
   - type: SWCover   #SW

@@ -14,12 +14,12 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._SW.Force.Systems;
 
-public sealed partial class StarHelmetSystem : EntitySystem
+public sealed class StarHelmetSystem : EntitySystem
 {
-    [Dependency] private INetManager _netMan = default!;
-    [Dependency] private IPrototypeManager _prototypeManager = default!;
-    [Dependency] private RadioSystem _radio = default!;
-    [Dependency] private RadioDeviceSystem _radioDevice = default!;
+    [Dependency] private readonly INetManager _netMan = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly RadioSystem _radio = default!;
+    [Dependency] private readonly RadioDeviceSystem _radioDevice = default!;
     public override void Initialize()
     {
         base.Initialize();
@@ -56,9 +56,9 @@ public sealed partial class StarHelmetSystem : EntitySystem
         }
     }
 
-    private void OnHelmetReceive(Entity<StarHelmetComponent> helmet, ref RadioReceiveEvent args)
+    private void OnHelmetReceive(EntityUid helmet, StarHelmetComponent component, RadioReceiveEvent args)
     {
-        if (TryComp(Transform(helmet.Owner).ParentUid, out ActorComponent? actor))
+        if (TryComp(Transform(helmet).ParentUid, out ActorComponent? actor))
             _netMan.ServerSendMessage(args.ChatMsg, actor.PlayerSession.Channel);
     }
 
@@ -86,7 +86,7 @@ public sealed partial class StarHelmetSystem : EntitySystem
         {
             return;
         }
-        WearingStarHelmetComponent comp = EnsureComp<WearingStarHelmetComponent>(args.EquipTarget);
+        WearingStarHelmetComponent comp = EnsureComp<WearingStarHelmetComponent>(args.Equipee);
         if (!comp.ObjectsWithStarComponent.Contains(helmet))
         {
             comp.ObjectsWithStarComponent.Add(helmet);
@@ -106,7 +106,7 @@ public sealed partial class StarHelmetSystem : EntitySystem
     private void OnGotUnequipped(EntityUid helmet, StarHelmetComponent component, GotUnequippedEvent args)
     {
         RemComp<ActiveRadioComponent>(helmet);
-        if (!TryComp<WearingStarHelmetComponent>(args.EquipTarget, out var wearingComponent))
+        if (!TryComp<WearingStarHelmetComponent>(args.Equipee, out var wearingComponent))
         {
             return;
         }
@@ -114,7 +114,7 @@ public sealed partial class StarHelmetSystem : EntitySystem
         wearingComponent.ObjectsWithStarComponent.Remove(helmet);
         if (wearingComponent.ObjectsWithStarComponent.Count == 0)
         {
-            RemComp<WearingStarHelmetComponent>(args.EquipTarget);
+            RemComp<WearingStarHelmetComponent>(args.Equipee);
         }
 
         if (!TryComp<RadioSpeakerComponent>(helmet, out var radioSpeakerComponent))

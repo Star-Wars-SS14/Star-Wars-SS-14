@@ -1,5 +1,5 @@
 - type: entity
-  parent: SWBaseLegacyComputer
+  parent: BaseComputer
   id: SWTaskConsoleEmpire
   name: Консоль заданий
   suffix: Империя
@@ -42,7 +42,7 @@
       state: task_monitor
   - type: AccessReader
     access: [["SWRepublicBase"]]
-
+  
 
 - type: entity
   parent: SWTaskConsoleEmpire

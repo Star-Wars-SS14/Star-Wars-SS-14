@@ -1,10 +1,7 @@
 ent-UraniumWindow = урановое окно
-    .desc = { ent-BaseWindowStructure.desc }
+    .desc = { ent-BaseDeltaPressurePlasma.desc }
 ent-UraniumWindowDirectional = направленное урановое окно
-    .desc = { ent-BaseWindowStructureDirectional.desc }
-ent-UraniumWindowDirectionalCorner = { ent-UraniumWindowDirectional }
-    .desc = { ent-UraniumWindowDirectional.desc }
-    .suffix = Угол
+    .desc = Смотри, не заляпай.
 ent-UraniumWindowDiagonal = { ent-UraniumWindow }
-    .desc = { ent-UraniumWindow.desc }
     .suffix = Диагональ
+    .desc = { ent-UraniumWindow.desc }

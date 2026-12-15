@@ -1,5 +1,5 @@
 # Administration
-- type: statusIcon
+- type: factionIcon
   id: EventFaction
   priority: 11
   showTo:

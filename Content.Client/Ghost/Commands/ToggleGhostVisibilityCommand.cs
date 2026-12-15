@@ -1,15 +1,18 @@
-using Robust.Shared.Console;
+﻿using Robust.Shared.Console;
 
 namespace Content.Client.Ghost.Commands;
 
-public sealed partial class ToggleGhostVisibilityCommand : LocalizedEntityCommands
+public sealed class ToggleGhostVisibilityCommand : LocalizedEntityCommands
 {
-    [Dependency] private GhostSystem _ghost = default!;
+    [Dependency] private readonly GhostSystem _ghost = default!;
 
     public override string Command => "toggleghostvisibility";
 
     public override void Execute(IConsoleShell shell, string argStr, string[] args)
     {
-        _ghost.ToggleGhostVisibility();
+        if (args.Length != 0 && bool.TryParse(args[0], out var visibility))
+            _ghost.ToggleGhostVisibility(visibility);
+        else
+            _ghost.ToggleGhostVisibility();
     }
 }

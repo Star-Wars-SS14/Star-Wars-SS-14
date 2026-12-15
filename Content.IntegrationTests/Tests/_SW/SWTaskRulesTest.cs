@@ -21,8 +21,6 @@ namespace Content.IntegrationTests.Tests._SW;
 [TestOf(typeof(SWTasksGameRuleSystem))]
 public sealed class SWTaskRulesTest
 {
-    private static readonly global::Robust.Shared.Prototypes.EntProtoId TestProtoTaskGamerule = "TaskGamerule";
-
     private const string Republic = "RepublicFaction";
     private const string Empire = "EmpireFaction";
     private const string Mandalorians = "MandalorianFaction";
@@ -152,14 +150,14 @@ public sealed class SWTaskRulesTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true, Dirty = true });
         var server = pair.Server;
         var entMan = server.EntMan;
-        var ticker = server.System<ServerGameTicker>();
+        var ticker = server.System<GameTicker>();
         var tasks = server.System<SWTasksGameRuleSystem>();
         var storage = server.System<SharedEntityStorageSystem>();
         var map = await pair.CreateTestMap();
 
         await server.WaitAssertion(() =>
         {
-            ticker.StartGameRule(TestProtoTaskGamerule);
+            ticker.StartGameRule("TaskGamerule");
             ticker.StartRound();
         });
         await pair.RunTicksSync(5);

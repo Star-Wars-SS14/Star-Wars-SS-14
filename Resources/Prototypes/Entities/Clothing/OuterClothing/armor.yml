@@ -5,7 +5,7 @@
 #Basic armor vest for inheritance
 - type: entity
   abstract: true
-  parent: [ ClothingOuterBaseMedium, AllowSuitStorageClothing ]
+  parent: [ClothingOuterBaseMedium, AllowSuitStorageClothing, BaseSecurityContraband]
   id: ClothingOuterArmorBase
   name: armor vest
   description: A standard Type I armored vest that provides decent protection against most types of damage.
@@ -24,36 +24,31 @@
   - type: ExplosionResistance
     damageCoefficient: 0.90
 
-#Standard armor vest, allowed for security only
+#Standard armor vest, allowed for security and bartenders
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsSecurity, BaseSecurityContraband, ClothingOuterArmorBase] # Corvax-Contraband
+  parent: [ BaseSecurityBartenderContraband, ClothingOuterArmorBase]
   id: ClothingOuterArmorBasic
   components:
   - type: Tag
     tags:
+    - CorgiWearable
     - WhitelistChameleon
 
-#Alternate / slim basic armor vest, allowed for security and bartenders
+#Alternate / slim basic armor vest
 - type: entity
-  parent: [ BaseSecurityBartenderContraband, ClothingOuterArmorBasic ]
+  parent: ClothingOuterArmorBasic
   id: ClothingOuterArmorBasicSlim
   name: armor vest
   suffix: slim
   description: A slim Type I armored vest that provides decent protection against most types of damage.
   components:
-  # Corvax-Contraband-start
-  - type: Contraband
-    severity: Corvax432
-    allowedDepartments: [Security]
-    allowedJobs: [Bartender]
-  # Corvax-Contraband-end
   - type: Sprite
     sprite: Clothing/OuterClothing/Armor/security_slim.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Armor/security_slim.rsi
 
 - type: entity
-  parent: ClothingOuterArmorBasic
+  parent: ClothingOuterArmorBase
   id: ClothingOuterArmorBulletproof
   name: bulletproof vest
   description: A Type III heavy bulletproof vest that excels in protecting the wearer against traditional projectile weaponry and explosives to a minor extent.
@@ -73,7 +68,7 @@
     damageCoefficient: 0.80
 
 - type: entity
-  parent: ClothingOuterArmorBasic
+  parent: ClothingOuterArmorBase
   id: ClothingOuterArmorReflective
   name: reflective vest
   description: An armored vest with advanced shielding to protect against energy weapons.
@@ -97,7 +92,7 @@
 
 #Detective's vest
 - type: entity
-  parent: [ClothingOuterArmorBasic, BaseSecurityContraband]
+  parent: [ClothingOuterArmorBase, BaseSecurityContraband]
   id: ClothingOuterVestDetective
   name: detective's vest
   description: A hard-boiled private investigator's armored vest.
@@ -108,7 +103,7 @@
     sprite: Clothing/OuterClothing/Vests/detvest.rsi
 
 - type: entity
-  parent: [ ClothingOuterBaseMedium, AllowSuitStorageClothing ]
+  parent: [ClothingOuterBaseLarge, AllowSuitStorageClothing]
   id: ClothingOuterArmorBaseCarapace
   abstract: true
   components:
@@ -120,6 +115,12 @@
         Piercing: 0.6
         Heat: 0.5
         Caustic: 0.9
+  - type: ExplosionResistance
+    damageCoefficient: 0.65
+  - type: ClothingSpeedModifier
+    walkModifier: 1.0
+    sprintModifier: 1.0
+  - type: HeldSpeedModifier
   - type: GroupExamine
 
 - type: entity
@@ -128,22 +129,17 @@
   name: captain's carapace
   description: An armored chestpiece that provides protection whilst still offering maximum mobility and flexibility. Issued only to the station's finest.
   components:
-  # Corvax-Contraband-start
-  - type: Contraband
-    severity: Corvax432
-    allowedDepartments: [Command]
-    allowedJobs: []
-  # Corvax-Contraband-end
   - type: Sprite
     sprite: Clothing/OuterClothing/Armor/captain_carapace.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Armor/captain_carapace.rsi
   - type: Tag
     tags:
+    - CorgiWearable
     - WhitelistChameleon
 
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsCentralCommand, ClothingOuterArmorBaseCarapace, BaseCentcommContraband] # Corvax-Contraband
+  parent: [ClothingOuterArmorBaseCarapace, BaseCentcommContraband]
   id: ClothingOuterArmorCentcommCarapace
   name: centcomm carapace
   description: An armored chestpiece that provides protection whilst still offering maximum mobility and flexibility. Issued only to centcomm officials and agents.
@@ -155,7 +151,7 @@
 
 #Web vest
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsSecurity, ClothingOuterArmorBase, ClothingOuterStorageBase, BaseSyndicateContraband] # Corvax-Contraband
+  parent: [ClothingOuterStorageBase, AllowSuitStorageClothing, BaseSyndicateContraband]
   id: ClothingOuterVestWeb
   name: web vest
   description: A synthetic armor vest. This one has added webbing and ballistic plates.
@@ -171,20 +167,25 @@
         Slash: 0.6
         Piercing: 0.3
         Heat: 0.9
+  - type: ExplosionResistance
+    damageCoefficient: 0.9
   - type: StaticPrice
     price: 1500
 
-#Energy web vest
+#Elite web vest
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsSecurity, ClothingOuterArmorBase, TemperatureProtection, ClothingOuterStorageBase, BaseSyndicateContraband] # Corvax-Contraband
+  parent: [ClothingOuterStorageBase, AllowSuitStorageClothing, BaseSyndicateContraband]
   id: ClothingOuterVestWebElite
-  name: energy web vest
-  description: A synthetic armor vest. This one has added webbing with heat and radiation resistant fibers, with the trade-off of weaker ballistic protection.
+  name: elite web vest
+  description: A synthetic armor vest. This one has added webbing and heat resistant fibers.
   components:
   - type: Sprite
     sprite: Clothing/OuterClothing/Vests/elitevest.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Vests/elitevest.rsi
+  - type: TemperatureProtection
+    heatingCoefficient: 0.1
+    coolingCoefficient: 0.1
   - type: Armor
     modifiers:
       coefficients:
@@ -194,6 +195,8 @@
         Heat: 0.3
         Radiation: 0.5
         Caustic: 0.5
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
   - type: FireProtection
     reduction: 0.85
   - type: StaticPrice
@@ -201,7 +204,7 @@
 
 #Mercenary web vest
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsSecurity, BaseMajorContraband, ClothingOuterVestWeb] # Corvax-Contraband; web vest so it should have some pockets for ammo
+  parent: [ BaseMajorContraband, ClothingOuterVestWeb] #web vest so it should have some pockets for ammo
   id: ClothingOuterVestWebMerc
   name: mercenary web vest
   description: A high-quality armored vest made from a hard synthetic material. It's surprisingly flexible and light, despite formidable armor plating.
@@ -217,11 +220,13 @@
         Slash: 0.7
         Piercing: 0.5
         Heat: 0.9
+  - type: ExplosionResistance
+    damageCoefficient: 0.9
 
 
 # Armor covering multiple body parts including limbs
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsSecurity, ClothingOuterBaseLarge, AllowSuitStorageClothing, BaseSyndicateContraband] # Corvax-Contraband
+  parent: [ClothingOuterBaseLarge, AllowSuitStorageClothing, BaseSyndicateContraband ]
   id: ClothingOuterArmorRaid
   name: syndicate raid suit
   description: A somewhat flexible and well-armored suit with a powerful shoulder mounted flashlight manufactured in the Gorlex Marauder's iconic blood-red color scheme, it does not protect its wearer from space.
@@ -243,6 +248,8 @@
         Piercing: 0.35
         Heat: 0.35
         Caustic: 0.5
+  - type: ExplosionResistance
+    damageCoefficient: 0.35
   - type: StaminaResistance # do not add these to other equipment or mobs, we don't want to microbalance these everywhere
     damageCoefficient: 0.45
   - type: ClothingSpeedModifier
@@ -255,6 +262,9 @@
       outerClothing:
       - state: equipped-OUTERCLOTHING-light
         shader: unshaded
+      outerClothing-vox:
+      - state: equipped-OUTERCLOTHING-light-vox
+        shader: unshaded
   - type: ItemTogglePointLight
   - type: Appearance
   - type: HandheldLight
@@ -266,7 +276,7 @@
     color: "#80ff80"
     radius: 5
     energy: 2
-    lightMask: ConeSingle
+    mask: /Textures/Effects/LightMasks/cone.png
     autoRot: true
     netsync: false
   - type: LightBehaviour
@@ -286,16 +296,16 @@
         startValue: 0.1
         endValue: 2.0
         isLooped: true
-  - type: Battery
+  - type: PredictedBattery
     maxCharge: 600
     startingCharge: 600
-  - type: BatterySelfRecharger
+  - type: PredictedBatterySelfRecharger
     autoRechargeRate: 2
   - type: Item
     size: Normal
 
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsSecurity, ClothingOuterBaseLarge, AllowSuitStorageClothing, BaseSecurityContraband] # Corvax-Contraband
+  parent: [ClothingOuterBaseLarge, AllowSuitStorageClothing, BaseSecurityContraband]
   id: ClothingOuterArmorRiot
   name: riot suit
   description: A suit of semi-flexible polycarbonate body armor with heavy padding to protect against melee attacks. Perfect for fighting delinquents around the station.
@@ -317,7 +327,7 @@
   - type: GroupExamine
 
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsSecurity, ClothingOuterBaseLarge, BaseMajorContraband, AllowSuitStorageClothing] # Corvax-Contraband
+  parent: [ ClothingOuterBaseLarge, BaseMajorContraband, AllowSuitStorageClothing ]
   id: ClothingOuterArmorCult
   name: acolyte armor
   description: An evil-looking piece of cult armor, made of bones.
@@ -403,7 +413,7 @@
     sprite: Clothing/OuterClothing/Armor/magusred.rsi
 
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsSecurity, ClothingOuterBaseLarge, BaseMajorContraband, AllowSuitStorageClothing] # Corvax-Contraband
+  parent: [ ClothingOuterBaseLarge, BaseMajorContraband, AllowSuitStorageClothing ]
   id: ClothingOuterArmorChangeling
   name: chitinous armor
   description: Inflates the changeling's body into an all-consuming chitinous mass of armor.
@@ -425,13 +435,13 @@
     sprintModifier: 0.65
   - type: HeldSpeedModifier
   - type: ExplosionResistance
-    damageCoefficient: 0.75
+    damageCoefficient: 0.5
   - type: GroupExamine
   - type: ProtectedFromStepTriggers
     slots: WITHOUT_POCKET
 
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsSecurity, ClothingOuterBaseLarge, BaseMajorContraband, AllowSuitStorageClothing] # Corvax-Contraband
+  parent: [ ClothingOuterBaseLarge, BaseMajorContraband, AllowSuitStorageClothing ]
   id: ClothingOuterArmorBone
   name: bone armor
   description: Sits on you like a second skin.
@@ -451,7 +461,7 @@
     sprintModifier: 0.8
   - type: HeldSpeedModifier
   - type: ExplosionResistance
-    damageCoefficient: 0.6
+    damageCoefficient: 0.4
   - type: GroupExamine
   - type: Construction
     graph: BoneArmor
@@ -460,7 +470,7 @@
     slots: WITHOUT_POCKET
 
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsSecurity, ClothingOuterBaseLarge, BaseMajorContraband, AllowSuitStorageClothing] # Corvax-Contraband
+  parent: [ ClothingOuterBaseLarge, BaseMajorContraband, AllowSuitStorageClothing ]
   id: ClothingOuterArmorPodWars
   name: ironclad II armor
   description: A repurposed suit of ironclad II armor, a relic of the pod wars.

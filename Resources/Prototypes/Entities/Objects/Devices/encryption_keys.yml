@@ -78,7 +78,6 @@
     - Security
     - Service
     - Supply
-    - Legal #Corvax Magistrate
     defaultChannel: Command
   - type: Sprite
     layers:
@@ -207,7 +206,7 @@
     - EncryptionSecurity
 
 - type: entity
-  parent: [ EncryptionKey, BaseServiceContraband ]
+  parent: [ EncryptionKey, BaseCivilianContraband ]
   id: EncryptionKeyService
   name: service encryption key
   description: An encryption key used by the service staff, tasked with keeping the station full, happy and clean.

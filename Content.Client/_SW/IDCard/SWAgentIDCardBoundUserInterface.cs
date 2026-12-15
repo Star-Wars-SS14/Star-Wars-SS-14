@@ -1,5 +1,4 @@
 using Content.Shared.Access.Systems;
-using Content.Shared.Access.Components;
 using Content.Shared.StatusIcon;
 using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
@@ -22,7 +21,6 @@ namespace Content.Client._SW.IDCard
             _window = this.CreateWindow<SWAgentIDCardWindow>();
 
             _window.OnNameChanged += OnNameChanged;
-            Update();
         }
 
         private void OnNameChanged(string newName)
@@ -34,13 +32,13 @@ namespace Content.Client._SW.IDCard
         /// Update the UI state based on server-sent info
         /// </summary>
         /// <param name="state"></param>
-        public override void Update()
+        protected override void UpdateState(BoundUserInterfaceState state)
         {
-            base.Update();
-            if (_window == null || !EntMan.TryGetComponent<IdCardComponent>(Owner, out var card))
+            base.UpdateState(state);
+            if (_window == null || state is not AgentIDCardBoundUserInterfaceState cast)
                 return;
 
-            _window.SetCurrentName(card.FullName ?? string.Empty);
+            _window.SetCurrentName(cast.CurrentName);
         }
     }
 }

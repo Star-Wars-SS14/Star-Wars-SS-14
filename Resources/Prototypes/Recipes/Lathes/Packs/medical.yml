@@ -15,10 +15,8 @@
   - Syringe
   - PillCanister
   - HandLabeler
-  - ChemistryEmptyVial
-  - ChemistryEmptyVialSmall
+  - BaseChemistryEmptyVial
   - Dropper
-  - CandyBowl
 
 - type: latheRecipePack
   parent: BasicChemistryStatic
@@ -49,8 +47,6 @@
   - WhiteCane
   - OffsetCane
   - OffsetCaneWood
-  - JetInjector
-  - VehicleWheelchairFolded
 
 - type: latheRecipePack
   id: RollerBedsStatic
@@ -102,7 +98,6 @@
   - SyringeBluespace
   - LauncherSyringe
   - MiniSyringe
-  - AdvancedJetInjector
 
 - type: latheRecipePack
   id: MedicalBoards

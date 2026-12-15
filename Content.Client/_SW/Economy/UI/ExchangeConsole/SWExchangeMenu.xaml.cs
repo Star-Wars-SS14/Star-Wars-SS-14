@@ -15,7 +15,7 @@ namespace Content.Client._SW.Economy.UI.ExchangeConsole;
 [GenerateTypedNameReferences]
 public sealed partial class SWExchangeMenu : SWTerminalWindow
 {
-    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
 
     public SWSharedBankSystem? SharedBankSystem;
 

@@ -8,6 +8,7 @@
     - BaseStationCargo
     - BaseStationJobsSpawning
     - BaseStationRecords
+    - BaseStationGateway
     - BaseStationCentcomm
     - BaseStationEvacuation
     - BaseStationAlertLevels

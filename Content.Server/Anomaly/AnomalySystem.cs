@@ -5,12 +5,12 @@ using Content.Server.Explosion.EntitySystems;
 using Content.Server.Materials;
 using Content.Server.Radiation.Systems;
 using Content.Server.Radio.EntitySystems;
+using Content.Server.Station.Systems;
 using Content.Shared.Anomaly;
 using Content.Shared.Anomaly.Components;
 using Content.Shared.Anomaly.Prototypes;
 using Content.Shared.Random;
 using Content.Shared.Random.Helpers;
-using Content.Shared.Station.Systems;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
@@ -26,18 +26,19 @@ namespace Content.Server.Anomaly;
 /// </summary>
 public sealed partial class AnomalySystem : SharedAnomalySystem
 {
-    [Dependency] private IConfigurationManager _configuration = default!;
-    [Dependency] private AmbientSoundSystem _ambient = default!;
-    [Dependency] private AtmosphereSystem _atmosphere = default!;
-    [Dependency] private ExplosionSystem _explosion = default!;
-    [Dependency] private MaterialStorageSystem _material = default!;
-    [Dependency] private SharedPointLightSystem _pointLight = default!;
-    [Dependency] private StationSystem _station = default!;
-    [Dependency] private RadioSystem _radio = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private RadiationSystem _radiation = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private readonly IConfigurationManager _configuration = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly AmbientSoundSystem _ambient = default!;
+    [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
+    [Dependency] private readonly ExplosionSystem _explosion = default!;
+    [Dependency] private readonly MaterialStorageSystem _material = default!;
+    [Dependency] private readonly SharedPointLightSystem _pointLight = default!;
+    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly RadioSystem _radio = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly RadiationSystem _radiation = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly UserInterfaceSystem _ui = default!;
 
     public const float MinParticleVariation = 0.8f;
     public const float MaxParticleVariation = 1.2f;
@@ -100,7 +101,7 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
         var behaviorMod = 1f;
         if (anomaly.Comp.CurrentBehavior != null)
         {
-            var b = ProtoMan.Index(anomaly.Comp.CurrentBehavior.Value);
+            var b = _prototype.Index(anomaly.Comp.CurrentBehavior.Value);
             behaviorMod = b.ParticleSensivity;
         }
         // small function to randomize because it's easier to read like this
@@ -151,7 +152,7 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
         //Apply behavior modifier
         if (component.CurrentBehavior != null)
         {
-            var behavior = ProtoMan.Index(component.CurrentBehavior.Value);
+            var behavior = _prototype.Index(component.CurrentBehavior.Value);
             multiplier *= behavior.EarnPointModifier;
         }
 
@@ -188,7 +189,7 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
     #region Behavior
     private string GetRandomBehavior()
     {
-        var weightList = ProtoMan.Index(WeightListProto);
+        var weightList = _prototype.Index(WeightListProto);
         return weightList.Pick(_random);
     }
 
@@ -201,7 +202,7 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
             RemoveBehavior(anomaly, anomaly.Comp.CurrentBehavior.Value);
 
         anomaly.Comp.CurrentBehavior = behaviorProto;
-        var behavior = ProtoMan.Index(behaviorProto);
+        var behavior = _prototype.Index(behaviorProto);
         EntityManager.AddComponents(anomaly, behavior.Components);
 
         var ev = new AnomalyBehaviorChangedEvent(anomaly, anomaly.Comp.CurrentBehavior, behaviorProto);
@@ -213,7 +214,7 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
         if (anomaly.Comp.CurrentBehavior == null)
             return;
 
-        var behavior = ProtoMan.Index(behaviorProto);
+        var behavior = _prototype.Index(behaviorProto);
 
         EntityManager.RemoveComponents(anomaly, behavior.Components);
     }
@@ -235,19 +236,14 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
         TryComp<SecretDataAnomalyComponent>(anomaly, out var secret);
 
         //Severity
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.Severity) && !component.IgnoreSecret)
+        if (secret != null && secret.Secret.Contains(AnomalySecretData.Severity))
             msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-severity-percentage-unknown"));
         else
-        {
-            var text = Loc.GetString("anomaly-scanner-severity-percentage", ("percent", anomalyComp.Severity.ToString("P")));
-            if (secret != null && secret.Secret.Contains(AnomalySecretData.Severity))
-                text += " " + Loc.GetString("anomaly-secret-admin");
-            msg.AddMarkupOrThrow(text);
-        }
+            msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-severity-percentage", ("percent", anomalyComp.Severity.ToString("P"))));
         msg.PushNewline();
 
         //Stability
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.Stability) && !component.IgnoreSecret)
+        if (secret != null && secret.Secret.Contains(AnomalySecretData.Stability))
             msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-stability-unknown"));
         else
         {
@@ -258,24 +254,15 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
                 stateLoc = Loc.GetString("anomaly-scanner-stability-high");
             else
                 stateLoc = Loc.GetString("anomaly-scanner-stability-medium");
-
-            if (secret != null && secret.Secret.Contains(AnomalySecretData.Stability))
-                stateLoc += " " + Loc.GetString("anomaly-secret-admin");
-
             msg.AddMarkupOrThrow(stateLoc);
         }
         msg.PushNewline();
 
         //Point output
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.OutputPoint) && !component.IgnoreSecret)
+        if (secret != null && secret.Secret.Contains(AnomalySecretData.OutputPoint))
             msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-point-output-unknown"));
         else
-        {
-            var text = Loc.GetString("anomaly-scanner-point-output", ("point", GetAnomalyPointValue(anomaly, anomalyComp)));
-            if (secret != null && secret.Secret.Contains(AnomalySecretData.OutputPoint))
-                text += " " + Loc.GetString("anomaly-secret-admin");
-            msg.AddMarkupOrThrow(text);
-        }
+            msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-point-output", ("point", GetAnomalyPointValue(anomaly, anomalyComp))));
         msg.PushNewline();
         msg.PushNewline();
 
@@ -284,69 +271,46 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
         msg.PushNewline();
 
         //Danger
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleDanger) && !component.IgnoreSecret)
+        if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleDanger))
             msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-particle-danger-unknown"));
         else
-        {
-            var text = Loc.GetString("anomaly-scanner-particle-danger", ("type", GetParticleLocale(anomalyComp.SeverityParticleType)));
-            if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleDanger))
-                text += " " + Loc.GetString("anomaly-secret-admin");
-            msg.AddMarkupOrThrow(text);
-        }
+            msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-particle-danger", ("type", GetParticleLocale(anomalyComp.SeverityParticleType))));
         msg.PushNewline();
 
         //Unstable
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleUnstable) && !component.IgnoreSecret)
+        if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleUnstable))
             msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-particle-unstable-unknown"));
         else
-        {
-            var text = Loc.GetString("anomaly-scanner-particle-unstable", ("type", GetParticleLocale(anomalyComp.DestabilizingParticleType)));
-            if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleUnstable))
-                text += " " + Loc.GetString("anomaly-secret-admin");
-            msg.AddMarkupOrThrow(text);
-        }
+            msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-particle-unstable", ("type", GetParticleLocale(anomalyComp.DestabilizingParticleType))));
         msg.PushNewline();
 
         //Containment
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleContainment) && !component.IgnoreSecret)
+        if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleContainment))
             msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-particle-containment-unknown"));
         else
-        {
-            var text = Loc.GetString("anomaly-scanner-particle-containment", ("type", GetParticleLocale(anomalyComp.WeakeningParticleType)));
-            if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleContainment))
-                text += " " + Loc.GetString("anomaly-secret-admin");
-            msg.AddMarkupOrThrow(text);
-        }
+            msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-particle-containment", ("type", GetParticleLocale(anomalyComp.WeakeningParticleType))));
         msg.PushNewline();
 
         //Transformation
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleTransformation) && !component.IgnoreSecret)
+        if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleTransformation))
             msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-particle-transformation-unknown"));
         else
-        {
-            var text = Loc.GetString("anomaly-scanner-particle-transformation", ("type", GetParticleLocale(anomalyComp.TransformationParticleType)));
-            if (secret != null && secret.Secret.Contains(AnomalySecretData.ParticleTransformation))
-                text += " " + Loc.GetString("anomaly-secret-admin");
-            msg.AddMarkupOrThrow(text);
-        }
+            msg.AddMarkupOrThrow(Loc.GetString("anomaly-scanner-particle-transformation", ("type", GetParticleLocale(anomalyComp.TransformationParticleType))));
 
 
         //Behavior
         msg.PushNewline();
         msg.PushNewline();
-        var behaviorTitle = Loc.GetString("anomaly-behavior-title");
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.Behavior) && component.IgnoreSecret)
-            behaviorTitle += " " + Loc.GetString("anomaly-secret-admin");
-        msg.AddMarkupOrThrow(behaviorTitle);
+        msg.AddMarkupOrThrow(Loc.GetString("anomaly-behavior-title"));
         msg.PushNewline();
 
-        if (secret != null && secret.Secret.Contains(AnomalySecretData.Behavior) && !component.IgnoreSecret)
+        if (secret != null && secret.Secret.Contains(AnomalySecretData.Behavior))
             msg.AddMarkupOrThrow(Loc.GetString("anomaly-behavior-unknown"));
         else
         {
             if (anomalyComp.CurrentBehavior != null)
             {
-                var behavior = ProtoMan.Index(anomalyComp.CurrentBehavior.Value);
+                var behavior = _prototype.Index(anomalyComp.CurrentBehavior.Value);
 
                 msg.AddMarkupOrThrow("- " + Loc.GetString(behavior.Description));
                 msg.PushNewline();

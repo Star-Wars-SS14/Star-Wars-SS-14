@@ -1,4 +1,4 @@
-using Robust.Shared.GameStates;
+﻿using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.NameIdentifier;
@@ -9,9 +9,6 @@ namespace Content.Shared.NameIdentifier;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class NameIdentifierComponent : Component
 {
-    /// <summary>
-    /// The group prototype that defines the behavior of the identifier.
-    /// </summary>
     [DataField]
     public ProtoId<NameIdentifierGroupPrototype>? Group;
 

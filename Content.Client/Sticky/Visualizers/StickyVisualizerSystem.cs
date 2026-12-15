@@ -3,11 +3,19 @@ using Robust.Client.GameObjects;
 
 namespace Content.Client.Sticky.Visualizers;
 
-public sealed partial class StickyVisualizerSystem : VisualizerSystem<StickyVisualizerComponent>
+public sealed class StickyVisualizerSystem : VisualizerSystem<StickyVisualizerComponent>
 {
-    [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
+    private EntityQuery<SpriteComponent> _spriteQuery;
 
-    [SubscribeLocalEvent]
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        _spriteQuery = GetEntityQuery<SpriteComponent>();
+
+        SubscribeLocalEvent<StickyVisualizerComponent, ComponentInit>(OnInit);
+    }
+
     private void OnInit(Entity<StickyVisualizerComponent> ent, ref ComponentInit args)
     {
         if (!_spriteQuery.TryComp(ent, out var sprite))
@@ -21,7 +29,7 @@ public sealed partial class StickyVisualizerSystem : VisualizerSystem<StickyVisu
         if (args.Sprite == null)
             return;
 
-        if (!args.TryGetData<bool>(StickyVisuals.IsStuck, out var isStuck))
+        if (!AppearanceSystem.TryGetData<bool>(uid, StickyVisuals.IsStuck, out var isStuck, args.Component))
             return;
 
         var drawDepth = isStuck ? comp.StuckDrawDepth : comp.OriginalDrawDepth;

@@ -1,6 +1,6 @@
 - type: entity
   abstract: true
-  parent: [BaseCorvaxContraband433DepartmentsSecurity, BaseItem] # Corvax-Contraband
+  parent: BaseItem
   id: BaseMagazineBoxCaselessRifle
   name: ammunition box (.25 caseless)
   components:

@@ -1,14 +1,13 @@
-using Content.Server.Administration;
+﻿using Content.Server.Administration;
 using Content.Shared.Administration;
-using Content.Shared.GameTicking;
 using Robust.Shared.Console;
 
 namespace Content.Server.GameTicking.Commands;
 
 [AdminCommand(AdminFlags.Round)]
-public sealed partial class StartRoundCommand : LocalizedEntityCommands
+public sealed class StartRoundCommand : LocalizedEntityCommands
 {
-    [Dependency] private ServerGameTicker _gameTicker = default!;
+    [Dependency] private readonly GameTicker _gameTicker = default!;
 
     public override string Command => "startround";
 

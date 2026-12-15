@@ -1,4 +1,3 @@
-using Content.Shared.GameTicking.Rules;
 using Content.Server.Anomaly.Components;
 using Content.Server.GameTicking.Rules;
 using Content.Server.Station.Components;
@@ -24,34 +23,24 @@ namespace Content.Server._SW.SWSpawnRandomRule;
 
 public sealed partial class SWSpawnRandomGameruleSystem : StationEventSystem<SWSpawnRandomGameruleComponent>
 {
-    [Dependency] private ServerStationSystem _stationSystem = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private AtmosphereSystem _atmosphere = default!;
-    [Dependency] private SharedMapSystem _mapSystem = default!;
-    [Dependency] private EntityLookupSystem _lookupSystem = default!;
-    protected override void Started(Entity<SWSpawnRandomGameruleComponent, GameRuleComponent> rule, ref GameRuleStartedEvent args)
+    [Dependency] private readonly StationSystem _stationSystem = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
+    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly EntityLookupSystem _lookupSystem = default!;
+    protected override void Started(EntityUid uid, SWSpawnRandomGameruleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
     {
-        var uid = rule.Owner;
-        var component = rule.Comp1;
-        var gameRule = rule.Comp2;
+        base.Started(uid, component, gameRule, args);
 
-        base.Started(rule, ref args);
-
-        // Preserve the old station-event selection: choose first, then require station data.
-        var stations = new List<EntityUid>();
-        var stationQuery = AllEntityQuery<StationEventEligibleComponent>();
-        while (stationQuery.MoveNext(out var station, out _))
-            stations.Add(station);
-
-        if (stations.Count == 0)
+        if (!TryGetRandomStation(out var chosenStation))
             return;
 
-        var chosenStation = stations[_random.Next(stations.Count)];
         if (!TryComp<StationDataComponent>(chosenStation, out var stationData))
             return;
 
         var grid = _stationSystem.GetLargestGrid(new Entity<StationDataComponent?>(
-            chosenStation, stationData));
+            chosenStation.Value, stationData));
 
         if (grid is null)
             return;

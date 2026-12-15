@@ -1,7 +1,14 @@
+- type: humanoidBaseSprite
+  id: MobTajaranEyes
+  baseSprite:
+    sprite: Corvax/Mobs/Customization/Tajaran/tajaran_eyes.rsi
+    state: eyes
+
 - type: marking
   id: TajaranPatch
+  markingCategory: Overlay
   bodyPart: Chest
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_overlay.rsi
@@ -9,8 +16,9 @@
 
 - type: marking
   id: TajaranSkeletonBody
+  markingCategory: Overlay
   bodyPart: Chest
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_overlay.rsi
@@ -18,8 +26,9 @@
 
 # - type: marking
 #   id: Points
+#   markingCategory: Overlay
 #   bodyPart: Chest
-#   groupWhitelist: [Tajaran]
+#   speciesRestriction: [Tajaran]
 #   sponsorOnly: true # Corvax-Sponsors
 #   sprites:
 #     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_overlay.rsi
@@ -27,8 +36,9 @@
 
 - type: marking
   id: TajaranBlotsBody
+  markingCategory: Overlay
   bodyPart: Chest
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_overlay.rsi
@@ -36,8 +46,9 @@
 
 - type: marking
   id: TajaranStripesBody
+  markingCategory: Overlay
   bodyPart: Chest
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_overlay.rsi
@@ -45,8 +56,9 @@
 
 # - type: marking
 #   id: GradientRleg
+#   markingCategory: Legs
 #   bodyPart: RFoot
-#   groupWhitelist: [Tajaran]
+#   speciesRestriction: [Tajaran]
 #   sponsorOnly: true # Corvax-Sponsors
 #   sprites:
 #     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_parts.rsi
@@ -54,8 +66,9 @@
 
 # - type: marking
 #   id: GradientLleg
+#   markingCategory: Legs
 #   bodyPart: LFoot
-#   groupWhitelist: [Tajaran]
+#   speciesRestriction: [Tajaran]
 #   sponsorOnly: true # Corvax-Sponsors
 #   sprites:
 #     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_parts.rsi
@@ -63,8 +76,9 @@
 
 - type: marking
   id: TajaranGradientLhand
+  markingCategory: Arms
   bodyPart: LHand
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_parts.rsi
@@ -72,8 +86,9 @@
 
 - type: marking
   id: TajaranGradientLarm
+  markingCategory: Arms
   bodyPart: LArm
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_parts.rsi
@@ -81,8 +96,9 @@
 
 - type: marking
   id: TajaranGradientRhand
+  markingCategory: Arms
   bodyPart: RHand
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_parts.rsi
@@ -90,8 +106,9 @@
 
 - type: marking
   id: TajaranGradientRarm
+  markingCategory: Arms
   bodyPart: RArm
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_parts.rsi
@@ -99,8 +116,9 @@
 
 - type: marking
   id: TajaranSpikey
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -108,8 +126,9 @@
 
 - type: marking
   id: TajaranTajaranHairLadiesretro
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -117,8 +136,9 @@
 
 - type: marking
   id: TajaranHairBraid
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -126,8 +146,9 @@
 
 - type: marking
   id: TajaranHairEyebrows
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -135,8 +156,9 @@
 
 - type: marking
   id: TajaranHairPigtail
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -144,8 +166,9 @@
 
 - type: marking
   id: TajaranHairCurly
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -153,8 +176,9 @@
 
 - type: marking
   id: TajaranHairBob
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -162,8 +186,9 @@
 
 - type: marking
   id: TajaranHairFingerwave
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -171,8 +196,9 @@
 
 - type: marking
   id: TajaranHairPlait
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -180,8 +206,9 @@
 
 - type: marking
   id: TajaranHairPonytail
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -189,8 +216,9 @@
 
 - type: marking
   id: TajaranHairClean
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -198,8 +226,9 @@
 
 - type: marking
   id: TajaranHairRattail
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -207,8 +236,9 @@
 
 - type: marking
   id: TajaranHairBedhead
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -216,8 +246,9 @@
 
 - type: marking
   id: TajaranHairVictory
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -225,8 +256,9 @@
 
 - type: marking
   id: TajaranHairShaggy
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -234,8 +266,9 @@
 
 - type: marking
   id: TajaranHairMohawk
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -243,8 +276,9 @@
 
 - type: marking
   id: TajaranHairBangs
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -252,8 +286,9 @@
 
 - type: marking
   id: TajaranHairMessy
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -261,8 +296,9 @@
 
 - type: marking
   id: TajaranHairStraight
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -270,8 +306,9 @@
 
 - type: marking
   id: TajaranHairLong
+  markingCategory: Hair
   bodyPart: Hair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_hairs.rsi
@@ -279,8 +316,9 @@
 
 - type: marking
   id: TajaranMustache2
+  markingCategory: FacialHair
   bodyPart: FacialHair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_facial_hairs.rsi
@@ -288,8 +326,9 @@
 
 - type: marking
   id: TajaranBeard
+  markingCategory: FacialHair
   bodyPart: FacialHair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_facial_hairs.rsi
@@ -297,8 +336,9 @@
 
 - type: marking
   id: TajaranMustache3
+  markingCategory: FacialHair
   bodyPart: FacialHair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_facial_hairs.rsi
@@ -306,8 +346,9 @@
 
 - type: marking
   id: TajaranCheeks
+  markingCategory: FacialHair
   bodyPart: FacialHair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_facial_hairs.rsi
@@ -315,8 +356,9 @@
 
 - type: marking
   id: TajaranMustache
+  markingCategory: FacialHair
   bodyPart: FacialHair
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_facial_hairs.rsi
@@ -324,8 +366,9 @@
 
 - type: marking
   id: TajaranPatch2
+  markingCategory: Head
   bodyPart: Head
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_head.rsi
@@ -333,8 +376,9 @@
 
 - type: marking
   id: TajaranEyeStripesHead
+  markingCategory: Head
   bodyPart: Head
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_head.rsi
@@ -342,8 +386,9 @@
 
 - type: marking
   id: TajaranOutears
+  markingCategory: HeadTop
   bodyPart: HeadTop
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_head.rsi
@@ -351,8 +396,9 @@
 
 - type: marking
   id: TajaranTigerHead
+  markingCategory: Head
   bodyPart: Head
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_head.rsi
@@ -360,8 +406,9 @@
 
 - type: marking
   id: TajaranMuzzle
+  markingCategory: Snout
   bodyPart: Snout
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_head.rsi
@@ -369,8 +416,9 @@
 
 - type: marking
   id: TajaranTigerFace
+  markingCategory: Head
   bodyPart: Head
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_head.rsi
@@ -378,8 +426,9 @@
 
 - type: marking
   id: TajaranStarHead
+  markingCategory: Head
   bodyPart: Head
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_head.rsi
@@ -387,8 +436,9 @@
 
 - type: marking
   id: TajaranInears
+  markingCategory: HeadTop
   bodyPart: HeadTop
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_head.rsi
@@ -396,8 +446,9 @@
 
 - type: marking
   id: TajaranNose
+  markingCategory: Snout
   bodyPart: Snout
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_head.rsi
@@ -405,8 +456,9 @@
 
 - type: marking
   id: TajaranRaccoon-head
+  markingCategory: Head
   bodyPart: Head
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_head.rsi
@@ -414,8 +466,9 @@
 
 - type: marking
   id: TajaranManeHead
+  markingCategory: Head
   bodyPart: Head
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_head.rsi
@@ -423,8 +476,9 @@
 
 - type: marking
   id: TajaranMuzzleinears
+  markingCategory: Snout
   bodyPart: Snout
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_head.rsi
@@ -432,8 +486,9 @@
 
 - type: marking
   id: TajaranTailFluffy
+  markingCategory: Tail
   bodyPart: Tail
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
@@ -442,8 +497,9 @@
 
 - type: marking
   id: TajaranBelly2
+  markingCategory: Chest
   bodyPart: Chest
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_chest.rsi
@@ -451,8 +507,9 @@
 
 - type: marking
   id: TajaranChest
+  markingCategory: Chest
   bodyPart: Chest
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_chest.rsi
@@ -460,8 +517,9 @@
 
 - type: marking
   id: TajaranBelly1
+  markingCategory: Chest
   bodyPart: Chest
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_chest.rsi
@@ -469,8 +527,9 @@
 
 - type: marking
   id: TajaranBelly3
+  markingCategory: Chest
   bodyPart: Chest
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_chest.rsi
@@ -479,7 +538,8 @@
 - type: marking
   id: TajaranTailM
   bodyPart: Tail
-  groupWhitelist: []
+  markingCategory: Tail
+  speciesRestriction: []
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
       state: tail_m
@@ -487,7 +547,8 @@
 - type: marking
   id: TajaranTailRing
   bodyPart: Tail
-  groupWhitelist: [Tajaran]
+  markingCategory: Tail
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
@@ -497,8 +558,9 @@
 
 - type: marking
   id: TajaranTailSkeleton
+  markingCategory: Tail
   bodyPart: Tail
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
@@ -508,8 +570,9 @@
 
 - type: marking
   id: TajaranTailTip
+  markingCategory: Tail
   bodyPart: Tail
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
@@ -519,8 +582,9 @@
 
 - type: marking
   id: TajaranTailFluffySkeleton
+  markingCategory: Tail
   bodyPart: Tail
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
@@ -531,8 +595,9 @@
 
 - type: marking
   id: TajaranTailWingler1
+  markingCategory: Tail
   bodyPart: Tail
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
@@ -542,8 +607,9 @@
 
 - type: marking
   id: TajaranTailWingler2
+  markingCategory: Tail
   bodyPart: Tail
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
@@ -553,8 +619,9 @@
 
 - type: marking
   id: TajaranTailWingler3
+  markingCategory: Tail
   bodyPart: Tail
-  groupWhitelist: [Tajaran]
+  speciesRestriction: [Tajaran]
   sponsorOnly: true # Corvax-Sponsors
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
@@ -566,15 +633,17 @@
 - type: marking
   id: TajaranTailFluffyAnimated
   bodyPart: Tail
-  groupWhitelist: []
+  markingCategory: Tail
+  speciesRestriction: []
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
       state: tail_fluffy_wagging
 
 - type: marking
-  id: TajaranTailWingler1Animated
+  id: TailWingler1Animated
+  markingCategory: Tail
   bodyPart: Tail
-  groupWhitelist: []
+  speciesRestriction: []
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
       state: tail_fluffy_wagging
@@ -582,9 +651,10 @@
       state: wingler_1_wagging
 
 - type: marking
-  id: TajaranTailWingler2Animated
+  id: TailWingler2Animated
+  markingCategory: Tail
   bodyPart: Tail
-  groupWhitelist: []
+  speciesRestriction: []
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
       state: tail_fluffy_wagging
@@ -592,9 +662,10 @@
       state: wingler_2_wagging
 
 - type: marking
-  id: TajaranTailWingler3Animated
+  id: TailWingler3Animated
+  markingCategory: Tail
   bodyPart: Tail
-  groupWhitelist: []
+  speciesRestriction: []
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
       state: tail_fluffy_wagging
@@ -602,9 +673,10 @@
       state: wingler_3_wagging
 
 - type: marking
-  id: TajaranTailFluffySkeletonAnimated
+  id: TailFluffySkeletonAnimated
   bodyPart: Tail
-  groupWhitelist: []
+  markingCategory: Tail
+  speciesRestriction: []
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
       state: tail_fluffy_wagging
@@ -612,9 +684,10 @@
       state: tail_skeleton_wagging
 
 - type: marking
-  id: TajaranTailTipAnimated
+  id: TailTipAnimated
+  markingCategory: Tail
   bodyPart: Tail
-  groupWhitelist: []
+  speciesRestriction: []
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
       state: tail_m_wagging
@@ -625,15 +698,17 @@
 - type: marking
   id: TajaranTailMAnimated
   bodyPart: Tail
-  groupWhitelist: []
+  markingCategory: Tail
+  speciesRestriction: []
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
       state: tail_m_wagging
 
 - type: marking
-  id: TajaranTailRingAnimated
+  id: TailRingAnimated
   bodyPart: Tail
-  groupWhitelist: []
+  markingCategory: Tail
+  speciesRestriction: []
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
       state: tail_m_wagging
@@ -641,9 +716,10 @@
       state: tail_ring_wagging
 
 - type: marking
-  id: TajaranTailSkeletonAnimated
+  id: TailSkeletonAnimated
+  markingCategory: Tail
   bodyPart: Tail
-  groupWhitelist: []
+  speciesRestriction: []
   sprites:
     - sprite: Corvax/Mobs/Customization/Tajaran/tajaran_tail.rsi
       state: tail_m_wagging

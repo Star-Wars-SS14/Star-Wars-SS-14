@@ -1,5 +1,5 @@
 ent-PartMoth = часть тела ниана
-    .desc = { ent-BaseItem.desc }
+    .desc = { ent-BasePart.desc }
 ent-TorsoMoth = торс ниана
     .desc = { ent-PartMoth.desc }
 ent-HeadMoth = голова ниана

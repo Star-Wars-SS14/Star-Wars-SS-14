@@ -15,15 +15,7 @@
     - AllHostile
   - type: Speech
   - type: Body
-  - type: EntityTableContainerFill
-    containers:
-      body_organs: !type:AllSelector
-        children:
-        - id: OrganRatLungs
-        - id: SWOrganParasitStomach
-        - id: OrganAnimalLiver
-        - id: SWOrganParasitHeart
-        - id: OrganAnimalKidneys
+    prototype: SWParasit
   - type: Sprite
     drawdepth: SmallMobs
     sprite: _SW/Mobs/Animals/parasits.rsi
@@ -60,20 +52,30 @@
         Base: crit
       Dead:
         Base: dead
-  - type: Satiation
-    satiations:
-      Hunger:
-        prototype: SWSatiationParasitHunger
-      Thirst:
-        prototype: SWSatiationParasitThirst
-  - type: SatiationSpeedModifier
-    satiations:
-      Hunger:
-        thresholds:
-          Starving: 1.0
-      Thirst:
-        thresholds:
-          Parched: 1.0
+  - type: Thirst
+    baseDecayRate: 0 #disable thirst
+    startingThirst: 25
+    thresholds:
+      OverHydrated: 35
+      Okay: 25
+      Thirsty: 15
+      Parched: 10
+      Dead: 0
+  - type: Hunger
+    thresholds:
+      Overfed: 35
+      Okay: 25
+      Peckish: 15
+      Starving: 10
+      Dead: 0
+    baseDecayRate: 1
+    starvingSlowdownModifier: 1.0
+    hungerThresholdDecayModifiers:
+      Overfed: 1.5
+      Okay: 1.0
+      Peckish: 1.0
+      Starving: 0.95
+      Dead: 0.9
   - type: Respirator
     damage:
       types:
@@ -112,7 +114,10 @@
     needsHands: false
   - type: Emoting
   - type: Vocal
-    emoteSounds: SWParasitSounds
+    sounds:
+      Male: SWParasitSounds
+      Female: SWParasitSounds
+      Unsexed: SWParasitSounds
   - type: SlowOnDamage
     speedModifierThresholds:
       150: 0.9
@@ -126,15 +131,11 @@
     damage:
       types:
         Poison: -0.15
-        Bloodloss: -0.23
-        Asphyxiation: -0.07
-        Blunt: -0.05
-        Slash: -0.05
-        Piercing: -0.05
-        Heat: -0.07
-        Shock: -0.07
-        Cold: -0.08
-        Caustic: -0.08
+        Bloodloss: -0.15
+      groups:
+        Brute: -0.15
+        Burn: -0.3
+        Airloss: -0.15
   - type: ReplacementAccent
     accent: SWMetallParasit
   - type: NPCRetaliation
@@ -165,3 +166,4 @@
     - Passive
   - type: NPCRetaliation
     attackMemoryLength: 20
+

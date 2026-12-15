@@ -8,9 +8,9 @@ using Content.Shared._SW.Economy.Messages;
 
 namespace Content.Client._SW.Economy.UI.SellConsole;
 
-public sealed partial class SWSellConsoleBoundUserInterface : BoundUserInterface
+public sealed class SWSellConsoleBoundUserInterface : BoundUserInterface
 {
-    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
 
     [ViewVariables]
     private SWCargoPalletMenu? _menu;

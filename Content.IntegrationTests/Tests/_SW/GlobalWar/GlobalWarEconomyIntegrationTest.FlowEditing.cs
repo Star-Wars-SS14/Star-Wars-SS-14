@@ -1,4 +1,3 @@
-#nullable enable annotations
 using System;
 using System.Linq;
 using Content.Server._SW.GlobalWar;
@@ -69,7 +68,7 @@ public sealed partial class GlobalWarEconomyIntegrationTest
             DummyTicker = false, Connected = true, InLobby = true, Dirty = true,
         });
         var server = pair.Server;
-        var ticker = server.System<ServerGameTicker>();
+        var ticker = server.System<GameTicker>();
         var originalPreset = ticker.Preset;
         var registry = server.System<SWGlobalWarAssignmentsSystem>();
         var markets = server.System<SWGlobalWarMarketSystem>();

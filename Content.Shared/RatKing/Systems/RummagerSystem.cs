@@ -8,19 +8,25 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared.RatKing.Systems;
 
-public sealed partial class RummagerSystem : EntitySystem
+public sealed class RummagerSystem : EntitySystem
 {
-    [Dependency] private EntityTableSystem _entityTable = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private readonly EntityTableSystem _entityTable =  default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
 
-    [Dependency] private EntityQuery<RummagerComponent> _rummagerQuery;
+    /// <inheritdoc/>
+    public override void Initialize()
+    {
+        base.Initialize();
 
-    [SubscribeLocalEvent]
+        SubscribeLocalEvent<RummageableComponent, GetVerbsEvent<AlternativeVerb>>(OnGetVerb);
+        SubscribeLocalEvent<RummageableComponent, RummageDoAfterEvent>(OnDoAfterComplete);
+    }
+
     private void OnGetVerb(Entity<RummageableComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!_rummagerQuery.HasComp(args.User) || ent.Comp.Looted)
+        if (!HasComp<RummagerComponent>(args.User) || ent.Comp.Looted)
             return;
 
         var user = args.User;
@@ -28,6 +34,7 @@ public sealed partial class RummagerSystem : EntitySystem
         args.Verbs.Add(new AlternativeVerb
         {
             Text = Loc.GetString("rat-king-rummage-text"),
+            Priority = 0,
             Act = () =>
             {
                 _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager,
@@ -46,15 +53,13 @@ public sealed partial class RummagerSystem : EntitySystem
         });
     }
 
-    [SubscribeLocalEvent]
     private void OnDoAfterComplete(Entity<RummageableComponent> ent, ref RummageDoAfterEvent args)
     {
         if (args.Cancelled || ent.Comp.Looted)
             return;
 
         ent.Comp.Looted = true;
-        Dirty(ent);
-
+        Dirty(ent, ent.Comp);
         _audio.PlayPredicted(ent.Comp.Sound, ent, args.User);
 
         if (_net.IsClient)
@@ -65,7 +70,7 @@ public sealed partial class RummagerSystem : EntitySystem
 
         foreach (var spawn in spawns)
         {
-            SpawnAtPosition(spawn, coordinates);
+            Spawn(spawn, coordinates);
         }
     }
 }

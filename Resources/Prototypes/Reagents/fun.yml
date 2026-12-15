@@ -12,7 +12,7 @@
     maxOnTileWhitelist:
       tags: [ Carpet ]
   metabolisms:
-    Bloodstream:
+    Poison:
       effects:
       - !type:PopupMessage
         type: Local
@@ -35,10 +35,9 @@
   flavor: fiber
   color: "#808080"
   metabolisms:
-    Digestion:
+    Food:
       effects:
-      - !type:Satiate
-        satiationType: Hunger
+      - !type:SatiateHunger
         conditions:
         - !type:MetabolizerTypeCondition
           type: [ Moth ]
@@ -49,7 +48,7 @@
   group: Toxins
   desc: reagent-desc-buzzochloric-bees
   physicalDesc: reagent-physical-desc-buzzy
-  contrabandSeverity: Corvax444 # Corvax-Contraband
+  contrabandSeverity: Minor
   flavor: bee
   color: "#FFD35D"
   tileReactions:
@@ -63,7 +62,7 @@
   - !type:CleanTileReaction # Bees are extremely obsessive about cleanliness within what they consider their hive.
     cleanCost: 0 # Consume absolutely zero bees. Buzz buzz.
   metabolisms:
-    Bloodstream:
+    Poison:
       effects:
       - !type:PopupMessage
         type: Local
@@ -147,9 +146,9 @@
   color: "#86530E"
 
 - type: reagent
-  id: Brass
-  name: reagent-name-brass
-  desc: reagent-desc-brass
+  id: Saxoite
+  name: reagent-name-saxoite
+  desc: reagent-desc-saxoite
   physicalDesc: reagent-physical-desc-ground-brass
   flavor: sax
   color: "#B8A603"
@@ -164,16 +163,13 @@
   flavor: shocking
   color: "#FDD023"
   metabolisms:
-    Bloodstream:
-      metabolismRate: 2.0
+    Poison:
       effects:
       - !type:Electrocute
-        siemensCoefficient: 0.5
-        probability: 0.5
+        probability: 0.35
 
 - type: reagent
   id: Razorium
-  contrabandSeverity: Corvax444 # Corvax-Contraband
   name: reagent-name-razorium
   group: Toxins
   slipData:
@@ -195,7 +191,7 @@
         emote: Scream
         probability: 0.7
   metabolisms:
-    Bloodstream:
+    Poison:
       metabolismRate : 3.00
       effects:
       - !type:HealthChange
@@ -250,7 +246,7 @@
       effects:
       - !type:Extinguish # cold
   metabolisms:
-    Bloodstream:
+    Poison:
       metabolismRate : 0.45
       effects:
       - !type:HealthChange
@@ -316,7 +312,7 @@
   slipData:
     requiredSlipSpeed: 3.5 #clown juice gotta slip
   metabolisms:
-    Bloodstream:
+    Medicine:
       effects:
       - !type:Emote
         emote: Laugh
@@ -337,12 +333,12 @@
   flavor: weh
   color: "#59b23a"
   metabolisms:
-    Bloodstream:
+    Poison:
       metabolismRate: 0.25
       effects:
       - !type:Emote
         emote: Weh
-        showInChat: false
+        showInChat: true
         showInGuidebook: true
         force: true
         probability: 0.5
@@ -372,12 +368,12 @@
   flavor: hew
   color: "#a64dc5"
   metabolisms:
-    Bloodstream:
+    Poison:
       metabolismRate: 0.25
       effects:
       - !type:Emote
         emote: Hew
-        showInChat: false
+        showInChat: true
         showInGuidebook: true
         force: true
         probability: 0.5
@@ -399,8 +395,41 @@
           min: 50
 
 - type: reagent
+  id: CorgiJuice
+  name: reagent-name-corgiessence
+  group: Toxins
+  desc: reagent-desc-corgiessence
+  physicalDesc: reagent-physical-desc-fluffy
+  flavor: dogfood
+  color: "#ed9715"
+  metabolisms:
+    Poison:
+      metabolismRate: 0.2
+      effects:
+      - !type:HealthChange
+        conditions:
+        - !type:ReagentCondition
+          reagent: CorgiJuice
+          min: 15
+        damage:
+          types:
+            Cellular: 0.5
+      - !type:Polymorph
+        prototype: SmartCorgiMorph
+        conditions:
+        - !type:ReagentCondition
+          reagent: CorgiJuice
+          min: 50
+      - !type:AdjustReagent
+        reagent: CorgiJuice
+        amount: -20
+        conditions:
+        - !type:ReagentCondition
+          reagent: CorgiJuice
+          min: 50
+
+- type: reagent
   id: Felinase
-  contrabandSeverity: Corvax445 # Corvax-Contraband
   name: reagent-name-catessence
   group: Toxins
   desc: reagent-desc-catessence
@@ -408,7 +437,7 @@
   flavor: cannedtuna
   color: "#d8bed8"
   metabolisms:
-    Bloodstream:
+    Poison:
       metabolismRate: 0.2
       effects:
       - !type:HealthChange
@@ -440,6 +469,7 @@
           reagent: Felinase
           min: 10
         emote: Cough
+        showInChat: true
         showInGuidebook: true
         force: true
         probability: 0.05
@@ -448,10 +478,6 @@
         visualType: Small
         messages: [ "capsaicin-effect-light-burn" ]
         probability: 0.05
-      - !type:ModifyStatusEffect
-        effectProto: StatusEffectNightVision
-        time: 2
-        type: Add
 
 - type: reagent
   id: Caninase
@@ -462,7 +488,7 @@
   flavor: dogfood
   color: "#b87333"
   metabolisms:
-    Bloodstream:
+    Poison:
       metabolismRate: 0.2
       effects:
       - !type:HealthChange
@@ -494,6 +520,7 @@
           reagent: Caninase
           min: 10
         emote: Cough
+        showInChat: true
         showInGuidebook: true
         force: true
         probability: 0.05

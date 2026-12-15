@@ -5,9 +5,9 @@ using Robust.Shared.GameStates;
 namespace Content.Shared.Nutrition.Components;
 
 /// <summary>
-/// Indicates that the entity can be butchered through use of butcher hook.
+/// Indicates that the entity can be butchered.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, Access(typeof(SharedKitchenSpikeSystem))]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ButcherableComponent : Component
 {
     /// <summary>
@@ -25,14 +25,27 @@ public sealed partial class ButcherableComponent : Component
     [DataField, AutoNetworkedField]
     public float ButcherDelay = 8.0f;
 
-    // SW: preserve the old direct-butchering eligibility; the spike still uses its own rules.
+    /// <summary>
+    /// Tool type used to butcher that entity.
+    /// </summary>
     [DataField("butcheringType"), AutoNetworkedField]
     public ButcheringType Type = ButcheringType.Knife;
 }
 
 public enum ButcheringType : byte
 {
+    /// <summary>
+    /// E.g. goliaths.
+    /// </summary>
     Knife,
+
+    /// <summary>
+    /// E.g. monkeys.
+    /// </summary>
     Spike,
-    Gibber,
+
+    /// <summary>
+    /// E.g. humans.
+    /// </summary>
+    Gibber // TODO
 }

@@ -1,8 +1,8 @@
-# SW: these markings are disabled.
 # - type: marking
 #   id: FoxEars
 #   bodyPart: HeadTop
-#   groupWhitelist: [Human]
+#   markingCategory: HeadTop
+#   speciesRestriction: [Human]
 #   sponsorOnly: false # Corvax-Sponsors
 #   sprites:
 #   - sprite: Corvax/Mobs/Customization/fox_parts.rsi

@@ -5,6 +5,6 @@
   components:
     - type: StorageFill
       contents:
-        - id: PrinterDocFlatpack
-        - id: BoxFolderBlackThreePapers
-        - id: BoxFolderRedEmpty
+        - id: Paper
+        - id: PenCentcom
+        - id: RubberStampIAA

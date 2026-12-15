@@ -1,7 +1,7 @@
 - type: entity
   name: proto-kinetic accelerator
   id: WeaponProtoKineticAccelerator
-  parent: [BaseCorvaxContraband432DepartmentsCargo, WeaponProtoKineticAcceleratorBase, BaseCargoContraband] # Corvax-Contraband
+  parent: [WeaponProtoKineticAcceleratorBase, BaseCargoContraband]
   description: Fires low-damage kinetic bolts at a short range.
   components:
   - type: Sprite

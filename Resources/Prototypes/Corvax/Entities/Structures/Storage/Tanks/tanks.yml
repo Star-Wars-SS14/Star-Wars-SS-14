@@ -13,8 +13,9 @@
   id: KvassTankFull
   suffix: Full
   components:
-    - type: Solution
-      solution:
+    - type: SolutionContainerManager
+      solutions:
+        tank:
           reagents:
             - ReagentId: Kvass
               Quantity: 1500

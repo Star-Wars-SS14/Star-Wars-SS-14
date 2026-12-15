@@ -3,11 +3,14 @@
   id: DrinkAlexanderGlass
   suffix: alexander
   components:
-  - type: Solution
-    solution:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
         reagents:
         - ReagentId: Alexander
-          Quantity: 60
+          Quantity: 30
+  #- type: Drink
   - type: Icon
     sprite: Corvax/Objects/Consumable/Drinks/alexander.rsi
     state: icon
@@ -17,11 +20,14 @@
   id: DrinkBadTouchGlass
   suffix: bad touch
   components:
-  - type: Solution
-    solution:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
         reagents:
         - ReagentId: BadTouch
-          Quantity: 60
+          Quantity: 30
+  #- type: Drink
   - type: Icon
     sprite: Corvax/Objects/Consumable/Drinks/badTouch.rsi
     state: icon
@@ -31,11 +37,14 @@
   id: DrinkBoyarskyGlass
   suffix: boyarsky
   components:
-  - type: Solution
-    solution:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
         reagents:
         - ReagentId: Boyarsky
-          Quantity: 60
+          Quantity: 30
+  #- type: Drink
   - type: Icon
     sprite: Corvax/Objects/Consumable/Drinks/boyarsky.rsi
     state: icon
@@ -45,11 +54,14 @@
   id: DrinkBrambleGlass
   suffix: bramble
   components:
-  - type: Solution
-    solution:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
         reagents:
         - ReagentId: Bramble
-          Quantity: 60
+          Quantity: 30
+  #- type: Drink
   - type: Icon
     sprite: Corvax/Objects/Consumable/Drinks/bramble.rsi
     state: icon
@@ -59,12 +71,13 @@
   id: DrinkKvassGlass
   suffix: kvass
   components:
-    - type: Solution
-      solution:
-          maxVol: 60
+    - type: SolutionContainerManager
+      solutions:
+        drink:
+          maxVol: 30
           reagents:
             - ReagentId: Kvass
-              Quantity: 60
+              Quantity: 30
     - type: Sprite
       sprite: Corvax/Objects/Consumable/Drinks/kvass.rsi
 
@@ -73,11 +86,14 @@
   id: DrinkMaiTaiGlass
   suffix: mai tai
   components:
-  - type: Solution
-    solution:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
         reagents:
         - ReagentId: MaiTai
-          Quantity: 60
+          Quantity: 30
+  #- type: Drink
   - type: Icon
     sprite: Corvax/Objects/Consumable/Drinks/maiTai.rsi
     state: icon
@@ -87,11 +103,14 @@
   id: DrinkNegroniGlass
   suffix: negroni
   components:
-  - type: Solution
-    solution:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
         reagents:
         - ReagentId: Negroni
-          Quantity: 60
+          Quantity: 30
+  #- type: Drink
   - type: Icon
     sprite: Corvax/Objects/Consumable/Drinks/negroni.rsi
     state: icon
@@ -101,11 +120,14 @@
   id: DrinkOldFashionedGlass
   suffix: old fashioned
   components:
-  - type: Solution
-    solution:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
         reagents:
         - ReagentId: OldFashioned
-          Quantity: 60
+          Quantity: 30
+  #- type: Drink
   - type: Icon
     sprite: Corvax/Objects/Consumable/Drinks/oldFashioned.rsi
     state: icon
@@ -115,11 +137,14 @@
   id: DrinkPalomaGlass
   suffix: paloma
   components:
-  - type: Solution
-    solution:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
         reagents:
         - ReagentId: Paloma
-          Quantity: 60
+          Quantity: 30
+  #- type: Drink
   - type: Icon
     sprite: Corvax/Objects/Consumable/Drinks/paloma.rsi
     state: icon
@@ -129,11 +154,14 @@
   id: DrinkYorshGlass
   suffix: yorsh
   components:
-  - type: Solution
-    solution:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
         reagents:
         - ReagentId: Yorsh
-          Quantity: 60
+          Quantity: 30
+  #- type: Drink
   - type: Icon
     sprite: Corvax/Objects/Consumable/Drinks/yorsh.rsi
     state: icon

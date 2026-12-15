@@ -7,7 +7,7 @@
   components:
   - type: Clickable
   - type: InteractionOutline
-
+  
   - type: Sprite
     sprite: Objects/Weapons/Guns/Turrets/turrets.rsi
     drawdepth: Mobs
@@ -24,9 +24,8 @@
         mask: [ MachineMask ]
         layer: [ MachineLayer ]
 
-  - type: Injurable
-    damageContainer: Inorganic
   - type: Damageable
+    damageContainer: Inorganic
   - type: Destructible
     thresholds:
       - trigger:
@@ -66,16 +65,16 @@
     brakeAcceleration: 100
     maxForwardSpeed: 0
     maxReverseSpeed: 0
-    turnAcceleration: 0
-    maxAngularVelocity: 0
-    angularDamping: 100
+    turnAcceleration: 0         
+    maxAngularVelocity: 0       
+    angularDamping: 100         
     rollingFriction: 100
     sidewaysFriction: 100
 
   - type: SWVehicleHeadlight
   - type: PointLight
     enabled: false
-    lightMask: ConeSingle
+    mask: /Textures/Effects/LightMasks/cone.png
     autoRot: true
     radius: 10
     energy: 2

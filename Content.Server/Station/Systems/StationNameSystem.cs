@@ -1,4 +1,4 @@
-using Content.Server.Station.Components;
+﻿using Content.Server.Station.Components;
 using Content.Shared.Station.Components;
 
 namespace Content.Server.Station.Systems;
@@ -6,9 +6,9 @@ namespace Content.Server.Station.Systems;
 /// <summary>
 /// This handles naming stations.
 /// </summary>
-public sealed partial class StationNameSystem : EntitySystem
+public sealed class StationNameSystem : EntitySystem
 {
-    [Dependency] private ServerStationSystem _station = default!;
+    [Dependency] private readonly StationSystem _station = default!;
 
     /// <inheritdoc/>
     public override void Initialize()

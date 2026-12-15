@@ -23,10 +23,7 @@
         acts: [ "Destruction" ]
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: metal
+    base: metal
   - type: Construction
     graph: CMGirder
     node: wall
@@ -45,10 +42,7 @@
     state: wall
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: wall
+    base: wall
 
 - type: entity
   parent: CMWallMetal
@@ -64,10 +58,7 @@
     state: wall
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: wall
+    base: wall
 
 # Reinforced 6k
 - type: entity
@@ -94,10 +85,7 @@
         acts: [ "Destruction" ]
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: rwall
+    base: rwall
   - type: Construction
     graph: CMGirder
     node: reinforcedWall
@@ -126,10 +114,7 @@
         acts: [ "Destruction" ]
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: rwall
+    base: rwall
 
 - type: entity
   parent: CMWallReinforcedLight
@@ -143,10 +128,7 @@
     state: reinforced
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: wall
+    base: wall
 
 - type: entity
   parent: CMWallReinforcedLight
@@ -160,10 +142,7 @@
     state: reinforced
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: wall
+    base: wall
 
 # Reinforced 9k
 - type: entity
@@ -190,10 +169,7 @@
         acts: [ "Destruction" ]
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: rwall
+    base: rwall
   - type: Construction
     graph: CMGirder
     node: reinforcedWall
@@ -222,10 +198,7 @@
         acts: [ "Destruction" ]
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: rwall
+    base: rwall
 
 - type: entity
   parent: CMWallReinforced
@@ -239,10 +212,7 @@
     state: reinforced
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: wall
+    base: wall
 
 - type: entity
   parent: CMWallReinforced
@@ -256,10 +226,7 @@
     state: reinforced
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: wall
+    base: wall
 
 # Shuttle
 - type: entity
@@ -309,10 +276,7 @@
       - Wall
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: rwall
+    base: rwall
 
 - type: entity
   parent: CMWallReinforcedHeavy
@@ -326,10 +290,7 @@
     state: hull
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: wall
+    base: wall
 
 - type: entity
   parent: CMWallReinforcedHeavy
@@ -344,10 +305,7 @@
     state: hull
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: wall
+    base: wall
 
 # TODO RMC14 temp hull, breakable only after hijack
 
@@ -366,10 +324,7 @@
     state: cavewall
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: cavewall
+    base: cavewall
 
 # Cult
 - type: entity
@@ -397,10 +352,7 @@
         acts: [ "Destruction" ]
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: cult
+    base: cult
 
 # Wood
 - type: entity
@@ -427,10 +379,7 @@
         acts: [ "Destruction" ]
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: wood
+    base: wood
 
 # Jungle
 - type: entity
@@ -457,10 +406,7 @@
         acts: [ "Destruction" ]
   - type: IconSmooth
     key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: jungle_veg
+    base: jungle_veg
 
 # Solaris
 - type: entity
@@ -477,10 +423,7 @@
     state: solaris_interior
   - type: IconSmooth
     key: wall
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ wall ]
-      base: solaris_interior
+    base: solaris_interior
 
 - type: entity
   parent: CMWallReinforced
@@ -496,10 +439,7 @@
     state: solaris_interior_r
   - type: IconSmooth
     key: wall
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ wall ]
-      base: solaris_interior_r
+    base: solaris_interior_r
 
 - type: entity
   parent: BaseWall
@@ -515,10 +455,7 @@
     state: solaris_interior_h
   - type: IconSmooth
     key: wall
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ wall ]
-      base: solaris_interior_r
+    base: solaris_interior_r
 
 - type: entity
   parent: BaseWall
@@ -534,7 +471,4 @@
     state: solaris_rock
   - type: IconSmooth
     key: wall
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ wall ]
-      base: solaris_rock
+    base: solaris_rock

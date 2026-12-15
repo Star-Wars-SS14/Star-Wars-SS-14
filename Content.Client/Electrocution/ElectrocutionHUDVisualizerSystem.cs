@@ -8,9 +8,9 @@ namespace Content.Client.Electrocution;
 /// <summary>
 /// Shows the Electrocution HUD to entities with the ShowElectrocutionHUDComponent.
 /// </summary>
-public sealed partial class ElectrocutionHUDVisualizerSystem : VisualizerSystem<ElectrocutionHUDVisualsComponent>
+public sealed class ElectrocutionHUDVisualizerSystem : VisualizerSystem<ElectrocutionHUDVisualsComponent>
 {
-    [Dependency] private IPlayerManager _playerMan = default!;
+    [Dependency] private readonly IPlayerManager _playerMan = default!;
 
     public override void Initialize()
     {
@@ -79,7 +79,7 @@ public sealed partial class ElectrocutionHUDVisualizerSystem : VisualizerSystem<
         if (args.Sprite == null)
             return;
 
-        if (!args.TryGetData<bool>(ElectrifiedVisuals.IsElectrified, out var electrified))
+        if (!AppearanceSystem.TryGetData<bool>(uid, ElectrifiedVisuals.IsElectrified, out var electrified, args.Component))
             return;
 
         var player = _playerMan.LocalEntity;

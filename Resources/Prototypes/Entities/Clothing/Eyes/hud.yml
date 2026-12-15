@@ -1,20 +1,9 @@
 - type: entity
-  parent: ClothingEyesBase
-  id: ClothingEyesHudBase
-  abstract: true
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: StealTarget
-    stealGroup:
-    - ClothingEyesHuds
-
-- type: entity
   id: ShowSecurityIcons
   abstract: true
   categories: [ HideSpawnMenu ]
   components:
   - type: ShowJobIcons
-  - type: ShowSquadIcons # Corvax-SecApartment
   - type: ShowMindShieldIcons
   - type: ShowCriminalRecordIcons
   - type: ShowContrabandDetails
@@ -28,7 +17,7 @@
   - type: ShowHealthIcons
 
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsScience, ClothingEyesHudBase] # Corvax-Contraband
+  parent: ClothingEyesBase
   id: ClothingEyesHudDiagnostic
   name: diagnostic hud
   description: A heads-up display capable of analyzing the integrity and status of robotics and exosuits. Made out of see-borg-ium.
@@ -44,7 +33,7 @@
   - type: ShowAccessReaderSettings
 
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsMedical, ClothingEyesHudBase, ShowMedicalIcons] # Corvax-Contraband
+  parent: [ClothingEyesBase, ShowMedicalIcons]
   id: ClothingEyesHudMedical
   name: medical hud
   description: A heads-up display that scans the humanoids in view and provides accurate data about their health status.
@@ -60,7 +49,7 @@
     - WhitelistChameleon
 
 - type: entity
-  parent: [BaseCorvaxContraband433DepartmentsCommandSecurity, ClothingEyesHudBase, ShowSecurityIcons, BaseSecurityContraband] # Corvax-Contraband
+  parent: [ClothingEyesBase, ShowSecurityIcons, BaseSecurityContraband]
   id: ClothingEyesHudSecurity
   name: security hud
   description: A heads-up display that scans the humanoids in view and provides accurate data about their ID status and security records.
@@ -76,7 +65,7 @@
     - WhitelistChameleon
 
 - type: entity
-  parent: [BaseCorvaxContraband433DepartmentsCommandSecurity, ClothingEyesHudBase, BaseCommandContraband] # Corvax-Contraband
+  parent: [ClothingEyesBase, BaseCommandContraband]
   id: ClothingEyesHudCommand
   name: administration hud
   description: A heads-up display that scans the humanoids in view and provides accurate data about their ID status.
@@ -92,7 +81,7 @@
     - WhitelistChameleon
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsBartender, ClothingEyesHudBase] # Corvax-Contraband
+  parent: ClothingEyesBase
   id: ClothingEyesHudBeer
   name: beer goggles
   description: A pair of sunHud outfitted with apparatus to scan reagents, as well as providing an innate understanding of liquid viscosity while in motion.
@@ -101,9 +90,9 @@
     sprite: Clothing/Eyes/Hud/beergoggles.rsi
   - type: Clothing
     sprite: Clothing/Eyes/Hud/beergoggles.rsi
-  - type: ShowSatiationIcons
-    shownTypes:
-    - Thirst
+  - type: ShowThirstIcons
+  - type: StealTarget
+    stealGroup: ClothingEyesHudBeer
   - type: SolutionScanner
   - type: Tag
     tags:
@@ -111,8 +100,8 @@
     - WhitelistChameleon
 
 - type: entity
-  parent: [SolutionFood, SolutionSmall, ClothingEyesHudBase]
-  id: ClothingEyesHudFriedOnion # It's been too long since I've had good onion rings...
+  parent: ClothingEyesBase
+  id: ClothingEyesHudFriedOnion
   name: fried onion goggles
   description: Filler
   components:
@@ -120,22 +109,22 @@
     sprite: Clothing/Eyes/Hud/friedonion.rsi
   - type: Clothing
     sprite: Clothing/Eyes/Hud/friedonion.rsi
-  - type: ShowSatiationIcons
-    shownTypes:
-    - Hunger
+  - type: ShowHungerIcons
   - type: Edible
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Nutriment
-        Quantity: 30
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 3
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 3
   - type: FlavorProfile
     flavors:
       - onion
-      - oily
+      - greasey
 
 - type: entity
-  parent: ClothingEyesHudBase
+  parent: ClothingEyesBase
   id: ClothingEyesHudOnionBeer
   name: thungerst goggles
   description: Filler
@@ -144,13 +133,11 @@
     sprite: Clothing/Eyes/Hud/onionbeer.rsi
   - type: Clothing
     sprite: Clothing/Eyes/Hud/onionbeer.rsi
-  - type: ShowSatiationIcons
-    shownTypes:
-    - Hunger
-    - Thirst
+  - type: ShowHungerIcons
+  - type: ShowThirstIcons
 
 - type: entity
-  parent: [ClothingEyesHudBase, ShowMedicalIcons]
+  parent: [ClothingEyesBase, ShowMedicalIcons]
   id: ClothingEyesHudMedOnion
   name: medonion hud
   description: Filler
@@ -159,12 +146,10 @@
     sprite: Clothing/Eyes/Hud/medonion.rsi
   - type: Clothing
     sprite: Clothing/Eyes/Hud/medonion.rsi
-  - type: ShowSatiationIcons
-    shownTypes:
-    - Hunger
+  - type: ShowHungerIcons
 
 - type: entity
-  parent: [ClothingEyesHudBase, ShowMedicalIcons]
+  parent: [ClothingEyesBase, ShowMedicalIcons]
   id: ClothingEyesHudMedOnionBeer
   name: medthungerst hud
   description: Filler
@@ -173,13 +158,11 @@
     sprite: Clothing/Eyes/Hud/medonionbeer.rsi
   - type: Clothing
     sprite: Clothing/Eyes/Hud/medonionbeer.rsi
-  - type: ShowSatiationIcons
-    shownTypes:
-    - Hunger
-    - Thirst
+  - type: ShowHungerIcons
+  - type: ShowThirstIcons
 
 - type: entity
-  parent: [ClothingEyesHudBase, ShowSecurityIcons, ShowMedicalIcons, BaseSecurityCommandContraband]
+  parent: [ClothingEyesBase, ShowSecurityIcons, ShowMedicalIcons, BaseSecurityCommandContraband]
   id: ClothingEyesHudMedSec
   name: medsec hud
   description: An eye display that looks like a mixture of medical and security huds.
@@ -193,7 +176,7 @@
     node: medsecHud
 
 - type: entity
-  parent: [ClothingEyesHudBase, ShowSecurityIcons, ShowMedicalIcons]
+  parent: [ClothingEyesBase, ShowSecurityIcons, ShowMedicalIcons]
   id: ClothingEyesHudMultiversal
   name: multiversal hud
   description: Filler
@@ -209,7 +192,7 @@
   - type: ShowSyndicateIcons
 
 - type: entity
-  parent: [ClothingEyesHudBase, ShowSecurityIcons, ShowMedicalIcons]
+  parent: [ClothingEyesBase, ShowSecurityIcons, ShowMedicalIcons]
   id: ClothingEyesHudOmni
   name: omni hud
   description: Filler
@@ -222,14 +205,12 @@
     damageContainers:
     - Biological
     - Inorganic
-  - type: ShowSatiationIcons
-    shownTypes:
-    - Hunger
-    - Thirst
+  - type: ShowHungerIcons
+  - type: ShowThirstIcons
   - type: ShowSyndicateIcons
 
 - type: entity
-  parent: [ClothingEyesHudBase, ShowSecurityIcons, BaseSyndicateContraband]
+  parent: [ClothingEyesBase, ShowSecurityIcons, BaseSyndicateContraband]
   id: ClothingEyesHudSyndicate
   name: syndicate visor
   description: The syndicate's professional head-up display, designed for better detection of humanoids and their subsequent elimination.
@@ -245,7 +226,7 @@
     - WhitelistChameleon
 
 - type: entity
-  parent: [ClothingEyesHudBase, ShowSecurityIcons, BaseSyndicateContraband]
+  parent: [ClothingEyesBase, ShowSecurityIcons, BaseSyndicateContraband]
   id: ClothingEyesHudSyndicateAgent
   name: syndicate medical visor
   description: The Syndicate Corpsman's professional heads-up display, designed for quick diagnosis of their team's status.
@@ -265,10 +246,6 @@
   parent: [ClothingEyesGlassesSunglasses, ShowSecurityIcons]
   id: ClothingEyesGlassesHiddenSecurity
   suffix: Syndicate
-  components:
-  - type: StealTarget
-    stealGroup:
-    - ClothingEyesHuds
 
 - type: entity
   parent: [ClothingEyesHudMedical, ClothingHeadEyeBaseFlippable]

@@ -1,15 +1,16 @@
 using System.IO;
-using Content.Shared.DeviceNetwork;
+using System.Threading.Tasks;
 using Content.Shared.Fax;
 using JetBrains.Annotations;
+using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
 
 namespace Content.Client.Fax.UI;
 
 [UsedImplicitly]
-public sealed partial class FaxBoundUi : BoundUserInterface
+public sealed class FaxBoundUi : BoundUserInterface
 {
-    [Dependency] private IFileDialogManager _fileDialogManager = default!;
+    [Dependency] private readonly IFileDialogManager _fileDialogManager = default!;
 
     [ViewVariables]
     private FaxWindow? _window;
@@ -86,7 +87,7 @@ public sealed partial class FaxBoundUi : BoundUserInterface
         SendMessage(new FaxRefreshMessage());
     }
 
-    private void OnPeerSelected(DeviceAddress address)
+    private void OnPeerSelected(string address)
     {
         SendMessage(new FaxDestinationMessage(address));
     }

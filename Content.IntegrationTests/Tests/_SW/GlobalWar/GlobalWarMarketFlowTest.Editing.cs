@@ -8,7 +8,6 @@ namespace Content.IntegrationTests.Tests._SW.GlobalWar;
 public sealed partial class GlobalWarMarketFlowTest
 {
     [Test]
-    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "RA0039", Justification = "Synthetic, never registered; exercising calculation with scenario-specific data.")]
     public void GrowthFoodDoesNotMultiplyIndustrialFoodInputs()
     {
         var model = new SWGlobalWarMarketSimulation([new("SWGlobalWarF", 1), new("Bio", 1)],
@@ -26,7 +25,6 @@ public sealed partial class GlobalWarMarketFlowTest
     }
 
     [Test]
-    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "RA0039", Justification = "Synthetic, never registered; exercising calculation with scenario-specific data.")]
     public void StoppedDefaultNeutralContractRetainsItsExactOrderedQuotaInTheProjection()
     {
         var generation = Guid.NewGuid();
@@ -56,7 +54,6 @@ public sealed partial class GlobalWarMarketFlowTest
     }
 
     [Test]
-    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "RA0039", Justification = "Synthetic, never registered; exercising calculation with scenario-specific data.")]
     public void LowerNeutralOfferCapsProductionInputsWithoutErasingTheSavedOrder()
     {
         var generation = Guid.NewGuid();
@@ -88,7 +85,6 @@ public sealed partial class GlobalWarMarketFlowTest
     }
 
     [Test]
-    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "RA0039", Justification = "Synthetic, never registered; exercising calculation with scenario-specific data.")]
     public void FlowEditingRejectsDefaultIdentifiersBeforeDictionaryAccess()
     {
         var model = new SWGlobalWarMarketSimulation([new("F", 1)],
@@ -108,7 +104,6 @@ public sealed partial class GlobalWarMarketFlowTest
     }
 
     [Test]
-    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "RA0039", Justification = "Synthetic, never registered; exercising calculation with scenario-specific data.")]
     public void NeutralOfferIsSharedAcrossRowsAndSurvivesEditsWithDynamicPopulationLimits()
     {
         var generation = Guid.NewGuid();
@@ -172,7 +167,6 @@ public sealed partial class GlobalWarMarketFlowTest
     }
 
     [Test]
-    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "RA0039", Justification = "Synthetic, never registered; exercising calculation with scenario-specific data.")]
     public void EditKeepsOldCargoObligationsAndCommodityStatisticsWithIndependentReplay()
     {
         var generation = Guid.NewGuid();
@@ -231,7 +225,6 @@ public sealed partial class GlobalWarMarketFlowTest
     }
 
     [Test]
-    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "RA0039", Justification = "Synthetic, never registered; exercising calculation with scenario-specific data.")]
     public void CreateRejectsInvalidRoutesAndCannotImportOldDispatchCreditOrCrossEnding()
     {
         var generation = Guid.NewGuid();

@@ -1,4 +1,4 @@
-- type: entity
+﻿- type: entity
   abstract: true
   parent: BaseObjective
   id: BaseWizardObjective
@@ -6,7 +6,7 @@
   - type: Objective
     # required but not used
     difficulty: 1
-    issuer: SpaceWizardsFederation
+    issuer: objective-issuer-swf
   - type: RoleRequirement
     roles:
     - WizardRole
@@ -19,7 +19,7 @@
   components:
   - type: Objective
     icon:
-      sprite: Clothing/Head/Hats/wizard_blue.rsi
+      sprite: Clothing/Head/Hats/wizardhat.rsi
       state: icon
 
 - type: entity

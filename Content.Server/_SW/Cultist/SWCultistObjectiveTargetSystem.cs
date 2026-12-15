@@ -1,5 +1,4 @@
 using Content.Shared.Body.Events;
-using Content.Shared.Gibbing;
 
 namespace Content.Server._SW.Cultist;
 

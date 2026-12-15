@@ -16,12 +16,13 @@
     layers:
     - state: icon
       map: ["enum.SolutionContainerLayers.Fill"]
-  - type: Solution
-    solution:
-      maxVol: 15
-      reagents:
-      - ReagentId: SWKolto
-        Quantity: 15
+  - type: SolutionContainerManager
+    solutions:
+      pen:
+        maxVol: 15
+        reagents:
+        - ReagentId: SWKolto
+          Quantity: 15
   - type: SolutionContainerVisuals
     maxFillLevels: 1
     changeColor: false
@@ -45,12 +46,13 @@
     layers:
     - state: icon
       map: ["enum.SolutionContainerLayers.Fill"]
-  - type: Solution
-    solution:
-      maxVol: 10
-      reagents:
-      - ReagentId: SWBacta
-        Quantity: 10
+  - type: SolutionContainerManager
+    solutions:
+      pen:
+        maxVol: 10
+        reagents:
+        - ReagentId: SWBacta
+          Quantity: 10
   - type: SolutionContainerVisuals
     maxFillLevels: 1
     changeColor: false

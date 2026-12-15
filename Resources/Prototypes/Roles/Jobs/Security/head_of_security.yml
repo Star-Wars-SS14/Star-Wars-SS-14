@@ -21,10 +21,11 @@
       inverted: true
       traits:
       - Muted
+  weight: 10
   startingGear: HoSGear
   icon: "JobIconHeadOfSecurity"
   supervisors: job-supervisors-captain
-  guides: [ Command ] # TODO: should have a more specific guidebook page instead of using the department itself
+  canBeAntag: false
   access:
   - HeadOfSecurity
   - Command
@@ -49,6 +50,7 @@
   equipment:
     eyes: ClothingEyesGlassesSecurity
     id: HoSPDA
+    gloves: ClothingHandsGlovesCombat
     ears: ClothingHeadsetAltSecurity
     pocket1: WeaponPistolMk58
   storage:
@@ -61,6 +63,5 @@
   job: HeadOfSecurity
   hasMindShield: true
   equipment:
-    head: ClothingHeadHatBeretHoS
     mask: ClothingMaskGasSecurity
     neck: ClothingNeckCloakHos

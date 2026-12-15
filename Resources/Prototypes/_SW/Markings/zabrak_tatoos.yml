@@ -1,7 +1,8 @@
 - type: marking
   id: SWZabrakTattoo1
   bodyPart: Head
-  groupWhitelist: [Zabrak]
+  markingCategory: Head
+  speciesRestriction: [Zabrak]
   coloring:
     default:
       type:
@@ -14,7 +15,8 @@
 - type: marking
   id: SWZabrakTattoo2
   bodyPart: Head
-  groupWhitelist: [Zabrak]
+  markingCategory: Head
+  speciesRestriction: [Zabrak]
   coloring:
     default:
       type:
@@ -27,7 +29,8 @@
 - type: marking
   id: SWZabrakTattoo3
   bodyPart: Head
-  groupWhitelist: [Zabrak]
+  markingCategory: Head
+  speciesRestriction: [Zabrak]
   coloring:
     default:
       type:
@@ -40,7 +43,8 @@
 - type: marking
   id: SWZabrakTattoo4
   bodyPart: Head
-  groupWhitelist: [Zabrak]
+  markingCategory: Head
+  speciesRestriction: [Zabrak]
   coloring:
     default:
       type:
@@ -53,7 +57,8 @@
 - type: marking
   id: SWZabrakTattoo5
   bodyPart: Head
-  groupWhitelist: [Zabrak]
+  markingCategory: Head
+  speciesRestriction: [Zabrak]
   coloring:
     default:
       type:
@@ -66,7 +71,8 @@
 - type: marking
   id: SWZabrakTattoo6
   bodyPart: Head
-  groupWhitelist: [Zabrak]
+  markingCategory: Head
+  speciesRestriction: [Zabrak]
   coloring:
     default:
       type:
@@ -79,7 +85,8 @@
 - type: marking
   id: SWZabrakTattoo7
   bodyPart: Head
-  groupWhitelist: [Zabrak]
+  markingCategory: Head
+  speciesRestriction: [Zabrak]
   coloring:
     default:
       type:
@@ -92,7 +99,8 @@
 - type: marking
   id: SWZabrakTattoo8
   bodyPart: Head
-  groupWhitelist: [Zabrak]
+  markingCategory: Head
+  speciesRestriction: [Zabrak]
   coloring:
     default:
       type:
@@ -105,7 +113,8 @@
 - type: marking
   id: SWZabrakTattoo9
   bodyPart: Head
-  groupWhitelist: [Zabrak]
+  markingCategory: Head
+  speciesRestriction: [Zabrak]
   coloring:
     default:
       type:
@@ -118,7 +127,8 @@
 - type: marking
   id: SWZabrakTattoo10
   bodyPart: Head
-  groupWhitelist: [Zabrak]
+  markingCategory: Head
+  speciesRestriction: [Zabrak]
   coloring:
     default:
       type:

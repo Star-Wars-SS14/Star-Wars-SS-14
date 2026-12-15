@@ -1,4 +1,3 @@
-using Content.Shared.DeviceLinking.Components;
 using Content.Server._SW.FinanceConsole;
 using Content.Server._SW.TurretConsole;
 using Content.Server.Cargo.Components;
@@ -24,14 +23,14 @@ using System.Threading.Tasks;
 
 namespace Content.Server._SW.Economy.BuyConsole;
 
-public sealed partial class SWBuyConsoleSystem : EntitySystem
+public sealed class SWBuyConsoleSystem : EntitySystem
 {
     [Dependency] SWBasePayableConsoleSystem _swPayable = default!;
     [Dependency] SWSharedBankSystem _sWSharedBankSystem = default!;
-    [Dependency] private UserInterfaceSystem _uiSystem = default!;
-    [Dependency] private IPrototypeManager _prototypeManager = default!;
-    [Dependency] private SharedTransformSystem _sharedTransform = default!;
-    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly SharedTransformSystem _sharedTransform = default!;
+    [Dependency] private readonly PopupSystem _popup = default!;
     public override void Initialize()
     {
         base.Initialize();

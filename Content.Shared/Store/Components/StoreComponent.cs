@@ -1,5 +1,4 @@
 using Content.Shared.FixedPoint;
-using Content.Shared.NPC.Prototypes;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -11,7 +10,6 @@ namespace Content.Shared.Store.Components;
 /// through the ui. The currency, listings, and categories are defined in yaml.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
-[AutoGenerateComponentState(fieldDeltas: true)]
 public sealed partial class StoreComponent : Component
 {
     [DataField]
@@ -29,21 +27,14 @@ public sealed partial class StoreComponent : Component
     /// The string represents the ID of te currency prototype, where the
     /// float is that amount.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> Balance = new();
 
     /// <summary>
     /// The list of currencies that can be inserted into this store.
     /// </summary>
-    [DataField, AutoNetworkedField]
-    public HashSet<ProtoId<CurrencyPrototype>> CurrencyWhitelist = new();
-
-    /// <summary>
-    /// The expected Faction to use this store. (Optional)
-    /// Used to increase the severity of the admin log upon purchase if the purchaser is not a member of one of the listed factions.
-    /// </summary>
     [DataField]
-    public HashSet<ProtoId<NpcFactionPrototype>>? ExpectedFaction = new ();
+    public HashSet<ProtoId<CurrencyPrototype>> CurrencyWhitelist = new();
 
     /// <summary>
     /// The person/mind who "owns" the store/account. Used if you want the listings to be fixed
@@ -94,13 +85,6 @@ public sealed partial class StoreComponent : Component
     /// </summary>
     [DataField]
     public EntityUid? StartingMap;
-
-    /// <summary>
-    /// Whether the UI added to the store should require input validation.
-    /// Does nothing if the store UI is added seperately via <see cref="UserInterfaceComponent"/>
-    /// </summary>
-    [DataField]
-    public bool InputValidation = true;
 
     #region audio
     /// <summary>

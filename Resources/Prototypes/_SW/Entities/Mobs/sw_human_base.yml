@@ -1,5 +1,0 @@
-# Compatibility base for SW human roles, backed by the current human body and appearance.
-- type: entity
-  parent: MobHuman
-  id: BaseMobHuman
-  abstract: true

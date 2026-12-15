@@ -11,9 +11,8 @@
   - type: Repairable
     fuelCost: 10
     doAfterDelay: 2
-  - type: Injurable
-    damageContainer: StructuralInorganic
   - type: Damageable
+    damageContainer: StructuralInorganic
     damageModifierSet: RGlass
   - type: Destructible
     thresholds:
@@ -41,11 +40,7 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: IconSmooth
-    key: walls
-    states:
-    - !type:CornerSpriteSmoothing
-      mask: [ walls ]
-      base: rwindow
+    base: rwindow
   - type: Construction
     graph: Window
     node: reinforcedWindow

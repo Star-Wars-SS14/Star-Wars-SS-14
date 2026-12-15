@@ -1,5 +1,5 @@
 - type: entity
-  parent: SWBaseLegacyComputer
+  parent: BaseComputer
   id: SWDroidControlConsoleEmpire
   name: imperial droid control console
   suffix: Empire
@@ -26,7 +26,7 @@
     needsPower: false
 
 - type: entity
-  parent: SWBaseLegacyComputer
+  parent: BaseComputer
   id: SWDroidControlConsoleRepublic
   name: republic droid control console
   suffix: Republic

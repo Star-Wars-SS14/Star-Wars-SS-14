@@ -15,10 +15,11 @@
       inverted: true
       traits:
       - Muted
+  weight: 10
   startingGear: ResearchDirectorGear
   icon: "JobIconResearchDirector"
   supervisors: job-supervisors-captain
-  guides: [ Command ] # TODO: should have a more specific guidebook page instead of using the department itself
+  canBeAntag: false
   access:
   - Research
   - Command

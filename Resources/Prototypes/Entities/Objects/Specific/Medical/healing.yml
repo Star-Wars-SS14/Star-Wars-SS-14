@@ -130,10 +130,8 @@
     damageContainers:
       - Biological
     damage:
-      types:
-        Blunt: -5
-        Piercing: -5
-        Slash: -5
+      groups:
+        Brute: -15 # 5 for each type in the group
     healingBeginSound:
       path: "/Audio/Items/Medical/brutepack_begin.ogg"
       params:
@@ -178,10 +176,8 @@
     damageContainers:
       - Biological
     damage:
-      types:
-        Blunt: -10
-        Piercing: -10
-        Slash: -10
+      groups:
+        Brute: -30 # 10 for each type in the group
     bloodlossModifier: -10 # a suture should stop ongoing bleeding
     healingBeginSound:
       path: "/Audio/Items/Medical/brutepack_begin.ogg"
@@ -272,8 +268,9 @@
       damageContainers:
         - Biological
       damage:
+        groups:
+          Brute: 5 # Tourniquets HURT!
         types:
-          Blunt: 5 # Tourniquets HURT
           Asphyxiation: 5 # Essentially Stopping all blood reaching a part of your body
       bloodlossModifier: -10 # Tourniquets stop bleeding
       delay: 0.5
@@ -350,51 +347,6 @@
   - type: Stack
     stackType: AloeCream
     count: 10
-  - type: Item
-    storedRotation: 90
-    storedOffset: 4, 0
-    storedSprite:
-      state: cream
-      sprite: Objects/Specific/Hydroponics/aloe.rsi
-
-- type: entity
-  parent: BaseHealingItem
-  id: DragonTailCompress
-  name: dragon's tail compress
-  description: A soothing salve extracted from dragon's tail plants. Used to treat heat and cold burns.
-  components:
-  - type: Sprite
-    sprite: Objects/Specific/Hydroponics/dragon_tail.rsi
-    state: cream
-  - type: Item
-    storedRotation: 90
-    storedOffset: 4, 0
-    storedSprite:
-      sprite: Objects/Specific/Hydroponics/dragon_tail.rsi
-      state: cream
-  - type: Tag
-    tags:
-    - Ointment
-  - type: Healing
-    damageContainers:
-    - Biological
-    damage:
-      types:
-        Heat: -10
-        Cold: -10
-    healingBeginSound:
-      path: "/Audio/Items/Medical/ointment_begin.ogg"
-      params:
-        volume: 1.0
-        variation: 0.125
-    healingEndSound:
-      path: "/Audio/Items/Medical/ointment_end.ogg"
-      params:
-        volume: 1.0
-        variation: 0.125
-  - type: Stack
-    stackType: DragonTailCompress
-    count: 10
 
 - type: entity
   parent: BaseHealingItem
@@ -410,14 +362,10 @@
     damageContainers:
     - Biological
     damage:
-      types: # these are all split across multiple types
-        Blunt: -50
-        Piercing: -50
-        Slash: -50
-        Heat: -50
-        Cold: -50
-        Shock: -50
-        Poison: -150
+      groups: # these are all split across multiple types
+        Brute: -150
+        Burn: -150
+        Toxin: -150
     bloodlossModifier: -20
     delay: 1
     selfHealPenaltyMultiplier: 0
@@ -435,7 +383,7 @@
 # Pills
 - type: entity
   name: pill
-  suffix: Dexalin 20u
+  suffix: Dexalin 10u
   parent: Pill
   id: PillDexalin
   components:
@@ -444,21 +392,23 @@
   - type: Sprite
     state: pill16
   - type: Label
-    localizedLabel: pill-label-dexalin-20u
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Dexalin
-        Quantity: 20
+    currentLabel: dexalin 10u
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Dexalin
+          Quantity: 10
 
 - type: entity
   name: pill canister
   parent: PillCanister
   id: PillCanisterDexalin
-  suffix: Dexalin 20u, 7
+  suffix: Dexalin 10u, 7
   components:
   - type: Label
-    localizedLabel: pill-label-dexalin-20u
+    currentLabel: dexalin 10u
   - type: EntityTableContainerFill
     containers:
       storagebase:
@@ -467,7 +417,7 @@
 
 - type: entity
   name: pill
-  suffix: Dylovene 20u
+  suffix: Dylovene 10u
   parent: Pill
   id: PillDylovene
   components:
@@ -476,21 +426,23 @@
   - type: Sprite
     state: pill10
   - type: Label
-    localizedLabel: pill-label-dylovene-20u
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Dylovene
-        Quantity: 20
+    currentLabel: dylovene 10u
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Dylovene
+          Quantity: 10
 
 - type: entity
   name: pill canister
   parent: PillCanister
   id: PillCanisterDylovene
-  suffix: Dylovene 20u, 5
+  suffix: Dylovene 10u, 5
   components:
   - type: Label
-    localizedLabel: pill-label-dylovene-20u
+    currentLabel: dylovene 10u
   - type: EntityTableContainerFill
     containers:
       storagebase:
@@ -499,7 +451,7 @@
 
 - type: entity
   name: pill
-  suffix: Hyronalin 20u
+  suffix: Hyronalin 10u
   parent: Pill
   id: PillHyronalin
   components:
@@ -508,21 +460,23 @@
   - type: Sprite
     state: pill17
   - type: Label
-    localizedLabel: pill-label-hyronalin-20u
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Hyronalin
-        Quantity: 20
+    currentLabel: hyronalin 10u
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Hyronalin
+          Quantity: 10
 
 - type: entity
   name: pill canister
   parent: PillCanister
   id: PillCanisterHyronalin
-  suffix: Hyronalin 20u, 5
+  suffix: Hyronalin 10u, 5
   components:
   - type: Label
-    localizedLabel: pill-label-hyronalin-20u
+    currentLabel: hyronalin 10u
   - type: EntityTableContainerFill
     containers:
       storagebase:
@@ -531,7 +485,7 @@
 
 - type: entity
   name: pill
-  suffix: Potassium iodide 20u
+  suffix: Potassium iodide 10u
   parent: Pill
   id: PillPotassiumIodide
   components:
@@ -540,21 +494,23 @@
   - type: Sprite
     state: pill9
   - type: Label
-    localizedLabel: pill-label-potassium-iodide-20u
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: PotassiumIodide
-        Quantity: 20
+    currentLabel: potassium iodide 10u
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: PotassiumIodide
+          Quantity: 10
 
 - type: entity
   name: pill canister
   parent: PillCanister
   id: PillCanisterPotassiumIodide
-  suffix: Potassium iodide 20u, 5
+  suffix: Potassium iodide 10u, 5
   components:
   - type: Label
-    localizedLabel: pill-label-potassium-iodide-20u
+    currentLabel: potassium iodide 10u
   - type: EntityTableContainerFill
     containers:
       storagebase:
@@ -563,7 +519,7 @@
 
 - type: entity
   name: pill
-  suffix: Iron 20u
+  suffix: Iron 10u
   parent: Pill
   id: PillIron
   components:
@@ -572,16 +528,18 @@
   - type: Sprite
     state: pill14
   - type: Label
-    localizedLabel: pill-label-iron-20u
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Iron
-        Quantity: 20
+    currentLabel: iron 10u
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Iron
+          Quantity: 10
 
 - type: entity
   name: pill
-  suffix: Copper 20u
+  suffix: Copper 10u
   parent: Pill
   id: PillCopper
   components:
@@ -590,21 +548,23 @@
   - type: Sprite
     state: pill13
   - type: Label
-    localizedLabel: pill-label-copper-20u
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Copper
-        Quantity: 20
+    currentLabel: copper 10u
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Copper
+          Quantity: 10
 
 - type: entity
   name: pill canister
   parent: PillCanister
   id: PillCanisterIron
-  suffix: Iron 20u, 5
+  suffix: Iron 10u, 5
   components:
   - type: Label
-    localizedLabel: pill-label-iron-20u
+    currentLabel: iron 10u
   - type: EntityTableContainerFill
     containers:
       storagebase:
@@ -615,10 +575,10 @@
   name: pill canister
   parent: PillCanister
   id: PillCanisterCopper
-  suffix: Copper 20u, 5
+  suffix: Copper 10u, 5
   components:
   - type: Label
-    localizedLabel: pill-label-copper-20u
+    currentLabel: copper 10u
   - type: EntityTableContainerFill
     containers:
       storagebase:
@@ -627,7 +587,7 @@
 
 - type: entity
   name: pill
-  suffix: Kelotane 20u
+  suffix: Kelotane 10u
   parent: Pill
   id: PillKelotane
   components:
@@ -636,21 +596,23 @@
   - type: Sprite
     state: pill4
   - type: Label
-    localizedLabel: pill-label-kelotane-20u
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Kelotane
-        Quantity: 20
+    currentLabel: kelotane 10u
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Kelotane
+          Quantity: 10
 
 - type: entity
   name: pill canister
   parent: PillCanister
   id: PillCanisterKelotane
-  suffix: Kelotane 20u, 5
+  suffix: Kelotane 10u, 5
   components:
   - type: Label
-    localizedLabel: pill-label-kelotane-20u
+    currentLabel: kelotane 10u
   - type: EntityTableContainerFill
     containers:
       storagebase:
@@ -659,7 +621,7 @@
 
 - type: entity
   name: pill
-  suffix: Dermaline 20u
+  suffix: Dermaline 10u
   parent: Pill
   id: PillDermaline
   components:
@@ -668,21 +630,23 @@
   - type: Sprite
     state: pill8
   - type: Label
-    localizedLabel: pill-label-dermaline-20u
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Dermaline
-        Quantity: 20
+    currentLabel: dermaline 10u
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Dermaline
+          Quantity: 10
 
 - type: entity
   name: pill canister
   parent: PillCanister
   id: PillCanisterDermaline
-  suffix: Dermaline 20u, 5
+  suffix: Dermaline 10u, 5
   components:
   - type: Label
-    localizedLabel: pill-label-dermaline-20u
+    currentLabel: dermaline 10u
   - type: EntityTableContainerFill
     containers:
       storagebase:
@@ -694,15 +658,17 @@
   parent: Pill
   id: PillSpaceDrugs
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: SpaceDrugs
-        Quantity: 20
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: SpaceDrugs
+          Quantity: 15
 
 - type: entity
   name: pill
-  suffix: Tricordrazine 20u
+  suffix: Tricordrazine 10u
   parent: Pill
   id: PillTricordrazine
   components:
@@ -711,44 +677,32 @@
   - type: Sprite
     state: pill3
   - type: Label
-    localizedLabel: pill-label-tricordrazine-20u
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Tricordrazine
-        Quantity: 20
+    currentLabel: tricordrazine 10u
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Tricordrazine
+          Quantity: 10
 
 - type: entity
   name: pill canister
   parent: PillCanister
   id: PillCanisterTricordrazine
-  suffix: Tricordrazine 20u, 5
+  suffix: Tricordrazine 10u, 5
   components:
   - type: Label
-    localizedLabel: pill-label-tricordrazine-20u
+    currentLabel: tricordrazine 10u
   - type: EntityTableContainerFill
     containers:
       storagebase:
         id: PillTricordrazine
         amount: 5
 
--  type: entity
-   name: pill canister
-   parent: PillCanister
-   id: PillCanisterAmbuzol
-   suffix: Ambuzol 15u, 2
-   components:
-   - type: Label
-     localizedLabel: pill-label-ambuzol-15u
-   - type: EntityTableContainerFill
-     containers:
-       storagebase:
-         id: PillAmbuzol
-         amount: 2
-
 - type: entity
   name: pill
-  suffix: Bicaridine 20u
+  suffix: Bicaridine 10u
   parent: Pill
   id: PillBicaridine
   components:
@@ -757,21 +711,23 @@
   - type: Sprite
     state: pill5
   - type: Label
-    localizedLabel: pill-label-bicaridine-20u
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Bicaridine
-        Quantity: 20
+    currentLabel: bicaridine 10u
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Bicaridine
+          Quantity: 10
 
 - type: entity
   name: pill canister
   parent: PillCanister
   id: PillCanisterBicaridine
-  suffix: Bicaridine 20u, 5
+  suffix: Bicaridine 10u, 5
   components:
   - type: Label
-    localizedLabel: pill-label-bicaridine-20u
+    currentLabel: bicaridine 10u
   - type: EntityTableContainerFill
     containers:
       storagebase:
@@ -780,7 +736,7 @@
 
 - type: entity
   name: pill
-  suffix: Charcoal 20u
+  suffix: Charcoal 10u
   parent: Pill
   id: PillCharcoal
   components:
@@ -789,21 +745,23 @@
   - type: Sprite
     state: pill21
   - type: Label
-    localizedLabel: pill-label-charcoal-20u
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Charcoal
-        Quantity: 20
+    currentLabel: charcoal 10u
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Charcoal
+          Quantity: 10
 
 - type: entity
   name: pill canister
   parent: PillCanister
   id: PillCanisterCharcoal
-  suffix: Charcoal 20u, 3
+  suffix: Charcoal 10u, 3
   components:
   - type: Label
-    localizedLabel: pill-label-charcoal-20u
+    currentLabel: charcoal 10u
   - type: EntityTableContainerFill
     containers:
       storagebase:
@@ -815,37 +773,43 @@
   parent: Pill
   id: PillRomerol
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Romerol
-        Quantity: 20
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Romerol
+          Quantity: 10
 
 - type: entity
   name: ambuzol pill
   parent: Pill
   id: PillAmbuzol
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Ambuzol
-        Quantity: 15
+    - type: SolutionContainerManager
+      solutions:
+        food:
+          maxVol: 20
+          reagents:
+            - ReagentId: Ambuzol
+              Quantity: 10
 
 - type: entity
   name: ambuzol plus pill
   parent: Pill
   id: PillAmbuzolPlus
   components:
-  - type: Pill
-    pillType: 2
-  - type: Sprite
-    state: pill3
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: AmbuzolPlus
-        Quantity: 5
+    - type: Pill
+      pillType: 2
+    - type: Sprite
+      state: pill3
+    - type: SolutionContainerManager
+      solutions:
+        food:
+          maxVol: 20
+          reagents:
+            - ReagentId: AmbuzolPlus
+              Quantity: 5
 
 - type: entity
   parent: PillCanister
@@ -857,33 +821,40 @@
       storagebase: !type:GroupSelector
         children:
         - id: PillDexalin
-          amount: 1, 6
+          amount: &Range1to6 !type:RangeNumberSelector
+            range: 1, 6
         - id: PillDylovene
-          amount: 1, 6
+          amount: *Range1to6
         - id: PillHyronalin
-          amount: 1, 6
+          amount: *Range1to6
         - id: PillPotassiumIodide
-          amount: 1, 6
+          amount: *Range1to6
         - id: PillIron
-          amount: 1, 6
+          amount: *Range1to6
         - id: PillCopper
-          amount: 1, 6
+          amount: *Range1to6
         - id: PillKelotane
-          amount: 1, 6
+          amount: *Range1to6
         - id: PillDermaline
-          amount: 1, 6
+          amount: *Range1to6
         - id: PillTricordrazine
-          amount: 1, 6
+          amount: *Range1to6
         - id: PillBicaridine
-          amount: 1, 6
+          amount: *Range1to6
         - id: PillCharcoal
-          amount: 1, 6
+          amount: *Range1to6
+        - id: PillAmbuzol
+          weight: 0.75
+          amount: *Range1to6
+        - id: PillAmbuzolPlus
+          weight: 0.75
+          amount: *Range1to6
         - id: PillSpaceDrugs
           weight: 0.75
-          amount: 1, 6
+          amount: *Range1to6
         - id: StrangePill
           weight: 0.75
-          amount: 1, 6
+          amount: *Range1to6
 
 # Syringes
 - type: entity
@@ -892,12 +863,14 @@
   id: SyringeEphedrine
   components:
   - type: Label
-    localizedLabel: reagent-name-ephedrine
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Ephedrine
-        Quantity: 15
+    currentLabel: reagent-name-ephedrine
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 15
+        reagents:
+        - ReagentId: Ephedrine
+          Quantity: 15
 
 - type: entity
   suffix: inaprovaline
@@ -905,12 +878,14 @@
   id: SyringeInaprovaline
   components:
   - type: Label
-    localizedLabel: reagent-name-inaprovaline
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Inaprovaline
-        Quantity: 15
+    currentLabel: reagent-name-inaprovaline
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 15
+        reagents:
+        - ReagentId: Inaprovaline
+          Quantity: 15
 
 - type: entity
   suffix: tranexamic acid
@@ -918,12 +893,14 @@
   id: SyringeTranexamicAcid
   components:
   - type: Label
-    localizedLabel: reagent-name-tranexamic-acid
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: TranexamicAcid
-        Quantity: 15
+    currentLabel: reagent-name-tranexamic-acid
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 15
+        reagents:
+        - ReagentId: TranexamicAcid
+          Quantity: 15
 
 - type: entity
   suffix: bicaridine
@@ -931,12 +908,14 @@
   id: SyringeBicaridine
   components:
   - type: Label
-    localizedLabel: reagent-name-bicaridine
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Bicaridine
-        Quantity: 15
+    currentLabel: reagent-name-bicaridine
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 15
+        reagents:
+        - ReagentId: Bicaridine
+          Quantity: 15
 
 - type: entity
   suffix: dermaline
@@ -944,12 +923,14 @@
   id: SyringeDermaline
   components:
   - type: Label
-    localizedLabel: reagent-name-dermaline
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Dermaline
-        Quantity: 15
+    currentLabel: reagent-name-dermaline
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 15
+        reagents:
+        - ReagentId: Dermaline
+          Quantity: 15
 
 - type: entity
   suffix: hyronalin
@@ -957,12 +938,14 @@
   id: SyringeHyronalin
   components:
   - type: Label
-    localizedLabel: reagent-name-hyronalin
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Hyronalin
-        Quantity: 15
+    currentLabel: reagent-name-hyronalin
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 15
+        reagents:
+        - ReagentId: Hyronalin
+          Quantity: 15
 
 - type: entity
   suffix: ipecac
@@ -970,12 +953,14 @@
   id: SyringeIpecac
   components:
   - type: Label
-    localizedLabel: reagent-name-ipecac
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Ipecac
-        Quantity: 15
+    currentLabel: reagent-name-ipecac
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 15
+        reagents:
+        - ReagentId: Ipecac
+          Quantity: 15
 
 - type: entity
   suffix: ambuzol
@@ -983,12 +968,14 @@
   id: SyringeAmbuzol
   components:
   - type: Label
-    localizedLabel: reagent-name-ambuzol
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Ambuzol
-        Quantity: 15
+    currentLabel: reagent-name-ambuzol
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 15
+        reagents:
+          - ReagentId: Ambuzol
+            Quantity: 15
 
 - type: entity
   suffix: sigynate
@@ -996,12 +983,14 @@
   id: SyringeSigynate
   components:
   - type: Label
-    localizedLabel: reagent-name-sigynate
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Sigynate
-        Quantity: 15
+    currentLabel: reagent-name-sigynate
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 15
+        reagents:
+          - ReagentId: Sigynate
+            Quantity: 15
 
 - type: entity
   suffix: ethylredoxrazine
@@ -1009,12 +998,14 @@
   id: SyringeEthylredoxrazine
   components:
   - type: Label
-    localizedLabel: reagent-name-ethylredoxrazine
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Ethylredoxrazine
-        Quantity: 15
+    currentLabel: reagent-name-ethylredoxrazine
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 15
+        reagents:
+          - ReagentId: Ethylredoxrazine
+            Quantity: 15
 
 - type: entity
   suffix: phalanximine
@@ -1022,12 +1013,14 @@
   id: SyringePhalanximine
   components:
   - type: Label
-    localizedLabel: reagent-name-phalanximine
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Phalanximine
-        Quantity: 15
+    currentLabel: reagent-name-phalanximine
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 15
+        reagents:
+          - ReagentId: Phalanximine
+            Quantity: 15
 
 - type: entity
   suffix: saline
@@ -1035,12 +1028,14 @@
   id: SyringeSaline
   components:
   - type: Label
-    localizedLabel: reagent-name-saline
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Saline
-        Quantity: 15
+    currentLabel: reagent-name-saline
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 15
+        reagents:
+          - ReagentId: Saline
+            Quantity: 15
 
 #this is where all the syringes are so i didn't know where to put it
 - type: entity
@@ -1049,12 +1044,14 @@
   id: SyringeRomerol
   components:
   - type: Label
-    localizedLabel: reagent-name-romerol
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Romerol
-        Quantity: 15
+    currentLabel: reagent-name-romerol
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 15
+        reagents:
+        - ReagentId: Romerol
+          Quantity: 15
 
 - type: entity
   suffix: hyperzine
@@ -1062,25 +1059,14 @@
   id: SyringeStimulants
   components:
   - type: Label
-    localizedLabel: reagent-name-stimulants
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Stimulants
-        Quantity: 15
-
-- type: entity
-  suffix: hivarol
-  parent: PrefilledSyringe
-  id: SyringeHivarol
-  components:
-  - type: Label
-    localizedLabel: reagent-name-hivarol
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Hivarol
-        Quantity: 15
+    currentLabel: reagent-name-stimulants
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 15
+        reagents:
+        - ReagentId: Stimulants
+          Quantity: 15
 
 # Entity Tables
 - type: entityTable

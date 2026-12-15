@@ -1,4 +1,3 @@
-using Content.Shared.Shuttles.Components;
 using Content.Shared._SW.GlobalWar;
 using Content.Shared._SW.GlobalWar.Politics;
 using Content.Server.Shuttles.Components;
@@ -7,11 +6,11 @@ using Robust.Shared.Map.Components;
 namespace Content.Server._SW.GlobalWar.Politics;
 
 /// <summary>Server-only property records consumed by withdrawal and later committed ship construction/capture.</summary>
-public sealed partial class SWGlobalWarShipOwnershipSystem : EntitySystem
+public sealed class SWGlobalWarShipOwnershipSystem : EntitySystem
 {
-    [Dependency] private SWGlobalWarCampaignSystem _campaign = default!;
-    [Dependency] private SWGlobalWarGameruleSystem _rules = default!;
-    [Dependency] private SWGlobalWarPlanetSystem _planets = default!;
+    [Dependency] private readonly SWGlobalWarCampaignSystem _campaign = default!;
+    [Dependency] private readonly SWGlobalWarGameruleSystem _rules = default!;
+    [Dependency] private readonly SWGlobalWarPlanetSystem _planets = default!;
 
     public override void Initialize()
     {

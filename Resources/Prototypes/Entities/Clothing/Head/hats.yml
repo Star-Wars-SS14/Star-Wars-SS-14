@@ -38,8 +38,8 @@
     sprite: Clothing/Head/Hats/beret_french.rsi
   - type: Clothing
     sprite: Clothing/Head/Hats/beret_french.rsi
-  - type: FrenchAccent
-    relayAccent: true
+  - type: AddAccentClothing
+    accent: FrenchAccent
   - type: Tag
     tags:
     - PetWearable
@@ -49,7 +49,7 @@
     - WhitelistChameleon
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsSecurityOfficerSeniorOfficer, ClothingHeadBase] # Corvax-Contraband
+  parent: ClothingHeadBase
   id: ClothingHeadHatBeretSecurity
   name: security beret
   description: A beret with the security department's insignia. For officers that are more inclined towards style than safety.
@@ -68,7 +68,7 @@
     - WhitelistChameleon
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsSecurityOfficer, ClothingHeadBase] # Corvax-Contraband
+  parent: ClothingHeadBase
   id: ClothingHeadHatSecurityTrooper
   name: trooper hat
   description: A campaign hat for the Nanotrasen Troopers. It's supposed to come with a case, too...
@@ -122,12 +122,6 @@
   name: engineering beret
   description: A beret with the engineering department's insignia. For engineers that are more inclined towards style than safety.
   components:
-  # Corvax-Contraband-start
-  - type: Contraband
-    severity: Corvax431
-    allowedDepartments: []
-    allowedJobs: [ChiefEngineer, SeniorEngineer, StationEngineer]
-  # Corvax-Contraband-end
   - type: Sprite
     sprite: Clothing/Head/Hats/beret_engineering.rsi
   - type: Clothing
@@ -142,7 +136,7 @@
     - WhitelistChameleon
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsQuartermaster, ClothingHeadBase] # Corvax-Contraband
+  parent: ClothingHeadBase
   id: ClothingHeadHatBeretQM
   name: quartermaster's beret
   description: A beret with the cargo department's insignia.
@@ -161,7 +155,7 @@
     - WhitelistChameleon
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsHeadOfSecurity, ClothingHeadBase] # Corvax-Contraband
+  parent: ClothingHeadBase
   id: ClothingHeadHatBeretHoS
   name: head of security's beret
   description: A black beret with a commander's rank emblem. For officers that are more inclined towards style than safety.
@@ -180,7 +174,7 @@
     - WhitelistChameleon
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsWarden, ClothingHeadBase] # Corvax-Contraband
+  parent: ClothingHeadBase
   id: ClothingHeadHatBeretWarden
   name: warden's beret
   description: A corporate-blue beret with a warden's rank emblem. For officers that are more inclined towards style than safety.
@@ -193,7 +187,6 @@
     tags:
     - PetWearable
     - CorgiWearable
-    - WhitelistChameleon
 
 - type: entity
   parent: ClothingHeadBase
@@ -209,10 +202,9 @@
     tags:
     - PetWearable
     - CorgiWearable
-    - WhitelistChameleon
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsBrigmedic, ClothingHeadBase] # Corvax-Contraband
+  parent: ClothingHeadBase
   id: ClothingHeadHatBeretBrigmedic
   name: brigmedical beret
   description: A white beret for brigmedics.
@@ -273,10 +265,9 @@
     tags:
     - PetWearable
     - CorgiWearable
-    - WhitelistChameleon
 
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsCommandJobsCaptain, ClothingHeadBase, BaseCommandContraband] # Corvax-Contraband
+  parent: [ClothingHeadBase, BaseCommandContraband]
   id: ClothingHeadHatCaptain
   name: captain's hardhat
   description: Feels good being the king.
@@ -310,7 +301,7 @@
   - type: IngestionBlocker
 
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsCentralCommandJobsCentralCommandOfficial, ClothingHeadBase, BaseCentcommContraband] # Corvax-Contraband
+  parent: [ ClothingHeadBase, BaseCentcommContraband ]
   id: ClothingHeadHatCentcom
   name: CentComm brand hat
   description: Feels good being the king's boss.
@@ -323,10 +314,9 @@
     tags:
     - PetWearable
     - CorgiWearable
-    - WhitelistChameleon
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsChef, ClothingHeadBase] # Corvax-Contraband
+  parent: ClothingHeadBase
   id: ClothingHeadHatChef
   name: chef's hat
   description: A hat used by chefs to keep their hair out of your food. Judging by the food in the mess, they don't work.
@@ -378,7 +368,7 @@
     - WhitelistChameleon
 
 - type: entity
-  parent: ClothingHeadHatFedoraBrown
+  parent: ClothingHeadBase
   id: ClothingHeadHatFedoraGrey
   name: grey fedora
   description: A grey fedora.
@@ -387,17 +377,10 @@
     sprite: Clothing/Head/Hats/greyfedora.rsi
   - type: Clothing
     sprite: Clothing/Head/Hats/greyfedora.rsi
-
-- type: entity
-  parent: ClothingHeadHatFedoraBrown
-  id: ClothingHeadHatFedoraPress
-  name: press fedora
-  description: It has a little note stuck in the band saying "PRESS". Practically an all-access pass!
-  components:
-  - type: Sprite
-    sprite: Clothing/Head/Hats/presshat.rsi
-  - type: Clothing
-    sprite: Clothing/Head/Hats/presshat.rsi
+  - type: Tag
+    tags:
+    - PetWearable
+    - CorgiWearable
 
 - type: entity
   parent: ClothingHeadBase
@@ -434,7 +417,7 @@
     - WhitelistChameleon
 
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsCommandJobsHeadOfSecurity, ClothingHeadBase, BaseCommandContraband] # Corvax-Contraband
+  parent: [ClothingHeadBase, BaseCommandContraband]
   id: ClothingHeadHatHoshat
   name: head of security cap
   description: A stylish cap worn by the Head of Security. Shows the officers who's in charge.
@@ -513,12 +496,9 @@
     tags:
     - PetWearable
     - CorgiWearable
-  - type: ReplacementAccent
-    accent: pirate
-    relayAccent: true
 
 - type: entity
-  parent: [ClothingHeadBase]
+  parent: ClothingHeadBase
   id: ClothingHeadHatPlaguedoctor
   name: plague doctor hat
   description: These were once used by plague doctors.
@@ -539,6 +519,23 @@
       HeadSide : HEAD
 
 - type: entity
+  parent: ClothingHeadHatWizardBase
+  id: ClothingHeadHatRedwizard
+  name: red wizard hat
+  description: A strange-looking red hat that most certainly belongs to a powerful magic-user.
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Hats/redwizard.rsi
+  - type: Clothing
+    sprite: Clothing/Head/Hats/redwizard.rsi
+  - type: Tag
+    tags:
+    - PetWearable
+    - CorgiWearable
+    - ClothMade
+    - WhitelistChameleon
+
+- type: entity
   parent: [ClothingHeadBase, BaseFoldable]
   id: ClothingHeadHatSantahat
   name: santa hat
@@ -546,6 +543,7 @@
   components:
   - type: Clothing
     sprite: Clothing/Head/Hats/santahat.rsi
+  - type: Appearance
   - type: HideLayerClothing
     layers:
       Hair: HEAD
@@ -582,8 +580,8 @@
     sprite: Clothing/Head/Hats/sombrero.rsi
   - type: Clothing
     sprite: Clothing/Head/Hats/sombrero.rsi
-  - type: SpanishAccent
-    relayAccent: true
+  - type: AddAccentClothing
+    accent: SpanishAccent
   - type: Tag
     tags:
     - PetWearable
@@ -670,8 +668,9 @@
   components:
   - type: Clothing
     sprite: Clothing/Head/Hats/ushanka.rsi
-  - type: RussianAccent
-    relayAccent: true
+  - type: Appearance
+  - type: AddAccentClothing
+    accent: RussianAccent
   - type: Foldable
     canFoldInsideContainer: true
   - type: FoldableClothing
@@ -725,7 +724,24 @@
         color: "#a60b0b"
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsWarden, ClothingHeadBase] # Corvax-Contraband
+  parent: ClothingHeadHatWizardBase
+  id: ClothingHeadHatVioletwizard
+  name: violet wizard hat
+  description: A strange-looking violet hat that most certainly belongs to a powerful magic-user.
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Hats/violetwizard.rsi
+  - type: Clothing
+    sprite: Clothing/Head/Hats/violetwizard.rsi
+  - type: Tag
+    tags:
+    - PetWearable
+    - CorgiWearable
+    - ClothMade
+    - WhitelistChameleon
+
+- type: entity
+  parent: ClothingHeadBase
   id: ClothingHeadHatWarden
   name: warden's cap
   description: This hat emphasizes that you are THE LAW.
@@ -735,13 +751,11 @@
   - type: Clothing
     sprite: Clothing/Head/Hats/warden.rsi
   - type: StealTarget
-    stealGroup:
-    - ClothingHeadHatWarden
+    stealGroup: ClothingHeadHatWarden
   - type: Tag
     tags:
     - PetWearable
     - CorgiWearable
-    - WhitelistChameleon
 
 - type: entity
   parent: ClothingHeadBase
@@ -757,54 +771,13 @@
   - type: Tag
     tags:
     - PetWearable
+    - CorgiWearable
     - WhitelistChameleon
     - ClothMade
     - Recyclable
   - type: HideLayerClothing
     slots:
     - Hair
-
-- type: entity
-  abstract: true
-  parent: [ ClothingHeadBase, BaseMagicalContraband ]
-  id: ClothingHeadHatWizardBase
-  components:
-  - type: WizardClothes
-
-- type: entity
-  parent: ClothingHeadHatWizardBase
-  id: ClothingHeadHatWizardAbyss
-  name: abyss wizard hat
-  description: A strange looking red-trimmed hat that most certainly belongs to a powerful magic-user.
-  components:
-  - type: Sprite
-    sprite: Clothing/Head/Hats/wizard_abyss.rsi
-  - type: Clothing
-    sprite: Clothing/Head/Hats/wizard_abyss.rsi
-  - type: Tag
-    tags:
-    - PetWearable
-    - ClothMade
-    - WhitelistChameleon
-
-- type: entity
-  parent: ClothingHeadHatWizardBase
-  id: ClothingHeadHatWizardBlue
-  name: blue wizard hat
-  description: A strange-looking blue hat that most certainly belongs to a powerful magic-user.
-  components:
-  - type: Sprite
-    sprite: Clothing/Head/Hats/wizard_blue.rsi
-  - type: Clothing
-    sprite: Clothing/Head/Hats/wizard_blue.rsi
-  - type: Tag
-    tags:
-    - PetWearable
-    - CorgiWearable
-    - ClothMade
-    - Recyclable
-    - HamsterWearable
-    - WhitelistChameleon
 
 - type: entity
   parent: ClothingHeadBase
@@ -823,35 +796,29 @@
       HeadSide : HEAD
 
 - type: entity
-  parent: ClothingHeadHatWizardBase
-  id: ClothingHeadHatWizardRed
-  name: red wizard hat
-  description: A strange-looking red hat that most certainly belongs to a powerful magic-user.
+  abstract: true
+  parent: [ ClothingHeadBase, BaseMagicalContraband ]
+  id: ClothingHeadHatWizardBase
   components:
-  - type: Sprite
-    sprite: Clothing/Head/Hats/wizard_red.rsi
-  - type: Clothing
-    sprite: Clothing/Head/Hats/wizard_red.rsi
-  - type: Tag
-    tags:
-    - PetWearable
-    - ClothMade
-    - WhitelistChameleon
+  - type: WizardClothes
 
 - type: entity
   parent: ClothingHeadHatWizardBase
-  id: ClothingHeadHatWizardViolet
-  name: violet wizard hat
-  description: A strange-looking violet hat that most certainly belongs to a powerful magic-user.
+  id: ClothingHeadHatWizard
+  name: wizard hat
+  description: A strange-looking blue hat that most certainly belongs to a powerful magic-user.
   components:
   - type: Sprite
-    sprite: Clothing/Head/Hats/wizard_violet.rsi
+    sprite: Clothing/Head/Hats/wizardhat.rsi
   - type: Clothing
-    sprite: Clothing/Head/Hats/wizard_violet.rsi
+    sprite: Clothing/Head/Hats/wizardhat.rsi
   - type: Tag
     tags:
     - PetWearable
+    - CorgiWearable
     - ClothMade
+    - Recyclable
+    - HamsterWearable
     - WhitelistChameleon
 
 - type: entity
@@ -877,7 +844,7 @@
     sprite: Clothing/Head/Hats/truckershat.rsi
 
 - type: entity
-  parent: [ ClothingHeadBase] # Corvax-Contraband BaseSyndicateContraband
+  parent: [ ClothingHeadBase, BaseSyndicateContraband ]
   id: ClothingHeadPyjamaSyndicateBlack
   name: syndicate black pyjama hat
   description: For keeping that traitor head of yours warm.
@@ -893,7 +860,7 @@
       HeadSide : HEAD
 
 - type: entity
-  parent: [ ClothingHeadBase] # Corvax-Contraband BaseSyndicateContraband
+  parent: [ ClothingHeadBase, BaseSyndicateContraband ]
   id: ClothingHeadPyjamaSyndicatePink
   name: syndicate pink pyjama hat
   description: For keeping that traitor head of yours warm.
@@ -909,7 +876,7 @@
       HeadSide : HEAD
 
 - type: entity
-  parent: [ ClothingHeadBase] # Corvax-Contraband BaseSyndicateContraband
+  parent: [ ClothingHeadBase, BaseSyndicateContraband ]
   id: ClothingHeadPyjamaSyndicateRed
   name: syndicate red pyjama hat
   description: For keeping that traitor head of yours warm.
@@ -1050,7 +1017,7 @@
         HeadSide : HEAD
 
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsCommandJobsChiefMedicalOfficer, ClothingHeadBase, BaseCommandContraband] # Corvax-Contraband
+  parent: [ClothingHeadBase, BaseCommandContraband]
   id: ClothingHeadHatBeretCmo
   name: chief medical officer's beret
   description: A turquoise beret with a cross on the front. The sight of it calms you down and makes it clear that you will be cured.
@@ -1078,9 +1045,6 @@
     sprite: Clothing/Head/Hats/piratetricord.rsi
   - type: Clothing
     sprite: Clothing/Head/Hats/piratetricord.rsi
-  - type: ReplacementAccent
-    accent: pirate
-    relayAccent: true
 
 - type: entity
   parent: ClothingHeadBase
@@ -1113,7 +1077,7 @@
         Caustic: 0.95
 
 - type: entity
-  parent: [ClothingHeadBase] # Corvax-Contraband BaseSyndicateContraband
+  parent: [ClothingHeadBase, BaseSyndicateContraband]
   id: ClothingHeadHatSyndie
   name: syndicate hat
   description: A souvenir hat from "Syndieland", their production has already been closed.
@@ -1359,9 +1323,9 @@
       sprite: Clothing/Head/Hats/cowboyhatbrown.rsi
     - type: Clothing
       sprite: Clothing/Head/Hats/cowboyhatbrown.rsi
-    - type: ReplacementAccent
-      accent: cowboy
-      relayAccent: true
+    - type: AddAccentClothing
+      accent: ReplacementAccent
+      replacement: cowboy
     - type: Tag
       tags:
       - PetWearable
@@ -1477,7 +1441,6 @@
         Heat: 1
   - type: Damageable
     damageModifierSet: Wood
-  - type: Injurable
   - type: Appearance
   - type: FireVisuals
     sprite: Effects/fire.rsi
@@ -1490,14 +1453,14 @@
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawn:
-          Ash:
-            min: 1
-            max: 1
+            Ash:
+              min: 1
+              max: 1
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsMedicalDoctor, ClothingHeadBase] # Corvax-Contraband
+  parent: ClothingHeadBase
   id: ClothingHeadHatBeretMedic
   name: medical beret
   description: A sterile white beret.
@@ -1510,7 +1473,6 @@
     tags:
     - PetWearable
     - CorgiWearable
-    - WhitelistChameleon
 
 - type: entity
   parent: ClothingHeadBase
@@ -1563,30 +1525,3 @@
     tags:
     - PetWearable
     - CorgiWearable
-
-- type: entity
-  parent: ClothingHeadBase
-  id: ClothingHeadHatMitreClown
-  name: honkmother mitre
-  description: It's hard for parishoners to see a banana peel on the floor when they're looking up at your glorious chapeau.
-  components:
-  - type: Sprite
-    sprite: Clothing/Head/Hats/mitre_clown.rsi
-  - type: Clothing
-    sprite: Clothing/Head/Hats/mitre_clown.rsi
-
-- type: entity
-  parent: ClothingHeadBase
-  id: ClothingHeadHatTramDriver
-  name: tram driver hat
-  description: It smells like confidence.
-  components:
-  - type: Sprite
-    sprite: Clothing/Head/Hats/tramdriver.rsi
-  - type: Clothing
-    sprite: Clothing/Head/Hats/tramdriver.rsi
-  - type: Tag
-    tags:
-    - ClothMade
-    - Recyclable
-    - WhitelistChameleon

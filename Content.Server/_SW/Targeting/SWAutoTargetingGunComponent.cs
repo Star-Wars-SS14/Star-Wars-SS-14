@@ -1,5 +1,5 @@
 using Content.Server.NPC;
-using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 using Content.Server.NPC.Queries;
 
 namespace Content.Server._SW.Targeting;
@@ -10,8 +10,8 @@ public sealed partial class SWAutoTargetingGunComponent : Component
     /// <summary>
     /// Utility query used to select an automatic target when no forced target is set.
     /// </summary>
-    [DataField]
-    public ProtoId<UtilityQueryPrototype> UtilityQuery = "SWNearbyGunTargetsWithID";
+    [DataField(customTypeSerializer: typeof(PrototypeIdSerializer<UtilityQueryPrototype>))]
+    public string UtilityQuery = "SWNearbyGunTargetsWithID";
 
     /// <summary>
     /// Maximum distance for automatic target search and firing.

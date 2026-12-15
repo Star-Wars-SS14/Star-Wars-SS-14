@@ -5,10 +5,23 @@
   description: A spacious backpack with lots of pockets, worn by military structures.
   components:
   - type: Sprite
-    sprite: Corvax/Clothing/Back/Backpacks/military.rsi
+    sprite: Corvax/Back/Backpacks/military.rsi
   - type: Storage
     grid:
     - 0,0,8,4
+
+- type: entity
+  parent: ClothingBackpack
+  id: ClothingDeathSquadronBackpack
+  name: death squadron backpack
+  description: A spacious backpack using bluespace technology.
+  components:
+  - type: Sprite
+    sprite: Corvax/Back/Backpacks/deathsquad-backpack.rsi
+  - type: Storage
+    grid:
+    - 0,0,13,7
+    maxItemSize: Huge
 
 - type: entity
   parent: ClothingBackpack
@@ -17,7 +30,7 @@
   description: Technicially progressive backpack.
   components:
   - type: Sprite
-    sprite: Corvax/Clothing/Back/Backpacks/ce.rsi
+    sprite: Corvax/Back/Backpacks/ce.rsi
 
 - type: entity
   parent: ClothingBackpack
@@ -26,4 +39,5 @@
   description: It's a very robust blue backpack.
   components:
   - type: Sprite
-    sprite: Corvax/Clothing/Back/Backpacks/warden.rsi
+    sprite: Corvax/Back/Backpacks/warden.rsi
+    

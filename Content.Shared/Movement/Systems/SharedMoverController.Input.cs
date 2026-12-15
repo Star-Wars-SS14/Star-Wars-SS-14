@@ -8,6 +8,7 @@ using Content.Shared.Movement.Events;
 using Robust.Shared.GameStates;
 using Robust.Shared.Input;
 using Robust.Shared.Input.Binding;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -303,26 +304,28 @@ namespace Content.Shared.Movement.Systems
                 PhysicsSystem.SetBodyType(entity, BodyType.KinematicController);
         }
 
-        private void HandleDirChange(Entity<InputMoverComponent?> entity, Direction dir, ushort subTick, bool state)
+        public void HandleDirChange(EntityUid entity, Direction dir, ushort subTick, bool state) //SW
         {
             // Relayed movement just uses the same keybinds given we're moving the relayed entity
-            // the same as us. InputMoverComponent may not exist for entities which can't move
-            // (e.g. a brain in an mmi), so early-out and don't generate a missing log.
-            if (!MoverQuery.Resolve(entity, ref entity.Comp, logMissing: false))
-                return;
+            // the same as us.
 
             // TODO: Should move this into HandleMobMovement itself.
-            if (entity.Comp.CanMove && RelayQuery.TryComp(entity, out var relayMover) && relayMover.Running)
+            if (TryComp<RelayInputMoverComponent>(entity, out var relayMover))
             {
-                DebugTools.Assert(relayMover.RelayEntity != entity.Owner);
+                DebugTools.Assert(relayMover.RelayEntity != entity);
                 DebugTools.AssertNotNull(relayMover.RelayEntity);
 
                 if (MoverQuery.TryGetComponent(entity, out var mover))
                     SetMoveInput((entity, mover), MoveButtons.None);
 
-                HandleDirChange(relayMover.RelayEntity, dir, subTick, state);
+                if (!_mobState.IsIncapacitated(entity))
+                    HandleDirChange(relayMover.RelayEntity, dir, subTick, state);
+
                 return;
             }
+
+            if (!MoverQuery.TryGetComponent(entity, out var moverComp))
+                return;
 
             // For stuff like "Moving out of locker" or the likes
             // We'll relay a movement input to the parent.
@@ -335,7 +338,7 @@ namespace Content.Shared.Movement.Systems
                 RaiseLocalEvent(xform.ParentUid, ref relayMoveEvent);
             }
 
-            SetVelocityDirection((entity, entity.Comp), dir, subTick, state);
+            SetVelocityDirection((entity, moverComp), dir, subTick, state);
         }
 
         private void OnInputInit(Entity<InputMoverComponent> entity, ref ComponentInit args)

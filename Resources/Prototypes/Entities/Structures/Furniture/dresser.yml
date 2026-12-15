@@ -1,33 +1,38 @@
 - type: entity
-  parent: [ BaseStructure, StructureHealthContainerWeak ]
   id: Dresser
+  parent: BaseStructure
   name: dresser
   description: Wooden dresser, can store things inside itself, ideal for underwear, and someone's kidneys?...
   components:
   - type: Sprite
     sprite: Structures/Furniture/furniture.rsi
-    snapCardinals: true
     state: dresser
   - type: Damageable
-    damageModifierSet: WoodMod
+    damageModifierSet: Wood
+    damageContainer: StructuralInorganic
   - type: Destructible
     thresholds:
+    - trigger: # Excess damage, don't spawn entities
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
     - trigger:
         !type:DamageTrigger
-        damage: 60
+        damage: 50
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawn:
           MaterialWoodPlank1:
             min: 3
             max: 3
-      - !type:PlaySoundBehavior
-        sound:
-          collection: WoodDestroy
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: Storage
     grid:
-    - 0,0,7,4
-    maxItemSize: Large
+    - 0,0,6,3
+    maxItemSize: Normal
   - type: ContainerContainer
     containers:
       storagebase: !type:Container
@@ -41,6 +46,7 @@
     tags:
     - Wooden
   - type: Anchorable
+  - type: Rotatable
   - type: Construction
     graph: Dresser
     node: dresser
@@ -145,9 +151,7 @@
       weight: 0.03
     - id: ClothingUnderSocksCoder
       weight: 0.03
-    - id: ClothingShoesSandalsBlack
-      weight: 0.03
-    - id: ClothingShoesSandalsBrown
+    - id: ClothingShoesWizard
       weight: 0.03
     - id: ClothingShoesBootsWork
       weight: 0.03
@@ -197,7 +201,7 @@
       weight: 0.001
     - id: ClothingUniformJumpsuitNanotrasen
       weight: 0.001
-    # Corvax-Pins-Start
+        # Corvax-Pins-Start
     - id: ClothingNeckAtharaPin
       weight: 0.06
     - id: ClothingNeckCorvaxPin
@@ -213,10 +217,6 @@
     - id: ClothingNeckNovaPin
       weight: 0.06
     - id: ClothingNeckSolarisPin
-      weight: 0.06
-    - id: ClothingNeckLumenPin
-      weight: 0.06
-    - id: ClothingNeckVoidPin
       weight: 0.06
     - id: ClothingNeckWhiteListPin
       weight: 0.06
@@ -308,7 +308,7 @@
       weight: 0.0008
     - id: ClothingOuterDogi
       weight: 0.00001
-    - id: OrganHumanHead
+    - id: HeadHuman
       weight: 0.00001
     - id: OrganHumanKidneys
       weight: 0.00001

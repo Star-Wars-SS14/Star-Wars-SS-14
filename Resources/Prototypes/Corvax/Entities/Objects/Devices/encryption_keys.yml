@@ -9,24 +9,8 @@
       - Common
       - Command
       - Security
-      - Legal
-      defaultChannel: Legal
+      defaultChannel: Command
     - type: Sprite
       layers:
       - state: crypt_silver
-      - state: nano_label
-
-- type: entity
-  parent: EncryptionKey
-  id: EncryptionKeyLegal
-  name: legal department encryption key
-  description: An encryption key used by the most meticulous person.
-  components:
-    - type: EncryptionKey
-      channels:
-      - Legal
-      defaultChannel: Legal
-    - type: Sprite
-      layers:
-      - state: crypt_gray
       - state: nano_label

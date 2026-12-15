@@ -1,13 +1,12 @@
 using Content.Shared.Administration;
-using Content.Shared.GameTicking;
 using Robust.Shared.Console;
 
 namespace Content.Server.GameTicking.Commands;
 
 [AnyCommand]
-public sealed partial class ToggleReadyCommand : LocalizedEntityCommands
+public sealed class ToggleReadyCommand : LocalizedEntityCommands
 {
-    [Dependency] private ServerGameTicker _gameTicker = default!;
+    [Dependency] private readonly GameTicker _gameTicker = default!;
 
     public override string Command => "toggleready";
 

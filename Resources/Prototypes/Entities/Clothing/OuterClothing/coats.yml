@@ -10,10 +10,10 @@
     sprite: Clothing/OuterClothing/Coats/bomber.rsi
 
 - type: entity
-  parent: [ ClothingOuterArmorBase, ClothingOuterStorageBase, AllowSuitStorageClothing, BaseSecurityContraband ]
+  parent: [ClothingOuterStorageBase, AllowSuitStorageClothing, ClothingOuterArmorBase]
   id: ClothingOuterCoatDetective
-  name: detective's armored trenchcoat
-  description: An 20th-century trenchcoat with an armored underlay. Someone who wears this means serious business.
+  name: detective trenchcoat
+  description: An 18th-century multi-purpose trenchcoat. Someone who wears this means serious business.
   components:
   - type: Sprite
     sprite: Clothing/OuterClothing/Coats/detective.rsi
@@ -25,11 +25,13 @@
         children:
         - id: SmokingPipeFilledTobacco
         - id: FlippoEngravedLighter
+  - type: ExplosionResistance
+    damageCoefficient: 1 #its a coat. it doesnt do shit
 
 - type: entity
   parent: [ClothingOuterCoatDetectiveLoadout]
   id: ClothingOuterCoatDetectiveLoadoutGrey
-  name: noir armored trenchcoat
+  name: noir trenchcoat
   description: Ah, your trusty coat. There's a few tears here and there, giving it a more timely look. Or at least, that's what you told yourself when you found out gettin' it repaired would set you back 200 spesos.
   components:
   - type: Sprite
@@ -39,7 +41,7 @@
 
 
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsSecurityJobsDetective, ClothingOuterCoatDetective] # Corvax-Contraband
+  parent: ClothingOuterCoatDetective
   id: ClothingOuterCoatDetectiveLoadout
   components:
   - type: EntityTableContainerFill
@@ -62,7 +64,7 @@
 
 - type: entity
   abstract: true
-  parent: [ ClothingOuterArmorBase, ClothingOuterStorageBase ]
+  parent: AllowSuitStorageClothing
   id: ClothingOuterArmorHoS
   components:
   - type: Armor
@@ -73,10 +75,12 @@
         Piercing: 0.6
         Heat: 0.7
         Caustic: 0.75 # not the full 90% from ss13 because of the head
+  - type: ExplosionResistance
+    damageCoefficient: 0.9
 
 - type: entity
   abstract: true
-  parent: [ ClothingOuterArmorBase, ClothingOuterStorageBase ]
+  parent: AllowSuitStorageClothing
   id: ClothingOuterArmorWarden
   components:
   - type: Armor
@@ -87,9 +91,11 @@
         Piercing: 0.7
         Heat: 0.7
         Caustic: 0.9
+  - type: ExplosionResistance
+    damageCoefficient: 0.9
 
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsCommandSecurityJobsHeadOfSecurity, BaseSecurityCommandContraband, ClothingOuterArmorHoS] # Corvax-Contraband
+  parent: [ClothingOuterArmorHoS, ClothingOuterStorageBase, BaseSecurityCommandContraband]
   id: ClothingOuterCoatHoSTrench
   name: head of security's armored trenchcoat
   description: A greatcoat enhanced with a special alloy for some extra protection and style for those with a commanding presence.
@@ -100,7 +106,7 @@
     sprite: Clothing/OuterClothing/Coats/hos_trenchcoat.rsi
 
 - type: entity
-  parent: ClothingOuterJacketToggleableBase
+  parent: ClothingOuterStorageToggleableBase
   id: ClothingOuterCoatJensen
   name: jensen coat
   description: A jensen coat.
@@ -113,17 +119,7 @@
     clothingPrototype: ClothingHeadHatHoodChaplainHood
 
 - type: entity
-  parent: ClothingOuterCoatJensen
-  id: ClothingOuterCoatJensenSyndie
-  suffix: Syndie
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      storagebase:
-        id: SyndieHandyFlag
-
-- type: entity
-  parent: ClothingOuterJacketBase
+  parent: ClothingOuterStorageBase
   id: ClothingOuterCoatTrench
   name: trench coat
   description: A comfy trench coat.
@@ -132,10 +128,22 @@
     sprite: Clothing/OuterClothing/Coats/trenchcoat.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Coats/trenchcoat.rsi
+  - type: TemperatureProtection
+    heatingCoefficient: 0.1
+    coolingCoefficient: 0.1
   - type: Armor
     modifiers:
       coefficients:
         Slash: 0.95
+  - type: Edible
+    requiresSpecialDigestion: true
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Fiber
+          Quantity: 20
 
 - type: entity
   parent: ClothingOuterStorageFoldableBase
@@ -158,7 +166,7 @@
   name: lab coat
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsChemist, ClothingOuterStorageFoldableBase] # Corvax-Contraband
+  parent: ClothingOuterStorageFoldableBase
   id: ClothingOuterCoatLabChem
   name: chemist lab coat
   description: A suit that protects against minor chemical spills. Has an orange stripe on the shoulder.
@@ -218,7 +226,7 @@
   name: geneticist lab coat
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsChiefMedicalOfficer, ClothingOuterStorageFoldableBase] # Corvax-Contraband
+  parent: ClothingOuterStorageFoldableBase
   id: ClothingOuterCoatLabCmo
   name: chief medical officer's lab coat
   description: Custom made blue lab coat for the Chief Medical Officer, offers improved protection against chemical spills and minor cuts.
@@ -240,7 +248,7 @@
   name: chief medical officer's lab coat
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsScientist, ClothingOuterStorageFoldableBase] # Corvax-Contraband
+  parent: ClothingOuterStorageFoldableBase
   id: ClothingOuterCoatRnd
   name: scientist lab coat
   description: A suit that protects against minor chemical spills. Has a purple stripe on the shoulder.
@@ -280,7 +288,7 @@
   name: roboticist lab coat
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsResearchDirector, ClothingOuterStorageFoldableBase] # Corvax-Contraband
+  parent: ClothingOuterStorageFoldableBase
   id: ClothingOuterCoatRD
   name: research director lab coat
   description: Woven with top of the line technology, this labcoat helps protect against radiation in similar way to the experimental hardsuit.
@@ -312,7 +320,7 @@
     sprite: Clothing/OuterClothing/Coats/pirate.rsi
 
 - type: entity
-  parent: [BaseCorvaxContraband431DepartmentsSecurityJobsWarden, ClothingOuterArmorWarden, BaseSecurityContraband] # Corvax-Contraband
+  parent: [ClothingOuterArmorWarden, ClothingOuterStorageBase, BaseSecurityContraband]
   id: ClothingOuterCoatWarden
   name: warden's armored jacket
   description: A sturdy, utilitarian jacket designed to protect a warden from any brig-bound threats.
@@ -336,7 +344,7 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: ClothingOuterClownPriest
-  name: honkmother coat
+  name: robes of the honkmother
   description: Meant for a clown of the cloth.
   components:
   - type: Sprite
@@ -362,7 +370,7 @@
         Piercing: 0.85
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsParamedic, ClothingOuterStorageBase] # Corvax-Contraband
+  parent: ClothingOuterStorageBase
   id: ClothingOuterCoatParamedicWB
   name: paramedic windbreaker
   description: A paramedic's trusty windbreaker, for all the space wind.
@@ -384,7 +392,7 @@
     sprite: Clothing/OuterClothing/Coats/syndicate/coatsyndiecap.rsi
 
 - type: entity
-  parent: [BaseCorvaxContraband432DepartmentsSecurity, BaseSyndicateContraband, ClothingOuterCoatHoSTrench] # Corvax-Contraband; BaseSyndicateContraband as first parent so contraband system takes that as priority, yeah I know
+  parent: [BaseSyndicateContraband, ClothingOuterCoatHoSTrench] # BaseSyndicateContraband as first parent so contraband system takes that as priority, yeah I know
   id: ClothingOuterCoatSyndieCapArmored
   name: syndicate's armored coat
   description: The syndicate's armored coat is made of durable fabric, with gilded patterns.
@@ -395,7 +403,7 @@
     sprite: Clothing/OuterClothing/Coats/syndicate/coatsyndiecaparmored.rsi
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsBrigmedic, ClothingOuterStorageBase] # Corvax-Contraband
+  parent: ClothingOuterStorageBase
   id: ClothingOuterCoatAMG
   name: armored medical gown
   description: The version of the medical gown, with elements of a bulletproof vest, looks strange, but your heart is protected.
@@ -414,7 +422,7 @@
         Caustic: 0.75
 
 - type: entity
-  parent: [BaseCorvaxContraband431JobsScientistSeniorResearcher, ClothingOuterStorageFoldableBase] # Corvax-Contraband
+  parent: ClothingOuterStorageFoldableBase
   id: ClothingOuterCoatLabSeniorResearcher
   name: senior researcher lab coat
   description: A suit that protects against minor chemical spills. Has a purple collar and wrist trims.
@@ -479,19 +487,3 @@
   parent: [ClothingOuterStorageFoldableBaseOpened, ClothingOuterCoatExpensive]
   id: ClothingOuterCoatExpensiveOpened
   name: expensive coat
-
-- type: entity
-  parent: ClothingOuterStorageFoldableBase
-  id: ClothingOuterCoatVirtualIce
-  name: ice singer's coat
-  description: A white coat with blue trim, designed to protect against strong winds. The code 'CRV2' is printed on the chest.
-  components:
-  - type: Sprite
-    sprite: Clothing/OuterClothing/Coats/virtual_ice.rsi
-  - type: Clothing
-    sprite: Clothing/OuterClothing/Coats/virtual_ice.rsi
-
-- type: entity
-  parent: [ClothingOuterStorageFoldableBaseOpened, ClothingOuterCoatVirtualIce]
-  id: ClothingOuterCoatVirtualIceOpened
-  name: ice singer's coat

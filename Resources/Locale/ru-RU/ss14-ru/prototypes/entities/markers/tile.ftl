@@ -1,6 +1,6 @@
 ent-RoofMarker = Крыша
-    .desc = { ent-MarkerBase.desc }
     .suffix = Включён
-ent-NoRoofMarker = Крыша
     .desc = { ent-MarkerBase.desc }
+ent-NoRoofMarker = Крыша
     .suffix = Выключен
+    .desc = { ent-MarkerBase.desc }

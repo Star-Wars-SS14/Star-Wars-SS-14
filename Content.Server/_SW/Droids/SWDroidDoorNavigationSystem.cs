@@ -6,11 +6,11 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._SW.Droids;
 
-public sealed partial class SWDroidDoorNavigationSystem : EntitySystem
+public sealed class SWDroidDoorNavigationSystem : EntitySystem
 {
-    [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedDoorSystem _door = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedDoorSystem _door = default!;
 
     public override void Initialize()
     {

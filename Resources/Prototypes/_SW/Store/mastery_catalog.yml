@@ -10,7 +10,6 @@
   - !type:ListingLimitedStockCondition
     stock: 2
   icon: /Textures/Interface/Alerts/_SW/Mastery/icon.png
-  raiseUserEvent: true
   productEvent: !type:MasteryUpEvent
 
 - type: listing
@@ -26,7 +25,6 @@
     stock: 1
   - !type:MasteryTypeCondition
     masteryType: "dark"
-  applyToMob: true
   productAction: ActionSithForceLightning
 
 - type: listing
@@ -46,5 +44,4 @@
     whitelist:
       - MasteryShopLighting
   icon: /Textures/_SW/Store/lightingupgrade.png
-  raiseUserEvent: true
   productEvent: !type:MasteryLightingUpgradeEvent

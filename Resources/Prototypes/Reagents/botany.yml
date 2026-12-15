@@ -10,17 +10,15 @@
     - !type:PlantAdjustNutrition
       amount: 2
   metabolisms:
-    Digestion:
+    Food:
       effects:
-      - !type:Satiate
-        satiationType: Hunger
+      - !type:SatiateHunger
         conditions:
         - !type:MetabolizerTypeCondition
           type: [Plant]
 
 - type: reagent
   id: Left4Zed
-  contrabandSeverity: Corvax442 # Corvax-Contraband
   name: reagent-name-left4-zed
   group: Botanical
   desc: reagent-desc-left4-zed
@@ -36,10 +34,9 @@
       probability: 0.3
       amount: 0.4
   metabolisms:
-    Bloodstream:
+    Medicine:
       effects:
-      - !type:Satiate
-        satiationType: Hunger
+      - !type:SatiateHunger
         conditions:
         - !type:MetabolizerTypeCondition
           type: [Plant]
@@ -52,22 +49,7 @@
           type: [Plant]
 
 - type: reagent
-  id: MutagenicFertilizer
-  name: reagent-name-mutagenic-fertilizer
-  group: Botanical
-  desc: reagent-desc-mutagenic-fertilizer
-  physicalDesc: reagent-physical-desc-clumpy
-  flavor: earthy
-  color: "#759923"
-  recognizable: false
-  plantMetabolism:
-  - !type:PlantAdjustMutationLevel
-    amount: 1
-    mutationTable: FarmingPlantMutations
-
-- type: reagent
   id: PestKiller
-  contrabandSeverity: Corvax442 # Corvax-Contraband
   name: reagent-name-pest-killer
   group: Botanical
   desc: reagent-desc-pest-killer
@@ -80,7 +62,7 @@
     - !type:PlantAdjustPests
       amount: -6
   metabolisms:
-    Bloodstream:
+    Medicine:
       effects:
       - !type:HealthChange
         damage:
@@ -92,7 +74,6 @@
 
 - type: reagent
   id: PlantBGone
-  contrabandSeverity: Corvax442 # Corvax-Contraband
   name: reagent-name-plant-b-gone
   group: Botanical
   desc: reagent-desc-plant-b-gone
@@ -108,11 +89,8 @@
       amount: -20
     - !type:PlantAdjustMutationMod
       amount: 0.1
-    - !type:PlantChangeTraits
-      trait: PlantTraitKudzu
-      type: Remove
   metabolisms:
-    Bloodstream:
+    Medicine:
       effects:
       - !type:HealthChange
         damage:
@@ -127,7 +105,6 @@
 
 - type: reagent
   id: RobustHarvest
-  contrabandSeverity: Corvax442 # Corvax-Contraband
   name: reagent-name-robust-harvest
   group: Botanical
   desc: reagent-desc-robust-harvest
@@ -145,7 +122,7 @@
       amount: 1
     - !type:RobustHarvest {}
   metabolisms:
-    Bloodstream:
+    Poison:
       effects:
       - !type:HealthChange
         damage:
@@ -169,6 +146,8 @@
             Asphyxiation: 1
             Heat: 2
             Poison: 1
+    Medicine:
+      effects:
       - !type:Polymorph
         prototype: TreeMorph
         conditions:
@@ -196,7 +175,6 @@
 
 - type: reagent
   id: WeedKiller
-  contrabandSeverity: Corvax442 # Corvax-Contraband
   name: reagent-name-weed-killer
   group: Botanical
   desc: reagent-desc-weed-killer
@@ -209,7 +187,7 @@
     - !type:PlantAdjustWeeds
       amount: -6
   metabolisms:
-    Bloodstream:
+    Poison:
       effects:
       - !type:HealthChange
         damage:
@@ -221,7 +199,6 @@
 
 - type: reagent
   id: Ammonia
-  contrabandSeverity: Corvax442 # Corvax-Contraband
   name: reagent-name-ammonia
   group: Botanical
   desc: reagent-desc-ammonia
@@ -236,13 +213,13 @@
   - !type:PlantAdjustHealth
     amount: 0.5
   metabolisms:
-    Bloodstream:
+    Poison:
       effects:
       - !type:HealthChange
         damage:
           types:
             Caustic: 1
-    Respiration:
+    Gas:
       effects:
       - !type:HealthChange
         conditions:
@@ -253,10 +230,9 @@
           reagent: Ammonia
           min: 1
         ignoreResistances: true
-        scaling: true
         damage:
           types:
-            Poison: 1
+            Poison: 0.25
       - !type:Vomit
         probability: 0.12
         conditions:
@@ -275,7 +251,7 @@
         - !type:ReagentCondition
           reagent: Ammonia
           min: 0.25
-      - !type:EvenHealthChange
+      - !type:HealthChange
         conditions:
         - !type:MetabolizerTypeCondition
           type: [ Rat ]
@@ -284,17 +260,11 @@
           min: 1
         ignoreResistances: true
         damage:
-          Brute: -2.5
-          Burn: -2.5
-          Airloss: -5
-      - !type:ModifyBloodLevel
-        amount: 1
-        conditions:
-        - !type:MetabolizerTypeCondition
-          type: [ Rat ]
-        - !type:ReagentCondition
-          reagent: Ammonia
-          min: 1
+          groups:
+            Brute: -2.5
+            Burn: -2.5
+          types:
+            Bloodloss: -5
       - !type:Oxygenate # ammonia displaces nitrogen in vox blood
         conditions:
         - !type:MetabolizerTypeCondition
@@ -304,7 +274,6 @@
 
 - type: reagent
   id: Diethylamine
-  contrabandSeverity: Corvax442 # Corvax-Contraband
   name: reagent-name-diethylamine
   group: Botanical
   desc: reagent-desc-diethylamine
@@ -326,7 +295,7 @@
     amount: 1
   - !type:PlantDiethylamine {}
   metabolisms:
-    Bloodstream:
+    Poison:
       effects:
       - !type:HealthChange
         damage:

@@ -7,129 +7,126 @@ using Robust.Client.GameObjects;
 
 namespace Content.Client.Doors;
 
-/// <inheritdoc/>
-public sealed partial class AirlockSystem : SharedAirlockSystem
+public sealed class AirlockSystem : SharedAirlockSystem
 {
-    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private readonly AppearanceSystem _appearanceSystem = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!;
 
-    [Dependency] private EntityQuery<DoorComponent> _doorQuery;
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<AirlockComponent, ComponentStartup>(OnComponentStartup);
+        SubscribeLocalEvent<AirlockComponent, AppearanceChangeEvent>(OnAppearanceChange);
+    }
 
-    [SubscribeLocalEvent]
-    private void OnComponentStartup(Entity<AirlockComponent> ent, ref ComponentStartup args)
+    private void OnComponentStartup(EntityUid uid, AirlockComponent comp, ComponentStartup args)
     {
         // Has to be on component startup because we don't know what order components initialize in and running this before DoorComponent inits _will_ crash.
-        if (!_doorQuery.TryComp(ent, out var door))
+        if (!TryComp<DoorComponent>(uid, out var door))
             return;
 
-        if (ent.Comp.OpenUnlitVisible) // Otherwise there are flashes of the fallback sprite between clicking on the door and the door closing animation starting.
+        if (comp.OpenUnlitVisible) // Otherwise there are flashes of the fallback sprite between clicking on the door and the door closing animation starting.
         {
-            door.OpenSpriteStates.Add((DoorVisualLayers.BaseUnlit, ent.Comp.OpenSpriteState));
-            door.ClosedSpriteStates.Add((DoorVisualLayers.BaseUnlit, ent.Comp.ClosedSpriteState));
+            door.OpenSpriteStates.Add((DoorVisualLayers.BaseUnlit, comp.OpenSpriteState));
+            door.ClosedSpriteStates.Add((DoorVisualLayers.BaseUnlit, comp.ClosedSpriteState));
         }
 
-        ((Animation)door.OpeningAnimation).AnimationTracks.Add(new AnimationTrackSpriteFlick
+        ((Animation)door.OpeningAnimation).AnimationTracks.Add(new AnimationTrackSpriteFlick()
         {
             LayerKey = DoorVisualLayers.BaseUnlit,
-            KeyFrames = { new AnimationTrackSpriteFlick.KeyFrame(ent.Comp.OpeningSpriteState, 0f) },
+            KeyFrames = { new AnimationTrackSpriteFlick.KeyFrame(comp.OpeningSpriteState, 0f) },
         }
         );
 
-        ((Animation)door.ClosingAnimation).AnimationTracks.Add(new AnimationTrackSpriteFlick
+        ((Animation)door.ClosingAnimation).AnimationTracks.Add(new AnimationTrackSpriteFlick()
         {
             LayerKey = DoorVisualLayers.BaseUnlit,
-            KeyFrames = { new AnimationTrackSpriteFlick.KeyFrame(ent.Comp.ClosingSpriteState, 0f) },
+            KeyFrames = { new AnimationTrackSpriteFlick.KeyFrame(comp.ClosingSpriteState, 0f) },
         }
         );
 
-        door.DenyingAnimation = new Animation
+        door.DenyingAnimation = new Animation()
         {
-            Length = TimeSpan.FromSeconds(ent.Comp.DenyAnimationTime),
+            Length = TimeSpan.FromSeconds(comp.DenyAnimationTime),
             AnimationTracks =
             {
-                new AnimationTrackSpriteFlick
+                new AnimationTrackSpriteFlick()
                 {
                     LayerKey = DoorVisualLayers.BaseUnlit,
-                    KeyFrames = { new AnimationTrackSpriteFlick.KeyFrame(ent.Comp.DenySpriteState, 0f) },
+                    KeyFrames = { new AnimationTrackSpriteFlick.KeyFrame(comp.DenySpriteState, 0f) },
                 }
             }
         };
 
-        if (!ent.Comp.AnimatePanel)
+        if (!comp.AnimatePanel)
             return;
 
-        door.OpenSpriteStates.Add((WiresVisualLayers.MaintenancePanel, null));
-        door.ClosedSpriteStates.Add((WiresVisualLayers.MaintenancePanel, ent.Comp.OpenPanelSpriteState));
-
-        ((Animation)door.OpeningAnimation).AnimationTracks.Add(new AnimationTrackSpriteFlick
+        ((Animation)door.OpeningAnimation).AnimationTracks.Add(new AnimationTrackSpriteFlick()
         {
             LayerKey = WiresVisualLayers.MaintenancePanel,
-            KeyFrames = { new AnimationTrackSpriteFlick.KeyFrame(ent.Comp.OpeningPanelSpriteState, 0f) },
+            KeyFrames = { new AnimationTrackSpriteFlick.KeyFrame(comp.OpeningPanelSpriteState, 0f) },
         });
 
         ((Animation)door.ClosingAnimation).AnimationTracks.Add(new AnimationTrackSpriteFlick
         {
             LayerKey = WiresVisualLayers.MaintenancePanel,
-            KeyFrames = { new AnimationTrackSpriteFlick.KeyFrame(ent.Comp.ClosingPanelSpriteState, 0f) },
+            KeyFrames = { new AnimationTrackSpriteFlick.KeyFrame(comp.ClosingPanelSpriteState, 0f) },
         });
     }
 
-    [SubscribeLocalEvent]
-    private void OnAppearanceChange(Entity<AirlockComponent> ent, ref AppearanceChangeEvent args)
+    private void OnAppearanceChange(EntityUid uid, AirlockComponent comp, ref AppearanceChangeEvent args)
     {
         if (args.Sprite == null)
             return;
 
-        if (!args.TryGetData<DoorState>(DoorVisuals.State, out var state))
+        var boltedVisible = false;
+        var emergencyLightsVisible = false;
+        var unlitVisible = false;
+
+        if (!_appearanceSystem.TryGetData<DoorState>(uid, DoorVisuals.State, out var state, args.Component))
             state = DoorState.Closed;
 
-        args.TryGetData<bool>(PowerDeviceVisuals.Powered, out var hasPower);
-
-        var showBaseUnlit = false;
-        var showBolted = false;
-        var showEmergency = false;
-
-        if (hasPower)
+        if (_appearanceSystem.TryGetData<bool>(uid, PowerDeviceVisuals.Powered, out var powered, args.Component)
+            && powered)
         {
-            args.TryGetData<bool>(DoorVisuals.BoltLights, out var boltedVisible);
-            showBolted = boltedVisible && state == DoorState.Closed;
+            boltedVisible = _appearanceSystem.TryGetData<bool>(uid, DoorVisuals.BoltLights, out var lights, args.Component)
+                            && lights && (state == DoorState.Closed || state == DoorState.Welded);
 
-            args.TryGetData<bool>(DoorVisuals.EmergencyLights, out var emergencyVisible);
-            showEmergency = emergencyVisible;
-
-            if (!showBolted && !showEmergency)
-            {
-                if (state == DoorState.Closing || state == DoorState.Opening || state == DoorState.Denying || state == DoorState.Closed)
-                    showBaseUnlit = true;
-
-                if (state == DoorState.Open && ent.Comp.OpenUnlitVisible)
-                    showBaseUnlit = true;
-
-                args.TryGetData<bool>(DoorVisuals.ClosedLights, out var closedLightsVisible);
-                if (state == DoorState.Closed && closedLightsVisible)
-                    showBaseUnlit = true;
-            }
+            emergencyLightsVisible = _appearanceSystem.TryGetData<bool>(uid, DoorVisuals.EmergencyLights, out var eaLights, args.Component) && eaLights;
+            unlitVisible =
+                    (state == DoorState.Closing
+                ||  state == DoorState.Opening
+                ||  state == DoorState.Denying
+                || (state == DoorState.Open && comp.OpenUnlitVisible)
+                || (state == DoorState.Closed && comp.OpenUnlitVisible)) // Corvax-Resprite-Airlocks-Edit
+                    && !boltedVisible && !emergencyLightsVisible;
         }
 
-        _sprite.LayerSetVisible((ent, args.Sprite), DoorVisualLayers.BaseUnlit, showBaseUnlit);
-        _sprite.LayerSetVisible((ent, args.Sprite), DoorVisualLayers.BaseBolted, showBolted);
-        if (ent.Comp.EmergencyAccessLayer)
+        _sprite.LayerSetVisible((uid, args.Sprite), DoorVisualLayers.BaseUnlit, unlitVisible);
+        _sprite.LayerSetVisible((uid, args.Sprite), DoorVisualLayers.BaseBolted, boltedVisible);
+        if (comp.EmergencyAccessLayer)
         {
-            var isDoorIdle = state != DoorState.Open && state != DoorState.Opening && state != DoorState.Closing;
-            _sprite.LayerSetVisible((ent, args.Sprite), DoorVisualLayers.BaseEmergencyAccess,
-                showEmergency && isDoorIdle && !showBolted);
+            _sprite.LayerSetVisible(
+                (uid, args.Sprite),
+                DoorVisualLayers.BaseEmergencyAccess,
+                    emergencyLightsVisible
+                &&  state != DoorState.Open
+                &&  state != DoorState.Opening
+                &&  state != DoorState.Closing
+                && !boltedVisible
+            );
         }
 
-        if (ent.Comp.OpenUnlitVisible)
+        switch (state)
         {
-            switch (state)
-            {
-                case DoorState.Open:
-                    _sprite.LayerSetRsiState((ent, args.Sprite), DoorVisualLayers.BaseUnlit, ent.Comp.OpenSpriteState);
-                    break;
-                case DoorState.Closed:
-                    _sprite.LayerSetRsiState((ent, args.Sprite), DoorVisualLayers.BaseUnlit, ent.Comp.ClosedSpriteState);
-                    break;
-            }
+            case DoorState.Open:
+                _sprite.LayerSetRsiState((uid, args.Sprite), DoorVisualLayers.BaseUnlit, comp.ClosingSpriteState);
+                _sprite.LayerSetAnimationTime((uid, args.Sprite), DoorVisualLayers.BaseUnlit, 0);
+                break;
+            case DoorState.Closed:
+                _sprite.LayerSetRsiState((uid, args.Sprite), DoorVisualLayers.BaseUnlit, comp.OpeningSpriteState);
+                _sprite.LayerSetAnimationTime((uid, args.Sprite), DoorVisualLayers.BaseUnlit, 0);
+                break;
         }
     }
 }

@@ -7,10 +7,10 @@ namespace Content.Shared.PowerCell;
 /// <summary>
 /// Handles events to integrate PowerCellDraw with ItemToggle
 /// </summary>
-public sealed partial class ToggleCellDrawSystem : EntitySystem
+public sealed class ToggleCellDrawSystem : EntitySystem
 {
-    [Dependency] private ItemToggleSystem _toggle = default!;
-    [Dependency] private PowerCellSystem _cell = default!;
+    [Dependency] private readonly ItemToggleSystem _toggle = default!;
+    [Dependency] private readonly PowerCellSystem _cell = default!;
 
     public override void Initialize()
     {
@@ -36,7 +36,9 @@ public sealed partial class ToggleCellDrawSystem : EntitySystem
 
     private void OnToggled(Entity<ToggleCellDrawComponent> ent, ref ItemToggledEvent args)
     {
-        _cell.SetDrawEnabled(ent.Owner, args.Activated);
+        var uid = ent.Owner;
+        var draw = Comp<PowerCellDrawComponent>(uid);
+        _cell.SetDrawEnabled((uid, draw), args.Activated);
     }
 
     private void OnEmpty(Entity<ToggleCellDrawComponent> ent, ref PowerCellSlotEmptyEvent args)

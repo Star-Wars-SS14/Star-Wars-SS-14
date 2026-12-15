@@ -1,10 +1,8 @@
 using System.Linq;
-using Content.IntegrationTests.Fixtures;
 using Content.Server.GameTicking;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Shared.CCVar;
-using Content.Shared.GameTicking;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
 using Robust.Shared.GameObjects;
@@ -14,24 +12,18 @@ namespace Content.IntegrationTests.Tests.Station;
 
 [TestFixture]
 [TestOf(typeof(EmergencyShuttleSystem))]
-public sealed class EvacShuttleTest : GameTest
+public sealed class EvacShuttleTest
 {
-    public override PoolSettings PoolSettings => new PoolSettings()
-    {
-        DummyTicker = true,
-        Dirty = true,
-    };
-
     /// <summary>
     /// Ensure that the emergency shuttle can be called, and that it will travel to centcomm
     /// </summary>
     [Test]
     public async Task EmergencyEvacTest()
     {
-        var pair = Pair;
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { DummyTicker = true, Dirty = true });
         var server = pair.Server;
         var entMan = server.EntMan;
-        var ticker = server.System<ServerGameTicker>();
+        var ticker = server.System<GameTicker>();
 
         // Dummy ticker tests should not have centcomm
         Assert.That(entMan.Count<StationCentcommComponent>(), Is.Zero);
@@ -130,5 +122,6 @@ public sealed class EvacShuttleTest : GameTest
         server.CfgMan.SetCVar(CCVars.EmergencyShuttleDockTime, dockTime);
         pair.Server.CfgMan.SetCVar(CCVars.EmergencyShuttleEnabled, false);
         pair.Server.CfgMan.SetCVar(CCVars.GameMap, gameMap);
+        await pair.CleanReturnAsync();
     }
 }

@@ -7,9 +7,9 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Content.Server._SW.CauseRadioactiveStormOnTrigger;
-public sealed partial class SWCauseRadioactiveStormOnTriggerSystem : EntitySystem
+public sealed class SWCauseRadioactiveStormOnTriggerSystem : EntitySystem
 {
-    [Dependency] private SWRadioactiveStormGameruleSystem _sWRadioactiveStorm = default!;
+    [Dependency] private readonly SWRadioactiveStormGameruleSystem _sWRadioactiveStorm = default!;
     public override void Initialize()
     {
         base.Initialize();

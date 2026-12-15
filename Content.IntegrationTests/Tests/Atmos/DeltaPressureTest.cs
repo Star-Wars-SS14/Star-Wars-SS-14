@@ -1,10 +1,15 @@
+using System.Linq;
 using System.Numerics;
-using Content.IntegrationTests.Fixtures.Attributes;
+using Content.Server.Atmos;
+using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
+using Robust.Shared.EntitySerialization;
+using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests.Atmos;
@@ -15,7 +20,7 @@ namespace Content.IntegrationTests.Tests.Atmos;
 /// </summary>
 [TestFixture]
 [TestOf(typeof(DeltaPressureSystem))]
-public sealed class DeltaPressureTest : AtmosTest
+public sealed class DeltaPressureTest
 {
     #region Prototypes
 
@@ -51,7 +56,6 @@ public sealed class DeltaPressureTest : AtmosTest
       types:
         Structural: 1000
   - type: Damageable
-  - type: Injurable
   - type: Destructible
     thresholds:
     - trigger:
@@ -84,25 +88,11 @@ public sealed class DeltaPressureTest : AtmosTest
     baseDamage:
       types:
         Structural: 1000
-
-- type: entity
-  parent: DeltaPressureSolidTest
-  id: DeltaPressureSolidTestDeltaOnly
-  components:
-  - type: DeltaPressure
-    minPressure: 100000
-    minPressureDelta: 10000
-    scalingType: Threshold
-    baseDamage:
-      types:
-        Structural: 1000
- ";
+";
 
     #endregion
 
-    protected override ResPath? TestMapPath => new("Maps/Test/Atmospherics/DeltaPressure/deltapressuretest.yml");
-
-    [SidedDependency(Side.Server)] private readonly SharedTransformSystem _xformSys = default!;
+    private readonly ResPath _testMap = new("Maps/Test/Atmospherics/DeltaPressure/deltapressuretest.yml");
 
     // TODO ATMOS TESTS
     // - Check for directional windows (partial airtight ents) properly computing pressure differences
@@ -121,17 +111,40 @@ public sealed class DeltaPressureTest : AtmosTest
     [Test]
     public async Task ProcessingListAutoJoinTest()
     {
-        await Server.WaitAssertion(() =>
-        {
-            var uid = SSpawnAtPosition("DeltaPressureSolidTest", new EntityCoordinates(ProcessEnt, Vector2.Zero));
-            var dpEnt = new Entity<DeltaPressureComponent>(uid, SEntMan.GetComponent<DeltaPressureComponent>(uid));
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
 
-            Assert.That(SAtmos.IsDeltaPressureEntityInList(RelevantAtmos, dpEnt),
-                "Entity was not in processing list when it should have automatically joined!");
-            SEntMan.DeleteEntity(uid);
-            Assert.That(!SAtmos.IsDeltaPressureEntityInList(RelevantAtmos, dpEnt),
-                "Entity was still in processing list after deletion!");
+        var entMan = server.EntMan;
+        var mapLoader = entMan.System<MapLoaderSystem>();
+        var atmosphereSystem = entMan.System<AtmosphereSystem>();
+        var deserializationOptions = DeserializationOptions.Default with { InitializeMaps = true };
+
+        Entity<MapGridComponent> grid = default;
+        Entity<DeltaPressureComponent> dpEnt;
+
+        // Load our test map in and assert that it exists.
+        await server.WaitPost(() =>
+        {
+#pragma warning disable NUnit2045
+            Assert.That(mapLoader.TryLoadMap(_testMap, out _, out var gridSet, deserializationOptions),
+                $"Failed to load map {_testMap}.");
+            Assert.That(gridSet, Is.Not.Null, "There were no grids loaded from the map!");
+#pragma warning restore NUnit2045
+
+            grid = gridSet.First();
         });
+
+        await server.WaitAssertion(() =>
+        {
+            var uid = entMan.SpawnAtPosition("DeltaPressureSolidTest", new EntityCoordinates(grid.Owner, Vector2.Zero));
+            dpEnt = new Entity<DeltaPressureComponent>(uid, entMan.GetComponent<DeltaPressureComponent>(uid));
+
+            Assert.That(atmosphereSystem.IsDeltaPressureEntityInList(grid.Owner, dpEnt), "Entity was not in processing list when it should have automatically joined!");
+            entMan.DeleteEntity(uid);
+            Assert.That(!atmosphereSystem.IsDeltaPressureEntityInList(grid.Owner, dpEnt), "Entity was still in processing list after deletion!");
+        });
+
+        await pair.CleanReturnAsync();
     }
 
     /// <summary>
@@ -141,28 +154,45 @@ public sealed class DeltaPressureTest : AtmosTest
     [Test]
     public async Task ProcessingDeltaStandbyTest()
     {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+
+        var entMan = server.EntMan;
+        var mapLoader = entMan.System<MapLoaderSystem>();
+        var atmosphereSystem = entMan.System<AtmosphereSystem>();
+        var transformSystem = entMan.System<SharedTransformSystem>();
+        var deserializationOptions = DeserializationOptions.Default with { InitializeMaps = true };
+
+        Entity<MapGridComponent> grid = default;
         Entity<DeltaPressureComponent> dpEnt = default;
         TileAtmosphere tile = null!;
         AtmosDirection direction = default;
 
         // Load our test map in and assert that it exists.
-        await Server.WaitAssertion(() =>
+        await server.WaitPost(() =>
         {
-            var uid = SSpawnAtPosition("DeltaPressureSolidTest", new EntityCoordinates(ProcessEnt, Vector2.Zero));
-            dpEnt = new Entity<DeltaPressureComponent>(uid, SEntMan.GetComponent<DeltaPressureComponent>(uid));
-            Assert.That(SAtmos.IsDeltaPressureEntityInList(ProcessEnt, dpEnt),
-                "Entity was not in processing list when it should have been added!");
+#pragma warning disable NUnit2045
+            Assert.That(mapLoader.TryLoadMap(_testMap, out _, out var gridSet, deserializationOptions),
+                $"Failed to load map {_testMap}.");
+            Assert.That(gridSet, Is.Not.Null, "There were no grids loaded from the map!");
+#pragma warning restore NUnit2045
+
+            grid = gridSet.First();
+            var uid = entMan.SpawnAtPosition("DeltaPressureSolidTest", new EntityCoordinates(grid.Owner, Vector2.Zero));
+            dpEnt = new Entity<DeltaPressureComponent>(uid, entMan.GetComponent<DeltaPressureComponent>(uid));
+            Assert.That(atmosphereSystem.IsDeltaPressureEntityInList(grid.Owner, dpEnt), "Entity was not in processing list when it should have been added!");
         });
 
         for (var i = 0; i < Atmospherics.Directions; i++)
         {
-            await Server.WaitAssertion(() =>
+            await server.WaitPost(() =>
             {
-                var indices = _xformSys.GetGridOrMapTilePosition(dpEnt);
+                var indices = transformSystem.GetGridOrMapTilePosition(dpEnt);
+                var gridAtmosComp = entMan.GetComponent<GridAtmosphereComponent>(grid);
 
                 direction = (AtmosDirection)(1 << i);
                 var offsetIndices = indices.Offset(direction);
-                tile = RelevantAtmos.Comp.Tiles[offsetIndices];
+                tile = gridAtmosComp.Tiles[offsetIndices];
 
                 Assert.That(tile.Air, Is.Not.Null, $"Tile at {offsetIndices} should have air!");
 
@@ -172,18 +202,19 @@ public sealed class DeltaPressureTest : AtmosTest
                 tile.Air!.AdjustMoles(Gas.Nitrogen, moles);
             });
 
-            await Server.WaitRunTicks(1);
+            await server.WaitRunTicks(30);
 
             // Entity should exist, if it took one tick of damage then it should be instantly destroyed.
-            await Server.WaitAssertion(() =>
+            await server.WaitAssertion(() =>
             {
-                Assert.That(!SEntMan.Deleted(dpEnt),
-                    $"{dpEnt} should still exist after experiencing non-threshold pressure from {direction} side!");
+                Assert.That(!entMan.Deleted(dpEnt), $"{dpEnt} should still exist after experiencing non-threshold pressure from {direction} side!");
                 tile.Air!.Clear();
             });
 
-            await Server.WaitRunTicks(1);
+            await server.WaitRunTicks(30);
         }
+
+        await pair.CleanReturnAsync();
     }
 
     /// <summary>
@@ -193,36 +224,47 @@ public sealed class DeltaPressureTest : AtmosTest
     [Test]
     public async Task ProcessingDeltaDamageTest()
     {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+
+        var entMan = server.EntMan;
+        var mapLoader = entMan.System<MapLoaderSystem>();
+        var atmosphereSystem = entMan.System<AtmosphereSystem>();
+        var transformSystem = entMan.System<SharedTransformSystem>();
+        var deserializationOptions = DeserializationOptions.Default with { InitializeMaps = true };
+
+        Entity<MapGridComponent> grid = default;
         Entity<DeltaPressureComponent> dpEnt = default;
+        TileAtmosphere tile = null!;
         AtmosDirection direction = default;
 
         // Load our test map in and assert that it exists.
-        await Server.WaitPost(() =>
+        await server.WaitPost(() =>
         {
-            SAtmos.SetAtmosphereSimulation(ProcessEnt, false);
+#pragma warning disable NUnit2045
+            Assert.That(mapLoader.TryLoadMap(_testMap, out _, out var gridSet, deserializationOptions),
+                $"Failed to load map {_testMap}.");
+            Assert.That(gridSet, Is.Not.Null, "There were no grids loaded from the map!");
+#pragma warning restore NUnit2045
+
+            grid = gridSet.First();
         });
 
         for (var i = 0; i < Atmospherics.Directions; i++)
         {
-            await Server.WaitPost(() =>
-            {
-                SAtmos.RunProcessingFull(ProcessEnt, ProcessEnt.Owner, SAtmos.AtmosTickRate);
-            });
-
-            await Server.WaitAssertion(() =>
+            await server.WaitPost(() =>
             {
                 // Need to spawn an entity each run to ensure it works for all directions.
-                var uid = SSpawnAtPosition("DeltaPressureSolidTest",
-                    new EntityCoordinates(ProcessEnt.Owner, Vector2.Zero));
-                dpEnt = new Entity<DeltaPressureComponent>(uid, SEntMan.GetComponent<DeltaPressureComponent>(uid));
-                Assert.That(SAtmos.IsDeltaPressureEntityInList(ProcessEnt.Owner, dpEnt),
-                    "Entity was not in processing list when it should have been added!");
+                var uid = entMan.SpawnAtPosition("DeltaPressureSolidTest", new EntityCoordinates(grid.Owner, Vector2.Zero));
+                dpEnt = new Entity<DeltaPressureComponent>(uid, entMan.GetComponent<DeltaPressureComponent>(uid));
+                Assert.That(atmosphereSystem.IsDeltaPressureEntityInList(grid.Owner, dpEnt), "Entity was not in processing list when it should have been added!");
 
-                var indices = _xformSys.GetGridOrMapTilePosition(dpEnt);
+                var indices = transformSystem.GetGridOrMapTilePosition(dpEnt);
+                var gridAtmosComp = entMan.GetComponent<GridAtmosphereComponent>(grid);
 
                 direction = (AtmosDirection)(1 << i);
                 var offsetIndices = indices.Offset(direction);
-                var tile = RelevantAtmos.Comp.Tiles[offsetIndices];
+                tile = gridAtmosComp.Tiles[offsetIndices];
 
                 Assert.That(tile.Air, Is.Not.Null, $"Tile at {offsetIndices} should have air!");
 
@@ -232,29 +274,19 @@ public sealed class DeltaPressureTest : AtmosTest
                 tile.Air!.AdjustMoles(Gas.Nitrogen, moles);
             });
 
-            // get jiggy with it! hit that dance white boy!
-            await Server.WaitPost(() =>
+            await server.WaitRunTicks(30);
+
+            // Entity should exist, if it took one tick of damage then it should be instantly destroyed.
+            await server.WaitAssertion(() =>
             {
-                SAtmos.RunProcessingFull(ProcessEnt, ProcessEnt.Owner, SAtmos.AtmosTickRate);
+                Assert.That(entMan.Deleted(dpEnt), $"{dpEnt} still exists after experiencing threshold pressure from {direction} side!");
+                tile.Air!.Clear();
             });
 
-            // need to run some ticks as deleted entities are queued for removal
-            // and not removed instantly
-            await Server.WaitRunTicks(1);
-
-            // Entity shouldn't exist, if it took one tick of damage then it should be instantly destroyed.
-            await Server.WaitAssertion(() =>
-            {
-                Assert.That(SEntMan.Deleted(dpEnt),
-                    $"{dpEnt} still exists after experiencing threshold pressure from {direction} side!");
-
-                // Gas may leak out between deleted entities, as such completely clear the grid just in case.
-                foreach (var mix in SAtmos.GetAllMixtures(ProcessEnt))
-                {
-                    mix.Clear();
-                }
-            });
+            await server.WaitRunTicks(30);
         }
+
+        await pair.CleanReturnAsync();
     }
 
     /// <summary>
@@ -264,25 +296,39 @@ public sealed class DeltaPressureTest : AtmosTest
     [Test]
     public async Task ProcessingAbsoluteStandbyTest()
     {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+
+        var entMan = server.EntMan;
+        var mapLoader = entMan.System<MapLoaderSystem>();
+        var atmosphereSystem = entMan.System<AtmosphereSystem>();
+        var transformSystem = entMan.System<SharedTransformSystem>();
+        var deserializationOptions = DeserializationOptions.Default with { InitializeMaps = true };
+
+        Entity<MapGridComponent> grid = default;
         Entity<DeltaPressureComponent> dpEnt = default;
         TileAtmosphere tile = null!;
         AtmosDirection direction = default;
 
-        await Server.WaitAssertion(() =>
+        await server.WaitPost(() =>
         {
-            var uid = SSpawnAtPosition("DeltaPressureSolidTestAbsolute",
-                new EntityCoordinates(ProcessEnt.Owner, Vector2.Zero));
-            dpEnt = new Entity<DeltaPressureComponent>(uid, SEntMan.GetComponent<DeltaPressureComponent>(uid));
-            Assert.That(SAtmos.IsDeltaPressureEntityInList(ProcessEnt.Owner, dpEnt),
-                "Entity was not in processing list when it should have been added!");
+#pragma warning disable NUnit2045
+            Assert.That(mapLoader.TryLoadMap(_testMap, out _, out var gridSet, deserializationOptions),
+                $"Failed to load map {_testMap}.");
+            Assert.That(gridSet, Is.Not.Null, "There were no grids loaded from the map!");
+#pragma warning restore NUnit2045
+            grid = gridSet.First();
+            var uid = entMan.SpawnAtPosition("DeltaPressureSolidTestAbsolute", new EntityCoordinates(grid.Owner, Vector2.Zero));
+            dpEnt = new Entity<DeltaPressureComponent>(uid, entMan.GetComponent<DeltaPressureComponent>(uid));
+            Assert.That(atmosphereSystem.IsDeltaPressureEntityInList(grid.Owner, dpEnt), "Entity was not in processing list when it should have been added!");
         });
 
         for (var i = 0; i < Atmospherics.Directions; i++)
         {
-            await Server.WaitAssertion(() =>
+            await server.WaitPost(() =>
             {
-                var indices = _xformSys.GetGridOrMapTilePosition(dpEnt);
-                var gridAtmosComp = SComp<GridAtmosphereComponent>(ProcessEnt);
+                var indices = transformSystem.GetGridOrMapTilePosition(dpEnt);
+                var gridAtmosComp = entMan.GetComponent<GridAtmosphereComponent>(grid);
 
                 direction = (AtmosDirection)(1 << i);
                 var offsetIndices = indices.Offset(direction);
@@ -294,17 +340,18 @@ public sealed class DeltaPressureTest : AtmosTest
                 tile.Air!.AdjustMoles(Gas.Nitrogen, moles);
             });
 
-            await Server.WaitRunTicks(1);
+            await server.WaitRunTicks(30);
 
-            await Server.WaitAssertion(() =>
+            await server.WaitAssertion(() =>
             {
-                Assert.That(!SEntMan.Deleted(dpEnt),
-                    $"{dpEnt} should still exist after experiencing non-threshold absolute pressure from {direction} side!");
+                Assert.That(!entMan.Deleted(dpEnt), $"{dpEnt} should still exist after experiencing non-threshold absolute pressure from {direction} side!");
                 tile.Air!.Clear();
             });
 
-            await Server.WaitRunTicks(1);
+            await server.WaitRunTicks(30);
         }
+
+        await pair.CleanReturnAsync();
     }
 
     /// <summary>
@@ -314,23 +361,41 @@ public sealed class DeltaPressureTest : AtmosTest
     [Test]
     public async Task ProcessingAbsoluteDamageTest()
     {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+
+        var entMan = server.EntMan;
+        var mapLoader = entMan.System<MapLoaderSystem>();
+        var atmosphereSystem = entMan.System<AtmosphereSystem>();
+        var transformSystem = entMan.System<SharedTransformSystem>();
+        var deserializationOptions = DeserializationOptions.Default with { InitializeMaps = true };
+
+        Entity<MapGridComponent> grid = default;
         Entity<DeltaPressureComponent> dpEnt = default;
         TileAtmosphere tile = null!;
         AtmosDirection direction = default;
 
+        await server.WaitPost(() =>
+        {
+#pragma warning disable NUnit2045
+            Assert.That(mapLoader.TryLoadMap(_testMap, out _, out var gridSet, deserializationOptions),
+                $"Failed to load map {_testMap}.");
+            Assert.That(gridSet, Is.Not.Null, "There were no grids loaded from the map!");
+#pragma warning restore NUnit2045
+            grid = gridSet.First();
+        });
+
         for (var i = 0; i < Atmospherics.Directions; i++)
         {
-            await Server.WaitAssertion(() =>
+            await server.WaitPost(() =>
             {
                 // Spawn fresh entity each iteration to verify all directions work
-                var uid = SSpawnAtPosition("DeltaPressureSolidTestAbsolute",
-                    new EntityCoordinates(ProcessEnt.Owner, Vector2.Zero));
-                dpEnt = new Entity<DeltaPressureComponent>(uid, SComp<DeltaPressureComponent>(uid));
-                Assert.That(SAtmos.IsDeltaPressureEntityInList(ProcessEnt.Owner, dpEnt),
-                    "Entity was not in processing list when it should have been added!");
+                var uid = entMan.SpawnAtPosition("DeltaPressureSolidTestAbsolute", new EntityCoordinates(grid.Owner, Vector2.Zero));
+                dpEnt = new Entity<DeltaPressureComponent>(uid, entMan.GetComponent<DeltaPressureComponent>(uid));
+                Assert.That(atmosphereSystem.IsDeltaPressureEntityInList(grid.Owner, dpEnt), "Entity was not in processing list when it should have been added!");
 
-                var indices = _xformSys.GetGridOrMapTilePosition(dpEnt);
-                var gridAtmosComp = SComp<GridAtmosphereComponent>(ProcessEnt);
+                var indices = transformSystem.GetGridOrMapTilePosition(dpEnt);
+                var gridAtmosComp = entMan.GetComponent<GridAtmosphereComponent>(grid);
 
                 direction = (AtmosDirection)(1 << i);
                 var offsetIndices = indices.Offset(direction);
@@ -343,110 +408,17 @@ public sealed class DeltaPressureTest : AtmosTest
                 tile.Air!.AdjustMoles(Gas.Nitrogen, moles);
             });
 
-            await Server.WaitPost(() =>
-            {
-                SAtmos.RunProcessingFull(ProcessEnt, ProcessEnt.Owner, SAtmos.AtmosTickRate);
-            });
+            await server.WaitRunTicks(30);
 
-            await Server.WaitRunTicks(30);
-
-            await Server.WaitAssertion(() =>
+            await server.WaitAssertion(() =>
             {
-                Assert.That(SEntMan.Deleted(dpEnt),
-                    $"{dpEnt} still exists after experiencing threshold absolute pressure from {direction} side!");
+                Assert.That(entMan.Deleted(dpEnt), $"{dpEnt} still exists after experiencing threshold absolute pressure from {direction} side!");
                 tile.Air!.Clear();
             });
+
+            await server.WaitRunTicks(30);
         }
-    }
 
-    /// <summary>
-    /// Asserts that diagonal pressure groupings do not trigger delta pressure damage.
-    /// </summary>
-    [Test]
-    public async Task ProcessingDeltaCardinalOnlyStandbyTest()
-    {
-        Entity<DeltaPressureComponent> dpEnt = default;
-
-        await Server.WaitAssertion(delegate
-        {
-            SAtmos.SetAtmosphereSimulation(ProcessEnt, false);
-            var uid = SSpawnAtPosition("DeltaPressureSolidTestDeltaOnly",
-                new EntityCoordinates(ProcessEnt.Owner, Vector2.Zero));
-            dpEnt = new Entity<DeltaPressureComponent>(uid, SComp<DeltaPressureComponent>(uid));
-            Assert.That(SAtmos.IsDeltaPressureEntityInList(ProcessEnt.Owner, dpEnt),
-                "Entity was not in processing list when it should have been added!");
-
-            var indices = _xformSys.GetGridOrMapTilePosition(dpEnt);
-            var tiles = RelevantAtmos.Comp.Tiles;
-
-            // Same pressure on each opposing pair: N==S and E==W, so delta should be zero.
-            SetTilePressure(tiles[indices.Offset(AtmosDirection.North)], 12_000f);
-            SetTilePressure(tiles[indices.Offset(AtmosDirection.South)], 12_000f);
-            SetTilePressure(tiles[indices.Offset(AtmosDirection.East)], 100f);
-            SetTilePressure(tiles[indices.Offset(AtmosDirection.West)], 100f);
-        });
-
-        await Server.WaitPost(delegate
-        {
-            SAtmos.RunProcessingFull(ProcessEnt, ProcessEnt.Owner, SAtmos.AtmosTickRate);
-        });
-        await Server.WaitRunTicks(1);
-
-        await Server.WaitAssertion(delegate
-        {
-            Assert.That(!SEntMan.Deleted(dpEnt),
-                $"{dpEnt} should not take damage when only diagonal comparisons would differ.");
-            foreach (var mix in SAtmos.GetAllMixtures(ProcessEnt))
-            {
-                mix.Clear();
-            }
-        });
-    }
-
-    /// <summary>
-    /// Asserts that opposing pressure groupings do trigger delta pressure damage.
-    /// </summary>
-    [Test]
-    public async Task ProcessingDeltaCardinalOnlyDamageTest()
-    {
-        Entity<DeltaPressureComponent> dpEnt = default;
-
-        await Server.WaitAssertion(delegate
-        {
-            var uid = SEntMan.SpawnAtPosition("DeltaPressureSolidTestDeltaOnly", new EntityCoordinates(ProcessEnt.Owner, Vector2.Zero));
-            dpEnt = new Entity<DeltaPressureComponent>(uid, SEntMan.GetComponent<DeltaPressureComponent>(uid));
-            Assert.That(SAtmos.IsDeltaPressureEntityInList(ProcessEnt.Owner, dpEnt), "Entity was not in processing list when it should have been added!");
-        });
-
-        await Server.WaitRunTicks(1);
-
-        await Server.WaitPost(delegate
-        {
-            var indices = _xformSys.GetGridOrMapTilePosition(dpEnt);
-            var tiles = RelevantAtmos.Comp.Tiles;
-            // There was a nasty bug where the indexing for comparisons was off and diagonals were
-            // being compared against instead of cardinals. This test basically
-            // stamps that out, so hopefully something silly doesn't happen again
-            // smile
-            SetTilePressure(tiles[indices.Offset(AtmosDirection.North)], 12_000f);
-            SetTilePressure(tiles[indices.Offset(AtmosDirection.South)], 100f);
-            SetTilePressure(tiles[indices.Offset(AtmosDirection.East)], 12_000f);
-            SetTilePressure(tiles[indices.Offset(AtmosDirection.West)], 100f);
-        });
-
-        await Server.WaitPost(delegate
-        {
-            SAtmos.RunProcessingFull(ProcessEnt, ProcessEnt.Owner, SAtmos.AtmosTickRate);
-        });
-        await Server.WaitRunTicks(30);
-
-        await Server.WaitAssertion(delegate
-        {
-            Assert.That(SEntMan.Deleted(dpEnt), $"{dpEnt} should take damage when opposing cardinals have threshold pressure differences.");
-            foreach (var mix in SAtmos.GetAllMixtures(ProcessEnt))
-            {
-                mix.Clear();
-            }
-        });
+        await pair.CleanReturnAsync();
     }
 }

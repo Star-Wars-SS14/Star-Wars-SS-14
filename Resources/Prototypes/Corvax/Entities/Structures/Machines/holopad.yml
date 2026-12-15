@@ -1,7 +1,0 @@
-- type: entity
-  parent: HolopadLongRange
-  id: HolopadSalvageShuttle
-  suffix: Salvage Shuttle
-  components:
-  - type: Label
-    localizedLabel: holopad-salvage-shuttle

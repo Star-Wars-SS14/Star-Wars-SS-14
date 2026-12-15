@@ -1,7 +1,7 @@
 
 - type: entity
   name: telecrystal
-  parent: BaseItem # Corvax-Contraband: do not inherit a marker for hidden properties.
+  parent: [BaseItem, BaseSyndicateContraband]
   id: Telecrystal
   suffix: 20 TC
   description: It seems to be pulsing with suspiciously enticing energies.
@@ -49,7 +49,7 @@
 
 # Uplinks
 - type: entity
-  parent: [BaseCorvaxContraband436, BaseItem, StorePresetUplink, BaseSyndicateContraband] # Corvax-Contraband
+  parent: [BaseItem, StorePresetUplink, BaseSyndicateContraband]
   id: BaseUplinkRadio
   name: syndicate uplink
   description: Suspiciously looking old radio...
@@ -123,4 +123,3 @@
   - type: Store
     balance:
       Telecrystal: 99999
-    expectedFaction: #nulls out the expected faction

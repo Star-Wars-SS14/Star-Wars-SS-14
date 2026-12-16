@@ -17,7 +17,6 @@ using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
-using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Utility;
 
 namespace Content.Client.Hands.Systems
@@ -32,9 +31,6 @@ namespace Content.Client.Hands.Systems
         [Dependency] private SpriteSystem _sprite = default!;
         [Dependency] private ExamineSystem _examine = default!;
         [Dependency] private DisplacementMapSystem _displacement = default!;
-        //SW start: copy prototype layer data only when hands share a visual key.
-        [Dependency] private ISerializationManager _serialization = default!;
-        //SW end
 
         public event Action<string?>? OnPlayerSetActiveHand;
         public event Action<Entity<HandsComponent>>? OnPlayerHandsAdded;
@@ -224,21 +220,6 @@ namespace Content.Client.Hands.Systems
 
         #region visuals
 
-        //SW start: clean up layers if a removed hand did not produce a container removal event.
-        public override void RemoveHand(Entity<HandsComponent?> ent, string handName)
-        {
-            if (!Resolve(ent, ref ent.Comp, false))
-                return;
-            base.RemoveHand(ent, handName);
-            if (ent.Comp.RevealedLayers.Remove(handName, out var layers) &&
-                TryComp(ent.Owner, out SpriteComponent? sprite))
-            {
-                foreach (var key in layers)
-                    _sprite.RemoveLayer((ent.Owner, sprite), key, false);
-            }
-        }
-        //SW end
-
         protected override void HandleEntityInserted(EntityUid uid, HandsComponent hands, EntInsertedIntoContainerMessage args)
         {
             base.HandleEntityInserted(uid, hands, args);
@@ -313,8 +294,7 @@ namespace Content.Client.Hands.Systems
 
             // Remove old layers. We could also just set them to invisible, but as items may add arbitrary layers, this
             // may eventually bloat the player with lots of layers.
-            //SW start: separate hands even when they have the same location.
-            if (handComp.RevealedLayers.TryGetValue(handId, out var revealedLayers))
+            if (handComp.RevealedLayers.TryGetValue(hand.Value.Location, out var revealedLayers))
             {
                 foreach (var key in revealedLayers)
                 {
@@ -326,9 +306,8 @@ namespace Content.Client.Hands.Systems
             else
             {
                 revealedLayers = new();
-                handComp.RevealedLayers[handId] = revealedLayers;
+                handComp.RevealedLayers[hand.Value.Location] = revealedLayers;
             }
-            //SW end
 
             if (HandIsEmpty((ent, handComp), handId))
             {
@@ -347,31 +326,15 @@ namespace Content.Client.Hands.Systems
             }
 
             // add the new layers
-            foreach (var (originalKey, originalData) in ev.Layers)
+            foreach (var (key, layerData) in ev.Layers)
             {
-                //SW start: preserve ordinary layer keys, but isolate keys owned by another hand.
-                var key = originalKey;
-                var layerData = originalData;
-                PrepareHandLayer((ent, sprite), handComp, handId, ref key, ref layerData);
-                //SW end
-
                 if (!revealedLayers.Add(key))
                 {
                     Log.Warning($"Duplicate key for in-hand visuals: {key}. Are multiple components attempting to modify the same layer? Entity: {ToPrettyString(held)}");
                     continue;
                 }
 
-                //SW start: marked layers are inserted behind the body.
-                int index;
-                if (ev.BehindLayers?.Contains(originalKey) == true)
-                {
-                    index = 0;
-                    _sprite.AddBlankLayer((ent, sprite), 0);
-                    _sprite.LayerMapSet((ent, sprite), key, index);
-                }
-                else
-                    index = _sprite.LayerMapReserve((ent, sprite), key);
-                //SW end
+                var index = _sprite.LayerMapReserve((ent, sprite), key);
 
                 // In case no RSI is given, use the item's base RSI as a default. This cuts down on a lot of unnecessary yaml entries.
                 if (layerData.RsiPath == null
@@ -400,48 +363,6 @@ namespace Content.Client.Hands.Systems
 
             RaiseLocalEvent(held, new HeldVisualsUpdatedEvent(ent, revealedLayers), true);
         }
-
-        //SW start: resolve collisions with layers of other hands without changing ordinary mappings.
-        private void PrepareHandLayer(Entity<SpriteComponent?> sprite, HandsComponent hands, string handId,
-            ref string key, ref PrototypeLayerData data)
-        {
-            if (OwnedByOtherHand(sprite, hands, handId, key) || OwnedByOtherHand(sprite, hands, handId, $"{key}-displacement"))
-            {
-                key = $"sw-hand-{handId}-{key}";
-                while (_sprite.LayerMapTryGet(sprite, key, out _, false) ||
-                       _sprite.LayerMapTryGet(sprite, $"{key}-displacement", out _, false))
-                    key += "-";
-            }
-
-            if (data.MapKeys == null)
-                return;
-            PrototypeLayerData? copy = null;
-            foreach (var alias in data.MapKeys)
-            {
-                if (!OwnedByOtherHand(sprite, hands, handId, alias))
-                    continue;
-                copy ??= _serialization.CreateCopy(data, notNullableOverride: true);
-                copy.MapKeys!.Remove(alias);
-            }
-            if (copy != null)
-                data = copy;
-        }
-
-        private bool OwnedByOtherHand(Entity<SpriteComponent?> sprite, HandsComponent hands, string handId, string key)
-        {
-            if (!_sprite.LayerMapTryGet(sprite, key, out var index, false))
-                return false;
-            foreach (var (otherId, layers) in hands.RevealedLayers)
-            {
-                if (otherId == handId)
-                    continue;
-                foreach (var otherKey in layers)
-                    if (_sprite.LayerMapTryGet(sprite, otherKey, out var otherIndex, false) && otherIndex == index)
-                        return true;
-            }
-            return false;
-        }
-        //SW end
 
         private void OnVisualsChanged(EntityUid uid, HandsComponent component, VisualsChangedEvent args)
         {

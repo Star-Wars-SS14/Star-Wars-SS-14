@@ -82,9 +82,7 @@ public sealed partial class HandsComponent : Component, IComponentDelta
     /// Data about the current sprite layers that the hand is contributing to the owner entity. Used for sprite in-hands.
     /// Used by the client.
     /// </summary>
-    //SW start: track visual layers independently for hands at the same location.
-    public readonly Dictionary<string, HashSet<string>> RevealedLayers = new();
-    //SW end
+    public readonly Dictionary<HandLocation, HashSet<string>> RevealedLayers = new();
 
     /// <summary>
     /// The time at which throws will be allowed again.

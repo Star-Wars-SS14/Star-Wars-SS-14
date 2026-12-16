@@ -3,6 +3,7 @@ ent-SWPersonalBankTerminal = personal bank terminal
 sw-personal-bank-title = Personal account
 sw-personal-bank-loading = Loading balance…
 sw-personal-bank-balance = Balance: { $amount } IC
+sw-personal-bank-refresh = Refresh
 sw-personal-bank-deposit = Deposit from active hand
 sw-personal-bank-withdraw = Withdraw
 sw-personal-bank-amount = Amount in IC

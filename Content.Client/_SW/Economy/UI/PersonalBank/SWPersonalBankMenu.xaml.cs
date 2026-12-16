@@ -8,6 +8,7 @@ namespace Content.Client._SW.Economy.UI.PersonalBank;
 [GenerateTypedNameReferences]
 public sealed partial class SWPersonalBankMenu : SWTerminalWindow
 {
+    public event Action? Refresh;
     public event Action? Deposit;
     public event Action<int>? Withdraw;
 
@@ -17,8 +18,15 @@ public sealed partial class SWPersonalBankMenu : SWTerminalWindow
         Balance.Text = Loc.GetString("sw-personal-bank-loading");
         DepositButton.Disabled = true;
         WithdrawButton.Disabled = true;
+        RefreshButton.OnPressed += _ => Refresh?.Invoke();
         DepositButton.OnPressed += _ => Deposit?.Invoke();
         WithdrawButton.OnPressed += _ => Withdraw?.Invoke(int.TryParse(Amount.Text, out var value) ? value : 0);
+    }
+
+    public void SetPending()
+    {
+        DepositButton.Disabled = true;
+        WithdrawButton.Disabled = true;
     }
 
     public void ShowReply(SWPersonalBankReply reply)

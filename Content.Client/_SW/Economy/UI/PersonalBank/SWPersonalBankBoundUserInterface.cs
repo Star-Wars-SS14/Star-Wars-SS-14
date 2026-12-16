@@ -6,8 +6,7 @@ namespace Content.Client._SW.Economy.UI.PersonalBank;
 public sealed class SWPersonalBankBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
     private SWPersonalBankMenu? _menu;
-    private Guid _subscription;
-    private int _sequence;
+    private ulong _version;
 
     protected override void Open()
     {
@@ -15,26 +14,28 @@ public sealed class SWPersonalBankBoundUserInterface(EntityUid owner, Enum uiKey
             return;
 
         base.Open();
-        _subscription = Guid.NewGuid();
         _menu = this.CreateWindow<SWPersonalBankMenu>();
-        _sequence = 0;
+        _menu.Refresh += () => SendMessage(new SWPersonalBankRequestBalance());
         _menu.Deposit += () =>
         {
-            if (_sequence < int.MaxValue)
-                SendPredictedMessage(new SWPersonalBankDeposit(_subscription, ++_sequence));
+            _menu.SetPending();
+            SendMessage(new SWPersonalBankDeposit(_version));
         };
         _menu.Withdraw += amount =>
         {
-            if (_sequence < int.MaxValue)
-                SendPredictedMessage(new SWPersonalBankWithdraw(amount, _subscription, ++_sequence));
+            _menu.SetPending();
+            SendMessage(new SWPersonalBankWithdraw(amount, _version));
         };
-        SendPredictedMessage(new SWPersonalBankOpen(_subscription));
+        SendMessage(new SWPersonalBankRequestBalance());
     }
 
     protected override void ReceiveMessage(BoundUserInterfaceMessage message)
     {
         base.ReceiveMessage(message);
-        if (IsOpened && message is SWPersonalBankReply reply && reply.Subscription == _subscription)
+        if (IsOpened && message is SWPersonalBankReply reply)
+        {
+            _version = reply.Version;
             _menu?.ShowReply(reply);
+        }
     }
 }

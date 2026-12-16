@@ -3,6 +3,7 @@ ent-SWPersonalBankTerminal = банкомат
 sw-personal-bank-title = Личный счёт
 sw-personal-bank-loading = Загрузка баланса…
 sw-personal-bank-balance = Баланс: { $amount } ИК
+sw-personal-bank-refresh = Обновить
 sw-personal-bank-deposit = Внести из активной руки
 sw-personal-bank-withdraw = Снять
 sw-personal-bank-amount = Сумма в ИК

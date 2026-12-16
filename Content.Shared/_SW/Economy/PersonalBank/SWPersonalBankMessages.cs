@@ -6,36 +6,19 @@ namespace Content.Shared._SW.Economy.PersonalBank;
 public enum SWPersonalBankUiKey : byte { Key }
 
 [Serializable, NetSerializable]
-public sealed class SWPersonalBankOpen : BoundUserInterfaceMessage
+public sealed class SWPersonalBankRequestBalance : BoundUserInterfaceMessage { }
+
+[Serializable, NetSerializable]
+public sealed class SWPersonalBankDeposit(ulong version) : BoundUserInterfaceMessage
 {
-    public Guid Subscription;
-    public SWPersonalBankOpen(Guid subscription) => Subscription = subscription;
+    public ulong Version = version;
 }
 
 [Serializable, NetSerializable]
-public sealed class SWPersonalBankDeposit : BoundUserInterfaceMessage
+public sealed class SWPersonalBankWithdraw(int amount, ulong version) : BoundUserInterfaceMessage
 {
-    public Guid Subscription;
-    public int Sequence;
-    public SWPersonalBankDeposit(Guid subscription, int sequence)
-    {
-        Subscription = subscription;
-        Sequence = sequence;
-    }
-}
-
-[Serializable, NetSerializable]
-public sealed class SWPersonalBankWithdraw : BoundUserInterfaceMessage
-{
-    public int Amount;
-    public Guid Subscription;
-    public int Sequence;
-    public SWPersonalBankWithdraw(int amount, Guid subscription, int sequence)
-    {
-        Amount = amount;
-        Subscription = subscription;
-        Sequence = sequence;
-    }
+    public int Amount = amount;
+    public ulong Version = version;
 }
 
 [Serializable, NetSerializable]
@@ -46,11 +29,11 @@ public sealed class SWPersonalBankReply : BoundUserInterfaceMessage
 {
     public int Balance;
     public SWPersonalBankResult Result;
-    public Guid Subscription;
-    public SWPersonalBankReply(int balance, SWPersonalBankResult result, Guid subscription)
+    public ulong Version;
+    public SWPersonalBankReply(int balance, SWPersonalBankResult result, ulong version)
     {
         Balance = balance;
         Result = result;
-        Subscription = subscription;
+        Version = version;
     }
 }

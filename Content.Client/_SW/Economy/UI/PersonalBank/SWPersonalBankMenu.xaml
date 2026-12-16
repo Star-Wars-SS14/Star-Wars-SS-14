@@ -2,7 +2,10 @@
                      xmlns:ui="clr-namespace:Content.Client._SW.UserInterface"
                      SetSize="440 250" MinSize="440 250" Title="{Loc 'sw-personal-bank-title'}">
     <BoxContainer Orientation="Vertical" SeparationOverride="10">
-        <Label Name="Balance" StyleClasses="SWTermHeading" />
+        <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+            <Label Name="Balance" StyleClasses="SWTermHeading" HorizontalExpand="True" />
+            <Button Name="RefreshButton" Text="{Loc 'sw-personal-bank-refresh'}" StyleClasses="SWTermButton" />
+        </BoxContainer>
         <Button Name="DepositButton" Text="{Loc 'sw-personal-bank-deposit'}" StyleClasses="SWTermButton" />
         <BoxContainer Orientation="Horizontal" SeparationOverride="8">
             <LineEdit Name="Amount" PlaceHolder="{Loc 'sw-personal-bank-amount'}" StyleClasses="SWTermField" HorizontalExpand="True" />

@@ -14,13 +14,5 @@ public sealed partial class SWPersonalBankAccountComponent : Component
     public ProtoId<SWCurrencyPrototype> Currency = "SWEmpireCreditCurrency";
 
     public int Balance;
-}
-
-// An operation nonce and sequence belong to the actor's current terminal session.
-[RegisterComponent]
-public sealed partial class SWPersonalBankSessionComponent : Component
-{
-    public EntityUid? Terminal;
-    public Guid Id;
-    public int LastSequence;
+    public ulong Version;
 }

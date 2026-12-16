@@ -35,6 +35,10 @@ namespace Content.Shared.Hands
         /// </remarks>
         public List<(string, PrototypeLayerData)> Layers = new();
 
+        //SW start: allow held item layers to be drawn behind the holder.
+        public HashSet<string>? BehindLayers;
+        //SW end
+
         public GetInhandVisualsEvent(EntityUid user, HandLocation location)
         {
             User = user;

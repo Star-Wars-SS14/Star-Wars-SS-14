@@ -452,6 +452,18 @@
     - state: green
 
 - type: entity
+  id: SWSpawnPointFarmerLJ
+  parent: SpawnPointJobBase
+  name: Farmer late join
+  components:
+  - type: SpawnPoint
+    job_id: SWFarmer
+    spawn_type: LateJoinByJob
+  - type: Sprite
+    layers:
+    - state: green
+
+- type: entity
   id: SWSpawnPointFactoryWorkerLJ
   parent: SpawnPointJobBase
   name: factory worker spawn point

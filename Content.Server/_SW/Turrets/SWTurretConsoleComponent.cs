@@ -27,6 +27,7 @@ public sealed partial class SWTurretConsoleComponent : Component
         "SWEmpireSoldier",
         "SWExchangeCaptain",
         "SWExchangeOperative",
+        "SWFarmer",
         "SWJedi",
         "SWMandalorianLeader",
         "SWMandalorianRecruit",

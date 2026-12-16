@@ -71,6 +71,7 @@
       SWExchangeCaptain: true
       SWExchangeOperative: true
       SWNeutralBartender: true
+      SWFarmer: true
       SWFactoryWorker: true
   - type: Sprite
     sprite: _SW/Structures/Machines/ImperialTurretComputer.rsi
@@ -117,6 +118,7 @@
       SWExchangeCaptain: true
       SWExchangeOperative: true
       SWNeutralBartender: true
+      SWFarmer: true
       SWFactoryWorker: true
   - type: Sprite
     sprite: _SW/Structures/Machines/RepublicTurretComputer.rsi

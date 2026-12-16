@@ -597030,6 +597030,7 @@ entities:
     - type: SWTurretConsole
       jobsAllowed:
         SWNeutralBartender: True
+        SWFarmer: True
         SWFactoryWorker: True
         SWEmpireMoff: True
         SWEmpireMajor: True
@@ -597073,6 +597074,7 @@ entities:
     - type: SWTurretConsole
       jobsAllowed:
         SWNeutralBartender: True
+        SWFarmer: True
         SWFactoryWorker: True
         SWRepublicGeneral: True
         SWRepublicCaptain: True

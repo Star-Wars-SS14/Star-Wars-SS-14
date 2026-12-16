@@ -11,12 +11,12 @@ using static Robust.Shared.GameObjects.SharedMapSystem;
 namespace Content.Server._SW.ZLevels;
 
 /// <summary>Projects solid tiles down one level within the common stationary grid frame.</summary>
-public sealed class SWZOverheadRoofSystem : EntitySystem
+public sealed partial class SWZOverheadRoofSystem : EntitySystem
 {
-    [Dependency] private readonly MapLayerSystem _layers = default!;
-    [Dependency] private readonly SharedMapSystem _maps = default!;
-    [Dependency] private readonly SharedTransformSystem _transforms = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
+    [Dependency] private MapLayerSystem _layers = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SharedTransformSystem _transforms = default!;
+    [Dependency] private TurfSystem _turf = default!;
 
     private readonly HashSet<MapId> _rebuild = new();
     private readonly Dictionary<MapId, HashSet<Vector2i>> _edits = new();

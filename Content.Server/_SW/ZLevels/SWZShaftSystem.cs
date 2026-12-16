@@ -12,18 +12,18 @@ using Robust.Shared.Physics.Systems;
 
 namespace Content.Server._SW.ZLevels;
 
-public sealed class SWZShaftSystem : EntitySystem
+public sealed partial class SWZShaftSystem : EntitySystem
 {
-    [Dependency] private readonly SWZStackSystem _stacks = default!;
-    [Dependency] private readonly ITileDefinitionManager _tiles = default!;
-    [Dependency] private readonly MapLayerSystem _layers = default!;
-    [Dependency] private readonly SharedMapSystem _maps = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly ActionBlockerSystem _blocker = default!;
-    [Dependency] private readonly SharedContainerSystem _containers = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private SWZStackSystem _stacks = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
+    [Dependency] private MapLayerSystem _layers = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
 
     public override void Initialize()
     {

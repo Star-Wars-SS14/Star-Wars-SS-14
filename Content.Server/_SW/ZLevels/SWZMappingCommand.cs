@@ -9,11 +9,11 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._SW.ZLevels;
 
 [AdminCommand(AdminFlags.Server | AdminFlags.Mapping)]
-public sealed class SWZMappingCommand : LocalizedEntityCommands
+public sealed partial class SWZMappingCommand : LocalizedEntityCommands
 {
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly SWZAuthoringSystem _authoring = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private SWZAuthoringSystem _authoring = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     public override string Command => "swzmap";
 

@@ -10,10 +10,10 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._SW.ZLevels;
 
 [AdminCommand(AdminFlags.Round | AdminFlags.Mapping)]
-public sealed class SWZDraftRoundCommand : LocalizedEntityCommands
+public sealed partial class SWZDraftRoundCommand : LocalizedEntityCommands
 {
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly SWZDraftRoundSystem _rounds = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private SWZDraftRoundSystem _rounds = default!;
 
     public override string Command => "swzdraftround";
 

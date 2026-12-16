@@ -7,10 +7,10 @@ using Robust.Shared.Utility;
 
 namespace Content.Server._SW.ZLevels;
 
-public sealed class SWZDraftRoundSystem : EntitySystem
+public sealed partial class SWZDraftRoundSystem : EntitySystem
 {
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly SWZDraftSystem _drafts = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private SWZDraftSystem _drafts = default!;
 
     internal sealed record Selection(GameMapPrototype Template, SWZDraftSystem.Revision Revision);
     private Selection? _next;

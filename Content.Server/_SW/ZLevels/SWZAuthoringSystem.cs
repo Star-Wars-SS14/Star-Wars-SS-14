@@ -14,17 +14,17 @@ using Robust.Shared.Utility;
 namespace Content.Server._SW.ZLevels;
 
 /// <summary>Loads disposable, paused authoring maps without gameplay mutations or generated fixtures.</summary>
-public sealed class SWZAuthoringSystem : EntitySystem
+public sealed partial class SWZAuthoringSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly MapLoaderSystem _loader = default!;
-    [Dependency] private readonly SharedMapSystem _maps = default!;
-    [Dependency] private readonly MapLayerSystem _layers = default!;
-    [Dependency] private readonly SWZLayerNavigationSystem _navigation = default!;
-    [Dependency] private readonly MappingSystem _mapping = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private MapLoaderSystem _loader = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private MapLayerSystem _layers = default!;
+    [Dependency] private SWZLayerNavigationSystem _navigation = default!;
+    [Dependency] private MappingSystem _mapping = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
-    [Dependency] private readonly SWZDraftSystem _drafts = default!;
+    [Dependency] private SWZDraftSystem _drafts = default!;
 
     internal bool TryLoad(SWZStackPrototype definition, out MapCoordinates entry, NetUserId? owner = null)
     {

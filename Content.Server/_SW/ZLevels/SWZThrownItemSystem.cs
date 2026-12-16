@@ -18,17 +18,17 @@ using Robust.Shared.Physics.Systems;
 namespace Content.Server._SW.ZLevels;
 
 /// <summary>Transfers ordinary thrown items through explicit openings to the next lower layer.</summary>
-public sealed class SWZThrownItemSystem : EntitySystem
+public sealed partial class SWZThrownItemSystem : EntitySystem
 {
-    [Dependency] private readonly MapLayerSystem _layers = default!;
-    [Dependency] private readonly SharedMapSystem _maps = default!;
-    [Dependency] private readonly SWZShaftSystem _shafts = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedContainerSystem _containers = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
-    [Dependency] private readonly ThrownItemSystem _thrown = default!;
-    [Dependency] private readonly ITileDefinitionManager _tiles = default!;
+    [Dependency] private MapLayerSystem _layers = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SWZShaftSystem _shafts = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private ThrownItemSystem _thrown = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
 
     // Remember the grid the throw began on: a hole has no tile for TryFindGridAt.
     private readonly Dictionary<EntityUid, (EntityUid Grid, ThrownItemComponent Throw)> _throws = new();

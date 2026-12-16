@@ -12,16 +12,16 @@ using Robust.Shared.Prototypes;
 namespace Content.Client._SW.ZLevels;
 
 /// <summary>Composites a second, real map view into the aperture before surface sprites and FOV.</summary>
-public sealed class SWZRiftRenderSystem : EntitySystem
+public sealed partial class SWZRiftRenderSystem : EntitySystem
 {
     private static readonly ProtoId<ShaderPrototype> Unshaded = "unshaded";
 
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly IClyde _clyde = default!;
-    [Dependency] private readonly IOverlayManager _overlays = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly SharedMapSystem _maps = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IClyde _clyde = default!;
+    [Dependency] private IOverlayManager _overlays = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     private readonly FixedEye _eye = new() { Zoom = Vector2.One, DrawLight = true, DrawFov = false };
     private IClydeViewport? _lower;
     private IClydeViewport? _surface;

@@ -4,10 +4,10 @@ using Robust.Shared.Console;
 
 namespace Content.Client._SW.ZLevels;
 
-internal sealed class SWZMappingViewCommand : LocalizedEntityCommands
+internal sealed partial class SWZMappingViewCommand : LocalizedEntityCommands
 {
-    [Dependency] private readonly IClientAdminManager _admin = default!;
-    [Dependency] private readonly SWZLayerClientSystem _layers = default!;
+    [Dependency] private IClientAdminManager _admin = default!;
+    [Dependency] private SWZLayerClientSystem _layers = default!;
     public override string Command => "swzmappingview";
 
     public override void Execute(IConsoleShell shell, string argStr, string[] args)

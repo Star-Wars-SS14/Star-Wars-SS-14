@@ -13,7 +13,7 @@ using Robust.Shared.Maths;
 namespace Content.Server._SW.ZLevels;
 
 /// <summary>Approximates light transmitted through marked openings between adjacent maps.</summary>
-public sealed class SWZPortalLightSystem : EntitySystem
+public sealed partial class SWZPortalLightSystem : EntitySystem
 {
     private const string ProxyPrototype = "SWZTransmittedLight";
     private const float Interval = 0.15f;
@@ -22,14 +22,14 @@ public sealed class SWZPortalLightSystem : EntitySystem
     private const float MaxEnergy = 0.65f;
     private const int MaxOpenings = 256;
 
-    [Dependency] private readonly MapLayerSystem _layers = default!;
-    [Dependency] private readonly SharedMapSystem _maps = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedContainerSystem _containers = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly SharedPointLightSystem _lights = default!;
-    [Dependency] private readonly SWZShaftSystem _shafts = default!;
-    [Dependency] private readonly ITileDefinitionManager _tiles = default!;
+    [Dependency] private MapLayerSystem _layers = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private SharedPointLightSystem _lights = default!;
+    [Dependency] private SWZShaftSystem _shafts = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
 
     private readonly Dictionary<(MapId Map, Vector2 Position), EntityUid> _proxies = new();
     private readonly HashSet<(MapId Upper, MapId Lower, Vector2 Position)> _openings = new();

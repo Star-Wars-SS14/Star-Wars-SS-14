@@ -8,11 +8,11 @@ using Robust.Shared.Console;
 
 namespace Content.Client._SW.ZLevels;
 
-public sealed class SWZLayerClientSystem : EntitySystem
+public sealed partial class SWZLayerClientSystem : EntitySystem
 {
-    [Dependency] private readonly IPlayerManager _players = default!;
-    [Dependency] private readonly IStateManager _states = default!;
-    [Dependency] private readonly IConsoleHost _console = default!;
+    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private IStateManager _states = default!;
+    [Dependency] private IConsoleHost _console = default!;
     private float _pendingEditorSeconds;
     public string? LastDraftResult { get; private set; }
 
@@ -59,8 +59,8 @@ public sealed class SWZLayerClientSystem : EntitySystem
         if (_players.LocalEntity is not { } player ||
             !TryComp<GhostComponent>(player, out var ghost) ||
             !editing && ghost.CanReturnToBody && MetaData(player).EntityPrototype?.ID != "AdminObserver" ||
-            !TryComp<TransformComponent>(player, out var transform) ||
-            transform.MapUid is not { } map ||
+            !Exists(player) ||
+            Transform(player).MapUid is not { } map ||
             !TryComp<SWZLayerNavigationComponent>(map, out var metadata) ||
             metadata.Editing != editing)
             return false;

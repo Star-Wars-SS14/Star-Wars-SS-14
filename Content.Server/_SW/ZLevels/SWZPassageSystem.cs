@@ -11,14 +11,14 @@ using Robust.Shared.Physics.Systems;
 namespace Content.Server._SW.ZLevels;
 
 /// <summary>Pairs permanent ladders and stairs by their world endpoints on adjacent maps.</summary>
-public sealed class SWZPassageSystem : EntitySystem
+public sealed partial class SWZPassageSystem : EntitySystem
 {
-    [Dependency] private readonly MapLayerSystem _layers = default!;
-    [Dependency] private readonly SharedMapSystem _maps = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SWZShaftSystem _shafts = default!;
-    [Dependency] private readonly MobStateSystem _mobs = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private MapLayerSystem _layers = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SWZShaftSystem _shafts = default!;
+    [Dependency] private MobStateSystem _mobs = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
 
     private readonly Dictionary<EntityUid, EntityUid> _arrivedOn = new();
     private readonly List<(EntityUid User, EntityUid Entry)> _pendingSteps = new();

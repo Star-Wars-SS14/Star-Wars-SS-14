@@ -8,14 +8,14 @@ using Robust.Shared.Map;
 namespace Content.Server._SW.ZLevels;
 
 /// <summary>Loads all members of an opt-in stack before making any layer playable.</summary>
-public sealed class SWZStackSystem : EntitySystem
+public sealed partial class SWZStackSystem : EntitySystem
 {
-    [Dependency] private readonly MapLoaderSystem _loader = default!;
-    [Dependency] private readonly SharedMapSystem _maps = default!;
-    [Dependency] private readonly MapLayerSystem _layers = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private MapLoaderSystem _loader = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private MapLayerSystem _layers = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
-    [Dependency] private readonly SWZLayerNavigationSystem _navigation = default!;
+    [Dependency] private SWZLayerNavigationSystem _navigation = default!;
 
     private readonly Dictionary<MapId, SWZStackPrototype> _definitions = new();
     private readonly Dictionary<MapId, List<MapId>> _ownedLayers = new();

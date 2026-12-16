@@ -14,16 +14,16 @@ using Robust.Shared.Physics.Systems;
 
 namespace Content.Server._SW.ZLevels;
 
-public sealed class SWZLayerNavigationSystem : EntitySystem
+public sealed partial class SWZLayerNavigationSystem : EntitySystem
 {
-    [Dependency] private readonly IAdminManager _admin = default!;
-    [Dependency] private readonly SharedMapSystem _maps = default!;
-    [Dependency] private readonly MapLayerSystem _layers = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly FollowerSystem _followers = default!;
+    [Dependency] private IAdminManager _admin = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private MapLayerSystem _layers = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private FollowerSystem _followers = default!;
 
-    [Dependency] private readonly SWZOverheadRoofSystem _roof = default!;
+    [Dependency] private SWZOverheadRoofSystem _roof = default!;
 
     public override void Initialize()
     {

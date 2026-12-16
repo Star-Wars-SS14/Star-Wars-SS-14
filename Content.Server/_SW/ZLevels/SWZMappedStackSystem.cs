@@ -11,17 +11,17 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._SW.ZLevels;
 
 /// <summary>Attaches authored underground maps to opted-in gameplay map prototypes.</summary>
-public sealed class SWZMappedStackSystem : EntitySystem
+public sealed partial class SWZMappedStackSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly SWZStackSystem _stacks = default!;
-    [Dependency] private readonly SWZExcavationSystem _excavation = default!;
-    [Dependency] private readonly MapLayerSystem _layers = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedMapSystem _maps = default!;
-    [Dependency] private readonly AtmosphereSystem _atmos = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private SWZStackSystem _stacks = default!;
+    [Dependency] private SWZExcavationSystem _excavation = default!;
+    [Dependency] private MapLayerSystem _layers = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private AtmosphereSystem _atmos = default!;
 
-    [Dependency] private readonly SWZRiftSystem _rift = default!;
+    [Dependency] private SWZRiftSystem _rift = default!;
 
     public override void Initialize()
     {

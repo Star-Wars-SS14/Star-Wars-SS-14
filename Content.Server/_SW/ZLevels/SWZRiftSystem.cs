@@ -20,19 +20,19 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._SW.ZLevels;
 
-public sealed class SWZRiftSystem : EntitySystem
+public sealed partial class SWZRiftSystem : EntitySystem
 {
-    [Dependency] private readonly MapLayerSystem _layers = default!;
-    [Dependency] private readonly SharedMapSystem _maps = default!;
-    [Dependency] private readonly SWZShaftSystem _shafts = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedContainerSystem _containers = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly ISharedPlayerManager _players = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SWZPortalLightSystem _portalLights = default!;
+    [Dependency] private MapLayerSystem _layers = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SWZShaftSystem _shafts = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private ISharedPlayerManager _players = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SWZPortalLightSystem _portalLights = default!;
 
     // Bake on the simulation thread; the PVS hook itself runs in parallel.
     private readonly Dictionary<ICommonSession, List<EntityUid>> _visible = new();

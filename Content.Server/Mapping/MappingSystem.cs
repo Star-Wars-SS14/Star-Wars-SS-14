@@ -126,8 +126,8 @@ public sealed partial class MappingSystem : EntitySystem
     {
         foreach (var uid in _currentlyAutosaving.Keys.ToArray())
         {
-            if (TryComp<TransformComponent>(uid, out var transform) &&
-                _drafts.IsWorkspaceOwner(owner, transform.MapID))
+            if (Exists(uid) &&
+                _drafts.IsWorkspaceOwner(owner, Transform(uid).MapID))
                 _currentlyAutosaving.Remove(uid);
         }
 

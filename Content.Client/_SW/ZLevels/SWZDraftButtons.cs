@@ -6,9 +6,9 @@ using Robust.Shared.Timing;
 namespace Content.Client._SW.ZLevels;
 
 /// <summary>Draft actions in the editor sidebar, separate from the compact Z selector.</summary>
-public sealed class SWZDraftButtons : BoxContainer
+public sealed partial class SWZDraftButtons : BoxContainer
 {
-    [Dependency] private readonly IEntityManager _entities = default!;
+    [Dependency] private IEntityManager _entities = default!;
     private readonly BoxContainer _body = new() { Orientation = LayoutOrientation.Vertical, Visible = false };
     private readonly Button _down = new() { HorizontalExpand = true };
     private readonly Button _up = new() { HorizontalExpand = true };

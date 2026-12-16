@@ -6,9 +6,9 @@ using Robust.Shared.Timing;
 namespace Content.Client._SW.ZLevels;
 
 /// <summary>Shared physical Z navigation for the mapping toolbar and spectator HUD.</summary>
-public sealed class SWZLayerButtons : BoxContainer
+public sealed partial class SWZLayerButtons : BoxContainer
 {
-    [Dependency] private readonly IEntityManager _entities = default!;
+    [Dependency] private IEntityManager _entities = default!;
 
     private readonly BoxContainer _buttons = new() { Orientation = LayoutOrientation.Horizontal, Visible = false };
     private readonly Button _down = new() { Text = "Z ↓", MinWidth = 44 };

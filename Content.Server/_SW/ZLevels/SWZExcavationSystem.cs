@@ -17,23 +17,23 @@ namespace Content.Server._SW.ZLevels;
 /// Opens or seals a boundary between adjacent maps without manually linked endpoints.
 /// The upper tile is the boundary; interactable markers are generated on both sides.
 /// </summary>
-public sealed class SWZExcavationSystem : EntitySystem
+public sealed partial class SWZExcavationSystem : EntitySystem
 {
     private static readonly EntProtoId Down = "SWZShaftDown";
     private static readonly EntProtoId Up = "SWZShaftUp";
     internal const string OpenTile = "SWZFloorAsteroidSandDug";
 
-    [Dependency] private readonly SWZStackSystem _stacks = default!;
-    [Dependency] private readonly SWZShaftSystem _shafts = default!;
-    [Dependency] private readonly MapLayerSystem _layers = default!;
-    [Dependency] private readonly SharedMapSystem _maps = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly ActionBlockerSystem _blocker = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly ITileDefinitionManager _tiles = default!;
+    [Dependency] private SWZStackSystem _stacks = default!;
+    [Dependency] private SWZShaftSystem _shafts = default!;
+    [Dependency] private MapLayerSystem _layers = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
 
     public override void Initialize()
     {

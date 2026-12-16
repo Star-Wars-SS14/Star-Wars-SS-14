@@ -26,16 +26,16 @@ namespace Content.Server._SW.ZLevels;
 public sealed partial class SWZDraftSystem : EntitySystem
 {
     private const int MaxLevels = 16;
-    [Dependency] private readonly IAdminManager _admin = default!;
-    [Dependency] private readonly IResourceManager _resources = default!;
-    [Dependency] private readonly MapLoaderSystem _loader = default!;
-    [Dependency] private readonly SharedMapSystem _maps = default!;
-    [Dependency] private readonly ITileDefinitionManager _tiles = default!;
-    [Dependency] private readonly MapLayerSystem _layers = default!;
-    [Dependency] private readonly SWZLayerNavigationSystem _navigation = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly MappingSystem _mapping = default!;
+    [Dependency] private IAdminManager _admin = default!;
+    [Dependency] private IResourceManager _resources = default!;
+    [Dependency] private MapLoaderSystem _loader = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
+    [Dependency] private MapLayerSystem _layers = default!;
+    [Dependency] private SWZLayerNavigationSystem _navigation = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private MappingSystem _mapping = default!;
 
     private sealed record Workspace(NetUserId Owner, Dictionary<int, MapId> Levels)
     {

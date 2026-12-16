@@ -1,0 +1,6 @@
+# A distinct open boundary preserves the original surface tile for sealing.
+- type: tile
+  id: SWZFloorAsteroidSandDug
+  parent: FloorAsteroidSand
+  sprite: /Textures/_SW/Structures/ZLevels/asteroid_dug.png
+  variants: 1

@@ -1,0 +1,10 @@
+- type: entity
+  id: SWZTransmittedLight
+  name: transmitted light
+  save: false
+  components:
+  - type: PointLight
+    enabled: true
+    radius: 3
+    energy: 0
+    castShadows: true

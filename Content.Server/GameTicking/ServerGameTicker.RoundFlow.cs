@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server.Announcements;
+using Content.Server._SW.ZLevels; // SW
 using Content.Server.Discord;
 using Content.Server.GameTicking.Events;
 using Content.Server.Roles;
@@ -13,6 +14,7 @@ using Content.Shared.Mind;
 using Content.Shared.Players;
 using Content.Shared.Preferences;
 using Content.Shared.Roles.Components;
+using Content.Shared.Station.Components; // SW
 using JetBrains.Annotations;
 using Prometheus;
 using Robust.Shared.Asynchronous;
@@ -32,6 +34,12 @@ public sealed partial class ServerGameTicker
     [Dependency] private DiscordWebhook _discord = default!;
     [Dependency] private RoleSystem _role = default!;
     [Dependency] private ITaskManager _taskManager = default!;
+
+    // SW start - private draft test rounds
+    [Dependency] private SWZDraftRoundSystem _zDraftRounds = default!;
+    [Dependency] private SWZDraftSystem _zDrafts = default!;
+    [Dependency] private SWZLayerNavigationSystem _zNavigation = default!;
+    // SW end
 
     private static readonly Counter RoundNumberMetric = Metrics.CreateCounter(
         "ss14_round_number",
@@ -82,7 +90,10 @@ public sealed partial class ServerGameTicker
 
         // the map might have been force-set by something
         // (i.e. votemap or forcemap)
-        var mainStationMap = _gameMapManager.GetSelectedMap();
+        // SW start - a scheduled draft uses its pinned template
+        var testDraft = _zDraftRounds.Take();
+        var mainStationMap = testDraft?.Template ?? _gameMapManager.GetSelectedMap();
+        // SW end
         if (mainStationMap == null)
         {
             // otherwise set the map using the config rules
@@ -115,6 +126,14 @@ public sealed partial class ServerGameTicker
         // Let game rules dictate what maps we should load.
         RaiseLocalEvent(new LoadingMapsEvent(maps));
 
+        // SW start - a game rule may replace the selected map
+        if (testDraft != null && (maps.Count == 0 || maps[0] != testDraft.Template))
+        {
+            SendServerMessage(Loc.GetString("sw-zdraft-round-failed"));
+            testDraft = null;
+        }
+        // SW end
+
         if (maps.Count == 0)
         {
             Map.CreateMap(out var mapId, runMapInit: false);
@@ -124,7 +143,16 @@ public sealed partial class ServerGameTicker
 
         for (var i = 0; i < maps.Count; i++)
         {
-            LoadGameMap(maps[i], out var mapId);
+            // SW start - use the normal loading path when a draft cannot be opened
+            MapId mapId;
+            if (i != 0 || testDraft == null)
+                LoadGameMap(maps[i], out mapId);
+            else if (!TryLoadDraftRound(testDraft, out mapId))
+            {
+                SendServerMessage(Loc.GetString("sw-zdraft-round-failed"));
+                LoadGameMap(maps[i], out mapId);
+            }
+            // SW end
             DebugTools.Assert(!Map.IsInitialized(mapId));
 
             if (i == 0)
@@ -132,12 +160,66 @@ public sealed partial class ServerGameTicker
         }
     }
 
+    // SW start - load the pinned revision as a single game map
+    private bool TryLoadDraftRound(SWZDraftRoundSystem.Selection draft, out MapId mapId)
+    {
+        mapId = MapId.Nullspace;
+        Dictionary<int, MapId>? levels = null;
+        List<EntityUid> grids;
+        MapId root;
+        var ready = false;
+        try
+        {
+            if (!_zDrafts.TryLoadRevision(draft.Revision, out levels) || !levels.TryGetValue(0, out root))
+                return false;
+            grids = levels.Values.SelectMany(level => Map.GetAllGrids(level)).Select(grid => grid.Owner).ToList();
+            var stations = grids.Where(uid => HasComp<BecomesStationComponent>(uid))
+                .Select(uid => Comp<BecomesStationComponent>(uid).Id).ToList();
+            if (stations.Count == 0 || stations.Any(id => !draft.Template.Stations.ContainsKey(id)))
+            {
+                Log.Warning($"Draft test map does not match the station configuration of {draft.Template.ID}.");
+                return false;
+            }
+            Meta.SetEntityName(Map.GetMap(root), draft.Template.MapName);
+            foreach (var (z, map) in levels)
+                if (z != 0)
+                    Map.InitializeMap(map);
+            _zNavigation.Register(levels.Values, editing: false);
+            ready = true;
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Could not load draft test round: {e}");
+            return false;
+        }
+        finally
+        {
+            if (!ready && levels != null)
+                foreach (var map in levels.Values)
+                    if (Map.MapExists(map))
+                        Map.DeleteMap(map);
+        }
+
+        mapId = root;
+        RaiseLocalEvent(new PostGameMapLoad(draft.Template, root, grids, null, isZDraft: true));
+        SendServerMessage(Loc.GetString("sw-zdraft-round-game", ("map", draft.Template.MapName)));
+        return true;
+    }
+    // SW end
+
     public PreGameMapLoad RaisePreLoad(
         GameMapPrototype proto,
         DeserializationOptions? opts = null,
         Vector2? offset = null,
         Angle? rot = null)
     {
+        // SW start - authored stack maps must share their coordinates unless explicitly overridden.
+        if (SWZMappedStackSystem.FindDefinition(ProtoMan, proto.ID) != null)
+        {
+            offset ??= Vector2.Zero;
+            rot ??= Angle.Zero;
+        }
+        // SW end
         offset ??= proto.MaxRandomOffset != 0f
             ? Random.NextVector2(proto.MaxRandomOffset)
             : Vector2.Zero;
@@ -845,15 +927,23 @@ public sealed class PostGameMapLoad : EntityEventArgs
 {
     public readonly GameMapPrototype GameMap;
     public readonly MapId Map;
-    public readonly IReadOnlyList<EntityUid> Grids;
+    // SW start - allow opted-in stacks to contribute grids before station creation
+    private readonly List<EntityUid> _grids;
+    public IReadOnlyList<EntityUid> Grids => _grids;
+    public void AddStackGrid(EntityUid grid) => _grids.Add(grid);
+    // SW end
     public readonly string? StationName;
+    // SW start - prevent reattaching a stack already loaded as a draft
+    public readonly bool IsZDraft;
+    // SW end
 
-    public PostGameMapLoad(GameMapPrototype gameMap, MapId map, IReadOnlyList<EntityUid> grids, string? stationName)
+    public PostGameMapLoad(GameMapPrototype gameMap, MapId map, IReadOnlyList<EntityUid> grids, string? stationName, bool isZDraft = false)
     {
         GameMap = gameMap;
         Map = map;
-        Grids = grids;
+        _grids = grids.ToList(); // SW
         StationName = stationName;
+        IsZDraft = isZDraft; // SW
     }
 }
 

@@ -1,3 +1,4 @@
+using Content.Shared._SW.ZLevels; // SW
 using Content.Shared.Botany.Components;
 using Content.Shared.Botany.Events;
 using Content.Shared.Botany.Systems;
@@ -23,16 +24,21 @@ public sealed partial class BotanyShovelSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnAfterInteract(Entity<ShovelComponent> ent, ref AfterInteractEvent args)
     {
-        if (args.Target == null || args.Handled || !args.CanReach)
+        if (args.Handled || !args.CanReach)
             return;
 
-        if (!_trayQuery.HasComp(args.Target.Value))
+        if (args.Target is { } target && _trayQuery.HasComp(target))
+        {
+            var ev = new TrayShovelAttemptEvent(ent, args.User);
+            RaiseLocalEvent(target, ref ev);
+            args.Handled = true;
             return;
+        }
 
-        var ev = new TrayShovelAttemptEvent(ent, args.User);
-        RaiseLocalEvent(args.Target.Value, ref ev);
-
-        args.Handled = true;
+        // SW start - let opted-in Z-level excavation handle unclaimed shovel interactions
+        var excavation = new SWZShovelInteractEvent(args);
+        RaiseLocalEvent(ent.Owner, ref excavation);
+        // SW end
     }
 
     [SubscribeLocalEvent]

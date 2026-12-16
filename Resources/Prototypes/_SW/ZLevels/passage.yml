@@ -1,0 +1,77 @@
+- type: entity
+  id: BaseSWZLadder
+  abstract: true
+  name: fixed Z-level ladder
+  description: Use the ladder to climb to an adjacent floor.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    drawdepth: FloorTiles
+    sprite: _SW/Structures/ZLevels/shafts.rsi
+    state: ladder
+
+- type: entity
+  parent: BaseSWZLadder
+  id: SWZLadderDown
+  suffix: Z down
+  components:
+  - type: SWZPassageEnd
+    kind: Ladder
+    direction: -1
+
+- type: entity
+  parent: BaseSWZLadder
+  id: SWZLadderUp
+  suffix: Z up
+  components:
+  - type: SWZPassageEnd
+    kind: Ladder
+    direction: 1
+
+- type: entity
+  parent: Stairs
+  id: BaseSWZStairs
+  abstract: true
+  name: fixed Z-level stairs
+  description: Walk in the indicated direction from the entrance side, or use the stairs from that side with an empty hand.
+  components:
+  - type: InteractionOutline
+  - type: StepTrigger
+    intersectRatio: 0.6
+    requiredTriggeredSpeed: 0.15
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      step:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.28,-0.28,0.28,0.28"
+        hard: false
+        layer:
+        - SlipLayer
+
+- type: entity
+  parent: BaseSWZStairs
+  id: SWZStairsDown
+  suffix: Z down
+  components:
+  - type: SWZPassageEnd
+    kind: Stairs
+    direction: -1
+    offset: 0,1
+
+- type: entity
+  parent: BaseSWZStairs
+  id: SWZStairsUp
+  suffix: Z up
+  components:
+  - type: SWZPassageEnd
+    kind: Stairs
+    direction: 1
+    offset: 0,1

@@ -39,8 +39,8 @@ public sealed class SWZPassageTest
             var start = new MapCoordinates(xy - new Vector2(0, 0.32f), root);
             Assert.That(layers.TryOffsetLayer(top, -1, out var low), Is.True);
             destination = new MapCoordinates(low.Position + Vector2.UnitY, low.MapId);
-            var upperGrid = server.MapMan.GetAllGrids(root).Single();
-            var lowerGrid = server.MapMan.GetAllGrids(low.MapId).Single();
+            var upperGrid = server.System<SharedMapSystem>().GetAllGrids(root).Single();
+            var lowerGrid = server.System<SharedMapSystem>().GetAllGrids(low.MapId).Single();
             // These fixture grids are authored at the common world origin.
             var stairsDown = em.SpawnEntity("SWZStairsDown", new EntityCoordinates(upperGrid.Owner, top.Position));
             stairsUp = em.SpawnEntity("SWZStairsUp", new EntityCoordinates(lowerGrid.Owner, destination.Position));

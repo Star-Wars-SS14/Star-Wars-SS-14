@@ -21,12 +21,12 @@ public sealed class SWZOldBalmorraMineTest
         await server.WaitAssertion(() =>
         {
             var em = server.EntMan;
-            var ticker = server.System<GameTicker>();
+            var ticker = server.System<ServerGameTicker>();
             var maps = server.System<SharedMapSystem>();
             var layers = server.System<MapLayerSystem>();
             ticker.LoadGameMap(server.ResolveDependency<IPrototypeManager>().Index<GameMapPrototype>("oldBalmora"), out var surface);
             Assert.That(maps.MapExists(surface), Is.True);
-            Assert.That(server.MapMan.GetAllGrids(surface), Is.Not.Empty);
+            Assert.That(server.System<SharedMapSystem>().GetAllGrids(surface), Is.Not.Empty);
             var surfaceUid = maps.GetMap(surface);
             Assert.That(em.HasComponent<SWZRiftComponent>(surfaceUid), Is.False);
             Assert.That(em.HasComponent<SWZLayerNavigationComponent>(surfaceUid), Is.False);

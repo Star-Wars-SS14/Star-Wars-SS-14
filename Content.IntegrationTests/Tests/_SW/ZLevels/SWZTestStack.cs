@@ -51,7 +51,7 @@ internal sealed class SWZTestStack : IDisposable
         var uid = maps.CreateMap(out var map, runMapInit: false);
         try
         {
-            var grid = server.MapMan.CreateGridEntity(map);
+            var grid = server.System<SharedMapSystem>().CreateGridEntity(map);
             var gravity = server.EntMan.EnsureComponent<GravityComponent>(grid.Owner);
             gravity.Enabled = true;
             gravity.Inherent = true;

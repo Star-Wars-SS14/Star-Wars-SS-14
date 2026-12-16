@@ -5,6 +5,7 @@ using Content.Client._SW.ZLevels;
 using Content.Server._SW.ZLevels;
 using Content.Shared._SW.ZLevels;
 using Content.Shared.Ghost;
+using Content.Server.Ghost;
 using Robust.Shared.ContentPack;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
@@ -29,7 +30,7 @@ public sealed class SWZLayerNavigationTest
         var maps = server.System<SharedMapSystem>();
         var transform = server.System<SharedTransformSystem>();
         var nav = server.System<SWZLayerNavigationSystem>();
-        var ghostSystem = server.System<SharedGhostSystem>();
+        var ghostSystem = server.System<GhostSystem>();
         var pm = server.ResolveDependency<ISharedPlayerManager>();
         var cNav = client.System<SWZLayerClientSystem>();
 
@@ -129,8 +130,8 @@ public sealed class SWZLayerNavigationTest
             var lowerFile = new ResPath($"/swz-{id}-lower.yml");
             var surfaceFile = new ResPath($"/swz-{id}-surface.yml");
             var cell = new Vector2i(2, 2);
-            var lowerGrid = server.MapMan.GetAllGrids(lower.MapId).Single();
-            var surfaceGrid = server.MapMan.GetAllGrids(entry.MapId).Single();
+            var lowerGrid = server.System<SharedMapSystem>().GetAllGrids(lower.MapId).Single();
+            var surfaceGrid = server.System<SharedMapSystem>().GetAllGrids(entry.MapId).Single();
             var original = maps.GetTileRef((surfaceGrid.Owner, surfaceGrid.Comp), cell).Tile;
             var replacement = new Tile(server.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId);
             Assert.That(replacement.TypeId, Is.Not.EqualTo(original.TypeId));

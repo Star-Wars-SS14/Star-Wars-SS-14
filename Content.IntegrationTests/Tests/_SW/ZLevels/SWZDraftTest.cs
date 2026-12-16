@@ -4,8 +4,8 @@ using System.Numerics;
 using Content.Server._SW.ZLevels;
 using Content.Server.GameTicking;
 using Content.Server.Mind;
-using Content.Server.Spawners.Components;
-using Content.Server.Station.Components;
+using Content.Shared.Spawners.Components;
+using Content.Shared.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Shared.Roles.Jobs;
 using Content.Shared.Preferences;
@@ -49,7 +49,7 @@ public sealed class SWZDraftTest
             var owner = new NetUserId(Guid.NewGuid());
             var stranger = new NetUserId(Guid.NewGuid());
             maps.CreateMap(out var surface, runMapInit: false);
-            var startingGrid = server.MapMan.CreateGridEntity(surface);
+            var startingGrid = server.System<SharedMapSystem>().CreateGridEntity(surface);
             var origin = new Vector2(0.5f, 0.5f);
             world.SetWorldPosition(startingGrid, origin);
             var cell = new Vector2i(3, 2);
@@ -63,11 +63,11 @@ public sealed class SWZDraftTest
             Assert.That(drafts.TryAddLevel(owner, top, -1, out _), Is.False, "Do not replace an existing edited floor.");
             Assert.That(lower.Position, Is.EqualTo(top.Position));
             Assert.That(drafts.TrySave(stranger, lower), Is.False);
-            var lowerGrid = server.MapMan.GetAllGrids(lower.MapId).Single();
+            var lowerGrid = server.System<SharedMapSystem>().GetAllGrids(lower.MapId).Single();
             Assert.That(world.GetWorldPosition(lowerGrid), Is.EqualTo(origin));
             Assert.That(maps.IsPaused(lower.MapId), Is.True);
             Assert.That(maps.IsInitialized(lower.MapId), Is.False);
-            var edit = new Tile(tiles["FloorCaveDrought"].TileId);
+            var edit = new Tile(tiles["FloorCave"].TileId);
             maps.SetTile(lowerGrid, cell, edit);
             Assert.That(drafts.TrySave(owner, lower), Is.True);
             Assert.That(drafts.TryOpenLatest(stranger, out _), Is.False);
@@ -80,8 +80,8 @@ public sealed class SWZDraftTest
             Assert.That(layers.TryGetLayer(reopened.MapId, out var newRoot, out var level), Is.True);
             Assert.That(level, Is.EqualTo(-1));
             Assert.That(newRoot, Is.Not.EqualTo(reopened.MapId));
-            var savedTop = server.MapMan.GetAllGrids(newRoot).Single();
-            var savedLower = server.MapMan.GetAllGrids(reopened.MapId).Single();
+            var savedTop = server.System<SharedMapSystem>().GetAllGrids(newRoot).Single();
+            var savedLower = server.System<SharedMapSystem>().GetAllGrids(reopened.MapId).Single();
             Assert.That(maps.GetTileRef(savedTop, cell).Tile.TypeId, Is.EqualTo(floor.TypeId));
             Assert.That(maps.GetTileRef(savedLower, cell).Tile.TypeId, Is.EqualTo(edit.TypeId));
             Assert.That(world.GetWorldPosition(savedLower), Is.EqualTo(origin));
@@ -114,7 +114,7 @@ public sealed class SWZDraftTest
         await server.WaitAssertion(() =>
         {
             maps.CreateMap(out surface, runMapInit: false);
-            var ground = server.MapMan.CreateGridEntity(surface);
+            var ground = server.System<SharedMapSystem>().CreateGridEntity(surface);
             world.SetWorldPosition(ground, origin);
             maps.SetTile(ground, covered, floor);
             maps.SetTile(ground, opening, floor);
@@ -135,8 +135,8 @@ public sealed class SWZDraftTest
 
         await server.WaitAssertion(() =>
         {
-            var ground = server.MapMan.GetAllGrids(surface).Single();
-            var upper = server.MapMan.GetAllGrids(upstairs.MapId).Single();
+            var ground = server.System<SharedMapSystem>().GetAllGrids(surface).Single();
+            var upper = server.System<SharedMapSystem>().GetAllGrids(upstairs.MapId).Single();
             var authored = server.EntMan.GetComponent<RoofComponent>(ground.Owner);
             Assert.That(world.GetWorldPosition(upper.Owner), Is.EqualTo(origin));
             Assert.That(roof.IsRooved((ground.Owner, ground.Comp, authored), covered), Is.True);
@@ -150,7 +150,7 @@ public sealed class SWZDraftTest
 
         await server.WaitAssertion(() =>
         {
-            var ground = server.MapMan.GetAllGrids(surface).Single();
+            var ground = server.System<SharedMapSystem>().GetAllGrids(surface).Single();
             var authored = server.EntMan.GetComponent<RoofComponent>(ground.Owner);
             Assert.That(roof.IsRooved((ground.Owner, ground.Comp, authored), opening), Is.True);
             Assert.That(roof.IsRooved((ground.Owner, ground.Comp, authored), covered), Is.False);
@@ -163,7 +163,7 @@ public sealed class SWZDraftTest
             Assert.That(layers.TryGetLayer(upstairs.MapId, out surface, out var level), Is.True);
             Assert.That(level, Is.EqualTo(1));
             Assert.That(maps.IsPaused(upstairs.MapId), Is.True);
-            var reopenedGround = server.MapMan.GetAllGrids(surface).Single();
+            var reopenedGround = server.System<SharedMapSystem>().GetAllGrids(surface).Single();
             Assert.That(server.EntMan.HasComponent<SWZOverheadRoofComponent>(reopenedGround.Owner), Is.False,
                 "Derived geometry must not enter the saved YAML.");
         });
@@ -171,7 +171,7 @@ public sealed class SWZDraftTest
 
         await server.WaitAssertion(() =>
         {
-            var ground = server.MapMan.GetAllGrids(surface).Single();
+            var ground = server.System<SharedMapSystem>().GetAllGrids(surface).Single();
             var authored = server.EntMan.GetComponent<RoofComponent>(ground.Owner);
             Assert.That(roof.IsRooved((ground.Owner, ground.Comp, authored), opening), Is.True);
             Assert.That(roof.IsRooved((ground.Owner, ground.Comp, authored), covered), Is.False);
@@ -182,7 +182,7 @@ public sealed class SWZDraftTest
 
         await server.WaitAssertion(() =>
         {
-            var ground = server.MapMan.GetAllGrids(surface).Single();
+            var ground = server.System<SharedMapSystem>().GetAllGrids(surface).Single();
             var authored = server.EntMan.GetComponent<RoofComponent>(ground.Owner);
             Assert.That(roof.IsRooved((ground.Owner, ground.Comp, authored), opening), Is.False);
             Assert.That(roof.IsRooved((ground.Owner, ground.Comp, authored), manuallyRoofed), Is.True);
@@ -199,7 +199,7 @@ public sealed class SWZDraftTest
         var drafts = server.System<SWZDraftSystem>();
         var rounds = server.System<SWZDraftRoundSystem>();
         var layers = server.System<MapLayerSystem>();
-        var ticker = server.System<GameTicker>();
+        var ticker = server.System<ServerGameTicker>();
         var loader = server.System<MapLoaderSystem>();
         var tiles = server.ResolveDependency<ITileDefinitionManager>();
         var prototypes = server.ResolveDependency<IPrototypeManager>();
@@ -211,7 +211,7 @@ public sealed class SWZDraftTest
         var separate = $"{directory}/layout-b.yml";
         var position = new Vector2(8.5f, -3.5f);
         var lowerCell = new Vector2i(7, -3);
-        var selectedTile = new Tile(tiles["FloorCaveDrought"].TileId);
+        var selectedTile = new Tile(tiles["FloorCave"].TileId);
         var laterTile = new Tile(tiles["Plating"].TileId);
 
         await server.WaitAssertion(() =>
@@ -227,7 +227,7 @@ public sealed class SWZDraftTest
             Assert.That(drafts.FindNativeSave(owner, new ResPath(flat)), Is.Null);
             Assert.That(drafts.Register(owner, new() { [0] = root }), Is.True);
             Assert.That(drafts.TryAddLevel(owner, at, -1, out var lower), Is.True);
-            var floor = server.MapMan.GetAllGrids(lower.MapId).Single();
+            var floor = server.System<SharedMapSystem>().GetAllGrids(lower.MapId).Single();
             maps.SetTile(floor, lowerCell, selectedTile);
             console.ExecuteCommand($"savemap {lower.MapId} {path}");
             Assert.That(drafts.FindNativeSave(owner, new ResPath(path)), Is.Not.Null);
@@ -248,7 +248,7 @@ public sealed class SWZDraftTest
             var nativeRoot = normalRoot!.Value.Comp.MapId;
             Assert.That(drafts.TryLoadRevision(second!, out var loaded, nativeRoot), Is.True);
             Assert.That(loaded[0], Is.EqualTo(nativeRoot));
-            Assert.That(server.MapMan.GetAllGrids(loaded[-1])
+            Assert.That(server.System<SharedMapSystem>().GetAllGrids(loaded[-1])
                 .Any(grid => maps.GetTileRef(grid, lowerCell).Tile == laterTile), Is.True);
 
             // Normal round startup discards disposable editor maps and loads the pinned disk revision.
@@ -265,7 +265,7 @@ public sealed class SWZDraftTest
             Assert.That(layers.TryOffsetLayer(new MapCoordinates(position, root), -1, out var activeLower), Is.True);
             Assert.That(maps.IsInitialized(activeLower.MapId), Is.True);
             Assert.That(maps.IsPaused(activeLower.MapId), Is.False);
-            Assert.That(server.MapMan.GetAllGrids(activeLower.MapId)
+            Assert.That(server.System<SharedMapSystem>().GetAllGrids(activeLower.MapId)
                 .Any(grid => maps.GetTileRef(grid, lowerCell).Tile == selectedTile), Is.True);
             Assert.That(server.EntMan.GetComponent<SWZLayerNavigationComponent>(maps.GetMap(activeLower.MapId)).Editing, Is.False);
             Assert.That(rounds.Take(), Is.Null, "The override must not leak into another round.");
@@ -293,8 +293,8 @@ public sealed class SWZDraftTest
         var layers = server.System<MapLayerSystem>();
         var drafts = server.System<SWZDraftSystem>();
         var rounds = server.System<SWZDraftRoundSystem>();
-        var ticker = server.System<GameTicker>();
-        var station = server.System<StationSystem>();
+        var ticker = server.System<ServerGameTicker>();
+        var station = server.System<ServerStationSystem>();
         var mind = server.System<MindSystem>();
         var jobs = server.System<SharedJobSystem>();
         var loader = server.System<MapLoaderSystem>();
@@ -322,7 +322,7 @@ public sealed class SWZDraftTest
             var start = new MapCoordinates(at, root);
             Assert.That(drafts.Register(owner, new() { [0] = root }), Is.True);
             Assert.That(drafts.TryAddLevel(owner, start, -1, out var lower), Is.True);
-            var floor = server.MapMan.GetAllGrids(lower.MapId).Single();
+            var floor = server.System<SharedMapSystem>().GetAllGrids(lower.MapId).Single();
             // The authored lower grid explicitly belongs to the same named
             // station. A stand-alone cave must not acquire station ownership.
             var serialization = server.ResolveDependency<ISerializationManager>();
@@ -356,7 +356,7 @@ public sealed class SWZDraftTest
             Assert.That(world.GetMapCoordinates(actor.Value).MapId, Is.EqualTo(lower.MapId));
             Assert.That(Vector2.Distance(world.GetMapCoordinates(actor.Value).Position, at), Is.LessThan(0.25f));
 
-            var groundStation = server.MapMan.GetAllGrids(ticker.DefaultMap)
+            var groundStation = server.System<SharedMapSystem>().GetAllGrids(ticker.DefaultMap)
                 .Select(g => station.GetOwningStation(g.Owner)).FirstOrDefault(s => s != null);
             Assert.That(groundStation, Is.Not.Null);
             Assert.That(station.GetOwningStation(actor.Value), Is.EqualTo(groundStation));

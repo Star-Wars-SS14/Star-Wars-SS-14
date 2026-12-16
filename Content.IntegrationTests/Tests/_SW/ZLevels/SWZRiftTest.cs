@@ -39,9 +39,9 @@ public sealed class SWZRiftTest
             server.CfgMan.SetCVar(CVars.NetPVS, true);
             var map = maps.CreateMap(out surface);
             maps.CreateMap(out below);
-            var surfaceGrid = server.MapMan.CreateGridEntity(surface);
-            var lowerGrid = server.MapMan.CreateGridEntity(below);
-            var floor = new Tile(server.ResolveDependency<ITileDefinitionManager>()["FloorCaveDrought"].TileId);
+            var surfaceGrid = server.System<SharedMapSystem>().CreateGridEntity(surface);
+            var lowerGrid = server.System<SharedMapSystem>().CreateGridEntity(below);
+            var floor = new Tile(server.ResolveDependency<ITileDefinitionManager>()["FloorCave"].TileId);
             var opening = new Box2(3, 2, 7, 5);
             for (var y = 0; y < 7; y++)
             for (var x = 0; x < 10; x++)

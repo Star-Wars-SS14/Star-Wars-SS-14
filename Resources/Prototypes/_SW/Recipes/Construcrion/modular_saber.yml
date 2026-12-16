@@ -43,6 +43,50 @@
     entity: SWModularSaberDouble
 
 - type: construction
+  id: SWSaberDualPhaseHilt
+  graph: SWSaberDualPhaseHilt
+  startNode: start
+  targetNode: finished
+  category: construction-category-weapons
+  objectType: Item
+
+- type: constructionGraph
+  id: SWSaberDualPhaseHilt
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: finished
+      steps:
+      - material: Steel
+        amount: 6
+        doAfter: 5
+  - node: finished
+    entity: SWModularSaberDualPhase
+
+- type: construction
+  id: SWSaberLongHilt
+  graph: SWSaberLongHilt
+  startNode: start
+  targetNode: finished
+  category: construction-category-weapons
+  objectType: Item
+
+- type: constructionGraph
+  id: SWSaberLongHilt
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: finished
+      steps:
+      - material: Steel
+        amount: 6
+        doAfter: 5
+  - node: finished
+    entity: SWModularSaberLongHilt
+
+- type: construction
   id: SWSaberEmitterStandard
   graph: SWSaberEmitterStandard
   startNode: start

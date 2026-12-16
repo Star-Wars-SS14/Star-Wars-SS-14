@@ -1,5 +1,5 @@
 - type: entity
-  parent: [ClothingOuterBase, AllowSuitStorageClothing]
+  parent: ClothingUniformBase
   id: SWCitizenClothing
   name: Citizen's clothing
   components:
@@ -13,6 +13,8 @@
   - type: Tag
     tags:
     - SWEquipmentForceWL
+    - ClothMade
+    - Recyclable
 
 - type: entity
   parent: [ClothingOuterStorageBase, AllowSuitStorageClothing]

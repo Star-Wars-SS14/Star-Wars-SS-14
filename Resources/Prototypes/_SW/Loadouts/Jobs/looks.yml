@@ -31,12 +31,12 @@
 - type: loadout
   id: SWLoadoutCosmeticCoatAsh
   equipment:
-    outerClothing: SWCosmeticCoatAsh
+    jumpsuit: SWCosmeticCoatAsh
 
 - type: loadout
   id: SWLoadoutCosmeticCoatSand
   equipment:
-    outerClothing: SWCosmeticCoatSand
+    jumpsuit: SWCosmeticCoatSand
 
 - type: loadout
   id: SWLoadoutHelmetRepublicField

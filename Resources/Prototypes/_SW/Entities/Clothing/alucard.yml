@@ -26,6 +26,9 @@
     sprite: _SW/Clothing/OuterClothing/Suits/alucard_coat_vest.rsi
   - type: Clothing
     sprite: _SW/Clothing/OuterClothing/Suits/alucard_coat_vest.rsi
+  - type: TemperatureProtection
+    heatingCoefficient: 0.01
+    coolingCoefficient: 0.01
   - type: Armor
     modifiers:
       coefficients:
@@ -38,9 +41,6 @@
     walkModifier: 0.9
     sprintModifier: 0.95
   - type: HeldSpeedModifier
-  - type: TemperatureProtection
-    heatingCoefficient: 0.01
-    coolingCoefficient: 0.01
 
 - type: entity
   parent: ClothingUniformBase

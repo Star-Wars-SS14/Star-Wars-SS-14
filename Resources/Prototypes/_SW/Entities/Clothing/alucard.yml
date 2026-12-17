@@ -8,6 +8,8 @@
     sprite: _SW/Clothing/OuterClothing/Suits/alucard_coat.rsi
   - type: Clothing
     sprite: _SW/Clothing/OuterClothing/Suits/alucard_coat.rsi
+  - type: TemperatureProtection
+    coefficient: 0.1
   - type: Armor
     modifiers:
       coefficients:
@@ -23,6 +25,8 @@
     sprite: _SW/Clothing/OuterClothing/Suits/alucard_coat_vest.rsi
   - type: Clothing
     sprite: _SW/Clothing/OuterClothing/Suits/alucard_coat_vest.rsi
+  - type: TemperatureProtection
+    coefficient: 0.01
   - type: Armor
     modifiers:
       coefficients:

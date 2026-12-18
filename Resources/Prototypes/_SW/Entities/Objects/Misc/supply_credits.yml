@@ -1,7 +1,8 @@
 - type: entity
   parent: BaseItem
   id: SWSupplyScoresEmpireCredits
-  name: очки снабжения империи
+  name: Empire supply scores
+  description: Graphite bills of the Empire's special supply scores; the crimson crest shimmers in a slow wave. Accounting scores, not cash.
   components:
   - type: Cash
   - type: Item
@@ -26,7 +27,7 @@
   - type: StackLayerThreshold
     thresholds: [10, 50, 100, 500, 1000]
   - type: Sprite
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_empire.rsi
     state: cash
     layers:
     - state: cash
@@ -49,13 +50,13 @@
   name: очки снабжения империи
   unit: materials-unit-bill
   stackEntity: SWSupplyScoresEmpireCredits
-  icon: { sprite: _SW/Economy/empire_cash.rsi, state: cash }
+  icon: { sprite: _SW/Economy/supply_empire.rsi, state: cash }
   price: 1
 
 - type: stack
   id: SWSupplyScoresEmpireCreditsStack
   name: stack-sw-supply-scores-empire-credits
-  icon: { sprite: _SW/Economy/empire_cash.rsi, state: cash }
+  icon: { sprite: _SW/Economy/supply_empire.rsi, state: cash }
   spawn: SWSupplyScoresEmpireCredits
 
 - type: entity
@@ -64,7 +65,7 @@
   suffix: 10
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_empire.rsi
     state: cash_10
   - type: Stack
     count: 10
@@ -75,7 +76,7 @@
   suffix: 50
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_empire.rsi
     state: cash_50
   - type: Stack
     count: 50
@@ -86,7 +87,7 @@
   suffix: 100
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_empire.rsi
     state: cash_100
   - type: Stack
     count: 100
@@ -97,7 +98,7 @@
   suffix: 500
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_empire.rsi
     state: cash_500
   - type: Stack
     count: 500
@@ -108,7 +109,7 @@
   suffix: 1000
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_empire.rsi
     state: cash_1000
   - type: Stack
     count: 1000
@@ -119,7 +120,7 @@
   suffix: 2500
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_empire.rsi
     state: cash_1000
   - type: Stack
     count: 2500
@@ -127,7 +128,8 @@
 - type: entity
   parent: BaseItem
   id: SWSupplyScoresRepublicCredits
-  name: очки снабжения республики
+  name: Republic supply scores
+  description: Steel-blue bills of the Republic's special supply scores; the blue emblem shimmers in the light.
   components:
   - type: Cash
   - type: Item
@@ -155,7 +157,7 @@
   - type: StackLayerThreshold
     thresholds: [10, 50, 100, 500, 1000]
   - type: Sprite
-    sprite: _SW/Economy/republic_cash.rsi
+    sprite: _SW/Economy/supply_republic.rsi
     state: cash
     layers:
     - state: cash
@@ -178,13 +180,13 @@
   name: очки снабжения республики
   unit: materials-unit-bill
   stackEntity: SWSupplyScoresRepublicCredits
-  icon: { sprite: _SW/Economy/republic_cash.rsi, state: cash }
+  icon: { sprite: _SW/Economy/supply_republic.rsi, state: cash }
   price: 1
 
 - type: stack
   id: SWSupplyScoresRepublicCreditsStack
   name: stack-sw-supply-scores-republic-credits
-  icon: { sprite: _SW/Economy/republic_cash.rsi, state: cash }
+  icon: { sprite: _SW/Economy/supply_republic.rsi, state: cash }
   spawn: SWSupplyScoresRepublicCredits
 
 - type: entity
@@ -193,7 +195,7 @@
   suffix: 10
   components:
   - type: Icon
-    sprite: _SW/Economy/republic_cash.rsi
+    sprite: _SW/Economy/supply_republic.rsi
     state: cash_10
   - type: Stack
     count: 10
@@ -204,7 +206,7 @@
   suffix: 50
   components:
   - type: Icon
-    sprite: _SW/Economy/republic_cash.rsi
+    sprite: _SW/Economy/supply_republic.rsi
     state: cash_50
   - type: Stack
     count: 50
@@ -215,7 +217,7 @@
   suffix: 100
   components:
   - type: Icon
-    sprite: _SW/Economy/republic_cash.rsi
+    sprite: _SW/Economy/supply_republic.rsi
     state: cash_100
   - type: Stack
     count: 100
@@ -226,7 +228,7 @@
   suffix: 500
   components:
   - type: Icon
-    sprite: _SW/Economy/republic_cash.rsi
+    sprite: _SW/Economy/supply_republic.rsi
     state: cash_500
   - type: Stack
     count: 500
@@ -237,16 +239,16 @@
   suffix: 1000
   components:
   - type: Icon
-    sprite: _SW/Economy/republic_cash.rsi
+    sprite: _SW/Economy/supply_republic.rsi
     state: cash_1000
   - type: Stack
     count: 1000
 
-
 - type: entity
   parent: BaseItem
   id: SWBlackMarketSupplyCredits
-  name: очки снабжения чёрного рынка
+  name: Black market scores
+  description: Olive-khaki bills of the black market; a brown black-market mark instead of a crest.
   components:
   - type: Cash
   - type: Item
@@ -274,7 +276,7 @@
   - type: StackLayerThreshold
     thresholds: [10, 50, 100, 500, 1000]
   - type: Sprite
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_black_market.rsi
     state: cash
     layers:
     - state: cash
@@ -294,16 +296,16 @@
 
 - type: material
   id: SWBlackMarketSupplyCreditsStack
-  name: очки снабжения чёрного рынка
+  name: очки чёрного рынка
   unit: materials-unit-bill
   stackEntity: SWBlackMarketSupplyCredits
-  icon: { sprite: _SW/Economy/empire_cash.rsi, state: cash }
+  icon: { sprite: _SW/Economy/supply_black_market.rsi, state: cash }
   price: 1
 
 - type: stack
   id: SWBlackMarketSupplyCreditsStack
   name: stack-sw-black-market-supply-credits
-  icon: { sprite: _SW/Economy/empire_cash.rsi, state: cash }
+  icon: { sprite: _SW/Economy/supply_black_market.rsi, state: cash }
   spawn: SWBlackMarketSupplyCredits
 
 - type: entity
@@ -312,7 +314,7 @@
   suffix: 10
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_black_market.rsi
     state: cash_10
   - type: Stack
     count: 10
@@ -323,7 +325,7 @@
   suffix: 50
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_black_market.rsi
     state: cash_50
   - type: Stack
     count: 50
@@ -334,7 +336,7 @@
   suffix: 100
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_black_market.rsi
     state: cash_100
   - type: Stack
     count: 100
@@ -345,7 +347,7 @@
   suffix: 500
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_black_market.rsi
     state: cash_500
   - type: Stack
     count: 500
@@ -356,7 +358,7 @@
   suffix: 1000
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_black_market.rsi
     state: cash_1000
   - type: Stack
     count: 1000
@@ -367,7 +369,7 @@
   suffix: 2500
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_black_market.rsi
     state: cash_1000
   - type: Stack
     count: 2500
@@ -375,7 +377,8 @@
 - type: entity
   parent: BaseItem
   id: SWMandalorianSupplyCredits
-  name: очки снабжения мандалора
+  name: Mandalorian supply scores
+  description: Dark-blue bills of the Mandalorian supply; a yellow Mandalorian helmet instead of a crest.
   components:
   - type: Cash
   - type: Item
@@ -403,7 +406,7 @@
   - type: StackLayerThreshold
     thresholds: [10, 50, 100, 500, 1000]
   - type: Sprite
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_mandalorian.rsi
     state: cash
     layers:
     - state: cash
@@ -426,13 +429,13 @@
   name: очки снабжения мандалора
   unit: materials-unit-bill
   stackEntity: SWMandalorianSupplyCredits
-  icon: { sprite: _SW/Economy/empire_cash.rsi, state: cash }
+  icon: { sprite: _SW/Economy/supply_mandalorian.rsi, state: cash }
   price: 1
 
 - type: stack
   id: SWMandalorianSupplyStack
   name: stack-sw-mandalorian-supply
-  icon: { sprite: _SW/Economy/empire_cash.rsi, state: cash }
+  icon: { sprite: _SW/Economy/supply_mandalorian.rsi, state: cash }
   spawn: SWMandalorianSupplyCredits
 
 - type: entity
@@ -441,7 +444,7 @@
   suffix: 10
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_mandalorian.rsi
     state: cash_10
   - type: Stack
     count: 10
@@ -452,7 +455,7 @@
   suffix: 50
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_mandalorian.rsi
     state: cash_50
   - type: Stack
     count: 50
@@ -463,7 +466,7 @@
   suffix: 100
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_mandalorian.rsi
     state: cash_100
   - type: Stack
     count: 100
@@ -474,7 +477,7 @@
   suffix: 500
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_mandalorian.rsi
     state: cash_500
   - type: Stack
     count: 500
@@ -485,7 +488,7 @@
   suffix: 1000
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_mandalorian.rsi
     state: cash_1000
   - type: Stack
     count: 1000
@@ -496,9 +499,7 @@
   suffix: 2500
   components:
   - type: Icon
-    sprite: _SW/Economy/empire_cash.rsi
+    sprite: _SW/Economy/supply_mandalorian.rsi
     state: cash_1000
   - type: Stack
     count: 2500
-
-

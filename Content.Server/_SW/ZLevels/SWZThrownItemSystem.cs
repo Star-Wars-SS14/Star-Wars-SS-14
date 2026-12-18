@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using Content.Shared._SW.ZLevels;
+using Content.Shared.CCVar;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Item;
 using Content.Shared.Maps;
@@ -8,9 +9,11 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Physics;
 using Content.Shared.Projectiles;
 using Content.Shared.Throwing;
+using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
@@ -20,6 +23,7 @@ namespace Content.Server._SW.ZLevels;
 /// <summary>Transfers ordinary thrown items through explicit openings to the next lower layer.</summary>
 public sealed partial class SWZThrownItemSystem : EntitySystem
 {
+    [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private MapLayerSystem _layers = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SWZShaftSystem _shafts = default!;
@@ -43,13 +47,39 @@ public sealed partial class SWZThrownItemSystem : EntitySystem
         SubscribeLocalEvent<ItemComponent, PreventCollideEvent>(OnPreventCollide);
     }
 
-    /// <summary>Registers only a fresh throw initiated through the hand throw path.</summary>
-    public void RegisterHandThrow(EntityUid uid, EntityUid user, ThrownItemComponent? previous)
+    // A normal throw lands short and slides to the cursor. Keep it airborne over the lip
+    // when the actual, range-limited target is an open passage to the floor below.
+    public bool TargetsOpening(EntityUid uid, Vector2 direction)
     {
-        if (!Eligible(uid) || !TryComp<ThrownItemComponent>(uid, out var current) ||
+        if (!Eligible(uid) || !_layers.IsStacked(Transform(uid).MapID) ||
+            Transform(uid).GridUid is not { } grid || !TryComp<MapGridComponent>(grid, out var gridComp))
+            return false;
+
+        return TryDestination((grid, gridComp), _transform.GetMapCoordinates(uid).Offset(direction), out _);
+    }
+
+    /// <summary>Registers only a fresh throw initiated through the hand throw path.</summary>
+    public void RegisterHandThrow(EntityUid uid, EntityUid user, ThrownItemComponent? previous, bool targetsOpening)
+    {
+        if (!Eligible(uid) || !_layers.IsStacked(Transform(uid).MapID) ||
+            !TryComp<ThrownItemComponent>(uid, out var current) ||
             current == previous || current.Landed || current.Thrower != user ||
             Transform(uid).GridUid is not { } grid || !HasComp<MapGridComponent>(grid))
             return;
+
+        // LandAtCursor uses distance / speed. Air drag can still land a long throw
+        // just short of the rail. Invert the damped travel distance for this throw only.
+        if (targetsOpening && current.ThrownTime is { } start && current.LandTime is { } end)
+        {
+            var drag = _config.GetCVar(CCVars.AirFriction);
+            var loss = drag * (end - start).TotalSeconds;
+            if (loss is > 0 and < 1)
+            {
+                current.LandTime = start + TimeSpan.FromSeconds(-Math.Log(1 - loss) / drag);
+                Dirty(uid, current);
+            }
+        }
+
         _throws[uid] = (grid, current);
     }
 
@@ -120,16 +150,21 @@ public sealed partial class SWZThrownItemSystem : EntitySystem
     {
         if (!_throws.TryGetValue(item.Owner, out var tracked) || !Eligible(item.Owner) ||
             !TryComp<ThrownItemComponent>(item, out var thrown) || thrown != tracked.Throw || thrown.Landed ||
-            !TryComp<PhysicsComponent>(item, out var body) || !TryComp<MapGridComponent>(tracked.Grid, out var gridComp) ||
+            !TryComp<MapGridComponent>(tracked.Grid, out var gridComp) ||
             MetaData(args.OtherEntity).EntityPrototype?.ID != "SWZRiftRailing" ||
-            Transform(args.OtherEntity).GridUid != tracked.Grid || body.LinearVelocity.LengthSquared() < 0.001f)
+            Transform(args.OtherEntity).GridUid != tracked.Grid || args.OurBody.LinearVelocity.LengthSquared() < 0.001f)
             return;
 
         var current = _transform.GetMapCoordinates(item.Owner);
-        if (current.MapId != Transform(tracked.Grid).MapID)
+        var grid = Transform(tracked.Grid);
+        if (current.MapId != grid.MapID || !TryComp<SWZRiftComponent>(grid.MapUid, out var rift))
             return;
-        var ahead = new MapCoordinates(current.Position + Vector2.Normalize(body.LinearVelocity) * 0.9f, current.MapId);
-        if (TryDestination((tracked.Grid, gridComp), ahead, out _))
+
+        // Both rails at a corner must agree on the same entry point. Sample just
+        // inside the aperture so a hit on its upper/right boundary is in the open tile.
+        var ray = new Ray(current.Position, Vector2.Normalize(args.OurBody.LinearVelocity));
+        if (ray.Intersects(rift.Aperture.Enlarged(-0.001f), out _, out var entry) &&
+            TryDestination((tracked.Grid, gridComp), new MapCoordinates(entry, current.MapId), out _))
             args.Cancelled = true;
     }
 }

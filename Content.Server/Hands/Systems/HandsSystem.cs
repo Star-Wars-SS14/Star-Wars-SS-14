@@ -188,11 +188,11 @@ namespace Content.Server.Hands.Systems
 
             //SW start
             TryComp<ThrownItemComponent>(ev.ItemUid, out var previousThrow);
-            //SW end
-            _throwingSystem.TryThrow(ev.ItemUid, ev.Direction, ev.ThrowSpeed, ev.PlayerUid, compensateFriction: !HasComp<LandAtCursorComponent>(ev.ItemUid));
-            //SW start
+            var targetsOpening = intentional && _zThrown.TargetsOpening(ev.ItemUid, ev.Direction);
+            var landAtCursor = targetsOpening || HasComp<LandAtCursorComponent>(ev.ItemUid);
+            _throwingSystem.TryThrow(ev.ItemUid, ev.Direction, ev.ThrowSpeed, ev.PlayerUid, compensateFriction: !landAtCursor);
             if (intentional)
-                _zThrown.RegisterHandThrow(ev.ItemUid, ev.PlayerUid, previousThrow);
+                _zThrown.RegisterHandThrow(ev.ItemUid, ev.PlayerUid, previousThrow, targetsOpening);
             //SW end
             return true;
         }

@@ -20,3 +20,5 @@ sandbox-window-show-spawns-button = Show Spawns
 sandbox-window-show-bb-button = Show BB
 sandbox-window-show-npc-button = Show NPC
 sandbox-window-toggle-thermal-vision = Toggle Thermal Vision
+
+sandbox-window-show-roofs-button = Show Roofs

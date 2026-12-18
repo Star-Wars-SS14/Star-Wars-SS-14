@@ -7,7 +7,7 @@
     sprite: /Textures/Objects/Fun/goldbikehorn.rsi
     visible: false
     state: icon
-  - type: TriggerOnSpawn   
+  - type: TriggerOnSpawn
 
 - type: entity
   id: SWArtilleryOnSpawnInstantEffect
@@ -32,3 +32,12 @@
     intensitySlope: 3
     totalIntensity: 60
     canCreateVacuum: false
+
+- type: entity
+  id: SWOrbitalBombardmentInstantEffect
+  name: orbital bombardment
+  description: Eight combat strikes across an area, followed by a powerful final strike after about 9 seconds. Creates real explosions.
+  suffix: Live fire
+  parent: SWAdminInstantEffectBase
+  components:
+  - type: SWOrbitalStrike

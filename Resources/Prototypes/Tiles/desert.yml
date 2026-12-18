@@ -19,6 +19,7 @@
 - type: tile
   parent: [ BaseStationTile, FloorDesert ]
   id: FloorDesertAstroSand
+  weather: false # SW: preserve artificial tile behavior
   name: tiles-desert-astro-sand
   sprite: /Textures/Tiles/Desert/desert.png
   variants: 5

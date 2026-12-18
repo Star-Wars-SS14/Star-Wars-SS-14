@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Recolor of detective.rsi (tgstation, commit 5ea6d8b4422027d0c22cb415d1f05a08bf39aaa0) with a recolored rebel vest (tgstation, commit 4f6190e2895e09116663ef282d3ce1d8b35c032e; Vox state by FlareGuy) for the Alucard-inspired outfit.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon"
+    },
+    {
+      "name": "equipped-OUTERCLOTHING",
+      "directions": 4
+    },
+    {
+      "name": "inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "inhand-right",
+      "directions": 4
+    }
+  ]
+}

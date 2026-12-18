@@ -1,0 +1,121 @@
+- type: entity
+  parent: ClothingOuterBase
+  id: SWClothingOuterCoatAlucard
+  name: bounty hunter coat
+  description: A worn crimson trench coat of a bounty hunter.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/OuterClothing/Suits/alucard_coat.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/OuterClothing/Suits/alucard_coat.rsi
+  - type: TemperatureProtection
+    coefficient: 0.1
+  - type: Armor
+    modifiers:
+      coefficients:
+        Slash: 0.95
+
+- type: entity
+  parent: [ClothingOuterBase, AllowSuitStorageClothing]
+  id: SWClothingOuterCoatAlucardVest
+  name: bounty hunter armored coat
+  description: A crimson trench coat with an armored vest sewn underneath.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/OuterClothing/Suits/alucard_coat_vest.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/OuterClothing/Suits/alucard_coat_vest.rsi
+  - type: TemperatureProtection
+    coefficient: 0.01
+  - type: Armor
+    modifiers:
+      coefficients:
+        Caustic: 0.5
+        Heat: 0.5
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.95
+  - type: HeldSpeedModifier
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWClothingUniformAlucardSuit
+  name: bounty hunter suit
+  description: A graphite suit with a scarlet tie and silver buttons.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/alucard_suit.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/alucard_suit.rsi
+    slots:
+    - innerClothing
+  - type: Storage
+    grid:
+    - 0,0,1,1
+    maxItemSize: Small
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+        ents: []
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  # to prevent storage open spam
+  - type: UseDelay
+    delay: 0.5
+
+- type: entity
+  parent: ClothingHeadBase
+  id: SWClothingHeadHatAlucard
+  name: bounty hunter hat
+  description: A wide-brimmed hat in faded crimson with a black band.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Head/Hats/alucard_hat.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Head/Hats/alucard_hat.rsi
+
+- type: entity
+  parent: [ClothingEyesBase, ShowSecurityIcons]
+  id: SWClothingEyesAlucardGlasses
+  name: bounty hunter glasses
+  description: Tinted glasses with a built-in visor that highlights humanoids.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Eyes/alucard_glasses.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Eyes/alucard_glasses.rsi
+  - type: Tag
+    tags:
+    - HudSecurity
+    - PetWearable
+    - WhitelistChameleon
+
+- type: entity
+  parent: ClothingHandsGlovesColorBlack
+  id: SWClothingHandsGlovesAlucard
+  name: bounty hunter gloves
+  description: Tactical gloves of insulative fabric; they do not conduct electricity.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Hands/Gloves/alucard_gloves.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Hands/Gloves/alucard_gloves.rsi
+  - type: Insulated
+  - type: Fiber
+    fiberMaterial: fibers-insulative
+
+- type: entity
+  parent: ClothingShoesBaseButcherable
+  id: SWClothingShoesBootsAlucard
+  name: bounty hunter boots
+  description: Heavy boots with a reinforced sole and a cold steel shine.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Shoes/Boots/alucard_boots.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Shoes/Boots/alucard_boots.rsi

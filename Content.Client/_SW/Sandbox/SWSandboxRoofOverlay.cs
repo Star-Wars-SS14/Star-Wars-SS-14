@@ -7,10 +7,10 @@ using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 
-namespace Content.Client.Sandbox;
+namespace Content.Client._SW.Sandbox;
 
 /// <summary>Local sandbox visualization of roofed, non-space tiles.</summary>
-public sealed class SandboxRoofOverlay : Overlay
+public sealed class SWSandboxRoofOverlay : Overlay
 {
     private readonly IEntityManager _entities;
     private readonly SharedMapSystem _map;
@@ -23,7 +23,7 @@ public sealed class SandboxRoofOverlay : Overlay
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
 
-    public SandboxRoofOverlay(IEntityManager entities)
+    public SWSandboxRoofOverlay(IEntityManager entities)
     {
         _entities = entities;
         _map = entities.System<SharedMapSystem>();

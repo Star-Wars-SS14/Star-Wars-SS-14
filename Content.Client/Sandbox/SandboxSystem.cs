@@ -1,3 +1,4 @@
+using Content.Client._SW.Sandbox;
 using Content.Client.Administration.Managers;
 using Content.Client.Movement.Systems;
 using Robust.Client.Graphics;
@@ -33,9 +34,9 @@ namespace Content.Client.Sandbox
                 return;
             RoofsVisible = visible;
             if (visible)
-                _overlayManager.AddOverlay(new SandboxRoofOverlay(EntityManager));
+                _overlayManager.AddOverlay(new SWSandboxRoofOverlay(EntityManager));
             else
-                _overlayManager.RemoveOverlay<SandboxRoofOverlay>();
+                _overlayManager.RemoveOverlay<SWSandboxRoofOverlay>();
         }
         // SW end
 

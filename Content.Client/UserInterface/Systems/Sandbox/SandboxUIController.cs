@@ -151,7 +151,7 @@ public sealed partial class SandboxUIController : UIController, IOnStateChanged<
 
     public void OnStateExited(GameplayState state)
     {
-        _sandbox.SetRoofsVisible(false); // SW: clear on leaving the session
+        _sandbox?.SetRoofsVisible(false); // SW: the system may already be unloaded on leaving the session
         if (_window != null)
         {
             _window.Close();

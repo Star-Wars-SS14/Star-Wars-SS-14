@@ -16,6 +16,6 @@
     id: SWIDCardCivilian
     shoes: SWClothingShoesBootsCitizen
     gloves: SWClothingHandsGlovesСitizen
-    jumpsuit: SWClothingUniformJumpsuitFleece
+    jumpsuit: SWCitizenClothing
     pocket1: FlashlightLantern
     ears: SWClothingHeadsetEmpty

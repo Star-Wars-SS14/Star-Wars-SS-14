@@ -81,7 +81,7 @@
 - type: loadout
   id: SWLoadoutCivilianDefaultCoat
   equipment:
-    outerClothing: SWCitizenClothing
+    jumpsuit: SWCitizenClothing
 
 - type: loadoutGroup
   id: SWCivilianWardrobe

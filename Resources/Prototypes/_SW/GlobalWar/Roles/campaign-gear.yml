@@ -106,9 +106,8 @@
   equipment:
     back: SWRepublicBackpack
     id: SWIDCardCivilian
-    outerClothing: SWCitizenClothing
+    jumpsuit: SWCitizenClothing
     shoes: SWClothingShoesBootsCitizen
-    jumpsuit: SWClothingUniformJumpsuitFleece
     ears: SWClothingHeadsetRepublic
     pocket1: FlashlightLantern
 
@@ -219,8 +218,7 @@
   equipment:
     back: SWImperialBackpack
     id: SWIDCardCivilian
-    outerClothing: SWCitizenClothing
+    jumpsuit: SWCitizenClothing
     shoes: SWClothingShoesBootsCitizen
-    jumpsuit: SWClothingUniformJumpsuitFleece
     ears: SWClothingHeadsetRegular
     pocket1: FlashlightLantern

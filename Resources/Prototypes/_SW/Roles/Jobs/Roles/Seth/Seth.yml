@@ -527,10 +527,9 @@
   id: CitizenGear
   equipment:
     id: SWIDCardCivilian
-    outerClothing: SWCitizenClothing
+    jumpsuit: SWCitizenClothing
     shoes: SWClothingShoesBootsCitizen
     gloves: SWClothingHandsGlovesСitizen
-    jumpsuit: SWClothingUniformJumpsuitFleece
     pocket1: FlashlightLantern
     ears: SWClothingHeadsetEmpty
 

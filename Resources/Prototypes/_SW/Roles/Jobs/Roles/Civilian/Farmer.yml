@@ -21,7 +21,7 @@
     id: SWIDCardFarmer
     shoes: SWClothingShoesBootsCitizen
     gloves: SWClothingHandsGlovesСitizen
-    jumpsuit: SWClothingUniformJumpsuitFleece
+    jumpsuit: SWCitizenClothing
     head: ClothingHeadHatStrawHat
     pocket1: FlashlightLantern
     back: ClothingBackpackHydroponics
@@ -69,5 +69,3 @@
 - type: startingGear
   id: SWFarmerDummyGear
   parent: SWFarmerGear
-  equipment:
-    outerClothing: SWCitizenClothing

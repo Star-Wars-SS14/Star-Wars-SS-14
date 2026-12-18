@@ -21,16 +21,16 @@ public sealed partial class SWOrbitalStrikeComponent : Component
     public float[] ImpactTimes = Array.Empty<float>();
 
     [DataField, AutoNetworkedField]
-    public uint Fired;
+    public ulong Fired;
 
     [DataField] public bool Precision;
-    [DataField] public float SideIntensity = 260f;
-    [DataField] public float SideMaxIntensity = 20f;
-    [DataField] public float FinalIntensity = 600f;
-    [DataField] public float FinalMaxIntensity = 30f;
+    [DataField] public float SideIntensity = 340f;
+    [DataField] public float SideMaxIntensity = 23f;
+    [DataField] public float FinalIntensity = 750f;
+    [DataField] public float FinalMaxIntensity = 36f;
     [DataField] public SoundSpecifier Sound = new SoundPathSpecifier("/Audio/_SW/Effects/orbital_strike.ogg");
 
-    public bool HasValidSchedule => Impacts.Length is > 0 and <= 17 && Impacts.Length == ImpactTimes.Length;
-    public bool HasFired(int index) => (Fired & (1u << index)) != 0;
+    public bool HasValidSchedule => Impacts.Length is > 0 and <= 37 && Impacts.Length == ImpactTimes.Length;
+    public bool HasFired(int index) => (Fired & (1UL << index)) != 0;
     public float ImpactAt(int index) => ImpactTimes[index];
 }

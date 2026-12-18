@@ -61,19 +61,21 @@ public sealed partial class OrbitalStrikeOverlay : Overlay
                 continue;
             var t = (float) (_timing.CurTime - strike.StartedAt - _entities.System<MetaDataSystem>().GetPauseTime(uid)).TotalSeconds;
             var origin = _transform.GetWorldPosition(xform);
-            if (t < 0 || t > strike.ImpactAt(strike.Impacts.Length - 1) + 2.5f || !args.WorldBounds.Enlarged(22).Contains(origin))
+            if (t < 0 || t > strike.ImpactAt(strike.Impacts.Length - 1) + 2.5f || !args.WorldBounds.Enlarged(40).Contains(origin))
                 continue;
             var rotation = xform.GridUid is {} grid ? _transform.GetWorldRotation(grid) : default;
             _burst ??= _resources.GetTexture(new ResPath("/Textures/_SW/Effects/Orbital/burst.png"));
-            DrawFrame(args.WorldHandle, _burst, origin, rotation, strike, t);
+            DrawFrame(args.WorldHandle, _burst, origin, rotation, strike, t, args.WorldBounds);
         }
     }
 
-    public static void DrawFrame(DrawingHandleWorld h, Texture burst, Vector2 origin, Angle gridRotation, SWOrbitalStrikeComponent strike, float t)
+    public static void DrawFrame(DrawingHandleWorld h, Texture burst, Vector2 origin, Angle gridRotation, SWOrbitalStrikeComponent strike, float t, Box2Rotated? viewport = null)
     {
         if (!strike.HasValidSchedule)
             return;
 
+        var visible = viewport?.Enlarged(8);
+        var boltBounds = viewport?.Enlarged(12);
         for (var i = 0; i < strike.Impacts.Length; i++)
         {
             var age = t - strike.ImpactAt(i);
@@ -81,29 +83,31 @@ public sealed partial class OrbitalStrikeOverlay : Overlay
                 continue;
 
             var target = origin + gridRotation.RotateVec(strike.Impacts[i]);
-            DrawBurst(h, burst, target, age, i, i == strike.Impacts.Length - 1);
+            if (visible == null || visible.Value.Contains(target))
+                DrawBurst(h, burst, target, age, i, i == strike.Impacts.Length - 1);
         }
         for (var i = 0; i < strike.Impacts.Length; i++)
         {
             var target = origin + gridRotation.RotateVec(strike.Impacts[i]);
             var dt = t - strike.ImpactAt(i);
             var final = i == strike.Impacts.Length - 1;
-            if (dt > (final ? -4.2f : -2.5f) && dt < 0)
+            var near = visible == null || visible.Value.Contains(target);
+            if (near && dt > (final ? -4.2f : -1.5f) && dt < 0)
                 DrawTarget(h, target, -dt, t, final);
-            var source = target + new Vector2(-40, 70);
-            if (dt > -0.8f && dt < 0)
+            var source = target + new Vector2(-40 + (i % 7 - 3) * 2f, 70);
+            if (near && dt > -0.8f && dt < 0)
             {
                 var charge = Math.Clamp((dt + 0.8f) / 0.8f, 0, 1);
                 h.DrawCircle(target, 0.36f * charge, Color.Lime.WithAlpha(0.13f * charge));
                 h.DrawCircle(target, 0.1f * charge, Color.White.WithAlpha(0.65f * charge));
             }
-            if (dt > -0.28f && dt < (final ? 0.25f : 0.18f))
+            if ((boltBounds == null || boltBounds.Value.Contains(target)) && dt > -0.28f && dt < (final ? 0.25f : 0.18f))
             {
                 DrawBolt(h, source, target, dt, final);
                 if (final)
                     DrawBolt(h, source + new Vector2(12, 0), target, dt, true);
             }
-            if (dt >= 0 && dt < 2.5f && strike.HasFired(i))
+            if (near && dt >= 0 && dt < 2.5f && strike.HasFired(i))
                 DrawImpact(h, target, dt, i, final);
         }
     }
@@ -115,7 +119,7 @@ public sealed partial class OrbitalStrikeOverlay : Overlay
         var left = frame % 5 * frameSize;
         var top = frame / 5 * frameSize;
         var region = new UIBox2(left + 0.5f, top + 0.5f, left + frameSize - 0.5f, top + frameSize - 0.5f);
-        var size = final ? 10.5f : 7f + index % 4 * 0.3f;
+        var size = final ? 11.5f : 8f + index % 4 * 0.5f;
         var rotation = (index * 1.77f) % MathF.Tau;
         h.SetTransform(Matrix3x2.CreateRotation(rotation) * Matrix3x2.CreateTranslation(target));
         h.DrawTextureRectRegion(texture, Box2.CenteredAround(Vector2.Zero, new Vector2(size, size)), subRegion: region);
@@ -214,7 +218,7 @@ public sealed partial class OrbitalStrikeOverlay : Overlay
         if (wave > 0)
         {
             var progress = Math.Clamp(dt / 0.5f, 0, 1);
-            var radius = (final ? 5f : 3.5f) * (1 - (1 - progress) * (1 - progress));
+            var radius = (final ? 5.2f : 4f) * (1 - (1 - progress) * (1 - progress));
             Span<Vector2> ring = stackalloc Vector2[96];
             for (var i = 0; i < 16; i++)
             {
@@ -236,7 +240,7 @@ public sealed partial class OrbitalStrikeOverlay : Overlay
         if (dt > 0.08f && dt < 1.5f)
         {
             var progress = Math.Clamp(dt / 0.6f, 0, 1);
-            var radius = (final ? 5f : 3.5f) * (1 - (1 - progress) * (1 - progress));
+            var radius = (final ? 5.2f : 4f) * (1 - (1 - progress) * (1 - progress));
             var alpha = Math.Clamp((1.5f - dt) / 1.1f, 0, 1);
             Span<Vector2> dust = stackalloc Vector2[72];
             for (var i = 0; i < 24; i++)

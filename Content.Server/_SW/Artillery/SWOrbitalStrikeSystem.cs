@@ -4,10 +4,12 @@ using Content.Shared._SW.Artillery;
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Server.GameStates;
+using Robust.Server.Player;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Random;
+using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
 namespace Content.Server._SW.Artillery;
@@ -50,38 +52,27 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
         Dirty(ent);
         if (!ent.Comp.Precision)
             _pvs.AddGlobalOverride(ent.Owner);
-        _audio.PlayPvs(ent.Comp.Sound, ent.Owner, AudioParams.Default.WithMaxDistance(24f));
+        var soundRange = ent.Comp.Precision ? 24f : 40f;
+        var mapPosition = _transform.ToMapCoordinates(xform.Coordinates);
+        var filter = Filter.Pvs(mapPosition).AddInRange(mapPosition, soundRange);
+        _audio.PlayStatic(ent.Comp.Sound, filter, xform.Coordinates, true,
+            ent.Comp.Sound.Params.WithMaxDistance(soundRange));
     }
 
     private void SelectImpacts(SWOrbitalStrikeComponent strike, EntityUid grid, MapGridComponent mapGrid, Vector2 center)
     {
-        var impacts = new List<Vector2>(17);
-        var times = new List<float>(17);
+        var impacts = new List<Vector2>(37);
+        var times = new List<float>(37);
         if (!strike.Precision)
         {
-            var startAngle = _random.NextFloat(0f, MathF.Tau);
-            var direction = _random.Next(2) == 0 ? -1f : 1f;
-            var nearIndex = 0;
-            var farIndex = 0;
-            for (var slot = 0; slot < 16; slot++)
+            float[] delays = { 0f, 0.13f, 0.29f, 0.50f, 0.67f, 0.86f };
+            for (var slot = 0; slot < 36; slot++)
             {
-                // Alternate until the six near sectors are exhausted.
-                var near = slot < 12 && slot % 2 == 0;
-                var sector = near ? nearIndex++ : farIndex++;
-                var count = near ? 6 : 10;
-                var minRadius = near ? 4f : 9f;
-                var maxRadius = near ? 6f : 12f;
-                for (var attempt = 0; attempt < 16; attempt++)
+                for (var attempt = 0; attempt < 32; attempt++)
                 {
-                    // Fall back to the sector axis if random candidates fail.
-                    var fallback = attempt == 15;
-                    var angle = startAngle + direction * sector * MathF.Tau / count +
-                                (fallback ? 0f : _random.NextFloat(-0.1f, 0.1f));
-                    var radius = fallback ? (near ? 5.25f : 10.5f) : _random.NextFloat(minRadius, maxRadius);
-                    var offset = new Vector2(MathF.Round(MathF.Cos(angle) * radius), MathF.Round(MathF.Sin(angle) * radius));
-                    var lengthSquared = offset.LengthSquared();
-                    if (lengthSquared < minRadius * minRadius || lengthSquared > maxRadius * maxRadius ||
-                        impacts.Exists(existing => Vector2.DistanceSquared(existing, offset) < 9f))
+                    var offset = new Vector2(_random.Next(-22, 23), _random.Next(-15, 16));
+                    if (offset.LengthSquared() < 8f ||
+                        impacts.Exists(existing => Vector2.DistanceSquared(existing, offset) < 8f))
                         continue;
 
                     var coords = new EntityCoordinates(grid, center + offset);
@@ -89,14 +80,16 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
                         continue;
 
                     impacts.Add(offset);
-                    times.Add(5.2f + slot * 0.4f);
+                    var withinGroup = slot % 6;
+                    var jitter = withinGroup == 0 ? 0f : _random.NextFloat(-0.03f, 0.03f);
+                    times.Add(5.2f + 1.6f * (slot / 6) + delays[withinGroup] + jitter);
                     break;
                 }
             }
         }
 
         impacts.Add(Vector2.Zero);
-        times.Add(strike.Precision ? 5.2f : 12.2f);
+        times.Add(strike.Precision ? 5.2f : 15.2f);
         strike.Impacts = impacts.ToArray();
         strike.ImpactTimes = times.ToArray();
     }
@@ -142,7 +135,7 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
                     final ? strike.FinalIntensity : strike.SideIntensity, 5f,
                     final ? strike.FinalMaxIntensity : strike.SideMaxIntensity, uid,
                     maxTileBreak: 1, canCreateVacuum: false);
-                strike.Fired |= 1u << index;
+                strike.Fired |= 1UL << index;
                 Dirty(uid, strike);
             }
 

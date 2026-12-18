@@ -263,6 +263,10 @@ public sealed partial class ExplosionSystem
             var damageThresholds = new SortedDictionary<FixedPoint2, FixedPoint2>();
             foreach (var (type, value) in explosionType.DamagePerIntensity.DamageDict)
             {
+                //SW start: zero damage has no flat-reduction threshold and cannot be a divisor.
+                if (value == FixedPoint2.Zero)
+                    continue;
+                //SW end
                 if (!_damageableSystem.CanBeDamagedBy((uid, injurable), type))
                     continue;
 
@@ -323,6 +327,10 @@ public sealed partial class ExplosionSystem
          */
         foreach (var (intensity, damage) in damageThresholds)
         {
+            //SW start: a zero slope change cannot affect tolerance and may leave the divisor zero.
+            if (damage == FixedPoint2.Zero)
+                continue;
+            //SW end
             // Check if the object would break before hitting this threshold, if so, return the current tolerance value
             if (intensity > tolerance)
                 return tolerance;

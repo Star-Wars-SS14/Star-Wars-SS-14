@@ -31,6 +31,9 @@
   id: BaseTree
   description: Yep, it's a tree.
   components:
+  - type: ExplosionResistance # SW: preserve trees during orbital strikes
+    modifiers:
+      SWOrbitalHighExplosive: 0
   - type: SpriteFade
   - type: Clickable
   - type: Sprite

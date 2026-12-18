@@ -9,6 +9,9 @@
     snap:
     - Wall
   components:
+  - type: ExplosionResistance # SW: preserve walls during orbital strikes
+    modifiers:
+      SWOrbitalHighExplosive: 0
   - type: Anchorable
     flags:
     - Anchorable

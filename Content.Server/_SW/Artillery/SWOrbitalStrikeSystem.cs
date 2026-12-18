@@ -50,9 +50,10 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
             !_thresholds.TryGetThresholdForState(ent, MobState.Critical, out var threshold))
             return;
 
-        var remaining = threshold.Value.Float() - _damageable.GetTotalDamage((ent, damageable)).Float();
-        if (remaining <= 0f)
-            return;
+        // Leave room for delayed blood loss without changing other damage sources.
+        var critical = threshold.Value.Float();
+        var reserve = Math.Max(1f, critical * 0.2f);
+        var remaining = critical - _damageable.GetTotalDamage((ent, damageable)).Float();
 
         var prototype = ProtoMan.Index<ExplosionPrototype>(OrbitalExplosion);
         var maximum = 0f;
@@ -64,7 +65,7 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
         maximum *= OrbitalMaxIntensity * Math.Max(0f, _damageable.UniversalExplosionDamageModifier)
                    * Math.Max(0f, _damageable.UniversalAllDamageModifier);
         if (maximum > 0f)
-            args.DamageCoefficient *= Math.Clamp((remaining - 1f) / maximum, 0f, 1f);
+            args.DamageCoefficient *= Math.Clamp((remaining - reserve) / maximum, 0f, 1f);
     }
 
     private void OnMapInit(Entity<SWOrbitalStrikeComponent> ent, ref MapInitEvent args)

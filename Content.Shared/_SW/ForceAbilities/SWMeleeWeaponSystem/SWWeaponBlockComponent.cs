@@ -1,11 +1,16 @@
 using System;
 using Robust.Shared.GameStates;
+using Robust.Shared.Serialization;
+using Robust.Shared.Utility;
 
 namespace Content.Shared._SW.ForceAbilities;
 
 [RegisterComponent, NetworkedComponent]
 public sealed partial class SWWeaponBlockComponent : Component
 {
+    [DataField]
+    public ResPath? BlockInhand;
+
     [DataField]
     public bool RequiresForceUser = true;
 
@@ -34,4 +39,10 @@ public sealed partial class SWWeaponBlockComponent : Component
 
     [ViewVariables]
     public bool IsBlocking = false;
+}
+
+[Serializable, NetSerializable]
+public enum SWWeaponBlockVisuals : byte
+{
+    Blocking,
 }

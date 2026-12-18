@@ -44,6 +44,7 @@
 - type: tile
   parent: [ BaseStationTile, FloorAsteroidSand ]
   id: FloorAstroAsteroidSand
+  weather: false # SW: preserve artificial tile behavior
   name: tiles-astro-asteroid-sand
   footstepSounds:
     collection: FootstepAsteroid
@@ -52,6 +53,7 @@
 - type: tile
   parent: [ BaseStationTile, FloorAsteroidSandBorderless ]
   id: FloorAstroAsteroidSandBorderless
+  weather: false # SW: preserve artificial tile behavior
   name: tiles-astro-asteroid-sand-borderless
   footstepSounds:
     collection: FootstepAsteroid

@@ -45,6 +45,7 @@
 - type: tile
   parent: [ BaseStationTile, FloorSnow ]
   id: FloorAstroSnow
+  weather: false # SW: preserve artificial tile behavior
   name: tiles-astro-snow
   footstepSounds:
     collection: FootstepSnow

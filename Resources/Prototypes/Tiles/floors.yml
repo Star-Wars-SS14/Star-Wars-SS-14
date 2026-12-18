@@ -6,7 +6,7 @@
   footstepSounds:
     collection: FootstepFloor
   heatCapacity: 10000
-  weather: false
+  # SW: use the tile weather default
   baseTurf: Plating
   baseWhitelist:
   - FloorAsteroidIronsand

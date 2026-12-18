@@ -88,6 +88,7 @@
 - type: tile
   parent: [ BaseStationTile, FloorGrass ]
   id: FloorMowedAstroGrass
+  weather: false # SW: preserve artificial tile behavior
   name: tiles-mowed-astro-grass
   footstepSounds:
     collection: FootstepGrass
@@ -96,6 +97,7 @@
 - type: tile
   parent: [ BaseStationTile, FloorGrassJungle ]
   id: FloorJungleAstroGrass
+  weather: false # SW: preserve artificial tile behavior
   name: tiles-jungle-astro-grass
   footstepSounds:
     collection: FootstepGrass

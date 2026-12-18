@@ -36,8 +36,22 @@
 - type: entity
   id: SWOrbitalBombardmentInstantEffect
   name: orbital bombardment
-  description: Eight combat strikes across an area, followed by a powerful final strike after about 9 seconds. Creates real explosions.
-  suffix: Live fire
+  description: A large-area high-explosive bombardment that destroys fortifications.
+  suffix: Area
   parent: SWAdminInstantEffectBase
   components:
   - type: SWOrbitalStrike
+
+- type: entity
+  id: SWOrbitalPrecisionStrikeInstantEffect
+  name: orbital strike
+  description: A concentrated high-explosive strike that destroys fortifications.
+  suffix: Precision
+  parent: SWAdminInstantEffectBase
+  components:
+  - type: SWOrbitalStrike
+    precision: true
+    finalIntensity: 680
+    finalMaxIntensity: 34
+    sound:
+      path: /Audio/_SW/Effects/orbital_precision.ogg

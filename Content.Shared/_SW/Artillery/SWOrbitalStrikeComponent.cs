@@ -1,5 +1,6 @@
 using System.Numerics;
 using Robust.Shared.GameStates;
+using Robust.Shared.Audio;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._SW.Artillery;
@@ -20,9 +21,16 @@ public sealed partial class SWOrbitalStrikeComponent : Component
     public float[] ImpactTimes = Array.Empty<float>();
 
     [DataField, AutoNetworkedField]
-    public ushort Fired;
+    public uint Fired;
 
-    public bool HasValidSchedule => Impacts.Length is > 0 and <= 9 && Impacts.Length == ImpactTimes.Length;
-    public bool HasFired(int index) => (Fired & (1 << index)) != 0;
+    [DataField] public bool Precision;
+    [DataField] public float SideIntensity = 260f;
+    [DataField] public float SideMaxIntensity = 20f;
+    [DataField] public float FinalIntensity = 600f;
+    [DataField] public float FinalMaxIntensity = 30f;
+    [DataField] public SoundSpecifier Sound = new SoundPathSpecifier("/Audio/_SW/Effects/orbital_strike.ogg");
+
+    public bool HasValidSchedule => Impacts.Length is > 0 and <= 17 && Impacts.Length == ImpactTimes.Length;
+    public bool HasFired(int index) => (Fired & (1u << index)) != 0;
     public float ImpactAt(int index) => ImpactTimes[index];
 }

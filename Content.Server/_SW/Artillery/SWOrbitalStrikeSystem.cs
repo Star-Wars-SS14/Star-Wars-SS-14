@@ -3,6 +3,7 @@ using Content.Server.Explosion.EntitySystems;
 using Content.Shared._SW.Artillery;
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
+using Robust.Server.GameStates;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -19,6 +20,7 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
     [Dependency] private MapSystem _maps = default!;
     [Dependency] private ExplosionSystem _explosions = default!;
     [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private PvsOverrideSystem _pvs = default!;
 
     public override void Initialize()
     {
@@ -46,40 +48,55 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
         ent.Comp.StartedAt = _timing.CurTime;
         ent.Comp.Active = true;
         Dirty(ent);
-        _audio.PlayPvs(new SoundPathSpecifier("/Audio/_SW/Effects/orbital_strike.ogg"),
-            ent.Owner, AudioParams.Default.WithMaxDistance(24f));
+        if (!ent.Comp.Precision)
+            _pvs.AddGlobalOverride(ent.Owner);
+        _audio.PlayPvs(ent.Comp.Sound, ent.Owner, AudioParams.Default.WithMaxDistance(24f));
     }
 
     private void SelectImpacts(SWOrbitalStrikeComponent strike, EntityUid grid, MapGridComponent mapGrid, Vector2 center)
     {
-        var impacts = new List<Vector2>(9);
-        var times = new List<float>(9);
-        var startAngle = _random.NextFloat(0f, MathF.Tau);
-        var direction = _random.Next(2) == 0 ? -1f : 1f;
-
-        for (var sector = 0; sector < 8; sector++)
+        var impacts = new List<Vector2>(17);
+        var times = new List<float>(17);
+        if (!strike.Precision)
         {
-            for (var attempt = 0; attempt < 16; attempt++)
+            var startAngle = _random.NextFloat(0f, MathF.Tau);
+            var direction = _random.Next(2) == 0 ? -1f : 1f;
+            var nearIndex = 0;
+            var farIndex = 0;
+            for (var slot = 0; slot < 16; slot++)
             {
-                var angle = startAngle + direction * sector * (3f * MathF.PI / 4f) + _random.NextFloat(-0.1f, 0.1f);
-                var radius = _random.NextFloat(3f, 6f);
-                var offset = new Vector2(MathF.Round(MathF.Cos(angle) * radius), MathF.Round(MathF.Sin(angle) * radius));
-                var coords = new EntityCoordinates(grid, center + offset);
-                if (offset.LengthSquared() is < 9f or > 36f ||
-                    impacts.Exists(existing => Vector2.DistanceSquared(existing, offset) < 4f))
-                    continue;
+                // Alternate until the six near sectors are exhausted.
+                var near = slot < 12 && slot % 2 == 0;
+                var sector = near ? nearIndex++ : farIndex++;
+                var count = near ? 6 : 10;
+                var minRadius = near ? 4f : 9f;
+                var maxRadius = near ? 6f : 12f;
+                for (var attempt = 0; attempt < 16; attempt++)
+                {
+                    // Fall back to the sector axis if random candidates fail.
+                    var fallback = attempt == 15;
+                    var angle = startAngle + direction * sector * MathF.Tau / count +
+                                (fallback ? 0f : _random.NextFloat(-0.1f, 0.1f));
+                    var radius = fallback ? (near ? 5.25f : 10.5f) : _random.NextFloat(minRadius, maxRadius);
+                    var offset = new Vector2(MathF.Round(MathF.Cos(angle) * radius), MathF.Round(MathF.Sin(angle) * radius));
+                    var lengthSquared = offset.LengthSquared();
+                    if (lengthSquared < minRadius * minRadius || lengthSquared > maxRadius * maxRadius ||
+                        impacts.Exists(existing => Vector2.DistanceSquared(existing, offset) < 9f))
+                        continue;
 
-                if (!_maps.TryGetTileRef(grid, mapGrid, coords, out var tile) || tile.Tile.IsEmpty)
-                    continue;
+                    var coords = new EntityCoordinates(grid, center + offset);
+                    if (!_maps.TryGetTileRef(grid, mapGrid, coords, out var tile) || tile.Tile.IsEmpty)
+                        continue;
 
-                impacts.Add(offset);
-                times.Add(5.2f + sector * 0.4f);
-                break;
+                    impacts.Add(offset);
+                    times.Add(5.2f + slot * 0.4f);
+                    break;
+                }
             }
         }
 
         impacts.Add(Vector2.Zero);
-        times.Add(9f);
+        times.Add(strike.Precision ? 5.2f : 12.2f);
         strike.Impacts = impacts.ToArray();
         strike.ImpactTimes = times.ToArray();
     }
@@ -121,9 +138,11 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
                     continue;
 
                 var final = index == strike.Impacts.Length - 1;
-                _explosions.QueueExplosion(_transform.ToMapCoordinates(coords), "SWDefaultGreen",
-                    final ? 110f : 60f, 3f, final ? 7f : 5f, uid, canCreateVacuum: false);
-                strike.Fired |= (ushort) (1 << index);
+                _explosions.QueueExplosion(_transform.ToMapCoordinates(coords), "SWOrbitalHighExplosive",
+                    final ? strike.FinalIntensity : strike.SideIntensity, 5f,
+                    final ? strike.FinalMaxIntensity : strike.SideMaxIntensity, uid,
+                    maxTileBreak: 1, canCreateVacuum: false);
+                strike.Fired |= 1u << index;
                 Dirty(uid, strike);
             }
 

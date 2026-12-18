@@ -1,3 +1,6 @@
 ent-SWOrbitalBombardmentInstantEffect = orbital bombardment
-    .desc = Eight combat strikes across an area, followed by a powerful final strike after about 9 seconds. Creates real explosions.
-    .suffix = Live fire
+    .desc = A large-area high-explosive bombardment that destroys fortifications.
+    .suffix = Area
+ent-SWOrbitalPrecisionStrikeInstantEffect = orbital strike
+    .desc = A powerful precision high-explosive blast that destroys fortifications.
+    .suffix = Precision

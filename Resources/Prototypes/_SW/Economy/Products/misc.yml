@@ -47,3 +47,14 @@
     SWSupplyScoresRepublic: 1000
   category: sw-category-misc
   group: SWMiscMarket
+
+- type: swCargoProduct
+  id: SWPlasmaSwordSyndicateCP
+  icon:
+    sprite: _SW/Objects/Weapons/Melee/plasma_sword.rsi
+    state: off-icon
+  product: SWPlasmaSwordSyndicate
+  cost:
+    SWBlackMarketSupplyScores: 1000
+  category: sw-category-weapons
+  group: SWSpecialToolsMarket

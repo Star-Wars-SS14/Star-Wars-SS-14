@@ -2,10 +2,8 @@
   id: SWOrbitalHighExplosive
   damagePerIntensity:
     types:
-      Blunt: 12
+      Blunt: 1
       Structural: 40
-      Heat: 4
-      Piercing: 4
   tileBreakChance: [0, 0.5, 1]
   tileBreakIntensity: [0, 10, 30]
   tileBreakRerollReduction: 10
@@ -13,15 +11,19 @@
   lightColor: Orange
   texturePath: /Textures/Effects/fire.rsi
   fireStates: 3
-  temperature: 800
   sound:
     path: /Audio/_SW/Effects/orbital_blast.ogg
     params:
       variation: 0.08
+      volume: 3
+      referenceDistance: 4
+      maxDistance: 40
+      rolloffFactor: 0.6
   soundFar:
     path: /Audio/_SW/Effects/orbital_blast_far.ogg
     params:
       variation: 0.08
+      volume: 3
   smallSoundIterationThreshold: 0
 
 - type: explosion

@@ -1,5 +1,12 @@
+using System.Linq;
 using System.Numerics;
 using Content.Server.Explosion.EntitySystems;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
+using Content.Shared.Explosion;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
 using Content.Shared._SW.Artillery;
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
@@ -16,6 +23,10 @@ namespace Content.Server._SW.Artillery;
 
 public sealed partial class SWOrbitalStrikeSystem : EntitySystem
 {
+    private const float OrbitalMaxIntensity = 36f;
+    private const string OrbitalExplosion = "SWOrbitalHighExplosive";
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private MobThresholdSystem _thresholds = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -28,6 +39,32 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<SWOrbitalStrikeComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<MobThresholdsComponent, GetExplosionResistanceEvent>(OnOrbitalResistance);
+    }
+
+    private void OnOrbitalResistance(Entity<MobThresholdsComponent> ent, ref GetExplosionResistanceEvent args)
+    {
+        if (args.ExplosionPrototype != OrbitalExplosion ||
+            !TryComp<DamageableComponent>(ent, out var damageable) ||
+            !TryComp<InjurableComponent>(ent, out var injurable) ||
+            !_thresholds.TryGetThresholdForState(ent, MobState.Critical, out var threshold))
+            return;
+
+        var remaining = threshold.Value.Float() - _damageable.GetTotalDamage((ent, damageable)).Float();
+        if (remaining <= 0f)
+            return;
+
+        var prototype = ProtoMan.Index<ExplosionPrototype>(OrbitalExplosion);
+        var maximum = 0f;
+        foreach (var (type, damage) in prototype.DamagePerIntensity.DamageDict)
+        {
+            if (_damageable.CanBeDamagedBy((ent, injurable), type))
+                maximum += Math.Max(0f, damage.Float());
+        }
+        maximum *= OrbitalMaxIntensity * Math.Max(0f, _damageable.UniversalExplosionDamageModifier)
+                   * Math.Max(0f, _damageable.UniversalAllDamageModifier);
+        if (maximum > 0f)
+            args.DamageCoefficient *= Math.Clamp((remaining - 1f) / maximum, 0f, 1f);
     }
 
     private void OnMapInit(Entity<SWOrbitalStrikeComponent> ent, ref MapInitEvent args)
@@ -46,7 +83,7 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
         state.Map = xform.MapID;
         state.Center = GridPosition(xform, grid);
         SelectImpacts(ent.Comp, grid, mapGrid, state.Center);
-        ent.Comp.Fired = 0;
+        ent.Comp.Fired = new ulong[4];
         ent.Comp.StartedAt = _timing.CurTime;
         ent.Comp.Active = true;
         Dirty(ent);
@@ -61,18 +98,20 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
 
     private void SelectImpacts(SWOrbitalStrikeComponent strike, EntityUid grid, MapGridComponent mapGrid, Vector2 center)
     {
-        var impacts = new List<Vector2>(37);
-        var times = new List<float>(37);
+        var impacts = new List<Vector2>(217);
+        var times = new List<float>(217);
         if (!strike.Precision)
         {
             float[] delays = { 0f, 0.13f, 0.29f, 0.50f, 0.67f, 0.86f };
-            for (var slot = 0; slot < 36; slot++)
+            for (var slot = 0; slot < Math.Clamp(strike.Duration / 10, 1, 6) * 36; slot++)
             {
                 for (var attempt = 0; attempt < 32; attempt++)
                 {
                     var offset = new Vector2(_random.Next(-22, 23), _random.Next(-15, 16));
+                    var windowStart = slot / 36 * 36;
+                    var firstInWindow = times.FindIndex(time => time >= 5.2f + windowStart / 36 * 10f);
                     if (offset.LengthSquared() < 8f ||
-                        impacts.Exists(existing => Vector2.DistanceSquared(existing, offset) < 8f))
+                        (firstInWindow >= 0 && impacts.Skip(firstInWindow).Any(existing => Vector2.DistanceSquared(existing, offset) < 8f)))
                         continue;
 
                     var coords = new EntityCoordinates(grid, center + offset);
@@ -82,14 +121,14 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
                     impacts.Add(offset);
                     var withinGroup = slot % 6;
                     var jitter = withinGroup == 0 ? 0f : _random.NextFloat(-0.03f, 0.03f);
-                    times.Add(5.2f + 1.6f * (slot / 6) + delays[withinGroup] + jitter);
+                    times.Add(5.2f + 10f * (slot / 36) + 1.6f * ((slot % 36) / 6) + delays[withinGroup] + jitter);
                     break;
                 }
             }
         }
 
         impacts.Add(Vector2.Zero);
-        times.Add(strike.Precision ? 5.2f : 15.2f);
+        times.Add(strike.Precision ? 5.2f : 5.2f + Math.Clamp(strike.Duration / 10, 1, 6) * 10f);
         strike.Impacts = impacts.ToArray();
         strike.ImpactTimes = times.ToArray();
     }
@@ -123,6 +162,20 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
                 continue;
 
             var elapsed = (float) (_timing.CurTime - strike.StartedAt).TotalSeconds;
+            while (state.NextSound < strike.Impacts.Length && elapsed >= strike.ImpactAt(state.NextSound) - 0.25f)
+            {
+                var soundIndex = state.NextSound++;
+                var soundTarget = new EntityCoordinates(state.Grid, state.Center + strike.Impacts[soundIndex]);
+                if (!_maps.TryGetTileRef(state.Grid, grid, soundTarget, out var soundTile) || soundTile.Tile.IsEmpty)
+                    continue;
+
+                var position = _transform.ToMapCoordinates(xform.Coordinates);
+                var filter = Filter.Pvs(position).AddInRange(position, 48f);
+                _audio.PlayStatic(strike.ShotSound, filter, xform.Coordinates, true, strike.ShotSound.Params);
+                while (state.NextSound < strike.Impacts.Length &&
+                       strike.ImpactAt(state.NextSound) - strike.ImpactAt(state.NextSound - 1) < 0.7f)
+                    state.NextSound++;
+            }
             while (state.Next < strike.Impacts.Length && elapsed >= strike.ImpactAt(state.Next))
             {
                 var index = state.Next++;
@@ -131,12 +184,12 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
                     continue;
 
                 var final = index == strike.Impacts.Length - 1;
-                _explosions.QueueExplosion(_transform.ToMapCoordinates(coords), "SWOrbitalHighExplosive",
+                _explosions.QueueExplosion(_transform.ToMapCoordinates(coords), OrbitalExplosion,
                     final ? strike.FinalIntensity : strike.SideIntensity, 5f,
-                    final ? strike.FinalMaxIntensity : strike.SideMaxIntensity, uid,
+                    Math.Min(OrbitalMaxIntensity, final ? strike.FinalMaxIntensity : strike.SideMaxIntensity), uid,
                     maxTileBreak: 1, canCreateVacuum: false);
-                strike.Fired |= 1UL << index;
-                Dirty(uid, strike);
+                strike.Fired[index / 64] |= 1UL << (index % 64);
+                DirtyField(uid, strike, nameof(SWOrbitalStrikeComponent.Fired));
             }
 
             if (elapsed >= strike.ImpactAt(strike.Impacts.Length - 1) + 3.1f)
@@ -152,4 +205,5 @@ public sealed partial class SWOrbitalStrikeRuntimeComponent : Component
     public MapId Map;
     public Vector2 Center;
     public int Next;
+    public int NextSound;
 }

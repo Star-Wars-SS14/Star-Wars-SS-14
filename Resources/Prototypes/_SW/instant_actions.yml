@@ -37,10 +37,40 @@
   id: SWOrbitalBombardmentInstantEffect
   name: orbital bombardment
   description: A large-area high-explosive bombardment that destroys fortifications.
-  suffix: Area
+  suffix: Area 10 s
   parent: SWAdminInstantEffectBase
   components:
   - type: SWOrbitalStrike
+    sound:
+      path: /Audio/_SW/Effects/orbital_strike.ogg
+      params:
+        volume: 3
+        referenceDistance: 4
+        rolloffFactor: 0.6
+
+- type: entity
+  id: SWOrbitalBombardment20InstantEffect
+  parent: SWOrbitalBombardmentInstantEffect
+  suffix: Area 20 s
+  components:
+  - type: SWOrbitalStrike
+    duration: 20
+
+- type: entity
+  id: SWOrbitalBombardment30InstantEffect
+  parent: SWOrbitalBombardmentInstantEffect
+  suffix: Area 30 s
+  components:
+  - type: SWOrbitalStrike
+    duration: 30
+
+- type: entity
+  id: SWOrbitalBombardment60InstantEffect
+  parent: SWOrbitalBombardmentInstantEffect
+  suffix: Area 60 s
+  components:
+  - type: SWOrbitalStrike
+    duration: 60
 
 - type: entity
   id: SWOrbitalPrecisionStrikeInstantEffect
@@ -55,3 +85,7 @@
     finalMaxIntensity: 34
     sound:
       path: /Audio/_SW/Effects/orbital_precision.ogg
+      params:
+        volume: 3
+        referenceDistance: 4
+        rolloffFactor: 0.6

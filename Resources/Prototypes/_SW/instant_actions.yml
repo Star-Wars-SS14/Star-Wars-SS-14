@@ -36,7 +36,7 @@
 - type: entity
   id: SWOrbitalBombardmentInstantEffect
   name: orbital bombardment
-  description: A large-area high-explosive bombardment that destroys fortifications.
+  description: A series of high-explosive blasts over an area, ending with a central strike. Walls and trees remain intact.
   suffix: Area 10 s
   parent: SWAdminInstantEffectBase
   components:
@@ -75,7 +75,7 @@
 - type: entity
   id: SWOrbitalPrecisionStrikeInstantEffect
   name: orbital strike
-  description: A concentrated high-explosive strike that destroys fortifications.
+  description: One powerful high-explosive blast at the target. Walls and trees remain intact.
   suffix: Precision
   parent: SWAdminInstantEffectBase
   components:

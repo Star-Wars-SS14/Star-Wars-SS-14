@@ -1,8 +1,8 @@
 ent-SWOrbitalBombardmentInstantEffect = orbital bombardment
-    .desc = A large-area high-explosive bombardment that destroys fortifications.
+    .desc = A series of high-explosive blasts over an area, ending with a central strike. Walls and trees remain intact.
     .suffix = Area 10 s
 ent-SWOrbitalPrecisionStrikeInstantEffect = orbital strike
-    .desc = A powerful precision high-explosive blast that destroys fortifications.
+    .desc = One powerful high-explosive blast at the target. Walls and trees remain intact.
     .suffix = Precision
 
 ent-SWOrbitalBombardment20InstantEffect = { ent-SWOrbitalBombardmentInstantEffect }

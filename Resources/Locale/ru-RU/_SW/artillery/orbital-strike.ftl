@@ -1,8 +1,8 @@
 ent-SWOrbitalBombardmentInstantEffect = Орбитальная бомбардировка
-    .desc = Масштабная фугасная бомбардировка, разрушающая укрепления.
+    .desc = Серия фугасных взрывов по площади с финальным ударом в центр. Стены и деревья остаются целы.
     .suffix = Площадная 10 с
 ent-SWOrbitalPrecisionStrikeInstantEffect = Орбитальный удар
-    .desc = Мощный точечный фугасный взрыв, разрушающий укрепления.
+    .desc = Один мощный фугасный взрыв в указанной точке. Стены и деревья остаются целы.
     .suffix = Точечный
 
 ent-SWOrbitalBombardment20InstantEffect = { ent-SWOrbitalBombardmentInstantEffect }

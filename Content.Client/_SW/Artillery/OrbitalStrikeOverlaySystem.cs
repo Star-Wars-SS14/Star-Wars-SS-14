@@ -29,6 +29,8 @@ public sealed partial class OrbitalStrikeOverlaySystem : EntitySystem
 
 public sealed partial class OrbitalStrikeOverlay : Overlay
 {
+    private readonly Vector2[] _vertices = new Vector2[96];
+
     private static readonly Color BeamGlow = Color.FromHex("#43ffb5");
     private static readonly Color BeamMint = Color.FromHex("#54ffb7");
     private static readonly Color BeamGreen = Color.FromHex("#22dc83");
@@ -69,7 +71,7 @@ public sealed partial class OrbitalStrikeOverlay : Overlay
         }
     }
 
-    public static void DrawFrame(DrawingHandleWorld h, Texture burst, Vector2 origin, Angle gridRotation, SWOrbitalStrikeComponent strike, float t, Box2Rotated? viewport = null)
+    public void DrawFrame(DrawingHandleWorld h, Texture burst, Vector2 origin, Angle gridRotation, SWOrbitalStrikeComponent strike, float t, Box2Rotated? viewport = null)
     {
         if (!strike.HasValidSchedule)
             return;
@@ -126,16 +128,18 @@ public sealed partial class OrbitalStrikeOverlay : Overlay
         h.SetTransform(Matrix3x2.Identity);
     }
 
-    private static void Beam(DrawingHandleWorld h, Vector2 a, Vector2 b, float widthA, float widthB, Color color)
+    private void Beam(DrawingHandleWorld h, Vector2 a, Vector2 b, float widthA, float widthB, Color color)
     {
         var delta = b - a;
         if (delta.LengthSquared() < 0.00001f)
             return;
         var n = Vector2.Normalize(new Vector2(-delta.Y, delta.X));
-        Span<Vector2> v = stackalloc Vector2[6] { a + n * widthA, a - n * widthA, b + n * widthB, b + n * widthB, a - n * widthA, b - n * widthB };
+        var v = _vertices.AsSpan(0, 6);
+        v[0] = a + n * widthA; v[1] = a - n * widthA; v[2] = b + n * widthB;
+        v[3] = b + n * widthB; v[4] = a - n * widthA; v[5] = b - n * widthB;
         h.DrawPrimitives(DrawPrimitiveTopology.TriangleList, v, color);
     }
-    private static void DrawBolt(DrawingHandleWorld h, Vector2 muzzle, Vector2 target, float dt, bool final)
+    private void DrawBolt(DrawingHandleWorld h, Vector2 muzzle, Vector2 target, float dt, bool final)
     {
         var head = Vector2.Lerp(muzzle, target, Math.Clamp((dt + 0.28f) / 0.28f, 0, 1));
         var alpha = dt > 0 ? Math.Clamp(1 - dt / 0.18f, 0, 1) : 1;
@@ -148,10 +152,10 @@ public sealed partial class OrbitalStrikeOverlay : Overlay
         Beam(h, muzzle, head, 0.09f * scale, 0.08f * scale, BeamCore.WithAlpha(0.9f * alpha));
         Beam(h, muzzle, head, 0.04f * scale, 0.04f * scale, Color.White.WithAlpha(coreAlpha));
     }
-    private static void DrawTarget(DrawingHandleWorld h, Vector2 p, float remaining, float t, bool final)
+    private void DrawTarget(DrawingHandleWorld h, Vector2 p, float remaining, float t, bool final)
     {
         var r = (0.38f + remaining * 0.3f) * (final ? 1.25f : 1f);
-        Span<Vector2> lines = stackalloc Vector2[48];
+        var lines = _vertices.AsSpan(0, 48);
         for (var i = 0; i < 24; i++)
         {
             var a = i * MathF.Tau / 24 + t * 0.35f;
@@ -188,7 +192,7 @@ public sealed partial class OrbitalStrikeOverlay : Overlay
             h.DrawLine(p + d * (r + 0.08f), p + d * (r + 0.3f), Color.Orange);
         }
     }
-    private static void DrawImpact(DrawingHandleWorld h, Vector2 p, float dt, int seed, bool final)
+    private void DrawImpact(DrawingHandleWorld h, Vector2 p, float dt, int seed, bool final)
     {
         var power = final ? 1.35f : 1f;
         var flash = Math.Clamp(1 - dt / 0.5f, 0, 1);
@@ -201,7 +205,7 @@ public sealed partial class OrbitalStrikeOverlay : Overlay
         if (flash > 0)
         {
             h.DrawCircle(p, power * bloom * 0.55f, Color.White.WithAlpha(flash * 0.9f));
-            Span<Vector2> flare = stackalloc Vector2[24];
+            var flare = _vertices.AsSpan(0, 24);
             for (var i = 0; i < 8; i++)
             {
                 var angle = i * 2.4f + seed * 0.37f;
@@ -219,7 +223,7 @@ public sealed partial class OrbitalStrikeOverlay : Overlay
         {
             var progress = Math.Clamp(dt / 0.5f, 0, 1);
             var radius = (final ? 5.2f : 4f) * (1 - (1 - progress) * (1 - progress));
-            Span<Vector2> ring = stackalloc Vector2[96];
+            var ring = _vertices.AsSpan(0, 96);
             for (var i = 0; i < 16; i++)
             {
                 var a = i * MathF.Tau / 16;
@@ -242,7 +246,7 @@ public sealed partial class OrbitalStrikeOverlay : Overlay
             var progress = Math.Clamp(dt / 0.6f, 0, 1);
             var radius = (final ? 5.2f : 4f) * (1 - (1 - progress) * (1 - progress));
             var alpha = Math.Clamp((1.5f - dt) / 1.1f, 0, 1);
-            Span<Vector2> dust = stackalloc Vector2[72];
+            var dust = _vertices.AsSpan(0, 72);
             for (var i = 0; i < 24; i++)
             {
                 var angle = i * MathF.Tau / 24 + seed * 0.23f;
@@ -263,7 +267,7 @@ public sealed partial class OrbitalStrikeOverlay : Overlay
             h.DrawCircle(p, power * (0.3f + dt * 2), Color.White.WithAlpha((1 - dt / 0.25f) * 0.75f));
         if (dt > 1.1f)
             return;
-        Span<Vector2> sparks = stackalloc Vector2[24];
+        var sparks = _vertices.AsSpan(0, 24);
         for (var i = 0; i < 12; i++)
         {
             var a = i * 2.399f + seed * 0.73f;
@@ -274,7 +278,7 @@ public sealed partial class OrbitalStrikeOverlay : Overlay
             sparks[i * 2 + 1] = p + d * (distance + 0.12f + (i % 3) * 0.07f);
         }
         h.DrawPrimitives(DrawPrimitiveTopology.LineList, sparks, Color.Orange.WithAlpha(1 - dt / 1.1f));
-        Span<Vector2> debris = stackalloc Vector2[24];
+        var debris = _vertices.AsSpan(0, 24);
         for (var i = 0; i < 8; i++)
         {
             var a = i * 2.4f + seed;

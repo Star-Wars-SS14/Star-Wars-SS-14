@@ -1,0 +1,19 @@
+- type: entity
+  id: SWPersonalBankCard
+  parent: BaseItem
+  name: bank card
+  description: Whoever holds this card can access its account at an ATM.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
+    layers:
+    - state: black
+    - state: stripe_top
+      color: "#EDBB55"
+    - state: stripe_bottom
+      color: "#EDBB55"
+  - type: Item
+    size: Tiny
+    heldPrefix: black
+    storedRotation: -90
+  - type: SWPersonalBankCard

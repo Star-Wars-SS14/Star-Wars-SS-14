@@ -7,8 +7,10 @@ using Content.Shared.GameTicking;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
+using Content.Shared.Inventory;
 using Content.Shared.Item;
 using Content.Shared.Mind;
+using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Power;
 using Content.Shared.Stacks;
@@ -38,6 +40,8 @@ public sealed partial class SWPersonalBankSystem : EntitySystem
             subs.Event<SWPersonalBankDeposit>(OnDeposit);
             subs.Event<SWPersonalBankWithdraw>(OnWithdraw);
         });
+        SubscribeLocalEvent<InventoryComponent, MindAddedMessage>(OnMindAdded);
+        SubscribeLocalEvent<SWPersonalBankTerminalComponent, InteractUsingEvent>(OnUseCard);
         SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRestart);
     }
@@ -66,7 +70,7 @@ public sealed partial class SWPersonalBankSystem : EntitySystem
         }
     }
 
-    private bool TryAccount(EntityUid terminal, EntityUid actor, out SWPersonalBankAccountComponent account)
+    private bool TryAccount(EntityUid terminal, EntityUid actor, out SWPersonalBankAccountComponent account, bool requestBalance = false)
     {
         account = default!;
         if (!this.IsPowered(terminal, EntityManager) ||
@@ -75,9 +79,38 @@ public sealed partial class SWPersonalBankSystem : EntitySystem
             player.PlayerSession.AttachedEntity != actor ||
             !_minds.TryGetMind(player.PlayerSession, out var mind, out var mindComp) || mindComp.OwnedEntity != actor ||
             mindComp.VisitingEntity != null)
+        {
+            SendUnavailable(terminal, actor, SWPersonalBankResult.Unavailable);
             return false;
-        account = EnsureComp<SWPersonalBankAccountComponent>(mind);
-        return true;
+        }
+
+        if (requestBalance && HasComp<InventoryComponent>(actor))
+            IssueCard(actor, mind, inHand: true);
+
+        // EnumerateHeld starts with the active hand. Never fall back to the actor's account.
+        foreach (var item in _hands.EnumerateHeld(actor))
+        {
+            if (!TryComp<SWPersonalBankCardComponent>(item, out var card))
+                continue;
+
+            if (!TerminatingOrDeleted(item) && !EntityManager.IsQueuedForDeletion(item) &&
+                TryComp<SWPersonalBankAccountComponent>(card.Mind, out var linked) && linked.Card == item)
+            {
+                account = linked;
+                return true;
+            }
+
+            break;
+        }
+
+        SendUnavailable(terminal, actor, SWPersonalBankResult.NoCard);
+        return false;
+    }
+
+    private void OnUseCard(Entity<SWPersonalBankTerminalComponent> ent, ref InteractUsingEvent args)
+    {
+        if (!args.Handled && HasComp<SWPersonalBankCardComponent>(args.Used))
+            args.Handled = _interaction.InteractionActivate(args.User, ent.Owner);
     }
 
     private void OnOpen(Entity<SWPersonalBankTerminalComponent> ent, ref BoundUIOpenedEvent args)
@@ -87,39 +120,40 @@ public sealed partial class SWPersonalBankSystem : EntitySystem
 
     private void OnRequestBalance(Entity<SWPersonalBankTerminalComponent> ent, ref SWPersonalBankRequestBalance args)
     {
-        if (TryAccount(ent.Owner, args.Actor, out var account))
+        if (TryAccount(ent.Owner, args.Actor, out var account, requestBalance: true))
             Reply(ent.Owner, args.Actor, account, SWPersonalBankResult.Ready);
-        else
-            SendUnavailable(ent.Owner, args.Actor);
     }
 
     private void OnDeposit(Entity<SWPersonalBankTerminalComponent> ent, ref SWPersonalBankDeposit args)
     {
-        if (!Valid(ent.Owner, args.Actor, args.Version, out var account))
+        if (!Valid(ent.Owner, args.Actor, args.Card, args.Version, out var account))
             return;
         var result = SWPersonalBankResult.InvalidDeposit;
         var cashProto = _prototypes.Index<EntityPrototype>(_prototypes.Index(account.Currency).CashEntity);
         cashProto.TryComp<StackComponent>(out var cashStack, EntityManager.ComponentFactory);
-        if (_hands.GetActiveItem(args.Actor) is { } item && !TerminatingOrDeleted(item) &&
-            !EntityManager.IsQueuedForDeletion(item) &&
-            HasComp<ItemComponent>(item) && HasComp<CashComponent>(item) &&
-            TryComp<StackComponent>(item, out var stack) && !stack.Unlimited && stack.Count > 0 &&
-            cashStack != null && stack.StackTypeId == cashStack.StackTypeId &&
-            account.Balance <= int.MaxValue - stack.Count)
+        foreach (var item in _hands.EnumerateHeld(args.Actor))
         {
+            if (TerminatingOrDeleted(item) || EntityManager.IsQueuedForDeletion(item) ||
+                !HasComp<ItemComponent>(item) || !HasComp<CashComponent>(item) ||
+                !TryComp<StackComponent>(item, out var stack) || stack.Unlimited || stack.Count <= 0 ||
+                cashStack == null || stack.StackTypeId != cashStack.StackTypeId ||
+                account.Balance > int.MaxValue - stack.Count)
+                continue;
+
             var amount = stack.Count;
             if (_stacks.TryUse((item, stack), amount) && stack.Count == 0)
             {
                 account.Balance += amount;
                 result = SWPersonalBankResult.Deposited;
             }
+            break;
         }
         Reply(ent.Owner, args.Actor, account, result);
     }
 
     private void OnWithdraw(Entity<SWPersonalBankTerminalComponent> ent, ref SWPersonalBankWithdraw args)
     {
-        if (!Valid(ent.Owner, args.Actor, args.Version, out var account))
+        if (!Valid(ent.Owner, args.Actor, args.Card, args.Version, out var account))
             return;
         var result = SWPersonalBankResult.InvalidAmount;
         var cash = _prototypes.Index(account.Currency).CashEntity;
@@ -139,12 +173,16 @@ public sealed partial class SWPersonalBankSystem : EntitySystem
         Reply(ent.Owner, args.Actor, account, result);
     }
 
-    private bool Valid(EntityUid terminal, EntityUid actor, ulong version,
+    private bool Valid(EntityUid terminal, EntityUid actor, NetEntity card, ulong version,
         out SWPersonalBankAccountComponent account)
     {
         if (!TryAccount(terminal, actor, out account))
+            return false;
+
+        // Two different accounts can have the same version. Match the displayed card as well.
+        if (card != GetNetEntity(account.Card))
         {
-            SendUnavailable(terminal, actor);
+            Reply(terminal, actor, account, SWPersonalBankResult.CardChanged);
             return false;
         }
 
@@ -159,15 +197,15 @@ public sealed partial class SWPersonalBankSystem : EntitySystem
         return true;
     }
 
-    private void SendUnavailable(EntityUid terminal, EntityUid actor)
+    private void SendUnavailable(EntityUid terminal, EntityUid actor, SWPersonalBankResult result)
     {
         _ui.ServerSendUiMessage(terminal, SWPersonalBankUiKey.Key,
-            new SWPersonalBankReply(0, SWPersonalBankResult.Unavailable, 0), actor);
+            new SWPersonalBankReply(0, result, 0), actor);
     }
 
     private void Reply(EntityUid terminal, EntityUid actor, SWPersonalBankAccountComponent account, SWPersonalBankResult result)
     {
         _ui.ServerSendUiMessage(terminal, SWPersonalBankUiKey.Key,
-            new SWPersonalBankReply(account.Balance, result, account.Version), actor);
+            new SWPersonalBankReply(account.Balance, result, account.Version, GetNetEntity(account.Card), Name(account.Card)), actor);
     }
 }

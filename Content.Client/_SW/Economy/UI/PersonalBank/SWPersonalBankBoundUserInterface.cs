@@ -7,6 +7,7 @@ public sealed class SWPersonalBankBoundUserInterface(EntityUid owner, Enum uiKey
 {
     private SWPersonalBankMenu? _menu;
     private ulong _version;
+    private NetEntity _card;
 
     protected override void Open()
     {
@@ -19,12 +20,12 @@ public sealed class SWPersonalBankBoundUserInterface(EntityUid owner, Enum uiKey
         _menu.Deposit += () =>
         {
             _menu.SetPending();
-            SendMessage(new SWPersonalBankDeposit(_version));
+            SendMessage(new SWPersonalBankDeposit(_version, _card));
         };
         _menu.Withdraw += amount =>
         {
             _menu.SetPending();
-            SendMessage(new SWPersonalBankWithdraw(amount, _version));
+            SendMessage(new SWPersonalBankWithdraw(amount, _version, _card));
         };
         SendMessage(new SWPersonalBankRequestBalance());
     }
@@ -35,6 +36,7 @@ public sealed class SWPersonalBankBoundUserInterface(EntityUid owner, Enum uiKey
         if (IsOpened && message is SWPersonalBankReply reply)
         {
             _version = reply.Version;
+            _card = reply.Card;
             _menu?.ShowReply(reply);
         }
     }

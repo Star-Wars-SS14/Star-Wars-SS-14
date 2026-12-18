@@ -1,7 +1,8 @@
 <ui:SWTerminalWindow xmlns="https://spacestation14.io"
                      xmlns:ui="clr-namespace:Content.Client._SW.UserInterface"
-                     SetSize="440 250" MinSize="440 250" Title="{Loc 'sw-personal-bank-title'}">
+                     SetSize="460 280" MinSize="460 280" Title="{Loc 'sw-personal-bank-title'}">
     <BoxContainer Orientation="Vertical" SeparationOverride="10">
+        <Label Name="CardName" StyleClasses="SWTermText" ClipText="True" />
         <BoxContainer Orientation="Horizontal" SeparationOverride="8">
             <Label Name="Balance" StyleClasses="SWTermHeading" HorizontalExpand="True" />
             <Button Name="RefreshButton" Text="{Loc 'sw-personal-bank-refresh'}" StyleClasses="SWTermButton" />

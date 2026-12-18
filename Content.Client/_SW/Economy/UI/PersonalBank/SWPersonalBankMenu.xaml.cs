@@ -31,19 +31,24 @@ public sealed partial class SWPersonalBankMenu : SWTerminalWindow
 
     public void ShowReply(SWPersonalBankReply reply)
     {
-        var available = reply.Result != SWPersonalBankResult.Unavailable;
+        var available = reply.Result is not (SWPersonalBankResult.Unavailable or SWPersonalBankResult.NoCard);
+        CardName.Text = reply.Holder;
         DepositButton.Disabled = !available;
         WithdrawButton.Disabled = !available;
-        Balance.Text = available
-            ? Loc.GetString("sw-personal-bank-balance", ("amount", reply.Balance))
-            : Loc.GetString("sw-personal-bank-unavailable");
+        Balance.Text = reply.Result switch
+        {
+            SWPersonalBankResult.NoCard => Loc.GetString("sw-personal-bank-no-card"),
+            SWPersonalBankResult.Unavailable => Loc.GetString("sw-personal-bank-unavailable"),
+            _ => Loc.GetString("sw-personal-bank-balance", ("amount", reply.Balance)),
+        };
         Result.Text = reply.Result == SWPersonalBankResult.Unavailable ? string.Empty : Loc.GetString(reply.Result switch
         {
+            SWPersonalBankResult.NoCard => "sw-personal-bank-card-hint",
+            SWPersonalBankResult.CardChanged => "sw-personal-bank-card-changed",
             SWPersonalBankResult.Deposited => "sw-personal-bank-deposited",
             SWPersonalBankResult.Withdrawn => "sw-personal-bank-withdrawn",
             SWPersonalBankResult.InvalidDeposit => "sw-personal-bank-invalid-deposit",
             SWPersonalBankResult.InvalidAmount => "sw-personal-bank-invalid-amount",
-            SWPersonalBankResult.Unavailable => "sw-personal-bank-ready",
             _ => "sw-personal-bank-ready",
         });
     }

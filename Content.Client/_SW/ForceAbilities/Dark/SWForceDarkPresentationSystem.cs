@@ -20,13 +20,13 @@ public sealed partial class SWForceDarkPresentationSystem : EntitySystem
 {
     private static readonly SoundPathSpecifier Beat = new("/Audio/Effects/Footsteps/largethud.ogg");
 
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IOverlayManager _overlays = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IOverlayManager _overlays = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
 
     private EntityUid? _fearListener;
     private TimeSpan _nextBeat;
@@ -97,6 +97,8 @@ public sealed partial class SWForceDarkPresentationSystem : EntitySystem
 
 public sealed partial class SWForceFearOverlay : Overlay
 {
+    private static readonly ProtoId<ShaderPrototype> CircleMaskShader = "GradientCircleMask";
+
     private readonly IEntityManager _entities;
     private readonly IPlayerManager _player;
     private readonly ShaderInstance _shader;
@@ -107,7 +109,7 @@ public sealed partial class SWForceFearOverlay : Overlay
     {
         _entities = entities;
         _player = player;
-        _shader = prototypes.Index<ShaderPrototype>("GradientCircleMask").InstanceUnique();
+        _shader = prototypes.Index(CircleMaskShader).InstanceUnique();
         _shader.SetParameter("time", 0f);
         _shader.SetParameter("color", new Vector3(0.10f, 0.008f, 0.016f));
         _shader.SetParameter("darknessAlphaOuter", 1f);

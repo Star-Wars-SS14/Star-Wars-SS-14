@@ -17,8 +17,8 @@ public sealed partial class SWForceLightSystem
     private static readonly ProtoId<TagPrototype> ForceUser = "ForceUser";
     private static readonly TimeSpan ImmobilizationResistance = TimeSpan.FromSeconds(5);
 
-    [Dependency] private readonly TagSystem _tags = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private TagSystem _tags = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
     private void InitializeControl()
     {

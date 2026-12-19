@@ -7,9 +7,9 @@ namespace Content.Client._SW.ForceAbilities;
 
 public sealed partial class SWForceEffectsSystem : EntitySystem
 {
-    [Dependency] private readonly IOverlayManager _overlays = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private IOverlayManager _overlays = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private SWForceEffectOverlay _overlay = default!;
     private readonly List<Cue> _cues = new();

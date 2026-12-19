@@ -66,8 +66,8 @@ public sealed partial class SWForceMasterySystem : EntitySystem
         if (ent.Comp.Ended || session.AttachedEntity != ent.Owner)
             return;
 
-        ent.Comp.Owner ??= session.UserId;
-        if (ent.Comp.Owner != session.UserId)
+        ent.Comp.OwnerUserId ??= session.UserId;
+        if (ent.Comp.OwnerUserId != session.UserId)
             return;
 
         if (ent.Comp.Confirmed == null && _confirmed.TryGetValue((session.UserId, ent.Comp.Side), out var choices))
@@ -84,7 +84,7 @@ public sealed partial class SWForceMasterySystem : EntitySystem
 
     private bool HasControl(Entity<SWForceMasteryComponent> ent, EntityUid actor)
     {
-        return actor == ent.Owner && !ent.Comp.Ended && ent.Comp.Owner is { } owner &&
+        return actor == ent.Owner && !ent.Comp.Ended && ent.Comp.OwnerUserId is { } owner &&
             TryComp<ActorComponent>(actor, out var player) && player.PlayerSession.UserId == owner &&
             player.PlayerSession.AttachedEntity == actor;
     }
@@ -121,7 +121,7 @@ public sealed partial class SWForceMasterySystem : EntitySystem
     public bool TryConfirm(EntityUid body, EntityUid actor, EntProtoId[]? selection)
     {
         if (selection is not { Length: > 0 } || !TryComp<SWForceMasteryComponent>(body, out var mastery) ||
-            mastery.Confirmed != null || mastery.Owner is not { } owner || !CanUse((body, mastery), actor) ||
+            mastery.Confirmed != null || mastery.OwnerUserId is not { } owner || !CanUse((body, mastery), actor) ||
             _ticker.RunLevel == GameRunLevel.PostRound || !_ui.IsUiOpen(body, SWForceMasteryUiKey.Key, actor))
             return false;
 

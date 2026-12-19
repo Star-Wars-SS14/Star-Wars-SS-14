@@ -16,8 +16,8 @@ public sealed partial class SWForceLightSystem
     private static readonly EntProtoId ProjectMetal = "SWForceProjectMetal";
     private const float ProjectRange = 8f;
 
-    [Dependency] private readonly GunSystem _guns = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
+    [Dependency] private GunSystem _guns = default!;
+    [Dependency] private TurfSystem _turf = default!;
 
     private void InitializeProject()
     {

@@ -10,7 +10,7 @@ public sealed partial class SWForceMasteryComponent : Component
     [DataField(required: true)]
     public SWForceMasterySide Side;
 
-    public NetUserId? Owner;
+    public NetUserId? OwnerUserId;
     public bool AutoOpened;
     public bool Ended;
     public EntProtoId[]? Confirmed;

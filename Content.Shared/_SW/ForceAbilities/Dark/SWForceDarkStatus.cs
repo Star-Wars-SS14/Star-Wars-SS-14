@@ -27,7 +27,7 @@ public sealed partial class SWForceChannelingComponent : Component
 
 public sealed partial class SWForceDarkStatusSystem : EntitySystem
 {
-    [Dependency] private readonly ActionBlockerSystem _blocker = default!;
+    [Dependency] private ActionBlockerSystem _blocker = default!;
 
     public override void Initialize()
     {

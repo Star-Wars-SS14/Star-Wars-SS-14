@@ -20,7 +20,7 @@ public sealed partial class SWForceLightSystem
     private static readonly TimeSpan MeditationPulse = TimeSpan.FromSeconds(0.2);
     private const float MeditationRadius = 7f;
 
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
 
     private void InitializeSupport()
     {

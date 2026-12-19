@@ -5,6 +5,7 @@ using Content.Client.Guidebook.Controls;
 using Content.Client.Lobby;
 using Content.Client.Players.PlayTimeTracking;
 using Content.Client.UserInterface.Controls;
+using Content.Client.UserInterface.Systems.Info;
 using Content.Shared.CCVar;
 using Content.Shared.Guidebook;
 using Content.Shared.Input;
@@ -177,10 +178,16 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
         if (GuidebookButton != null)
             GuidebookButton.SetClickPressed(!_guideWindow.IsOpen);
 
+        // SW start: limit the general guidebook to project material and server rules.
+        var coreRules = guides == null ? UIManager.GetUIController<InfoUIController>().GetCoreRuleEntry() : null;
+        // SW end
         if (guides == null)
         {
+            // SW start: restrict the general guidebook to project material and rules.
             guides = _prototypeManager.EnumeratePrototypes<GuideEntryPrototype>()
+                .Where(x => x.RuleEntry || x.Id == coreRules!.Id || IsSWGuide(x))
                 .ToDictionary(x => new ProtoId<GuideEntryPrototype>(x.ID), x => (GuideEntry)x);
+            // SW end
         }
         else if (includeChildren)
         {
@@ -203,6 +210,12 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
                 selected = _configuration.GetCVar(CCVars.DefaultGuide);
             }
         }
+        // SW start: fall back to active rules for unavailable general selections.
+        if (coreRules != null && (selected == null || !guides.TryGetValue(selected.Value, out var selectedGuide) ||
+            (selectedGuide.RuleEntry && selectedGuide.Id != coreRules.Id &&
+             !IsSWGuide(selectedGuide))))
+            selected = coreRules.Id;
+        // SW end
         var changed = _guideWindow.UpdateGuides(guides, rootEntries, forceRoot, selected);
 
         // Expand up to depth-2.
@@ -214,6 +227,11 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
 
         _guideWindow.OpenCenteredRight();
     }
+
+    // SW start: project guide resources share this directory.
+    private static bool IsSWGuide(GuideEntry entry) =>
+        entry.Text.CanonPath.StartsWith("/ServerInfo/_SW/Guidebook/", System.StringComparison.Ordinal);
+    // SW end
 
     public void OpenGuidebook(
         List<ProtoId<GuideEntryPrototype>> guideList,

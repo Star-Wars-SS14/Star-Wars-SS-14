@@ -42,7 +42,7 @@ public sealed partial class SWAirstrikePlacementSystem : EntitySystem
         strike = null;
         return info is { IsTile: false, EntityType: { } id }
             && ProtoMan.TryIndex<EntityPrototype>(id, out var prototype)
-            && prototype.TryGetComponent(out strike, EntityManager.ComponentFactory);
+            && prototype.TryComp(out strike, EntityManager.ComponentFactory);
     }
 
     private bool IsStrike(PlacementInformation? info) => TryStrike(info, out _);
@@ -112,7 +112,7 @@ public sealed partial class SWAirstrikePlacementSystem : EntitySystem
             Align = nameof(SWAirstrikePlacement),
             IsTile = false,
             EntityTemplateName = _permission!.EntityType!,
-            NetCoordinates = EntityManager.GetNetCoordinates(start.Value),
+            NetCoordinates = GetNetCoordinates(start.Value),
             DirRcv = direction,
         });
         return true;

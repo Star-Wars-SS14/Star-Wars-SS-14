@@ -1,4 +1,4 @@
-﻿- type: damageType
+- type: damageType
   id: SWAntiVehicle
   name: damage-type-sw-anti-vehicle
   armorCoefficientPrice: 1

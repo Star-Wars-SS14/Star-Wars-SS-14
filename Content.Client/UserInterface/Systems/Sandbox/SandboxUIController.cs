@@ -136,6 +136,7 @@ public sealed partial class SandboxUIController : UIController, IOnStateChanged<
         _window.SuicideButton.OnPressed += _ => _sandbox.Suicide();
         _window.ToggleSubfloorButton.OnPressed += _ => _sandbox.ToggleSubFloor();
         _window.ShowMarkersButton.OnPressed += _ => _sandbox.ShowMarkers();
+        _window.ShowRoofsButton.OnToggled += args => _sandbox.SetRoofsVisible(args.Pressed); // SW: local roof visibility
         _window.ShowBbButton.OnPressed += _ => _sandbox.ShowBb();
         _window.ToggleThermalVisionButton.OnToggled += _ => _sandbox.ToggleThermalVision();
     }
@@ -150,6 +151,7 @@ public sealed partial class SandboxUIController : UIController, IOnStateChanged<
 
     public void OnStateExited(GameplayState state)
     {
+        _sandbox?.SetRoofsVisible(false); // SW: the system may already be unloaded on leaving the session
         if (_window != null)
         {
             _window.Close();

@@ -195,7 +195,7 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
         Dirty(ent);
         // Register this local-only component before physics initialization ensures it.
         var fixtures = new FixturesComponent { NetSyncEnabled = false };
-        EntityManager.AddComponent(uid, fixtures);
+        AddComp(uid, fixtures);
         var physics = AddComp<PhysicsComponent>(uid);
         _physics.SetBodyType(uid, BodyType.Static, body: physics);
         var boundaryComp = AddComp<SWFieldBoundaryComponent>(uid);

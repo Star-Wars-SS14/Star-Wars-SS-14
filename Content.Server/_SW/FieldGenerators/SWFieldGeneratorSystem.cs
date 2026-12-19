@@ -25,7 +25,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._SW.FieldGenerators;
 
-public sealed class SWFieldGeneratorSystem : EntitySystem
+public sealed partial class SWFieldGeneratorSystem : EntitySystem
 {
     [Dependency] private SWFieldBoundarySystem _boundarySystem = default!;
     [Dependency] private MetaDataSystem _metadata = default!;

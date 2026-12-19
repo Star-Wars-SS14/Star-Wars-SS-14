@@ -5,7 +5,7 @@ using Robust.Shared.GameStates;
 namespace Content.Client._SW.FieldGenerators;
 
 /// <summary>The generator's full-frame sprite follows its authoritative field state.</summary>
-public sealed class SWFieldGeneratorVisualSystem : EntitySystem
+public sealed partial class SWFieldGeneratorVisualSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
 

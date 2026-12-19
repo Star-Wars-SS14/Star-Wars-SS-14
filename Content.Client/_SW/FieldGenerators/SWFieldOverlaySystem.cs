@@ -8,7 +8,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Client._SW.FieldGenerators;
 
-public sealed class SWFieldOverlaySystem : EntitySystem
+public sealed partial class SWFieldOverlaySystem : EntitySystem
 {
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IGameTiming _timing = default!;

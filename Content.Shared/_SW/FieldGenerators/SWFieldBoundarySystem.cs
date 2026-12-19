@@ -25,7 +25,7 @@ public sealed partial class SWFieldBoundaryComponent : Component
 }
 
 /// <summary>Prediction and server use the same collision filtering; charge is server-only.</summary>
-public sealed class SWFieldBoundarySystem : EntitySystem
+public sealed partial class SWFieldBoundarySystem : EntitySystem
 {
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;

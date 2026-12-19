@@ -44,7 +44,7 @@
     jobsToDescriptions:
       SWRepublicRecruit: SWRepublicRecruit-capture
       SWRepublicSoldier: SWRepublicSoldier-capture
-      SWRepublicMedic: SWRepublicMedic-capture      
+      SWRepublicMedic: SWRepublicMedic-capture
       SWRepublicLieutenant: SWRepublicLieutenant-capture
       SWRepublicCaptain: SWRepublicCaptain-capture
       SWRepublicGeneral: SWRepublicGeneral-capture
@@ -54,7 +54,7 @@
       SWRepublicCommanderLieutenant: SWRepublicHavokNotCommander-capture
       SWRepublicCommanderMedic: SWRepublicHavokNotCommander-capture
   - type: SWAddMoneyBasedOnTargetScore
-    amount: 
+    amount:
       SWSupplyScoresEmpire: 100
 
 - type: entity
@@ -83,7 +83,7 @@
       SWRepublicGeneral: SWRepublicGeneral-killByJob
       SWRepublicCommanderCommander: SWRepublicCommanderCommander-killByJob
   - type: SWAddMoneyBasedOnTargetScore
-    amount: 
+    amount:
       SWSupplyScoresEmpire: 100
 
 - type: entity
@@ -136,7 +136,7 @@
   - type: SWGetScoreByTargetJob
     jobsToScores:
       SWRepublicGeneral : 25
-      SWRepublicCaptain : 20 
+      SWRepublicCaptain : 20
       SWRepublicLieutenant : 15
       SWRepublicCommanderCommander: 20
       SWRepublicCommanderLieutenant: 15
@@ -147,7 +147,7 @@
     task: ProtectTaskRepublic
     faction: RepublicFaction
   - type: SWAddMoneyBasedOnTargetScore
-    amount: 
+    amount:
       SWSupplyScoresEmpire: 100
 
 - type: entity
@@ -170,14 +170,14 @@
 
 - type: entity
   id: SWCollectWeaponTaskEmpire
-  parent: SWTaskBase  
+  parent: SWTaskBase
   components:
   - type: SWTask
     timeLimit: 2400
     name: Рабочая квота
     restrictions: PerFaction
     tasksCount: 3
-    description: Произведите 10 единиц бластерных карабинов Z-1 "Охотник", используя оборудование "Балморра Армс". Сложите его на соответствующий поддон для отправки. 
+    description: Произведите 10 единиц бластерных карабинов Z-1 "Охотник", используя оборудование "Балморра Армс". Сложите его на соответствующий поддон для отправки.
     score: 10
   - type: SWCollectObjectTask
     requirements:
@@ -185,7 +185,7 @@
       objects:
       - SWZ1BlasterCarbine
   - type: SWParallelTask
-    task: SWSabotageQuotaRepublic 
+    task: SWSabotageQuotaRepublic
     faction: RepublicFaction
   - type: SWAddMoneyOnCompleted
     amount:

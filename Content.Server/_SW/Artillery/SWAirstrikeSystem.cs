@@ -1,0 +1,155 @@
+using System.Linq;
+using System.Numerics;
+using Content.Server.Explosion.EntitySystems;
+using Content.Shared._SW.Artillery;
+using Robust.Server.Audio;
+using Robust.Server.GameStates;
+using Robust.Server.GameObjects;
+using Robust.Shared.Audio;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
+using Robust.Shared.Player;
+using Robust.Shared.Random;
+using Robust.Shared.Timing;
+
+namespace Content.Server._SW.Artillery;
+
+public sealed partial class SWAirstrikeSystem : EntitySystem
+{
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private MapSystem _maps = default!;
+    [Dependency] private ExplosionSystem _explosions = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private PvsOverrideSystem _pvs = default!;
+    private static readonly SoundSpecifier Flyby = new SoundPathSpecifier("/Audio/_SW/Effects/airstrike_flyby.ogg");
+    private static readonly SoundSpecifier Fall = new SoundPathSpecifier("/Audio/_SW/Effects/airstrike_fall.ogg");
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<SWAirstrikeComponent, MapInitEvent>(OnInit);
+    }
+
+    private void OnInit(Entity<SWAirstrikeComponent> ent, ref MapInitEvent args)
+    {
+        var x = Transform(ent);
+        if (x.GridUid is not { } grid || x.MapID == MapId.Nullspace || !HasComp<MapGridComponent>(grid))
+        {
+            QueueDel(ent);
+            return;
+        }
+        var state = EnsureComp<SWAirstrikeRuntimeComponent>(ent);
+        state.Grid = grid;
+        state.Map = x.MapID;
+        state.Center = _transform.ToCoordinates(grid, _transform.ToMapCoordinates(x.Coordinates)).Position;
+        var forward = (_transform.GetWorldRotation(x) - _transform.GetWorldRotation(grid)).ToWorldVec();
+        ent.Comp.Course = forward;
+        if (!ent.Comp.SignalFlare)
+        {
+            var side = new Vector2(-forward.Y, forward.X);
+            var points = new List<Vector2>();
+            var times = new List<float>();
+            // Three independent points in each 15-tile segment per aircraft.
+            for (var row = 0; row < 3; row++)
+            for (var segment = 0; segment < 4; segment++)
+            for (var charge = 0; charge < 3; charge++)
+            {
+                for (var attempt = 0; attempt < 360; attempt++)
+                {
+                    var along = -30f + segment * 15f + _random.NextFloat(0f, 15f);
+                    var lateral = (row - 1) * SWAirstrikeComponent.WingOffset + _random.NextFloat(-3.8f, 3.8f);
+                    var point = forward * along + side * lateral;
+                    var minimumDistance = attempt < 120 ? 2.5f : attempt < 240 ? 2f : 1.5f;
+                    if (points.Any(existing => Vector2.DistanceSquared(existing, point) < minimumDistance * minimumDistance))
+                        continue;
+
+                    points.Add(point);
+                    var delay = _random.NextFloat(0.8f, 1.2f);
+                    times.Add(SWAirstrikeComponent.CenterTime + delay + along / SWAirstrikeComponent.Speed +
+                              (row == 1 ? 0f : SWAirstrikeComponent.WingLag));
+                    break;
+                }
+            }
+            // Group by impact time, including the staggered wingmen.
+            var order = Enumerable.Range(0, points.Count).OrderBy(i => times[i]).ToArray();
+            ent.Comp.Impacts = order.Select(i => points[i]).ToArray();
+            ent.Comp.ImpactTimes = order.Select(i => times[i]).ToArray();
+        }
+        ent.Comp.StartedAt = _timing.CurTime;
+        ent.Comp.Active = true;
+        Dirty(ent);
+        _pvs.AddGlobalOverride(ent);
+        var position = _transform.ToMapCoordinates(x.Coordinates);
+        _audio.PlayStatic(Flyby, Filter.Pvs(position).AddInRange(position, 64f), x.Coordinates, true, Flyby.Params.WithMaxDistance(64f));
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        var query = EntityQueryEnumerator<SWAirstrikeComponent, SWAirstrikeRuntimeComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var strike, out var state, out var x))
+        {
+            if (!strike.Active || x.GridUid != state.Grid || x.MapID != state.Map || !TryComp<MapGridComponent>(state.Grid, out var grid) ||
+                Vector2.DistanceSquared(_transform.ToCoordinates(state.Grid, _transform.ToMapCoordinates(x.Coordinates)).Position, state.Center) > 0.0001f)
+            {
+                QueueDel(uid);
+                continue;
+            }
+            if (MetaData(uid).EntityPaused)
+                continue;
+            var elapsed = (float) (_timing.CurTime - strike.StartedAt).TotalSeconds;
+            if (strike.SignalFlare)
+            {
+                var landing = SWAirstrikeComponent.CenterTime + SWAirstrikeComponent.FlareDescent;
+                if (!state.OverrideRemoved && elapsed >= landing)
+                {
+                    _pvs.RemoveGlobalOverride(uid);
+                    state.OverrideRemoved = true;
+                }
+                if (elapsed >= landing + SWAirstrikeComponent.FlareDuration)
+                    QueueDel(uid);
+                continue;
+            }
+            while (state.NextSound < strike.Impacts.Length && elapsed >= strike.ImpactTimes[state.NextSound] - 1.05f)
+            {
+                var index = state.NextSound++;
+                var scheduled = strike.ImpactTimes[index] - 1.05f;
+                if (scheduled < state.NextSoundAt || elapsed - scheduled > 0.3f)
+                    continue;
+                var target = new EntityCoordinates(state.Grid, state.Center + strike.Impacts[index]);
+                if (!_maps.TryGetTileRef(state.Grid, grid, target, out var tile) || tile.Tile.IsEmpty)
+                    continue;
+                var pos = _transform.ToMapCoordinates(target);
+                _audio.PlayStatic(Fall, Filter.Pvs(pos).AddInRange(pos, 48f), target, true, Fall.Params.WithMaxDistance(48f));
+                state.NextSoundAt = scheduled + 0.55f;
+            }
+            while (state.Next < strike.Impacts.Length && elapsed >= strike.ImpactTimes[state.Next])
+            {
+                var index = state.Next++;
+                var target = new EntityCoordinates(state.Grid, state.Center + strike.Impacts[index]);
+                if (!_maps.TryGetTileRef(state.Grid, grid, target, out var tile) || tile.Tile.IsEmpty)
+                    continue;
+                _explosions.QueueExplosion(_transform.ToMapCoordinates(target), "SWOrbitalHighExplosive", 340f, 5f, 23f, uid, maxTileBreak: 1, canCreateVacuum: false);
+                strike.Fired |= 1UL << index;
+                DirtyField(uid, strike, nameof(SWAirstrikeComponent.Fired));
+            }
+            if (elapsed >= 10f)
+                QueueDel(uid);
+        }
+    }
+}
+
+[RegisterComponent]
+public sealed partial class SWAirstrikeRuntimeComponent : Component
+{
+    public EntityUid Grid;
+    public MapId Map;
+    public Vector2 Center;
+    public int Next;
+    public int NextSound;
+    public float NextSoundAt;
+    public bool OverrideRemoved;
+}

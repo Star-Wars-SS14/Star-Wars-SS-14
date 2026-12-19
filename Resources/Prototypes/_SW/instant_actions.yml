@@ -89,3 +89,22 @@
         volume: 3
         referenceDistance: 4
         rolloffFactor: 0.6
+
+- type: entity
+  id: SWAirstrikeInstantEffect
+  name: Imperial airstrike
+  parent: SWAdminInstantEffectBase
+  placement:
+    mode: SWAirstrikePlacement
+  components:
+  - type: SWAirstrike
+
+- type: entity
+  id: SWAirstrikeFlareInstantEffect
+  name: Signal drop
+  parent: SWAdminInstantEffectBase
+  placement:
+    mode: SWAirstrikePlacement
+  components:
+  - type: SWAirstrike
+    signalFlare: true

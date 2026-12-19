@@ -56,7 +56,7 @@
       shader: unshaded
   - type: PointLight
     color: Green
-  
+
 - type: entity
   id: SWJ111Bullet
   categories: [ HideSpawnMenu ]
@@ -94,7 +94,7 @@
       shader: unshaded
   - type: PointLight
     color: Red
-  
+
 
 #Machine guns
 

@@ -91,72 +91,20 @@
         rolloffFactor: 0.6
 
 - type: entity
-  id: SWAirstrikeBase
-  abstract: true
+  id: SWAirstrikeInstantEffect
+  name: Imperial airstrike
   parent: SWAdminInstantEffectBase
+  placement:
+    mode: SWAirstrikePlacement
   components:
   - type: SWAirstrike
 
 - type: entity
-  id: SWAirstrikeNInstantEffect
-  parent: SWAirstrikeBase
-  suffix: "↑ North"
+  id: SWAirstrikeFlareInstantEffect
+  name: Signal drop
+  parent: SWAdminInstantEffectBase
+  placement:
+    mode: SWAirstrikePlacement
   components:
   - type: SWAirstrike
-    direction: 0, 1
-
-- type: entity
-  id: SWAirstrikeNEInstantEffect
-  parent: SWAirstrikeBase
-  suffix: "↗ North-East"
-  components:
-  - type: SWAirstrike
-    direction: 1, 1
-
-- type: entity
-  id: SWAirstrikeEInstantEffect
-  parent: SWAirstrikeBase
-  suffix: "→ East"
-  components:
-  - type: SWAirstrike
-    direction: 1, 0
-
-- type: entity
-  id: SWAirstrikeSEInstantEffect
-  parent: SWAirstrikeBase
-  suffix: "↘ South-East"
-  components:
-  - type: SWAirstrike
-    direction: 1, -1
-
-- type: entity
-  id: SWAirstrikeSInstantEffect
-  parent: SWAirstrikeBase
-  suffix: "↓ South"
-  components:
-  - type: SWAirstrike
-    direction: 0, -1
-
-- type: entity
-  id: SWAirstrikeSWInstantEffect
-  parent: SWAirstrikeBase
-  suffix: "↙ South-West"
-  components:
-  - type: SWAirstrike
-    direction: -1, -1
-
-- type: entity
-  id: SWAirstrikeWInstantEffect
-  parent: SWAirstrikeBase
-  suffix: "← West"
-  components:
-  - type: SWAirstrike
-    direction: -1, 0
-
-- type: entity
-  id: SWAirstrikeNWInstantEffect
-  parent: SWAirstrikeBase
-  suffix: "↖ North-West"
-  components:
-  - type: SWAirstrike
-    direction: -1, 1
+    signalFlare: true

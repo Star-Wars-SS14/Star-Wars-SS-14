@@ -29,12 +29,12 @@ public sealed partial class OrbitalStrikeOverlay
                 continue;
             var t = (float) (_timing.CurTime - strike.StartedAt - _entities.System<MetaDataSystem>().GetPauseTime(uid)).TotalSeconds;
             var origin = _transform.GetWorldPosition(x);
-            if (t < 0 || t > 10 || !args.WorldBounds.Enlarged(100).Contains(origin))
+            if (t < 0 || t > (strike.SignalFlare ? SWAirstrikeComponent.CenterTime + SWAirstrikeComponent.FlareDescent + SWAirstrikeComponent.FlareDuration : 10f) || !args.WorldBounds.Enlarged(100).Contains(origin))
                 continue;
             var rotation = _transform.GetWorldRotation(grid);
             var forward = rotation.RotateVec(strike.Course);
             var side = new Vector2(-forward.Y, forward.X);
-            for (var ship = 0; ship < 3; ship++)
+            for (var ship = 0; ship < (strike.SignalFlare ? 1 : 3); ship++)
             {
                 var lag = ship == 0 ? 0f : SWAirstrikeComponent.WingLag;
                 var lateral = ship == 0 ? 0f : (ship == 1 ? -SWAirstrikeComponent.WingOffset : SWAirstrikeComponent.WingOffset);
@@ -47,6 +47,12 @@ public sealed partial class OrbitalStrikeOverlay
                 var pos = origin + forward * distance + side * lateral;
                 if (opacity > 0f && args.WorldBounds.Enlarged(10).Contains(pos))
                     DrawShip(args.WorldHandle, pos, forward, side, opacity, fade);
+            }
+            if (strike.SignalFlare)
+            {
+                if (t >= SWAirstrikeComponent.CenterTime)
+                    DrawSignalFlare(args.WorldHandle, origin, (-(args.Viewport.Eye?.Rotation ?? Angle.Zero)).RotateVec(Vector2.UnitY), t - SWAirstrikeComponent.CenterTime);
+                continue;
             }
             _burst ??= _resources.GetTexture(new ResPath("/Textures/_SW/Effects/Orbital/burst.png"));
             for (var i = 0; i < strike.Impacts.Length && i < strike.ImpactTimes.Length && i < 64; i++)

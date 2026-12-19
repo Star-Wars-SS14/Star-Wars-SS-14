@@ -8,6 +8,7 @@ using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -35,7 +36,7 @@ public sealed partial class SWAirstrikeSystem : EntitySystem
     private void OnInit(Entity<SWAirstrikeComponent> ent, ref MapInitEvent args)
     {
         var x = Transform(ent);
-        if (x.GridUid is not { } grid || x.MapID == MapId.Nullspace || !HasComp<MapGridComponent>(grid) || ent.Comp.Direction.LengthSquared() < 0.01f)
+        if (x.GridUid is not { } grid || x.MapID == MapId.Nullspace || !HasComp<MapGridComponent>(grid))
         {
             QueueDel(ent);
             return;
@@ -44,36 +45,39 @@ public sealed partial class SWAirstrikeSystem : EntitySystem
         state.Grid = grid;
         state.Map = x.MapID;
         state.Center = _transform.ToCoordinates(grid, _transform.ToMapCoordinates(x.Coordinates)).Position;
-        var forward = Vector2.Normalize(ent.Comp.Direction);
-        var side = new Vector2(-forward.Y, forward.X);
+        var forward = (_transform.GetWorldRotation(x) - _transform.GetWorldRotation(grid)).ToWorldVec();
         ent.Comp.Course = forward;
-        var points = new List<Vector2>();
-        var times = new List<float>();
-        // Three independent points in each 15-tile segment per aircraft.
-        for (var row = 0; row < 3; row++)
-        for (var segment = 0; segment < 4; segment++)
-        for (var charge = 0; charge < 3; charge++)
+        if (!ent.Comp.SignalFlare)
         {
-            for (var attempt = 0; attempt < 360; attempt++)
+            var side = new Vector2(-forward.Y, forward.X);
+            var points = new List<Vector2>();
+            var times = new List<float>();
+            // Three independent points in each 15-tile segment per aircraft.
+            for (var row = 0; row < 3; row++)
+            for (var segment = 0; segment < 4; segment++)
+            for (var charge = 0; charge < 3; charge++)
             {
-                var along = -30f + segment * 15f + _random.NextFloat(0f, 15f);
-                var lateral = (row - 1) * SWAirstrikeComponent.WingOffset + _random.NextFloat(-3.8f, 3.8f);
-                var point = forward * along + side * lateral;
-                var minimumDistance = attempt < 120 ? 2.5f : attempt < 240 ? 2f : 1.5f;
-                if (points.Any(existing => Vector2.DistanceSquared(existing, point) < minimumDistance * minimumDistance))
-                    continue;
+                for (var attempt = 0; attempt < 360; attempt++)
+                {
+                    var along = -30f + segment * 15f + _random.NextFloat(0f, 15f);
+                    var lateral = (row - 1) * SWAirstrikeComponent.WingOffset + _random.NextFloat(-3.8f, 3.8f);
+                    var point = forward * along + side * lateral;
+                    var minimumDistance = attempt < 120 ? 2.5f : attempt < 240 ? 2f : 1.5f;
+                    if (points.Any(existing => Vector2.DistanceSquared(existing, point) < minimumDistance * minimumDistance))
+                        continue;
 
-                points.Add(point);
-                var delay = _random.NextFloat(0.8f, 1.2f);
-                times.Add(SWAirstrikeComponent.CenterTime + delay + along / SWAirstrikeComponent.Speed +
-                          (row == 1 ? 0f : SWAirstrikeComponent.WingLag));
-                break;
+                    points.Add(point);
+                    var delay = _random.NextFloat(0.8f, 1.2f);
+                    times.Add(SWAirstrikeComponent.CenterTime + delay + along / SWAirstrikeComponent.Speed +
+                              (row == 1 ? 0f : SWAirstrikeComponent.WingLag));
+                    break;
+                }
             }
+            // Group by impact time, including the staggered wingmen.
+            var order = Enumerable.Range(0, points.Count).OrderBy(i => times[i]).ToArray();
+            ent.Comp.Impacts = order.Select(i => points[i]).ToArray();
+            ent.Comp.ImpactTimes = order.Select(i => times[i]).ToArray();
         }
-        // Group by impact time, including the staggered wingmen.
-        var order = Enumerable.Range(0, points.Count).OrderBy(i => times[i]).ToArray();
-        ent.Comp.Impacts = order.Select(i => points[i]).ToArray();
-        ent.Comp.ImpactTimes = order.Select(i => times[i]).ToArray();
         ent.Comp.StartedAt = _timing.CurTime;
         ent.Comp.Active = true;
         Dirty(ent);
@@ -97,6 +101,18 @@ public sealed partial class SWAirstrikeSystem : EntitySystem
             if (MetaData(uid).EntityPaused)
                 continue;
             var elapsed = (float) (_timing.CurTime - strike.StartedAt).TotalSeconds;
+            if (strike.SignalFlare)
+            {
+                var landing = SWAirstrikeComponent.CenterTime + SWAirstrikeComponent.FlareDescent;
+                if (!state.OverrideRemoved && elapsed >= landing)
+                {
+                    _pvs.RemoveGlobalOverride(uid);
+                    state.OverrideRemoved = true;
+                }
+                if (elapsed >= landing + SWAirstrikeComponent.FlareDuration)
+                    QueueDel(uid);
+                continue;
+            }
             while (state.NextSound < strike.Impacts.Length && elapsed >= strike.ImpactTimes[state.NextSound] - 1.05f)
             {
                 var index = state.NextSound++;
@@ -135,4 +151,5 @@ public sealed partial class SWAirstrikeRuntimeComponent : Component
     public int Next;
     public int NextSound;
     public float NextSoundAt;
+    public bool OverrideRemoved;
 }

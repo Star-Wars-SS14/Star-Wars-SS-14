@@ -1,0 +1,43 @@
+- type: entity
+  abstract: true
+  id: SWBaseFieldGenerator
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _SW/Structures/FieldGenerators.rsi
+    state: ray
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Transform
+    anchored: true
+  - type: SWFieldGenerator
+
+- type: entity
+  parent: SWBaseFieldGenerator
+  id: SWRayFieldGenerator
+  name: ray field generator
+  description: Blocks incoming blaster bolts and orbital strikes. Bolts can leave from inside.
+
+- type: entity
+  parent: SWBaseFieldGenerator
+  id: SWParticleFieldGenerator
+  name: particle field generator
+  description: Blocks physical bodies in both directions while letting blaster bolts pass.
+  components:
+  - type: Sprite
+    state: particle
+  - type: SWFieldGenerator
+    particle: true

@@ -1,0 +1,9 @@
+sw-field-toggle-on = Включить поле (радиус {$radius}, заряд {$charge}/1000)
+sw-field-toggle-off = Выключить поле (радиус {$radius}, заряд {$charge}/1000)
+sw-field-radius-category = Радиус поля
+sw-field-radius = {$delta} тайл.
+sw-field-examine = Заряд: {$charge} / 1000. Радиус: {$radius} тайл.
+ent-SWRayFieldGenerator = генератор лучевого поля
+    .desc = Задерживает входящие бластерные выстрелы и удары с орбиты. Изнутри можно стрелять наружу.
+ent-SWParticleFieldGenerator = генератор корпускулярного поля
+    .desc = Задерживает физические тела в обоих направлениях, но пропускает бластерные выстрелы.

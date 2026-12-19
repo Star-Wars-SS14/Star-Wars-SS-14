@@ -1,0 +1,9 @@
+sw-field-toggle-on = Enable field (radius {$radius}, charge {$charge}/1000)
+sw-field-toggle-off = Disable field (radius {$radius}, charge {$charge}/1000)
+sw-field-radius-category = Set field radius
+sw-field-radius = {$delta} tiles
+sw-field-examine = Charge: {$charge} / 1000. Radius: {$radius} tiles.
+ent-SWRayFieldGenerator = ray field generator
+    .desc = Blocks incoming blaster bolts and orbital strikes. Blaster bolts can leave from inside.
+ent-SWParticleFieldGenerator = particle field generator
+    .desc = Blocks physical bodies in both directions while letting blaster bolts pass.

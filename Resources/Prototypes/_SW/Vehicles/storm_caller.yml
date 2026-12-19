@@ -213,6 +213,7 @@
   name: StormCaller blast
   parent: BaseBulletTrigger
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:

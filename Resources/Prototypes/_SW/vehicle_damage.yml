@@ -1,3 +1,9 @@
+﻿- type: damageType
+  id: SWAntiVehicle
+  name: damage-type-sw-anti-vehicle
+  armorCoefficientPrice: 1
+  armorFlatPrice: 1
+
 # SW: vehicles accept kinetic/energy damage at 50% in addition to anti-vehicle/structural.
 - type: damageContainer
   id: SWVehicleArmored

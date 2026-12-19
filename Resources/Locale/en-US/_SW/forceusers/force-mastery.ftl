@@ -1,0 +1,29 @@
+ent-SWForceMasteryAction = Recall teachings
+    .desc = Open your list of Force powers to review or confirm your choice.
+
+sw-force-mastery-title = Force mastery
+sw-force-mastery-jedi = Path of the Jedi
+sw-force-mastery-sith = Path of the Sith
+sw-force-mastery-budget = { $remaining } of { $budget } points left
+sw-force-mastery-cost = Cost { $cost }
+sw-force-mastery-cooldown = Cooldown { $seconds } s
+sw-force-mastery-no-cooldown = No cooldown
+sw-force-mastery-add = Select
+sw-force-mastery-remove = Remove
+sw-force-mastery-learned = Learned
+sw-force-mastery-locked = Unselected
+sw-force-mastery-too-expensive = Too expensive
+sw-force-mastery-confirm = Learn powers
+sw-force-mastery-loading = Loading available powers…
+sw-force-mastery-instructions = Once confirmed, your choices are final for this round.
+sw-force-mastery-pending = Confirming choices…
+sw-force-mastery-confirmed = You have learned these powers for the rest of the round.
+sw-force-mastery-rejected = Could not confirm. Check your choices and try again.
+
+sw-force-mastery-influence-effect = Suggest that another character should heed your orders.
+sw-force-mastery-attract-effect = Pull a selected item toward you.
+sw-force-mastery-dash-effect = Double your walking and running speed for 5 seconds.
+sw-force-mastery-heal-effect = After a short delay, heal the target’s wounds and restore blood.
+sw-force-mastery-push-effect = Push the target away and knock them down for 2 seconds.
+sw-force-mastery-lightning-effect = Stun your target and inflict 25 heat damage.
+sw-force-mastery-strangulate-effect = Choke your target. Use again on the same target to release them.

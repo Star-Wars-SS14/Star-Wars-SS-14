@@ -1,0 +1,25 @@
+<sw:SWTerminalWindow xmlns="https://spacestation14.io"
+                     xmlns:sw="clr-namespace:Content.Client._SW.UserInterface"
+                     Title="{Loc 'sw-force-mastery-title'}"
+                     MinSize="440 380" SetSize="580 600">
+    <BoxContainer Orientation="Vertical" SeparationOverride="10" Margin="12">
+        <BoxContainer Orientation="Vertical" SeparationOverride="6">
+            <BoxContainer SeparationOverride="12">
+                <Label Name="Side" StyleClasses="SWTermHeading" HorizontalExpand="True" />
+                <Label Name="Budget" StyleClasses="SWTermValue" />
+            </BoxContainer>
+            <ProgressBar Name="BudgetBar" MinHeight="5" HorizontalExpand="True" />
+        </BoxContainer>
+        <ScrollContainer VerticalExpand="True" HorizontalExpand="True"
+                         HScrollEnabled="False" ReserveScrollbarSpace="True">
+            <BoxContainer Name="Offers" Orientation="Vertical" SeparationOverride="6" HorizontalExpand="True" />
+        </ScrollContainer>
+        <PanelContainer StyleClasses="SWTermDivider" MinHeight="1" />
+        <BoxContainer SeparationOverride="12">
+            <RichTextLabel Name="Status" HorizontalExpand="True" VerticalAlignment="Center"
+                           Text="{Loc 'sw-force-mastery-loading'}" />
+            <Button Name="Confirm" Text="{Loc 'sw-force-mastery-confirm'}" MinWidth="155" MinHeight="36"
+                    StyleClasses="SWTermMainButton" VerticalAlignment="Center" Disabled="True" />
+        </BoxContainer>
+    </BoxContainer>
+</sw:SWTerminalWindow>

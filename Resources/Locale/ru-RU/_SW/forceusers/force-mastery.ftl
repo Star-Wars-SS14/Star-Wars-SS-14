@@ -1,0 +1,29 @@
+ent-SWForceMasteryAction = Вспомнить учение
+    .desc = Открыть список умений Силы и подтвердить свой выбор.
+
+sw-force-mastery-title = Учение Силы
+sw-force-mastery-jedi = Путь джедая
+sw-force-mastery-sith = Путь ситха
+sw-force-mastery-budget = Осталось { $remaining } из { $budget } очков
+sw-force-mastery-cost = Цена { $cost }
+sw-force-mastery-cooldown = Перезарядка { $seconds } с
+sw-force-mastery-no-cooldown = Без перезарядки
+sw-force-mastery-add = Выбрать
+sw-force-mastery-remove = Убрать
+sw-force-mastery-learned = Изучено
+sw-force-mastery-locked = Не выбрано
+sw-force-mastery-too-expensive = Мало очков
+sw-force-mastery-confirm = Изучить выбранное
+sw-force-mastery-loading = Загружаем доступные умения…
+sw-force-mastery-instructions = После подтверждения изменить набор можно будет в следующем раунде.
+sw-force-mastery-pending = Подтверждаем выбор…
+sw-force-mastery-confirmed = Умения изучены до конца раунда.
+sw-force-mastery-rejected = Выбор не принят. Проверьте доступность умений и попробуйте снова.
+
+sw-force-mastery-influence-effect = Внушает другому персонажу, что он должен прислушиваться к вашим приказам.
+sw-force-mastery-attract-effect = Притягивает выбранный предмет к вам.
+sw-force-mastery-dash-effect = На 5 секунд удваивает скорость ходьбы и бега.
+sw-force-mastery-heal-effect = После короткой подготовки лечит раны и восстанавливает кровь цели.
+sw-force-mastery-push-effect = Отбрасывает цель и сбивает её с ног на 2 секунды.
+sw-force-mastery-lightning-effect = Поражает цель разрядом на 25 ед. термического урона и оглушает её.
+sw-force-mastery-strangulate-effect = Душит выбранную цель. Повторное применение на той же цели снимает удушение.

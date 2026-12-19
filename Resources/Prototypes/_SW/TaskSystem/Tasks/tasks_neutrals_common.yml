@@ -89,7 +89,7 @@
       - taskProto: BillSubtask
   - type: SWAddMoneyOnCompleted
     amount:
-      SWBlackMarketSupplyScores: 1500 
+      SWBlackMarketSupplyScores: 1500
 
 - type: entity
   id: CaptureSubTask
@@ -125,6 +125,7 @@
     - number: 5
       objects:
       - SurveillanceCameraSecurity
+      - SWBalmorraLegacySurveillanceCameraSecurity
   - type: SWAddMoneyOnCompleted
     amount:
       SWBlackMarketSupplyScores: 500

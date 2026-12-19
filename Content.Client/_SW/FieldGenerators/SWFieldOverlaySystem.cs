@@ -43,6 +43,8 @@ public sealed class SWFieldOverlay : Overlay
     private readonly SharedTransformSystem _transform;
     private readonly Dictionary<EntityUid, State> _states = new();
     private readonly Vector2[] _vertices = new Vector2[192];
+    private readonly Vector2[] _cellBuffer = new Vector2[6];
+    private readonly SWFieldImpact[] _impactBuffer = new SWFieldImpact[8];
     private readonly List<DrawVertexUV2DColor> _band = new(4096);
     private readonly List<DrawVertexUV2DColor> _fills = new(2048);
     private readonly List<DrawVertexUV2DColor> _lines = new(4096);
@@ -176,7 +178,7 @@ public sealed class SWFieldOverlay : Overlay
         _band.Clear();
         _fills.Clear();
         _lines.Clear();
-        Span<SWFieldImpact> impacts = stackalloc SWFieldImpact[8];
+        var impacts = _impactBuffer.AsSpan();
         var count = Math.Min(state.Impacts.Count, impacts.Length);
         for (var i = 0; i < count; i++)
         {
@@ -187,7 +189,7 @@ public sealed class SWFieldOverlay : Overlay
         var detailFade = Math.Clamp((140f - args.WorldBounds.Box.Width) / 60f, 0f, 1f);
         SWFieldGeometry.Build(center, rotation, radius, field.Particle,
             (float) now.TotalSeconds, alpha, impacts[..count], bounds,
-            _band, _fills, _lines, detailFade);
+            _band, _fills, _lines, detailFade, _cellBuffer);
         var handle = args.WorldHandle;
         if (_band.Count != 0)
             handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, Texture.White, CollectionsMarshal.AsSpan(_band));
@@ -254,14 +256,14 @@ internal static class SWFieldGeometry
 
     internal static void Build(Vector2 center, Angle rotation, int radius, bool particle, float time, float alpha,
         ReadOnlySpan<SWFieldImpact> impacts, Box2 bounds, List<DrawVertexUV2DColor> band,
-        List<DrawVertexUV2DColor> fills, List<DrawVertexUV2DColor> lines, float detailFade = 1f)
+        List<DrawVertexUV2DColor> fills, List<DrawVertexUV2DColor> lines, float detailFade = 1f, Vector2[]? cellBuffer = null)
     {
         var color = particle ? Particle : Ray;
         var count = CellCount(radius, particle);
         var rotationRadians = (float) rotation.Theta;
         var fadeForZoom = Math.Clamp(detailFade, 0f, 1f);
         var rows = particle ? 3 : 1;
-        Span<Vector2> cell = stackalloc Vector2[6];
+        Span<Vector2> cell = cellBuffer ?? new Vector2[6];
 
         for (var column = 0; column < count; column++)
         {

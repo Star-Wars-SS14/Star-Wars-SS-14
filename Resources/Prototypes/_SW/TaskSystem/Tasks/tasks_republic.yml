@@ -4,7 +4,7 @@
     # KillRandomEmpireByName: 1
     # KillByJobRepublic: 1
     StealIdCardsEmpire: 1
-    CaptureEmpire: 1
+    # CaptureEmpire: 1
     GetFarnellDocumentsRepublic: 1
     DestroyCommTowerRepublic: 1
 

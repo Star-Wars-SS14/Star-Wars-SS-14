@@ -2,7 +2,7 @@
   id: EmpireTasksSet
   weights:
     # KillByNameTaskEmpire: 1
-    CaptureRepublic: 1
+    # CaptureRepublic: 1
     # KillRepublicByJobEmpire: 1
     GetFarnellDocumentsEmpire: 1
 

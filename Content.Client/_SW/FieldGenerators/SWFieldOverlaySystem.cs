@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Content.Shared._SW.FieldGenerators;
 using Robust.Client.Graphics;
 using Robust.Shared.Enums;
@@ -42,7 +43,10 @@ public sealed class SWFieldOverlay : Overlay
     private readonly SharedTransformSystem _transform;
     private readonly Dictionary<EntityUid, State> _states = new();
     private readonly Vector2[] _vertices = new Vector2[192];
-    private readonly Vector2[] _cell = new Vector2[6];
+    private readonly List<DrawVertexUV2DColor> _band = new(4096);
+    private readonly List<DrawVertexUV2DColor> _fills = new(2048);
+    private readonly List<DrawVertexUV2DColor> _lines = new(4096);
+    private readonly List<EntityUid> _removed = new();
 
     private sealed class State
     {
@@ -101,15 +105,15 @@ public sealed class SWFieldOverlay : Overlay
             state.Impacts.RemoveAll(i => (now - i.Time).TotalSeconds > 1.4);
             DrawTransition(args.WorldHandle, center, color, age);
             DrawImpacts(args.WorldHandle, center, rotation, color, state, now);
-            DrawBoundary(args, center, rotation, color, field, state, now, alpha);
+            DrawBoundary(args, center, rotation, field, state, now, alpha);
         }
-        var removed = new List<EntityUid>();
+        _removed.Clear();
         foreach (var (uid, _) in _states)
         {
             if (!_entities.EntityExists(uid))
-                removed.Add(uid);
+                _removed.Add(uid);
         }
-        foreach (var uid in removed)
+        foreach (var uid in _removed)
             _states.Remove(uid);
     }
 
@@ -153,86 +157,211 @@ public sealed class SWFieldOverlay : Overlay
         }
     }
 
-    private void DrawBoundary(in OverlayDrawArgs args, Vector2 center, Angle rotation, Color color,
+    private void DrawBoundary(in OverlayDrawArgs args, Vector2 center, Angle rotation,
         SWFieldGeneratorComponent field, State state, TimeSpan now, float alpha)
     {
+        // The glow and outer cell rows fit inside this margin. Skip geometry only when
+        // the complete expanded viewport is outside or strictly inside the circle.
+        var bounds = args.WorldBounds.CalcBoundingBox().Enlarged(2.5f);
         var radius = Math.Clamp(field.Radius, 5, 50);
-        var count = (int) MathF.Ceiling(MathF.Tau * radius / 0.75f);
-        var bounds = args.WorldBounds.Enlarged(2);
-        for (var k = 0; k < count; k++)
+        var nearX = Math.Max(0f, Math.Max(bounds.Left - center.X, center.X - bounds.Right));
+        var nearY = Math.Max(0f, Math.Max(bounds.Bottom - center.Y, center.Y - bounds.Top));
+        var farX = Math.Max(MathF.Abs(bounds.Left - center.X), MathF.Abs(bounds.Right - center.X));
+        var farY = Math.Max(MathF.Abs(bounds.Bottom - center.Y), MathF.Abs(bounds.Top - center.Y));
+        var radiusSquared = radius * radius;
+        if (nearX * nearX + nearY * nearY > radiusSquared ||
+            farX * farX + farY * farY < radiusSquared)
+            return;
+
+        _band.Clear();
+        _fills.Clear();
+        _lines.Clear();
+        Span<SWFieldImpact> impacts = stackalloc SWFieldImpact[8];
+        var count = Math.Min(state.Impacts.Count, impacts.Length);
+        for (var i = 0; i < count; i++)
         {
-            var angle = k * MathF.Tau / count;
-            var nextAngle = (k + 1) * MathF.Tau / count;
-            var radial = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
-            var tangent = new Vector2(-radial.Y, radial.X);
-            var point = center + radial * radius;
+            var hit = state.Impacts[i];
+            impacts[i] = new SWFieldImpact(hit.Position, (float) (now - hit.Time).TotalSeconds, hit.Heavy);
+        }
+
+        var detailFade = Math.Clamp((140f - args.WorldBounds.Box.Width) / 60f, 0f, 1f);
+        SWFieldGeometry.Build(center, rotation, radius, field.Particle,
+            (float) now.TotalSeconds, alpha, impacts[..count], bounds,
+            _band, _fills, _lines, detailFade);
+        var handle = args.WorldHandle;
+        if (_band.Count != 0)
+            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, Texture.White, CollectionsMarshal.AsSpan(_band));
+        if (_fills.Count != 0)
+            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, Texture.White, CollectionsMarshal.AsSpan(_fills));
+        if (_lines.Count != 0)
+            handle.DrawPrimitives(DrawPrimitiveTopology.LineList, Texture.White, CollectionsMarshal.AsSpan(_lines));
+    }
+}
+
+/// <summary>One impact in generator-local axes and its elapsed time.</summary>
+internal readonly record struct SWFieldImpact(Vector2 Position, float Age, bool Heavy);
+
+/// <summary>
+/// Produces the actual batched geometry for both the overlay and offline inspection.
+/// Cells are tiled in unwrapped polar coordinates with an even number of columns,
+/// then projected back onto the ring so the seam has the same neighbours as any other cell.
+/// </summary>
+internal static class SWFieldGeometry
+{
+    private const float Tau = MathF.PI * 2f;
+    private const float RootThreeOverTwo = 0.8660254f;
+    private static readonly Color Ray = Color.FromSrgb(Color.FromHex("#43cfff"));
+    private static readonly Color Particle = Color.FromSrgb(Color.FromHex("#ffb341"));
+
+    internal static int CellCount(int radius, bool particle)
+    {
+        var count = Math.Max(24, (int) MathF.Ceiling(Tau * radius / 0.9f));
+        if ((count & 1) != 0)
+            count++;
+        return particle ? count * 2 : count;
+    }
+
+    /// <summary>Returns generator-local cell vertices without allocating.</summary>
+    internal static int BuildCell(int radius, bool particle, int column, int row, int count, Span<Vector2> result)
+    {
+        var step = Tau * radius / count;
+        var centerU = column * step;
+        var halfHeight = particle ? step * 0.52f : step / 1.5f * RootThreeOverTwo;
+        var centerV = (row * 2 + (column & 1)) * halfHeight;
+        if (particle)
+        {
+            result[0] = Polar(radius, centerU + step, centerV);
+            result[1] = Polar(radius, centerU, centerV + halfHeight);
+            result[2] = Polar(radius, centerU - step, centerV);
+            result[3] = Polar(radius, centerU, centerV - halfHeight);
+            return 4;
+        }
+
+        var side = step / 1.5f;
+        for (var i = 0; i < 6; i++)
+        {
+            var a = Tau * i / 6f;
+            result[i] = Polar(radius, centerU + MathF.Cos(a) * side, centerV + MathF.Sin(a) * side);
+        }
+        return 6;
+    }
+
+    private static Vector2 Polar(int radius, float along, float radial)
+    {
+        var angle = along / radius;
+        return new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * (radius + radial);
+    }
+
+    internal static void Build(Vector2 center, Angle rotation, int radius, bool particle, float time, float alpha,
+        ReadOnlySpan<SWFieldImpact> impacts, Box2 bounds, List<DrawVertexUV2DColor> band,
+        List<DrawVertexUV2DColor> fills, List<DrawVertexUV2DColor> lines, float detailFade = 1f)
+    {
+        var color = particle ? Particle : Ray;
+        var count = CellCount(radius, particle);
+        var rotationRadians = (float) rotation.Theta;
+        var fadeForZoom = Math.Clamp(detailFade, 0f, 1f);
+        var rows = particle ? 3 : 1;
+        Span<Vector2> cell = stackalloc Vector2[6];
+
+        for (var column = 0; column < count; column++)
+        {
+            var angle = Tau * column / count;
+            var worldAngle = angle + rotationRadians;
+            var point = center + new Vector2(MathF.Cos(worldAngle), MathF.Sin(worldAngle)) * radius;
             if (!bounds.Contains(point))
                 continue;
-            var next = center + new Vector2(MathF.Cos(nextAngle), MathF.Sin(nextAngle)) * radius;
-            DrawBand(args.WorldHandle, point, next, radial, color, alpha);
-            var pulse = Pulse(point, center, rotation, state, now);
-            var width = MathF.Tau * radius / count * 0.51f;
-            var flicker = 0.75f + 0.25f * MathF.Sin((float) now.TotalSeconds * 2.4f + angle * 9);
-            DrawCell(args.WorldHandle, point, radial, tangent, width, field.Particle, color, alpha, pulse, flicker);
-            DrawCell(args.WorldHandle, point + radial * 0.35f + tangent * width, radial, tangent, width,
-                field.Particle, color, alpha * 0.65f, pulse, flicker);
-            DrawCell(args.WorldHandle, point - radial * 0.35f + tangent * width, radial, tangent, width,
-                field.Particle, color, alpha * 0.65f, pulse, flicker);
+
+            var pulse = Pulse(angle, radius, impacts);
+            for (var row = -rows; row <= rows; row++)
+            {
+                var vertices = BuildCell(radius, particle, column, row, count, cell);
+                var centerDistance = (row * 2 + (column & 1)) *
+                    (particle ? Tau * radius / count * 0.52f : Tau * radius / count / 1.5f * RootThreeOverTwo);
+                var falloff = Math.Clamp(1f - MathF.Abs(centerDistance) / 1.7f, 0.05f, 1f);
+                var flicker = 0.88f + 0.12f * MathF.Sin(time * 1.3f + column * 0.41f + row);
+                var lineAlpha = alpha * fadeForZoom * falloff * (0.31f * flicker + 0.65f * pulse);
+                var lineColor = color.WithAlpha(Math.Clamp(lineAlpha, 0f, 0.85f));
+                // Each cell emits only its upper half. Neighbours supply the shared lower edges.
+                for (var i = 0; i < vertices / 2; i++)
+                {
+                    Add(lines, center + rotation.RotateVec(cell[i]), lineColor);
+                    Add(lines, center + rotation.RotateVec(cell[i + 1]), lineColor);
+                }
+
+                if (pulse <= 0.03f)
+                    continue;
+                var fillColor = color.WithAlpha(alpha * falloff * pulse * 0.29f);
+                var anchor = center + rotation.RotateVec(cell[0]);
+                for (var i = 1; i < vertices - 1; i++)
+                {
+                    Add(fills, anchor, fillColor);
+                    Add(fills, center + rotation.RotateVec(cell[i]), fillColor);
+                    Add(fills, center + rotation.RotateVec(cell[i + 1]), fillColor);
+                }
+            }
+        }
+
+        var segments = Math.Max(48, (int) MathF.Ceiling(Tau * radius / 0.55f));
+        for (var i = 0; i < segments; i++)
+        {
+            var a = Tau * i / segments;
+            var b = Tau * (i + 1) / segments;
+            var mid = (a + b) * 0.5f;
+            var midWorld = mid + rotationRadians;
+            if (!bounds.Contains(center + new Vector2(MathF.Cos(midWorld), MathF.Sin(midWorld)) * radius))
+                continue;
+            var distance = MathF.Abs(MathF.Atan2(MathF.Sin(mid - time * 0.45f), MathF.Cos(mid - time * 0.45f)));
+            var glint = Math.Clamp(1f - distance / 0.09f, 0f, 1f);
+            var bright = alpha * Math.Clamp(0.62f + glint * 0.48f + Pulse(mid, radius, impacts) * 0.25f, 0f, 1f);
+            AddStrip(band, center, rotationRadians, radius, a, b, -0.75f, -0.16f,
+                color.WithAlpha(0f), color.WithAlpha(alpha * 0.08f));
+            AddStrip(band, center, rotationRadians, radius, a, b, -0.16f, -0.025f,
+                color.WithAlpha(alpha * 0.08f), color.WithAlpha(bright));
+            AddStrip(band, center, rotationRadians, radius, a, b, -0.025f, 0.025f,
+                color.WithAlpha(bright), color.WithAlpha(bright));
+            AddStrip(band, center, rotationRadians, radius, a, b, 0.025f, 0.16f,
+                color.WithAlpha(bright), color.WithAlpha(alpha * 0.08f));
+            AddStrip(band, center, rotationRadians, radius, a, b, 0.16f, 0.75f,
+                color.WithAlpha(alpha * 0.08f), color.WithAlpha(0f));
         }
     }
 
-    private void DrawBand(DrawingHandleWorld handle, Vector2 a, Vector2 b, Vector2 radial, Color color, float alpha)
-    {
-        _vertices[0] = a - radial * 0.55f;
-        _vertices[1] = a + radial * 0.55f;
-        _vertices[2] = b + radial * 0.55f;
-        _vertices[3] = _vertices[0];
-        _vertices[4] = _vertices[2];
-        _vertices[5] = b - radial * 0.55f;
-        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, _vertices.AsSpan(0, 6), color.WithAlpha(alpha * 0.045f));
-        _vertices[0] = a;
-        _vertices[1] = b;
-        handle.DrawPrimitives(DrawPrimitiveTopology.LineList, _vertices.AsSpan(0, 2), color.WithAlpha(alpha * 0.55f));
-    }
-
-    private static float Pulse(Vector2 point, Vector2 center, Angle rotation, State state, TimeSpan now)
+    private static float Pulse(float angle, int radius, ReadOnlySpan<SWFieldImpact> impacts)
     {
         var pulse = 0f;
-        foreach (var impact in state.Impacts)
+        foreach (var impact in impacts)
         {
-            var age = (float) (now - impact.Time).TotalSeconds;
-            var hit = center + rotation.RotateVec(impact.Position);
-            var wave = MathF.Abs(Vector2.Distance(hit, point) - age * 14f);
-            pulse = Math.Max(pulse, Math.Clamp(1 - wave / (impact.Heavy ? 2f : 1.4f), 0, 1) * Math.Clamp(1 - age / 1.4f, 0, 1));
+            if (impact.Age < 0f || impact.Age > 1.4f)
+                continue;
+            var hitAngle = MathF.Atan2(impact.Position.Y, impact.Position.X);
+            var delta = angle - hitAngle;
+            var arc = MathF.Abs(MathF.Atan2(MathF.Sin(delta), MathF.Cos(delta))) * radius;
+            var direct = Math.Clamp(1f - arc / (impact.Heavy ? 2.5f : 1.4f), 0f, 1f) *
+                         Math.Clamp(1f - impact.Age / 0.45f, 0f, 1f);
+            var wave = Math.Clamp(1f - MathF.Abs(arc - impact.Age * 14f) / (impact.Heavy ? 2f : 1.1f), 0f, 1f) *
+                       Math.Clamp(1f - impact.Age / 1.4f, 0f, 1f);
+            pulse = Math.Max(pulse, Math.Max(direct, wave));
         }
         return pulse;
     }
 
-    private void DrawCell(DrawingHandleWorld handle, Vector2 p, Vector2 radial, Vector2 tangent, float width,
-        bool particle, Color color, float alpha, float pulse, float flicker)
+    private static void AddStrip(List<DrawVertexUV2DColor> vertices, Vector2 center, float rotation, int radius,
+        float a, float b, float inner, float outer, Color innerColor, Color outerColor)
     {
-        var depth = particle ? 0.22f : 0.34f;
-        _cell[0] = p - tangent * width;
-        _cell[1] = p - tangent * (particle ? 0 : width * 0.5f) + radial * depth;
-        _cell[2] = p + tangent * (particle ? 0 : width * 0.5f) + radial * depth;
-        _cell[3] = p + tangent * width;
-        _cell[4] = p + tangent * (particle ? 0 : width * 0.5f) - radial * depth;
-        _cell[5] = p - tangent * (particle ? 0 : width * 0.5f) - radial * depth;
-        if (pulse > 0.08f)
-        {
-            for (var i = 0; i < 6; i++)
-            {
-                _vertices[i * 3] = p;
-                _vertices[i * 3 + 1] = _cell[i];
-                _vertices[i * 3 + 2] = _cell[(i + 1) % 6];
-            }
-            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, _vertices.AsSpan(0, 18), color.WithAlpha(alpha * pulse * 0.22f));
-        }
-        for (var i = 0; i < 6; i++)
-        {
-            _vertices[i * 2] = _cell[i];
-            _vertices[i * 2 + 1] = _cell[(i + 1) % 6];
-        }
-        handle.DrawPrimitives(DrawPrimitiveTopology.LineList, _vertices.AsSpan(0, 12), color.WithAlpha(alpha * (0.25f * flicker + 0.65f * pulse)));
+        var u = new Vector2(MathF.Cos(a + rotation), MathF.Sin(a + rotation));
+        var v = new Vector2(MathF.Cos(b + rotation), MathF.Sin(b + rotation));
+        var a0 = center + u * (radius + inner);
+        var a1 = center + u * (radius + outer);
+        var b0 = center + v * (radius + inner);
+        var b1 = center + v * (radius + outer);
+        Add(vertices, a0, innerColor);
+        Add(vertices, a1, outerColor);
+        Add(vertices, b1, outerColor);
+        Add(vertices, a0, innerColor);
+        Add(vertices, b1, outerColor);
+        Add(vertices, b0, innerColor);
     }
+
+    private static void Add(List<DrawVertexUV2DColor> vertices, Vector2 position, Color color) =>
+        vertices.Add(new DrawVertexUV2DColor(position, color));
 }

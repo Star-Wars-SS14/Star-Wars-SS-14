@@ -1,10 +1,13 @@
 using System.Numerics;
 using System.Linq;
 using Content.Shared._SW.FieldGenerators;
+using Content.Server.Administration.Managers;
+using Content.Shared.Administration;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Examine;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Interaction;
+using Content.Shared.Interaction.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Physics;
 using Content.Shared.Projectiles;
@@ -36,6 +39,7 @@ public sealed class SWFieldGeneratorSystem : EntitySystem
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private IAdminManager _admins = default!;
     private TimeSpan _nextUiRefresh;
 
     private readonly HashSet<EntityUid> _rayFields = new();
@@ -56,10 +60,28 @@ public sealed class SWFieldGeneratorSystem : EntitySystem
 
     private bool CanUse(EntityUid generator, EntityUid user)
     {
-        return !TerminatingOrDeleted(generator) && !TerminatingOrDeleted(user) &&
-               Transform(generator).Anchored && Transform(generator).GridUid != null &&
-               !HasComp<GhostComponent>(user) && _mobs.IsAlive(user) && !_mobs.IsIncapacitated(user) && _blocker.CanInteract(user, generator) &&
-               _interaction.IsAccessible(user, generator) && _interaction.InRangeUnobstructed(user, generator, range: 2.5f);
+        if (TerminatingOrDeleted(generator) || TerminatingOrDeleted(user) ||
+            !Transform(generator).Anchored || Transform(generator).GridUid == null)
+            return false;
+
+        if (TryComp<GhostComponent>(user, out var ghost))
+        {
+            // Follow the standard same-map remote UI privileges of a real, attached admin ghost.
+            return ghost.CanGhostInteract &&
+                   HasComp<IgnoreUIRangeComponent>(user) &&
+                   HasComp<BypassInteractionChecksComponent>(user) &&
+                   TryComp<ActorComponent>(user, out var actor) &&
+                   actor.PlayerSession.AttachedEntity == user &&
+                   _admins.HasAdminFlag(actor.PlayerSession, AdminFlags.Admin) &&
+                   Transform(user).MapID == Transform(generator).MapID &&
+                   _blocker.CanInteract(user, generator) &&
+                   _blocker.CanComplexInteract(user);
+        }
+
+        return _mobs.IsAlive(user) && !_mobs.IsIncapacitated(user) &&
+               _blocker.CanInteract(user, generator) &&
+               _interaction.IsAccessible(user, generator) &&
+               _interaction.InRangeUnobstructed(user, generator, range: 2.5f);
     }
 
     private void OnOpenAttempt(Entity<SWFieldGeneratorComponent> ent, ref ActivatableUIOpenAttemptEvent args)

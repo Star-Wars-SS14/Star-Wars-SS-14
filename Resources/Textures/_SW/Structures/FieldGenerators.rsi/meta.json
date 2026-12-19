@@ -6,7 +6,7 @@
   "states": [
     { "name": "ray" },
     { "name": "particle" },
-    { "name": "ray-on", "delays": [[0.18, 0.18, 0.18, 0.18]] },
-    { "name": "particle-on", "delays": [[0.18, 0.18, 0.18, 0.18]] }
+    { "name": "ray-on", "delays": [[0.32, 0.32, 0.32, 0.32]] },
+    { "name": "particle-on", "delays": [[0.32, 0.32, 0.32, 0.32]] }
   ]
 }

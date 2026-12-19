@@ -17,6 +17,11 @@ public sealed partial class StampWidget : PanelContainer
     private StyleBoxTexture _borderTexture;
     private ShaderInstance? _stampShader;
 
+    //SW start: Optional light backing for stamps on colored datapads.
+    public Color? BackgroundColor;
+    private Color _stampColor = Color.White;
+    //SW end
+
     public float Orientation
     {
         get => StampedByLabel.Orientation;
@@ -27,7 +32,9 @@ public sealed partial class StampWidget : PanelContainer
         set {
             StampedByLabel.Text = Loc.GetString(value.StampedName);
             StampedByLabel.FontColorOverride = value.StampedColor;
-            ModulateSelfOverride = value.StampedColor;
+            //SW start: Tint the border independently of the optional backing.
+            _stampColor = value.StampedColor;
+            //SW end
         }
     }
 
@@ -49,10 +56,24 @@ public sealed partial class StampWidget : PanelContainer
 
     protected override void Draw(DrawingHandleScreen handle)
     {
+        //SW start: Draw backing with the stamp transform, before its shader and tint.
+        if (BackgroundColor is { } background)
+        {
+            handle.UseShader(null);
+            handle.SetTransform(GlobalPosition * UIScale, Orientation, Vector2.One);
+            var inset = 4f * UIScale;
+            handle.DrawRect(new UIBox2(inset, inset, Size.X * UIScale - inset, Size.Y * UIScale - inset), background);
+        }
+        //SW end
         _stampShader?.SetParameter("objCoord", GlobalPosition * UIScale * new Vector2(1, -1));
         handle.UseShader(_stampShader);
         handle.SetTransform(GlobalPosition * UIScale, Orientation, Vector2.One);
+        //SW start: Keep the backing independent of the stamp tint.
+        var previousModulate = handle.Modulate;
+        handle.Modulate *= _stampColor;
         base.Draw(handle);
+        handle.Modulate = previousModulate;
+        //SW end
 
         // Restore a sane transform+shader
         handle.SetTransform(Matrix3x2.Identity);

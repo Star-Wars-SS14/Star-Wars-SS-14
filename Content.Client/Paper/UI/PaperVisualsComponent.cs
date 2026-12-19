@@ -114,6 +114,11 @@ public sealed partial class PaperVisualsComponent : Component
     [DataField]
     public Color? DefaultTextColor = null;
 
+    //SW start: Improve stamp contrast on colored datapads.
+    [DataField]
+    public Color? StampBackgroundColor;
+    //SW end
+
     /// <summary>
     ///     This can enforce that your paper has a limited area to write in.
     ///     If you wish to constrain only one direction, the other direction

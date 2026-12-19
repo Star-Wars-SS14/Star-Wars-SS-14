@@ -5,6 +5,8 @@
   id: SWBaseDatapad
   description: 'A piece of white paper.'
   components:
+  - type: PaperVisuals
+    stampBackgroundColor: "#F1F4F7F8"
   - type: Paper
   - type: ActivatableUI
     key: enum.PaperUiKey.Key

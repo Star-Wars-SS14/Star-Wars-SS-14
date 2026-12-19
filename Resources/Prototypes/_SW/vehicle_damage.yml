@@ -1,20 +1,31 @@
-- type: damageType
-  id: SWAntiVehicle
-  name: damage-type-sw-anti-vehicle
-  armorCoefficientPrice: 1
-  armorFlatPrice: 1
-
+# SW: vehicles accept kinetic/energy damage at 50% in addition to anti-vehicle/structural.
 - type: damageContainer
   id: SWVehicleArmored
   supportedTypes:
   - SWAntiVehicle
   - Structural
+  - Blunt
+  - Slash
+  - Piercing
+  - Heat
+  - Shock
+  - Cold
+  - Caustic
+  - Radiation
 
 - type: damageModifierSet
   id: SWLightVehicle
   coefficients:
     SWAntiVehicle: 1
     Structural: 0.25
+    Blunt: 0.25
+    Slash: 0.25
+    Piercing: 0.25
+    Heat: 0.25
+    Shock: 0.25
+    Cold: 0.25
+    Caustic: 0.25
+    Radiation: 0.25
   flatReductions:
     Structural: 10
 
@@ -23,5 +34,13 @@
   coefficients:
     SWAntiVehicle: 0.85
     Structural: 0.15
+    Blunt: 0.15
+    Slash: 0.15
+    Piercing: 0.15
+    Heat: 0.15
+    Shock: 0.15
+    Cold: 0.15
+    Caustic: 0.15
+    Radiation: 0.15
   flatReductions:
     Structural: 20

@@ -19,3 +19,8 @@ sw-field-ui-selected = Выбранный радиус   {$radius} тайл.
 sw-field-ui-apply = ПРИМЕНИТЬ РАДИУС
 sw-field-ui-power-on = ВКЛЮЧИТЬ ПОЛЕ
 sw-field-ui-power-off = ВЫКЛЮЧИТЬ ПОЛЕ
+
+ent-SWRayFieldGeneratorWreck = обломки генератора лучевого поля
+    .desc = Разрушенный корпус генератора лучевого поля.
+ent-SWParticleFieldGeneratorWreck = обломки генератора корпускулярного поля
+    .desc = Разрушенный корпус генератора корпускулярного поля.

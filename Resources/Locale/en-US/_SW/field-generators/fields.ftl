@@ -19,3 +19,8 @@ sw-field-ui-selected = Selected radius   {$radius} tiles
 sw-field-ui-apply = APPLY RADIUS
 sw-field-ui-power-on = ACTIVATE FIELD
 sw-field-ui-power-off = DEACTIVATE FIELD
+
+ent-SWRayFieldGeneratorWreck = wrecked ray field generator
+    .desc = The ruined remains of a ray field generator.
+ent-SWParticleFieldGeneratorWreck = wrecked particle field generator
+    .desc = The ruined remains of a particle field generator.

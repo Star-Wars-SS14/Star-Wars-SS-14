@@ -132,12 +132,13 @@ public sealed class SWFieldGeneratorWindow : SWTerminalWindow
         _status.Text = Loc.GetString("sw-field-ui-status-" + status);
         _status.FontColorOverride = state.Active ? accent : Muted;
         _charge.Text = Loc.GetString("sw-field-ui-charge", ("charge", state.Charge));
-        _current.Text = Loc.GetString("sw-field-ui-current", ("radius", state.Radius));
+        _current.Text = Loc.GetString("sw-field-ui-current", ("radius", MathF.Round(state.CurrentRadius, 1)));
         _current.FontColorOverride = Muted;
         _selected.FontColorOverride = accent;
         _scope.Particle = state.Particle;
         _scope.Active = state.Active;
-        _scope.Radius = state.Radius;
+        _scope.Radius = state.CurrentRadius;
+        _scope.Target = state.Radius;
         _chargeBar.Particle = state.Particle;
         _chargeBar.Charge = state.Charge;
         if (first || !_editing || _radius == state.Radius)
@@ -156,7 +157,8 @@ public sealed class SWFieldScope : Control
 {
     public bool Particle;
     public bool Active;
-    public int Radius = 15;
+    public float Radius = 15;
+    public int Target = 15;
     public int Selected = 15;
     private readonly IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
     private static readonly Color Cyan = Color.FromHex("#5DE8F0");
@@ -168,6 +170,17 @@ public sealed class SWFieldScope : Control
         RectClipContent = true;
     }
 
+    private static void DrawDashedRadius(DrawingHandleScreen h, Vector2 mid, float scale, Color ink, int radius)
+    {
+        var desired = (22f + radius / 50f * 60f) * scale;
+        for (var i = 0; i < 48; i += 2)
+        {
+            var a = MathF.Tau * i / 48f;
+            var b = MathF.Tau * (i + 1) / 48f;
+            h.DrawLine(mid + new Vector2(MathF.Cos(a), MathF.Sin(a)) * desired,
+                mid + new Vector2(MathF.Cos(b), MathF.Sin(b)) * desired, ink.WithAlpha(0.65f));
+        }
+    }
     protected override void Draw(DrawingHandleScreen h)
     {
         base.Draw(h);
@@ -188,6 +201,8 @@ public sealed class SWFieldScope : Control
         h.DrawLine(mid - new Vector2(0, outer), mid + new Vector2(0, outer), ink.WithAlpha(0.16f));
         var actual = (22f + Radius / 50f * 60f) * scale;
         h.DrawCircle(mid, actual, ink.WithAlpha(Active ? 0.85f : 0.23f), false);
+        if (Target != Radius && Target != Selected)
+            DrawDashedRadius(h, mid, scale, ink, Target);
         if (Selected != Radius)
         {
             var desired = (22f + Selected / 50f * 60f) * scale;

@@ -165,7 +165,7 @@ public sealed class SWFieldOverlay : Overlay
         // The glow and outer cell rows fit inside this margin. Skip geometry only when
         // the complete expanded viewport is outside or strictly inside the circle.
         var bounds = args.WorldBounds.CalcBoundingBox().Enlarged(2.5f);
-        var radius = Math.Clamp(field.Radius, 5, 50);
+        var radius = Math.Clamp(field.RadiusAt(now), 5f, 50f);
         var nearX = Math.Max(0f, Math.Max(bounds.Left - center.X, center.X - bounds.Right));
         var nearY = Math.Max(0f, Math.Max(bounds.Bottom - center.Y, center.Y - bounds.Top));
         var farX = Math.Max(MathF.Abs(bounds.Left - center.X), MathF.Abs(bounds.Right - center.X));
@@ -215,7 +215,7 @@ internal static class SWFieldGeometry
     private static readonly Color Ray = Color.FromSrgb(Color.FromHex("#43cfff"));
     private static readonly Color Particle = Color.FromSrgb(Color.FromHex("#ffb341"));
 
-    internal static int CellCount(int radius, bool particle)
+    internal static int CellCount(float radius, bool particle)
     {
         var count = Math.Max(24, (int) MathF.Ceiling(Tau * radius / 0.9f));
         if ((count & 1) != 0)
@@ -224,7 +224,7 @@ internal static class SWFieldGeometry
     }
 
     /// <summary>Returns generator-local cell vertices without allocating.</summary>
-    internal static int BuildCell(int radius, bool particle, int column, int row, int count, Span<Vector2> result)
+    internal static int BuildCell(float radius, bool particle, int column, int row, int count, Span<Vector2> result)
     {
         var step = Tau * radius / count;
         var centerU = column * step;
@@ -248,13 +248,13 @@ internal static class SWFieldGeometry
         return 6;
     }
 
-    private static Vector2 Polar(int radius, float along, float radial)
+    private static Vector2 Polar(float radius, float along, float radial)
     {
         var angle = along / radius;
         return new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * (radius + radial);
     }
 
-    internal static void Build(Vector2 center, Angle rotation, int radius, bool particle, float time, float alpha,
+    internal static void Build(Vector2 center, Angle rotation, float radius, bool particle, float time, float alpha,
         ReadOnlySpan<SWFieldImpact> impacts, Box2 bounds, List<DrawVertexUV2DColor> band,
         List<DrawVertexUV2DColor> fills, List<DrawVertexUV2DColor> lines, float detailFade = 1f, Vector2[]? cellBuffer = null)
     {
@@ -328,7 +328,7 @@ internal static class SWFieldGeometry
         }
     }
 
-    private static float Pulse(float angle, int radius, ReadOnlySpan<SWFieldImpact> impacts)
+    private static float Pulse(float angle, float radius, ReadOnlySpan<SWFieldImpact> impacts)
     {
         var pulse = 0f;
         foreach (var impact in impacts)
@@ -347,7 +347,7 @@ internal static class SWFieldGeometry
         return pulse;
     }
 
-    private static void AddStrip(List<DrawVertexUV2DColor> vertices, Vector2 center, float rotation, int radius,
+    private static void AddStrip(List<DrawVertexUV2DColor> vertices, Vector2 center, float rotation, float radius,
         float a, float b, float inner, float outer, Color innerColor, Color outerColor)
     {
         var u = new Vector2(MathF.Cos(a + rotation), MathF.Sin(a + rotation));

@@ -1,15 +1,34 @@
 using System.Numerics;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._SW.FieldGenerators;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true)]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true), AutoGenerateComponentPause]
 public sealed partial class SWFieldGeneratorComponent : Component
 {
     [DataField, AutoNetworkedField] public bool Particle;
     [DataField, AutoNetworkedField] public bool Active;
     [DataField, AutoNetworkedField] public int Radius = 15;
+    [AutoNetworkedField] public float StartRadius;
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan ResizeStart;
+
+    /// <summary>Interpolated radius at the supplied entity-relative time.</summary>
+    public float RadiusAt(TimeSpan now)
+    {
+        if (StartRadius <= 0f)
+            return Radius;
+        if (!Active)
+            return StartRadius;
+        var distance = (float) Math.Max(0d, (now - ResizeStart).TotalSeconds) * 4f;
+        return StartRadius + Math.Clamp(Radius - StartRadius, -distance, distance);
+    }
+
+    /// <summary>Physical boundary radius, quantized to the nearest quarter tile.</summary>
+    public float PhysicsRadiusAt(TimeSpan now) =>
+        MathF.Round(RadiusAt(now) * 4f, MidpointRounding.AwayFromZero) / 4f;
     [DataField, AutoNetworkedField] public float Charge = 1000;
     public bool Enabled;
     public bool Depleted;

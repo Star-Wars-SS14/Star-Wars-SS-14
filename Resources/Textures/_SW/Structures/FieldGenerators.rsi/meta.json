@@ -2,11 +2,44 @@
   "version": 1,
   "license": "CC-BY-SA-3.0",
   "copyright": "Original artwork created for STAR WARS SS14",
-  "size": { "x": 96, "y": 64 },
+  "size": {
+    "x": 96,
+    "y": 64
+  },
   "states": [
-    { "name": "ray" },
-    { "name": "particle" },
-    { "name": "ray-on", "delays": [[0.32, 0.32, 0.32, 0.32]] },
-    { "name": "particle-on", "delays": [[0.32, 0.32, 0.32, 0.32]] }
+    {
+      "name": "ray"
+    },
+    {
+      "name": "particle"
+    },
+    {
+      "name": "ray-on",
+      "delays": [
+        [
+          0.32,
+          0.32,
+          0.32,
+          0.32
+        ]
+      ]
+    },
+    {
+      "name": "particle-on",
+      "delays": [
+        [
+          0.32,
+          0.32,
+          0.32,
+          0.32
+        ]
+      ]
+    },
+    {
+      "name": "ray-broken"
+    },
+    {
+      "name": "particle-broken"
+    }
   ]
 }

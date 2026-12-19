@@ -9,7 +9,6 @@ using Content.Shared.Ghost.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Physics;
 using Content.Shared.Projectiles;
 using Content.Shared.Throwing;
 using Content.Shared.UserInterface;
@@ -18,7 +17,6 @@ using Robust.Server.GameStates;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
-using Robust.Shared.Physics.Collision.Shapes;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
@@ -29,7 +27,8 @@ namespace Content.Server._SW.FieldGenerators;
 
 public sealed class SWFieldGeneratorSystem : EntitySystem
 {
-    [Dependency] private FixtureSystem _fixtures = default!;
+    [Dependency] private SWFieldBoundarySystem _boundarySystem = default!;
+    [Dependency] private MetaDataSystem _metadata = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
@@ -116,15 +115,14 @@ public sealed class SWFieldGeneratorSystem : EntitySystem
 
     private void OnRadiusMessage(Entity<SWFieldGeneratorComponent> ent, ref SWFieldGeneratorRadiusMessage args)
     {
-        if (!CanControl(ent, args.Actor) || args.Radius is < 5 or > 50 || args.Radius == ent.Comp.Radius)
+        if (!CanControl(ent, args.Actor) || args.Radius is < 5 or > 50 ||
+            (args.Radius == ent.Comp.Radius && (ent.Comp.Active || ent.Comp.StartRadius <= 0f)))
             return;
+        var now = EntityTime(ent.Owner);
+        ent.Comp.StartRadius = ent.Comp.Active ? ent.Comp.RadiusAt(now) : 0f;
+        ent.Comp.ResizeStart = now;
         ent.Comp.Radius = args.Radius;
         Dirty(ent);
-        if (ent.Comp.Active)
-        {
-            SetActive(ent, false);
-            SetActiveInternal(ent, true, false);
-        }
         UpdateUi(ent);
     }
 
@@ -132,13 +130,15 @@ public sealed class SWFieldGeneratorSystem : EntitySystem
     {
         _ui.SetUiState(ent.Owner, SWFieldGeneratorUiKey.Key,
             new SWFieldGeneratorUiState(ent.Comp.Particle, ent.Comp.Enabled, ent.Comp.Active,
-                ent.Comp.Depleted, ent.Comp.Radius, (int) ent.Comp.Charge));
+                ent.Comp.Depleted, ent.Comp.Radius, (int) ent.Comp.Charge, ent.Comp.PhysicsRadiusAt(EntityTime(ent.Owner))));
     }
     private void OnExamine(Entity<SWFieldGeneratorComponent> ent, ref ExaminedEvent args)
     {
         args.PushMarkup(Loc.GetString("sw-field-examine",
-            ("charge", (int) ent.Comp.Charge), ("radius", ent.Comp.Radius)));
+            ("charge", (int) ent.Comp.Charge), ("radius", ent.Comp.PhysicsRadiusAt(EntityTime(ent.Owner)))));
     }
+
+    private TimeSpan EntityTime(EntityUid uid) => _timing.CurTime - _metadata.GetPauseTime(uid);
 
     private void OnShutdown(Entity<SWFieldGeneratorComponent> ent, ref ComponentShutdown args)
     {
@@ -164,6 +164,19 @@ public sealed class SWFieldGeneratorSystem : EntitySystem
         if (active && (Transform(ent).GridUid == null || !Transform(ent).Anchored))
             return;
 
+        var now = EntityTime(ent.Owner);
+        if (!active && ent.Comp.Active)
+        {
+            // Freeze the visible edge during its fade while retaining the requested target.
+            ent.Comp.StartRadius = ent.Comp.RadiusAt(now);
+            ent.Comp.ResizeStart = now;
+        }
+        else if (active)
+        {
+            // An inactive generator starts at its configured target.
+            ent.Comp.StartRadius = 0f;
+            ent.Comp.ResizeStart = now;
+        }
         ent.Comp.Active = active;
         Dirty(ent);
         if (!active)
@@ -180,35 +193,15 @@ public sealed class SWFieldGeneratorSystem : EntitySystem
         var uid = Spawn(null, new EntityCoordinates(ent, Vector2.Zero));
         ent.Comp.Boundary = uid;
         Dirty(ent);
+        // Register this local-only component before physics initialization ensures it.
+        var fixtures = new FixturesComponent { NetSyncEnabled = false };
+        EntityManager.AddComponent(uid, fixtures);
         var physics = AddComp<PhysicsComponent>(uid);
-        EnsureComp<FixturesComponent>(uid);
         _physics.SetBodyType(uid, BodyType.Static, body: physics);
         var boundaryComp = AddComp<SWFieldBoundaryComponent>(uid);
         boundaryComp.Generator = ent.Owner;
         Dirty(uid, boundaryComp);
-        var layer = ent.Comp.Particle
-            ? CollisionGroup.Impassable | CollisionGroup.HighImpassable | CollisionGroup.MidImpassable | CollisionGroup.LowImpassable | CollisionGroup.BulletImpassable
-            : CollisionGroup.BulletImpassable;
-        // Independent convex fixtures avoid duplicate child contacts for one fixture pair.
-        // One tile of radial thickness covers a 55 tiles/s projectile at the default
-        // 60 physics substeps per second, including at the seam.
-        var count = Math.Max(16, ent.Comp.Radius * 4);
-        for (var i = 0; i < count; i++)
-        {
-            var a = MathF.Tau * i / count;
-            var b = MathF.Tau * (i + 1) / count;
-            var first = new Vector2(MathF.Cos(a), MathF.Sin(a));
-            var second = new Vector2(MathF.Cos(b), MathF.Sin(b));
-            var inner = ent.Comp.Radius - 0.5f;
-            var outer = ent.Comp.Radius + 0.5f;
-            var points = new[] { first * inner, first * outer, second * outer, second * inner };
-            var shape = new PolygonShape();
-            if (!shape.Set(points, points.Length))
-                throw new InvalidOperationException("Failed to create field segment");
-            _fixtures.TryCreateFixture(uid, shape, $"field-{i}", collisionLayer: (int) layer,
-                body: physics, updates: i == count - 1);
-        }
-        _physics.WakeBody(uid, body: physics);
+        _boundarySystem.Refresh(uid, boundaryComp, ent.Comp, now);
         ent.Comp.HideAt = null;
         if (!ent.Comp.PvsActive)
         {
@@ -297,7 +290,7 @@ public sealed class SWFieldGeneratorSystem : EntitySystem
         RaiseNetworkEvent(new SWFieldImpactEvent(GetNetEntity(ent), local, heavy), filter);
         Play(ent, local, heavy ? "heavy" : "hit");
         ent.Comp.LastHit = _timing.CurTime;
-        ent.Comp.Charge = Math.Max(0, ent.Comp.Charge - cost * (ent.Comp.Radius + 5) / 20f);
+        ent.Comp.Charge = Math.Max(0, ent.Comp.Charge - cost * (ent.Comp.PhysicsRadiusAt(EntityTime(ent.Owner)) + 5) / 20f);
         Dirty(ent);
         if (ent.Comp.Charge <= 0)
         {
@@ -311,9 +304,10 @@ public sealed class SWFieldGeneratorSystem : EntitySystem
     {
         var coords = new EntityCoordinates(ent, position);
         var map = _transform.ToMapCoordinates(coords);
-        var range = name is "restore" or "collapse" ? ent.Comp.Radius + 16f : 24f;
+        var radius = ent.Comp.PhysicsRadiusAt(EntityTime(ent.Owner));
+        var range = name is "restore" or "collapse" ? radius + 16f : 24f;
         var parameters = AudioParams.Default.WithMaxDistance(range)
-            .WithReferenceDistance(name is "restore" or "collapse" ? ent.Comp.Radius : 4f);
+            .WithReferenceDistance(name is "restore" or "collapse" ? radius : 4f);
         _audio.PlayStatic(new SoundPathSpecifier("/Audio/_SW/FieldGenerators/" + name + ".ogg"),
             Filter.Pvs(map).AddInRange(map, range), coords, true, parameters);
     }
@@ -326,7 +320,8 @@ public sealed class SWFieldGeneratorSystem : EntitySystem
             if (!TryComp<SWFieldGeneratorComponent>(uid, out var field) || !field.Active)
                 continue;
             var center = _transform.ToMapCoordinates(Transform(uid).Coordinates);
-            if (center.MapId != map.MapId || Vector2.DistanceSquared(center.Position, map.Position) > field.Radius * field.Radius)
+            var radius = field.PhysicsRadiusAt(EntityTime(uid));
+            if (center.MapId != map.MapId || Vector2.DistanceSquared(center.Position, map.Position) > radius * radius)
                 continue;
             Impact((uid, field), map.Position, 250, true);
             return true;

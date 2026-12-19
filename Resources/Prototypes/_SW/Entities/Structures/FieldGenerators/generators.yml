@@ -8,14 +8,18 @@
   - type: InteractionOutline
   - type: Sprite
     sprite: _SW/Structures/FieldGenerators.rsi
-    state: ray
+    drawdepth: Objects
+    noRot: true
+    offset: 0, 0.6875
+    layers:
+    - state: ray
   - type: Physics
     bodyType: Static
   - type: Fixtures
     fixtures:
       fix1:
         shape: !type:PhysShapeAabb
-          bounds: "-0.4,-0.4,0.4,0.4"
+          bounds: "-1.3,-0.65,1.3,0.65"
         density: 190
         mask:
         - MachineMask
@@ -24,6 +28,14 @@
   - type: Transform
     anchored: true
   - type: SWFieldGenerator
+  - type: ActivatableUI
+    key: enum.SWFieldGeneratorUiKey.Key
+    blockSpectators: true
+  - type: UserInterface
+    interfaces:
+      enum.SWFieldGeneratorUiKey.Key:
+        type: SWFieldGeneratorBoundUserInterface
+        interactionRange: 2.5
 
 - type: entity
   parent: SWBaseFieldGenerator
@@ -38,6 +50,7 @@
   description: Blocks physical bodies in both directions while letting blaster bolts pass.
   components:
   - type: Sprite
-    state: particle
+    layers:
+    - state: particle
   - type: SWFieldGenerator
     particle: true

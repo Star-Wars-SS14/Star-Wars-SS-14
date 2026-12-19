@@ -9,7 +9,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Physics;
 using Content.Shared.Projectiles;
 using Content.Shared.Throwing;
-using Content.Shared.Verbs;
+using Content.Shared.UserInterface;
 using Robust.Server.Audio;
 using Robust.Server.GameStates;
 using Robust.Shared.Audio;
@@ -35,13 +35,18 @@ public sealed class SWFieldGeneratorSystem : EntitySystem
     [Dependency] private PvsOverrideSystem _pvs = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    private TimeSpan _nextUiRefresh;
 
     private readonly HashSet<EntityUid> _rayFields = new();
 
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<SWFieldGeneratorComponent, GetVerbsEvent<AlternativeVerb>>(OnVerbs);
+        SubscribeLocalEvent<SWFieldGeneratorComponent, ActivatableUIOpenAttemptEvent>(OnOpenAttempt);
+        SubscribeLocalEvent<SWFieldGeneratorComponent, BoundUIOpenedEvent>(OnUiOpened);
+        SubscribeLocalEvent<SWFieldGeneratorComponent, SWFieldGeneratorPowerMessage>(OnPowerMessage);
+        SubscribeLocalEvent<SWFieldGeneratorComponent, SWFieldGeneratorRadiusMessage>(OnRadiusMessage);
         SubscribeLocalEvent<SWFieldGeneratorComponent, ExaminedEvent>(OnExamine);
         SubscribeLocalEvent<SWFieldGeneratorComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<SWFieldBoundaryComponent, StartCollideEvent>(OnContact);
@@ -52,54 +57,61 @@ public sealed class SWFieldGeneratorSystem : EntitySystem
     private bool CanUse(EntityUid generator, EntityUid user)
     {
         return !TerminatingOrDeleted(generator) && !TerminatingOrDeleted(user) &&
-               !HasComp<GhostComponent>(user) && !_mobs.IsIncapacitated(user) && _blocker.CanInteract(user, generator) &&
-               _interaction.IsAccessible(user, generator) && _interaction.InRangeUnobstructed(user, generator);
+               Transform(generator).Anchored && Transform(generator).GridUid != null &&
+               !HasComp<GhostComponent>(user) && _mobs.IsAlive(user) && !_mobs.IsIncapacitated(user) && _blocker.CanInteract(user, generator) &&
+               _interaction.IsAccessible(user, generator) && _interaction.InRangeUnobstructed(user, generator, range: 2.5f);
     }
 
-    private void OnVerbs(Entity<SWFieldGeneratorComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
+    private void OnOpenAttempt(Entity<SWFieldGeneratorComponent> ent, ref ActivatableUIOpenAttemptEvent args)
     {
-        if (!args.CanAccess || !args.CanInteract || !CanUse(ent, args.User))
-            return;
-
-        var user = args.User;
-        args.Verbs.Add(new AlternativeVerb
-        {
-            Text = Loc.GetString(ent.Comp.Enabled ? "sw-field-toggle-off" : "sw-field-toggle-on", ("radius", ent.Comp.Radius), ("charge", (int) ent.Comp.Charge)),
-            Act = () =>
-            {
-                if (!CanUse(ent, user))
-                    return;
-                ent.Comp.Enabled = !ent.Comp.Enabled;
-                SetActive(ent, ent.Comp.Enabled && !ent.Comp.Depleted && ent.Comp.Charge > 0);
-            },
-        });
-
-        var category = new VerbCategory("sw-field-radius-category", null);
-        foreach (var delta in new[] { -10, -5, -1, 1, 5, 10 })
-        {
-            args.Verbs.Add(new AlternativeVerb
-            {
-                Category = category,
-                Text = Loc.GetString("sw-field-radius", ("delta", delta > 0 ? $"+{delta}" : delta.ToString())),
-                Act = () =>
-                {
-                    if (!CanUse(ent, user))
-                        return;
-                    var radius = Math.Clamp(ent.Comp.Radius + delta, 5, 50);
-                    if (ent.Comp.Radius == radius)
-                        return;
-                    ent.Comp.Radius = radius;
-                    Dirty(ent);
-                    if (ent.Comp.Active)
-                    {
-                        SetActive(ent, false);
-                        SetActive(ent, true);
-                    }
-                },
-            });
-        }
+        if (!CanUse(ent, args.User))
+            args.Cancel();
     }
 
+    private void OnUiOpened(Entity<SWFieldGeneratorComponent> ent, ref BoundUIOpenedEvent args)
+    {
+        if (!Equals(args.UiKey, SWFieldGeneratorUiKey.Key))
+            return;
+        if (!CanUse(ent, args.Actor))
+        {
+            _ui.CloseUi(ent.Owner, SWFieldGeneratorUiKey.Key, args.Actor);
+            return;
+        }
+        UpdateUi(ent);
+    }
+
+    private bool CanControl(Entity<SWFieldGeneratorComponent> ent, EntityUid user) =>
+        _ui.IsUiOpen(ent.Owner, SWFieldGeneratorUiKey.Key, user) && CanUse(ent, user);
+
+    private void OnPowerMessage(Entity<SWFieldGeneratorComponent> ent, ref SWFieldGeneratorPowerMessage args)
+    {
+        if (!CanControl(ent, args.Actor) || ent.Comp.Enabled == args.Enabled)
+            return;
+        ent.Comp.Enabled = args.Enabled;
+        SetActive(ent, ent.Comp.Enabled && !ent.Comp.Depleted && ent.Comp.Charge > 0);
+        UpdateUi(ent);
+    }
+
+    private void OnRadiusMessage(Entity<SWFieldGeneratorComponent> ent, ref SWFieldGeneratorRadiusMessage args)
+    {
+        if (!CanControl(ent, args.Actor) || args.Radius is < 5 or > 50 || args.Radius == ent.Comp.Radius)
+            return;
+        ent.Comp.Radius = args.Radius;
+        Dirty(ent);
+        if (ent.Comp.Active)
+        {
+            SetActive(ent, false);
+            SetActiveInternal(ent, true, false);
+        }
+        UpdateUi(ent);
+    }
+
+    private void UpdateUi(Entity<SWFieldGeneratorComponent> ent)
+    {
+        _ui.SetUiState(ent.Owner, SWFieldGeneratorUiKey.Key,
+            new SWFieldGeneratorUiState(ent.Comp.Particle, ent.Comp.Enabled, ent.Comp.Active,
+                ent.Comp.Depleted, ent.Comp.Radius, (int) ent.Comp.Charge));
+    }
     private void OnExamine(Entity<SWFieldGeneratorComponent> ent, ref ExaminedEvent args)
     {
         args.PushMarkup(Loc.GetString("sw-field-examine",
@@ -116,7 +128,9 @@ public sealed class SWFieldGeneratorSystem : EntitySystem
         ent.Comp.HideAt = null;
     }
 
-    private void SetActive(Entity<SWFieldGeneratorComponent> ent, bool active)
+    private void SetActive(Entity<SWFieldGeneratorComponent> ent, bool active) => SetActiveInternal(ent, active, true);
+
+    private void SetActiveInternal(Entity<SWFieldGeneratorComponent> ent, bool active, bool playRestore)
     {
         if (ent.Comp.Active == active)
         {
@@ -181,7 +195,8 @@ public sealed class SWFieldGeneratorSystem : EntitySystem
         }
         if (!ent.Comp.Particle)
             _rayFields.Add(ent.Owner);
-        Play(ent, Vector2.Zero, "restore");
+        if (playRestore)
+            Play(ent, Vector2.Zero, "restore");
     }
 
     private void OnBoundaryShutdown(Entity<SWFieldBoundaryComponent> ent, ref ComponentShutdown args)
@@ -300,9 +315,22 @@ public sealed class SWFieldGeneratorSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        var refreshUi = _timing.CurTime >= _nextUiRefresh;
+        if (refreshUi)
+            _nextUiRefresh = _timing.CurTime + TimeSpan.FromSeconds(0.25);
         var query = EntityQueryEnumerator<SWFieldGeneratorComponent>();
         while (query.MoveNext(out var uid, out var field))
         {
+            if (refreshUi && _ui.IsUiOpen(uid, SWFieldGeneratorUiKey.Key))
+            {
+                foreach (var actor in _ui.GetActors(uid, SWFieldGeneratorUiKey.Key).ToArray())
+                {
+                    if (!CanUse(uid, actor))
+                        _ui.CloseUi(uid, SWFieldGeneratorUiKey.Key, actor);
+                }
+                if (_ui.IsUiOpen(uid, SWFieldGeneratorUiKey.Key))
+                    UpdateUi((uid, field));
+            }
             if (field.HideAt is { } hideAt && _timing.CurTime >= hideAt)
             {
                 if (field.PvsActive)

@@ -37,6 +37,8 @@ public sealed partial class SWVehicleSystem : EntitySystem
         //SubscribeLocalEvent<SWInVehicleComponent, UpdateCanMoveEvent>(OnMoveInVehicle);
         //SubscribeLocalEvent<SWVehicleComponent, DestructionEventArgs>(OnDestroy);
         SubscribeLocalEvent<SWVehicleComponent, EntityTerminatingEvent>(OnTerminating);
+        SubscribeLocalEvent<SWInVehicleComponent, MobStateChangedEvent>(OnOccupantMobStateChanged);
+        SubscribeLocalEvent<SWInVehicleComponent, GetVerbsEvent<AlternativeVerb>>(OnGetOccupantExtractVerbs);
     }
 
     private void OnMapInit(Entity<SWVehicleComponent> ent, ref MapInitEvent args)
@@ -327,6 +329,37 @@ public sealed partial class SWVehicleSystem : EntitySystem
         }
     }
 
+    // SW: verb on the occupant themselves so nearby players can extract them
+    // even when the vehicle hull is hard to click through.
+    private void OnGetOccupantExtractVerbs(Entity<SWInVehicleComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || args.User == ent.Owner)
+            return;
+
+        var vehicle = ent.Comp.Vehicle;
+        if (!TryComp<SWVehicleExtractableComponent>(vehicle, out var extractable) ||
+            !TryComp<SWVehicleComponent>(vehicle, out var vehicleComp))
+            return;
+
+        if (!vehicleComp.RolesInfo.TryGetValue(ent.Comp.OccupiedRole, out var roleInfo) ||
+            roleInfo.Occupant == null)
+            return;
+
+        var rolePrototype = _prototype.Index(roleInfo.Role);
+        var roleName = Loc.GetString(rolePrototype.LocalizedName);
+        var delay = GetExtractionDelay(ent.Owner, extractable);
+        var occupantNet = GetNetEntity(ent.Owner);
+        var user = args.User;
+
+        args.Verbs.Add(new AlternativeVerb
+        {
+            Text = Loc.GetString("sw-vehicle-extract-verb", ("role", roleName)),
+            Category = VerbCategory.Eject,
+            Icon = new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/unbuckle.svg.192dpi.png")),
+            Act = () => StartExtraction((vehicle, extractable), user, ent.Comp.OccupiedRole, occupantNet, delay),
+        });
+    }
+
     private void StartExtraction(
         Entity<SWVehicleExtractableComponent> vehicle,
         EntityUid user,
@@ -371,6 +404,15 @@ public sealed partial class SWVehicleSystem : EntitySystem
         args.Handled = true;
     }
 
+    // Auto-eject occupants who go critical or die so bodies never stay stuck in seats.
+    private void OnOccupantMobStateChanged(Entity<SWInVehicleComponent> ent, ref MobStateChangedEvent args)
+    {
+        if (args.NewMobState == MobState.Alive)
+            return;
+
+        TryDeoccupy(ent);
+    }
+
     private void OnRotateAttempt(Entity<SWVehicleComponent> ent, ref RotateAttemptEvent args)
     {
         if (!HasOccupant(ent.Comp) && !IsUserInVehicle(args.User, ent))
@@ -403,7 +445,6 @@ public sealed partial class SWVehicleSystem : EntitySystem
 
         return false;
     }
-
     private bool RoleHasOccupant(SWVehicleComponent vehicle, string role, NetEntity occupant)
     {
         return vehicle.RolesInfo.TryGetValue(role, out var roleInfo) &&

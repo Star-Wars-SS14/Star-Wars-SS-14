@@ -5,7 +5,9 @@
   - type: Transform
   - type: Sprite
     sprite: _SW/Vehicles/landspeeder.rsi
-    state: landspeeder
+    layers:
+    - state: landspeeder
+      map: [ "damageLayer" ]
     drawdepth: OverMobs
   - type: Physics
     bodyType: Dynamic
@@ -33,19 +35,41 @@
     damageContainer: SWVehicleArmored
   - type: Damageable
     damageModifierSet: SWLightVehicle
+  - type: SWVehicleDamageVisuals
+    damagedThreshold: 400
   - type: Destructible
     thresholds:
       - trigger:
           !type:DamageTrigger
           damage: 800
         behaviors:
+          - !type:ExplodeBehavior
+          - !type:SpawnEntitiesBehavior
+            spawn:
+              SWLandspeederWreck:
+                min: 1
+                max: 1
           - !type:DoActsBehavior
             acts: [ "Destruction" ]
+  - type: Explosive
+    explosionType: Default
+    maxIntensity: 50
+    intensitySlope: 20
+    totalIntensity: 500
+    maxTileBreak: 1
+    canCreateVacuum: false
   - type: Pullable
   - type: Rotatable
     increment: 10
   - type: Clickable
   - type: InteractionOutline
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.SWVehicleDamageVisuals.Damaged:
+        damageLayer:
+          True: { state: landspeeder-damaged }
+          False: { state: landspeeder }
   - type: SWVehicle
     rolesInfo:
       driver:
@@ -131,6 +155,33 @@
     aliveDelay: 6
     criticalDelay: 3
     deadDelay: 1.5
+
+# SW: burning wreck left after destruction; animated landspeeder-destroyed state.
+- type: entity
+  id: SWLandspeederWreck
+  name: destroyed landspeeder
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: Sprite
+    sprite: _SW/Vehicles/landspeeder.rsi
+    state: landspeeder-destroyed
+    drawdepth: OverMobs
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.7,-1.6,0.7,1.6"
+        density: 1200
+        mask:
+        - MobMask
+        layer:
+        - MachineLayer
+  - type: Clickable
+  - type: InteractionOutline
 
 - type: swVehicleRole
   id: SWVehicleRoleLandspeederDriver

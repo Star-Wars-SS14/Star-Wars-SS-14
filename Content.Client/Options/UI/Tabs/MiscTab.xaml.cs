@@ -40,12 +40,13 @@ public sealed partial class MiscTab : Control
         // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         ShowOocPatronColor.Visible = _playerManager.LocalSession?.Channel?.UserData.PatronTier is { };
 
-        //SW start: only our two looks are offered, the base game's themes and layouts stay hidden
+        //SW start: offer the supported styles in a single dropdown
         // Control.AddOptionDropDown(CVars.InterfaceTheme, DropDownHudTheme, themeEntries);
         // Control.AddOptionDropDown(CCVars.UILayout, DropDownHudLayout, layoutEntries);
         Control.AddOptionDropDown(SWVars.HudStyle, DropDownHudStyle, new List<OptionDropDownCVar<string>.ValueOption>
         {
             new(SWVars.VanillaHudStyle, Loc.GetString("sw-ui-options-hud-style-vanilla")),
+            new(SWVars.MinimalistHudStyle, Loc.GetString("ui-options-hud-theme-minimalist")),
             new("light", Loc.GetString("sw-ui-options-hud-style-light")),
             new("console", Loc.GetString("sw-ui-options-hud-style-console")),
         });

@@ -25,6 +25,7 @@ namespace Content.Client._SW.UserInterface;
 public sealed partial class SWTerminalStyleUIController : UIController
 {
     private const string TerminalTheme = "SWTerminalTheme";
+    private const string MinimalistTheme = "SS14MinimalistTheme";
     private const string HandPanelOutline = "HighlightPanel";
 
     [Dependency] private IComponentFactory _factory = default!;
@@ -38,6 +39,8 @@ public sealed partial class SWTerminalStyleUIController : UIController
     private Stylesheet? _plain;
     private bool _vanillaApplied;
     private string _playerAccent = SWTerminalStyle.NeutralAccent;
+
+    private bool UsesVanillaHud => SWVars.IsVanillaHud(_cfg.GetCVar(SWVars.HudStyle));
 
     public override void Initialize()
     {
@@ -56,7 +59,7 @@ public sealed partial class SWTerminalStyleUIController : UIController
     /// </summary>
     public void ApplyOwnerAccent(Control window, EntityUid owner)
     {
-        if (!_cfg.GetCVar(SWVars.UITerminal) || _cfg.GetCVar(SWVars.HudStyle) == SWVars.VanillaHudStyle)
+        if (!_cfg.GetCVar(SWVars.UITerminal) || UsesVanillaHud)
             return;
 
         if (!EntityManager.TryGetComponent<SWConsoleFactionComponent>(owner, out var console))
@@ -113,7 +116,7 @@ public sealed partial class SWTerminalStyleUIController : UIController
         if (_sheets.SheetNanotrasen == null)
             return;
 
-        var wanted = _cfg.GetCVar(SWVars.HudStyle) != SWVars.VanillaHudStyle && _cfg.GetCVar(SWVars.UITerminal)
+        var wanted = !UsesVanillaHud && _cfg.GetCVar(SWVars.UITerminal)
             ? GetTerminal(_cfg.GetCVar(SWVars.UIPlayerAccent) ? _playerAccent : SWTerminalStyle.NeutralAccent)
             : _plain ??= Build(Array.Empty<StyleRule>());
 
@@ -133,7 +136,9 @@ public sealed partial class SWTerminalStyleUIController : UIController
             return;
 
         // Only our theme's outline is white. A tint would spoil the colours of any other theme.
-        var color = _cfg.GetCVar(SWVars.HudStyle) != SWVars.VanillaHudStyle && UIManager.CurrentTheme.ID == TerminalTheme ? SWTerminalStyle.AccentColor(_playerAccent) : Color.White;
+        var color = !UsesVanillaHud && UIManager.CurrentTheme.ID == TerminalTheme
+            ? SWTerminalStyle.AccentColor(_playerAccent)
+            : Color.White;
         TintHandOutlines(hotbar, color);
     }
 
@@ -155,11 +160,12 @@ public sealed partial class SWTerminalStyleUIController : UIController
     /// </summary>
     private void ApplyTheme()
     {
-        var vanilla = _cfg.GetCVar(SWVars.HudStyle) == SWVars.VanillaHudStyle;
-        if (vanilla)
+        if (UsesVanillaHud)
         {
             _vanillaApplied = true;
-            UIManager.SetActiveTheme(UIManager.DefaultTheme.ID);
+            UIManager.SetActiveTheme(_cfg.GetCVar(SWVars.HudStyle) == SWVars.MinimalistHudStyle
+                ? MinimalistTheme
+                : UIManager.DefaultTheme.ID);
             return;
         }
 

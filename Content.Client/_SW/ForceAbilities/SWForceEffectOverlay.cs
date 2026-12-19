@@ -17,6 +17,8 @@ internal sealed class SWForceEffectOverlay(
     private static readonly Color Ice = Color.FromHex("#7beaff");
     private static readonly Color Crimson = Color.FromHex("#ff4147");
     private static readonly Color Violet = Color.FromHex("#ca74ff");
+    private const int ArcSteps = 40;
+    private readonly Vector2[] _vertices = new Vector2[(ArcSteps + 1) * 2];
     private readonly SharedTransformSystem _transform = entities.System<SharedTransformSystem>();
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
@@ -52,7 +54,7 @@ internal sealed class SWForceEffectOverlay(
         }
     }
 
-    private static void DrawCue(DrawingHandleWorld h, SWForceEffectsSystem.Cue cue, Vector2 p, Vector2 source, float age)
+    private void DrawCue(DrawingHandleWorld h, SWForceEffectsSystem.Cue cue, Vector2 p, Vector2 source, float age)
     {
         var t = age / cue.Duration;
         var a = Min(1, Min(age * 20, (cue.Duration - age) * 5));
@@ -170,11 +172,15 @@ internal sealed class SWForceEffectOverlay(
         }
     }
 
-    private static void Shard(DrawingHandleWorld h, Vector2 p, float spin, Color color, float a)
+    private void Shard(DrawingHandleWorld h, Vector2 p, float spin, Color color, float a)
     {
         var d = Unit(spin) * 0.18f;
         var n = new Vector2(-d.Y, d.X) * 0.75f;
-        Span<Vector2> vertices = stackalloc Vector2[] { p - d, p - n, p + d, p + n * 0.7f };
+        var vertices = _vertices.AsSpan(0, 4);
+        vertices[0] = p - d;
+        vertices[1] = p - n;
+        vertices[2] = p + d;
+        vertices[3] = p + n * 0.7f;
         h.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, vertices, Color.DarkGray.WithAlpha(a));
         h.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, vertices[..3], color.WithAlpha(a * 0.64f));
         h.DrawLine(p - n, p + d, Color.White.WithAlpha(a));
@@ -207,14 +213,13 @@ internal sealed class SWForceEffectOverlay(
 
     private static Vector2 Unit(float angle) => new(Cos(angle), Sin(angle));
 
-    private static void Arc(DrawingHandleWorld h, Vector2 p, float r, float width, Color color,
+    private void Arc(DrawingHandleWorld h, Vector2 p, float r, float width, Color color,
         float start = 0, float sweep = Tau, float scaleY = 1)
     {
-        const int steps = 40;
-        Span<Vector2> band = stackalloc Vector2[(steps + 1) * 2];
-        for (var i = 0; i <= steps; i++)
+        Span<Vector2> band = _vertices;
+        for (var i = 0; i <= ArcSteps; i++)
         {
-            var v = Unit(start + sweep * i / steps) * new Vector2(1, scaleY);
+            var v = Unit(start + sweep * i / ArcSteps) * new Vector2(1, scaleY);
             band[2 * i] = p + v * (r - 0.5f * width);
             band[2 * i + 1] = p + v * (r + 0.5f * width);
         }

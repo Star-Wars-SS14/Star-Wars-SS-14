@@ -2,23 +2,31 @@ ent-SWForceMasteryAction = Recall teachings
     .desc = Open your list of Force powers to review or confirm your choice.
 
 sw-force-mastery-title = Force mastery
-sw-force-mastery-jedi = Path of the Jedi
-sw-force-mastery-sith = Path of the Sith
-sw-force-mastery-budget = { $remaining } of { $budget } points left
-sw-force-mastery-cost = Cost { $cost }
-sw-force-mastery-cooldown = Cooldown { $seconds } s
-sw-force-mastery-no-cooldown = No cooldown
-sw-force-mastery-add = Select
+sw-force-mastery-common = Common powers
+sw-force-mastery-light = Light side
+sw-force-mastery-dark = Dark side
+sw-force-mastery-points = Mastery points
+sw-force-mastery-cost = Cost
+sw-force-mastery-point-count = { $cost } { $cost ->
+    [one] point
+   *[other] points
+    }
+sw-force-mastery-cooldown = Cooldown
+sw-force-mastery-seconds = { $seconds } s
+sw-force-mastery-no-cooldown = None
+sw-force-mastery-add = Add to selection
 sw-force-mastery-remove = Remove
 sw-force-mastery-learned = Learned
-sw-force-mastery-locked = Unselected
-sw-force-mastery-too-expensive = Too expensive
-sw-force-mastery-confirm = Learn powers
-sw-force-mastery-loading = Loading available powers…
-sw-force-mastery-instructions = Once confirmed, your choices are final for this round.
+sw-force-mastery-locked = Not learned
+sw-force-mastery-too-expensive = Not enough points
+sw-force-mastery-selection = Your powers
+sw-force-mastery-empty = No powers selected
+sw-force-mastery-confirm = Learn
+sw-force-mastery-loading = Loading powers…
+sw-force-mastery-instructions = Your choice is final for this round.
 sw-force-mastery-pending = Confirming choices…
-sw-force-mastery-confirmed = You have learned these powers for the rest of the round.
-sw-force-mastery-rejected = Could not confirm. Check your choices and try again.
+sw-force-mastery-confirmed = Powers learned for this round.
+sw-force-mastery-rejected = Could not confirm. Please try again.
 
 sw-force-mastery-influence-effect = Suggest that another character should heed your orders.
 sw-force-mastery-attract-effect = Pull a selected item toward you.

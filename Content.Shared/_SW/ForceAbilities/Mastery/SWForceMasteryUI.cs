@@ -17,7 +17,7 @@ public enum SWForceMasteryUiKey : byte
 }
 
 [Serializable, NetSerializable]
-public readonly record struct SWForceMasteryOffer(EntProtoId Action, int Cost, LocId? Description, TimeSpan? Cooldown);
+public readonly record struct SWForceMasteryOffer(EntProtoId Action, int Cost, LocId? Description, TimeSpan? Cooldown, bool Common);
 
 [Serializable, NetSerializable]
 public sealed class SWForceMasteryState(

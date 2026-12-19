@@ -1,3 +1,4 @@
+using Content.Client._SW.UserInterface;
 using Content.Shared._SW.ForceAbilities.Mastery;
 using Robust.Client.UserInterface;
 using Robust.Shared.Prototypes;
@@ -16,6 +17,7 @@ public sealed class SWForceMasteryBoundUserInterface(EntityUid owner, Enum uiKey
         _window.SetDraft(draft.Actions);
         _window.OnConfirm += selection => SendMessage(new SWForceMasteryConfirmMessage(selection));
         _window.OpenCentered();
+        SWWindowFit.Fit(_window);
         SendMessage(new SWForceMasteryRequestMessage());
     }
 

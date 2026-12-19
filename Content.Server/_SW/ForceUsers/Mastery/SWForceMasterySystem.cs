@@ -174,7 +174,7 @@ public sealed partial class SWForceMasterySystem : EntitySystem
         foreach (var ability in Offers(ent.Comp.Side, catalog).OrderBy(ability => ability.Cost))
         {
             if (ability.Action.TryGet(out var action, _prototypes, _factory))
-                offers.Add(new SWForceMasteryOffer(ability.Action, ability.Cost, ability.Description, action.UseDelay));
+                offers.Add(new SWForceMasteryOffer(ability.Action, ability.Cost, ability.Description, action.UseDelay, ability.Side == null));
         }
 
         // BUI component states replicate to nearby players. Send the selection only to its owner.

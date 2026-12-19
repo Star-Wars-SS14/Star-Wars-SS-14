@@ -2,23 +2,32 @@ ent-SWForceMasteryAction = Вспомнить учение
     .desc = Открыть список умений Силы и подтвердить свой выбор.
 
 sw-force-mastery-title = Учение Силы
-sw-force-mastery-jedi = Путь джедая
-sw-force-mastery-sith = Путь ситха
-sw-force-mastery-budget = Осталось { $remaining } из { $budget } очков
-sw-force-mastery-cost = Цена { $cost }
-sw-force-mastery-cooldown = Перезарядка { $seconds } с
-sw-force-mastery-no-cooldown = Без перезарядки
-sw-force-mastery-add = Выбрать
-sw-force-mastery-remove = Убрать
+sw-force-mastery-common = Общие техники
+sw-force-mastery-light = Светлая сторона
+sw-force-mastery-dark = Тёмная сторона
+sw-force-mastery-points = Очки мастерства
+sw-force-mastery-cost = Стоимость
+sw-force-mastery-point-count = { $cost } { $cost ->
+    [one] очко
+    [few] очка
+   *[other] очков
+    }
+sw-force-mastery-cooldown = Перезарядка
+sw-force-mastery-seconds = { $seconds } с
+sw-force-mastery-no-cooldown = Нет
+sw-force-mastery-add = Добавить в набор
+sw-force-mastery-remove = Убрать из набора
 sw-force-mastery-learned = Изучено
-sw-force-mastery-locked = Не выбрано
-sw-force-mastery-too-expensive = Мало очков
-sw-force-mastery-confirm = Изучить выбранное
-sw-force-mastery-loading = Загружаем доступные умения…
-sw-force-mastery-instructions = После подтверждения изменить набор можно будет в следующем раунде.
+sw-force-mastery-locked = Не изучено
+sw-force-mastery-too-expensive = Не хватает очков
+sw-force-mastery-selection = Ваш набор
+sw-force-mastery-empty = Техники не выбраны
+sw-force-mastery-confirm = Изучить
+sw-force-mastery-loading = Загружаем техники…
+sw-force-mastery-instructions = Выбор действует до конца раунда.
 sw-force-mastery-pending = Подтверждаем выбор…
-sw-force-mastery-confirmed = Умения изучены до конца раунда.
-sw-force-mastery-rejected = Выбор не принят. Проверьте доступность умений и попробуйте снова.
+sw-force-mastery-confirmed = Набор изучен до конца раунда.
+sw-force-mastery-rejected = Не удалось изучить техники. Попробуйте ещё раз.
 
 sw-force-mastery-influence-effect = Внушает другому персонажу, что он должен прислушиваться к вашим приказам.
 sw-force-mastery-attract-effect = Притягивает выбранный предмет к вам.

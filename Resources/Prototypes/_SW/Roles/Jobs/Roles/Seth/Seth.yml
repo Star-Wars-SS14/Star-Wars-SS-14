@@ -43,7 +43,7 @@
   storage:
     back:
     - SWFirstAidKitFilled
-    
+
 ###Empire
 - type: startingGear
   id: EmpireSoldierGear

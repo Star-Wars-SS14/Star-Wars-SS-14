@@ -18,7 +18,7 @@
     sprite: _SW/Clothing/Hands/Gloves/citizen.rsi
   - type: Clothing
     sprite: _SW/Clothing/Hands/Gloves/citizen.rsi
-    
+
 - type: entity
   parent: ClothingHandsBase
   id: SWIKZTGloves

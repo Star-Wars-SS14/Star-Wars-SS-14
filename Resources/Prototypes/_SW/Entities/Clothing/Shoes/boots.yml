@@ -106,3 +106,14 @@
     containers:
       item:
       - SWVibroDagger
+
+# SW: inherits the hidden vibro dagger container from the filled combat boots.
+- type: entity
+  parent: SWClothingShoesBootsCombatFilled
+  id: SWIKZTBoots
+  name: IKZT boots
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Shoes/Boots/IKZT/boots.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Shoes/Boots/IKZT/boots.rsi

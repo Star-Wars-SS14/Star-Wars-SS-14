@@ -1,0 +1,50 @@
+- type: entity
+  parent: [ClothingOuterBase, AllowSuitStorageClothing]
+  id: SWIKZTArmorPatrol
+  name: IKZT patrol armor
+  components:
+  - type: Item
+    size: Huge
+  - type: Sprite
+    sprite: _SW/Clothing/OuterClothing/Suits/IKZT/patrol.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/OuterClothing/Suits/IKZT/patrol.rsi
+  - type: PressureProtection
+    highPressureMultiplier: 0.02
+    lowPressureMultiplier: 1000
+  - type: TemperatureProtection
+    coefficient: 0.01
+  - type: Armor
+    modifiers:
+      coefficients:
+        Slash: 0.5
+        Heat: 0.5
+        Cold: 0.6
+        Piercing: 0.5
+  - type: GroupExamine
+
+# SW: officer plate is 10% stronger than patrol (coefficients x0.9).
+- type: entity
+  parent: [ClothingOuterBase, AllowSuitStorageClothing]
+  id: SWIKZTArmorOfficer
+  name: IKZT officer armor
+  components:
+  - type: Item
+    size: Huge
+  - type: Sprite
+    sprite: _SW/Clothing/OuterClothing/Suits/IKZT/officer.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/OuterClothing/Suits/IKZT/officer.rsi
+  - type: PressureProtection
+    highPressureMultiplier: 0.02
+    lowPressureMultiplier: 1000
+  - type: TemperatureProtection
+    coefficient: 0.01
+  - type: Armor
+    modifiers:
+      coefficients:
+        Slash: 0.45
+        Heat: 0.45
+        Cold: 0.54
+        Piercing: 0.45
+  - type: GroupExamine

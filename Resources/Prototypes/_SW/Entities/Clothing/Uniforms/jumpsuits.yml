@@ -87,3 +87,13 @@
     sprite: _SW/Clothing/Uniforms/Jumpsuit/impccuniform.rsi
   - type: Clothing
     sprite: _SW/Clothing/Uniforms/Jumpsuit/impccuniform.rsi
+    
+- type: entity
+  parent: ClothingUniformBase
+  id: SWIKZTJumpsuit
+  name: IKZT jumpsuit
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/Jumpsuit/IKZT/uniform.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/Jumpsuit/IKZT/uniform.rsi

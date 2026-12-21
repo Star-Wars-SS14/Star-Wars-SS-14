@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.GameTicking;
 using Content.Server.Station.Systems;
@@ -90,8 +91,31 @@ public sealed partial class SWZMappedStackSystem : EntitySystem
                 if (!_excavation.TryChangeBoundary(new MapCoordinates(entrance, args.Map), SWZDigAction.Open))
                     Log.Warning($"Could not open authored shaft at {entrance} for {definition.ID}.");
             }
-            if (definition.Rift != null && !_rift.TryOpen(definition, args.Map))
-                Log.Warning($"Could not open authored rift for {definition.ID}. Check the aligned cover tiles.");
+            // Opening an upper rift validates that the lower floor exists. Open
+            // from highest to lowest Z regardless of prototype dictionary order.
+            var riftLevels = new List<int>(definition.AdditionalRifts.Keys);
+            if (riftLevels.Remove(0))
+                Log.Warning($"Ignoring additional rift at Z=0 for {definition.ID}; use Rift instead.");
+            if (definition.Rift != null)
+                riftLevels.Add(0);
+            riftLevels.Sort((a, b) => b.CompareTo(a));
+            foreach (var z in riftLevels)
+            {
+                var bounds = z == 0 ? definition.Rift!.Value : definition.AdditionalRifts[z];
+                var map = args.Map;
+                if (z != 0)
+                {
+                    if (!definition.Levels.ContainsKey(z) ||
+                        !_layers.TryOffsetLayer(new MapCoordinates(default, args.Map), z, out var layer))
+                    {
+                        Log.Warning($"Could not find authored rift level Z={z} for {definition.ID}.");
+                        continue;
+                    }
+                    map = layer.MapId;
+                }
+                if (!_rift.TryOpen(map, bounds, definition.GridOrigin, definition.RiftCover, definition.RiftRailing))
+                    Log.Warning($"Could not open authored rift at Z={z} for {definition.ID}. Check the level and aligned cover tiles.");
+            }
             return;
         }
     }

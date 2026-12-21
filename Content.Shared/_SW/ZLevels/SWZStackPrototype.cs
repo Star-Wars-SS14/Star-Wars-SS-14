@@ -35,6 +35,10 @@ public sealed partial class SWZStackPrototype : IPrototype
     [DataField]
     public Box2? Rift;
 
+    /// <summary>Optional openings on nonzero levels, using the same cover and railing as Rift.</summary>
+    [DataField]
+    public Dictionary<int, Box2> AdditionalRifts = new();
+
     [DataField]
     public EntProtoId RiftCover = "CMWallRock";
 

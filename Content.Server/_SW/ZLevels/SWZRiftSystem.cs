@@ -62,27 +62,30 @@ public sealed partial class SWZRiftSystem : EntitySystem
             MathF.Round(size.X) != size.X || MathF.Round(size.Y) != size.Y)
             return false;
 
+        EntityUid? lowerGrid = null;
         var cells = new HashSet<Vector2i>();
         var cover = new List<EntityUid>();
         var rails = new List<(Vector2i Cell, Angle Angle)>();
-        for (var dy = 0; dy < (int) size.Y; dy++)
-        for (var dx = 0; dx < (int) size.X; dx++)
-        {
-            var cell = new Vector2i((int) start.X + dx, (int) start.Y + dy);
-            var position = _maps.GridTileToWorld(grid.Owner, grid.Comp, cell);
-            if (_maps.GetTileRef(grid, cell).Tile.IsEmpty ||
-                !_shafts.TryGetCell(new MapCoordinates(position.Position, lower.MapId), out _, out _))
-                return false;
+        for (var dy = 0; dy < (int)size.Y; dy++)
+            for (var dx = 0; dx < (int)size.X; dx++)
+            {
+                var cell = new Vector2i((int)start.X + dx, (int)start.Y + dy);
+                var position = _maps.GridTileToWorld(grid.Owner, grid.Comp, cell);
+                if (_maps.GetTileRef(grid, cell).Tile.IsEmpty ||
+                    !_shafts.TryGetCell(new MapCoordinates(position.Position, lower.MapId), out var lowerCellGrid, out _) ||
+                    (lowerGrid != null && lowerGrid != lowerCellGrid.Owner))
+                    return false;
+                lowerGrid = lowerCellGrid.Owner;
 
-            // Never remove shafts, furniture or arbitrary entities to make an opening.
-            var entities = _maps.GetAnchoredEntitiesEnumerator(grid.Owner, grid.Comp, cell);
-            if (!entities.MoveNext(out var rock) ||
-                MetaData(rock.Value).EntityPrototype?.ID != coverPrototype.Id ||
-                entities.MoveNext(out _))
-                return false;
-            cells.Add(cell);
-            cover.Add(rock.Value);
-        }
+                // Never remove shafts, furniture or arbitrary entities to make an opening.
+                var entities = _maps.GetAnchoredEntitiesEnumerator(grid.Owner, grid.Comp, cell);
+                if (!entities.MoveNext(out var rock) ||
+                    MetaData(rock.Value).EntityPrototype?.ID != coverPrototype.Id ||
+                    entities.MoveNext(out _))
+                    return false;
+                cells.Add(cell);
+                cover.Add(rock.Value);
+            }
 
         foreach (var cell in cells)
         {
@@ -126,6 +129,7 @@ public sealed partial class SWZRiftSystem : EntitySystem
         var aperture = EnsureComp<SWZRiftComponent>(surfaceUid);
         aperture.Aperture = bounds;
         aperture.LowerMap = GetNetEntity(_maps.GetMap(lower.MapId));
+        aperture.LowerGrid = lowerGrid;
         Dirty(surfaceUid, aperture);
         return true;
     }
@@ -162,98 +166,134 @@ public sealed partial class SWZRiftSystem : EntitySystem
         if (TerminatingOrDeleted(viewer) || _containers.IsEntityInContainer(viewer))
             return null;
         var origin = _transform.GetMapCoordinates(viewer);
-        if (!_maps.TryGetMap(origin.MapId, out var surface) ||
-            !TryComp<SWZRiftComponent>(surface, out var rift) ||
-            !TryGetEntity(rift.LowerMap, out var lower) || !TryComp<MapComponent>(lower, out var lowerMap))
+        if (!_maps.TryGetMap(origin.MapId, out var surface) || surface is not { } surfaceUid ||
+            !TryComp<SWZRiftComponent>(surfaceUid, out var firstRift))
+            return null;
+        var firstNearest = Vector2.Clamp(origin.Position, firstRift.Aperture.BottomLeft, firstRift.Aperture.TopRight);
+        if (Vector2.DistanceSquared(origin.Position, firstNearest) > SWZRiftComponent.ViewRange * SWZRiftComponent.ViewRange)
             return null;
 
-        var area = rift.Aperture;
-        var nearest = Vector2.Clamp(origin.Position, area.BottomLeft, area.TopRight);
-        if (Vector2.DistanceSquared(origin.Position, nearest) > SWZRiftComponent.ViewRange * SWZRiftComponent.ViewRange)
-            return null;
-
-        // The lower map is only streamed if the viewer can actually look into the opening.
-        var canSeeOpening = IsOpenAndVisible(ProjectIntoAperture(nearest));
-        for (var y = area.Bottom + 0.5f; y < area.Top && !canSeeOpening; y++)
-        for (var x = area.Left + 0.5f; x < area.Right && !canSeeOpening; x++)
-            canSeeOpening = IsOpenAndVisible(new Vector2(x, y));
-        if (!canSeeOpening)
-            return null;
-
-        List<EntityUid> result = [lower.Value];
-        _found.Clear();
-        // Allow up to 0.75 tiles beyond each edge for moving sprites and interpolation.
-        const float spriteMargin = 0.75f;
-        var spriteArea = area.Enlarged(spriteMargin);
-        _lookup.GetEntitiesIntersecting(lowerMap.MapId, spriteArea, _found, LookupFlags.Uncontained | LookupFlags.Approximate);
-        foreach (var entity in _found)
+        // Each position must be open through every preceding layer, not merely
+        // inside the bounding box of the deepest opening.
+        var chain = new List<(MapId Map, Box2 Area)>();
+        var current = surfaceUid;
+        List<EntityUid>? result = null;
+        for (var depth = 0; depth < SWZRiftComponent.MaxViewDepth; depth++)
         {
-            if (TerminatingOrDeleted(entity) || _containers.IsEntityInContainer(entity))
-                continue;
-            var at = _transform.GetMapCoordinates(entity);
-            if (at.MapId != lowerMap.MapId)
-                continue;
+            if (!TryComp<SWZRiftComponent>(current, out var rift) ||
+                !TryGetEntity(rift.LowerMap, out var lower) ||
+                !TryComp<MapComponent>(lower, out var lowerMap))
+                break;
 
-            if (!area.Contains(at.Position))
+            var cycle = lowerMap.MapId == origin.MapId;
+            foreach (var (map, _) in chain)
+                cycle |= lowerMap.MapId == map;
+            if (cycle)
+                break;
+
+            var area = rift.Aperture;
+            var mapId = Transform(current).MapID;
+            chain.Add((mapId, area));
+            var nearest = Vector2.Clamp(origin.Position, area.BottomLeft, area.TopRight);
+            if (Vector2.DistanceSquared(origin.Position, nearest) > SWZRiftComponent.ViewRange * SWZRiftComponent.ViewRange)
+                break;
+            var canSeeOpening = IsOpenAndVisible(ProjectIntoAperture(nearest, area));
+            for (var y = area.Bottom + 0.5f; y < area.Top && !canSeeOpening; y++)
+                for (var x = area.Left + 0.5f; x < area.Right && !canSeeOpening; x++)
+                    canSeeOpening = IsOpenAndVisible(new Vector2(x, y));
+            if (!canSeeOpening)
+                break;
+
+            result ??= new List<EntityUid>();
+            result.Add(lower.Value);
+            _found.Clear();
+            // Preserve the existing first-level sprite interpolation margin.
+            const float spriteMargin = 0.75f;
+            var spriteArea = area.Enlarged(spriteMargin);
+            _lookup.GetEntitiesIntersecting(lowerMap.MapId, spriteArea, _found, LookupFlags.Uncontained | LookupFlags.Approximate);
+            foreach (var entity in _found)
             {
-                // Only unanchored actors and items get the margin, not terrain or machinery.
-                if (Transform(entity).Anchored ||
-                    (!HasComp<MobStateComponent>(entity) && !HasComp<ItemComponent>(entity)) ||
-                    !spriteArea.Contains(at.Position))
+                if (TerminatingOrDeleted(entity) || _containers.IsEntityInContainer(entity))
                     continue;
-            }
+                var at = _transform.GetMapCoordinates(entity);
+                if (at.MapId != lowerMap.MapId)
+                    continue;
 
-            // Test the visible part just inside the aperture, not a point behind its rim.
-            if (!IsOpenAndVisible(ProjectIntoAperture(at.Position)))
-                continue;
-
-            result.Add(entity);
-            // Only direct, visible equipment: never recurse into inventories or storage.
-            if (TryComp<InventoryComponent>(entity, out var inventory))
-            {
-                var slots = _inventory.GetSlotEnumerator((entity, inventory));
-                const SlotFlags excluded = SlotFlags.POCKET | SlotFlags.IDCARD | SlotFlags.SUITSTORAGE | SlotFlags.PREVENTEQUIP;
-                while (slots.NextItem(out var item, out var slot))
+                if (!area.Contains(at.Position))
                 {
-                    if (slot.StripHidden || (slot.SlotFlags & excluded) != 0 ||
-                        !TryComp<ClothingComponent>(item, out var clothing) ||
-                        (clothing.Slots & slot.SlotFlags) == SlotFlags.NONE || TerminatingOrDeleted(item))
+                    // Only unanchored actors and items get the margin, not terrain or machinery.
+                    if (depth > 0 || Transform(entity).Anchored ||
+                        (!HasComp<MobStateComponent>(entity) && !HasComp<ItemComponent>(entity)) ||
+                        !spriteArea.Contains(at.Position))
                         continue;
-                    result.Add(item);
                 }
-            }
 
-            if (TryComp<HandsComponent>(entity, out var hands) && hands.ShowInHands)
-            {
-                foreach (var item in _hands.EnumerateHeld((entity, hands)))
+                // Test the visible part just inside the aperture, not a point behind its rim.
+                if (!IsOpenAndVisible(ProjectIntoAperture(at.Position, area)))
+                    continue;
+
+                result.Add(entity);
+                // Only direct, visible equipment: never recurse into inventories or storage.
+                if (TryComp<InventoryComponent>(entity, out var inventory))
                 {
-                    if (!TerminatingOrDeleted(item) && HasComp<ItemComponent>(item))
+                    var slots = _inventory.GetSlotEnumerator((entity, inventory));
+                    const SlotFlags excluded = SlotFlags.POCKET | SlotFlags.IDCARD | SlotFlags.SUITSTORAGE | SlotFlags.PREVENTEQUIP;
+                    while (slots.NextItem(out var item, out var slot))
+                    {
+                        if (slot.StripHidden || (slot.SlotFlags & excluded) != 0 ||
+                            !TryComp<ClothingComponent>(item, out var clothing) ||
+                            (clothing.Slots & slot.SlotFlags) == SlotFlags.NONE || TerminatingOrDeleted(item))
+                            continue;
                         result.Add(item);
+                    }
+                }
+
+                if (TryComp<HandsComponent>(entity, out var hands) && hands.ShowInHands)
+                {
+                    foreach (var item in _hands.EnumerateHeld((entity, hands)))
+                    {
+                        if (!TerminatingOrDeleted(item) && HasComp<ItemComponent>(item))
+                            result.Add(item);
+                    }
                 }
             }
+            // Point-light-only proxies may not be indexed as spatial entities.
+            foreach (var (proxy, position) in _portalLights.ProxiesOn(lowerMap.MapId))
+                if (area.Contains(position) && IsOpenAndVisible(position))
+                    result.Add(proxy);
+            // Use the grid validated while the rift was opened, even if its
+            // tiles beneath the opening have since been removed.
+            if (rift.LowerGrid is { } grid && !TerminatingOrDeleted(grid) &&
+                HasComp<MapGridComponent>(grid) && Transform(grid).MapID == lowerMap.MapId)
+                result.Add(grid);
+            current = lower.Value;
         }
-        // Point-light-only proxies may not be indexed as spatial entities.
-        foreach (var (proxy, position) in _portalLights.ProxiesOn(lowerMap.MapId))
-            if (area.Contains(position) && IsOpenAndVisible(ProjectIntoAperture(position)))
-                result.Add(proxy);
-        // The floor must be present even when there are no actors or objects inside the opening.
-        if (_shafts.TryGetCell(new MapCoordinates(area.Center, lowerMap.MapId), out var grid, out _))
-            result.Add(grid.Owner);
         return result;
 
-        Vector2 ProjectIntoAperture(Vector2 at)
+        static Vector2 ProjectIntoAperture(Vector2 at, Box2 area)
         {
             const float edgeInset = 0.01f;
             return Vector2.Clamp(at, area.BottomLeft + new Vector2(edgeInset), area.TopRight - new Vector2(edgeInset));
         }
 
-        bool IsOpenAndVisible(Vector2 at) => !HasSurfaceFloor(at) && _interaction.InRangeUnobstructed(origin,
-            new MapCoordinates(at, origin.MapId), SWZRiftComponent.ViewRange,
-            CollisionGroup.Opaque, entity => entity == viewer);
+        bool IsOpenAndVisible(Vector2 at)
+        {
+            foreach (var (map, aperture) in chain)
+            {
+                if (!aperture.Contains(at) || HasFloor(map, at))
+                    return false;
+                // Check sight against opaque obstacles at every preceding level.
+                if (!_interaction.InRangeUnobstructed(new MapCoordinates(origin.Position, map),
+                        new MapCoordinates(at, map), SWZRiftComponent.ViewRange,
+                        CollisionGroup.Opaque,
+                        entity => entity == viewer || (map != origin.MapId && HasComp<MobStateComponent>(entity))))
+                    return false;
+            }
+            return true;
+        }
 
-        // Match the rendering mask: a tiled-over cell must not stream what is below it.
-        bool HasSurfaceFloor(Vector2 at) =>
-            _maps.TryFindGridAt(origin.MapId, at, out var surfaceGrid, out var surfaceGridComp) &&
-            _maps.TryGetTileRef(surfaceGrid, surfaceGridComp, at, out var tile) && !tile.Tile.IsEmpty;
+        bool HasFloor(MapId map, Vector2 at) =>
+            _maps.TryFindGridAt(map, at, out var grid, out var gridComp) &&
+            _maps.TryGetTileRef(grid, gridComp, at, out var tile) && !tile.Tile.IsEmpty;
     }
 }

@@ -13,5 +13,9 @@ public sealed partial class SWZRiftComponent : Component
     [AutoNetworkedField]
     public NetEntity LowerMap;
 
+    // Server-side PVS reference; never sent as component state.
+    public EntityUid? LowerGrid;
+
     public const float ViewRange = 7f;
+    public const int MaxViewDepth = 3;
 }

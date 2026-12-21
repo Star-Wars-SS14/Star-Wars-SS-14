@@ -147,7 +147,7 @@
   description: Заставьте другого гуманоида подчиниться вашей воле через секунду после применения. Учтите, что если ему сообщат о влиянии, то он избавится от него.
   components:
   - type: Action
-    useDelay: 20
+    useDelay: 1800
   - type: Sprite
     layers:
     - texture: _SW/Interface/Actions/force_attract.png

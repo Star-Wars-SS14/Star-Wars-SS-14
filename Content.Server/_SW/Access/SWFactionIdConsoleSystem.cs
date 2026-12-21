@@ -27,7 +27,7 @@ using Robust.Shared.Random;
 
 namespace Content.Server._SW.Access;
 
-public sealed class SWFactionIdConsoleSystem : EntitySystem
+public sealed partial class SWFactionIdConsoleSystem : EntitySystem
 {
     [Dependency] private ItemSlotsSystem _slots = default!;
     [Dependency] private IConfigurationManager _config = default!;

@@ -4,7 +4,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._SW.Access;
 
-public sealed class SWFactionIdConsoleBoundUserInterface : BoundUserInterface
+public sealed partial class SWFactionIdConsoleBoundUserInterface : BoundUserInterface
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
     private SWFactionIdConsoleWindow? _window;

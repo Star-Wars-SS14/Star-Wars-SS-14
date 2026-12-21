@@ -29,6 +29,7 @@ public sealed partial class SWForceMasterySystem : EntitySystem
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<SWForceSenseEvent>(OnSense);
         SubscribeLocalEvent<SWForceMasteryComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<SWForceMasteryComponent, PlayerAttachedEvent>(OnAttached);
         SubscribeLocalEvent<SWForceMasteryComponent, PlayerDetachedEvent>(OnDetached);

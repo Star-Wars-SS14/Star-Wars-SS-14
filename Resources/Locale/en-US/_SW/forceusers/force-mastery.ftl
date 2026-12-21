@@ -35,3 +35,8 @@ sw-force-mastery-heal-effect = After a short delay, heal the target’s wounds a
 sw-force-mastery-push-effect = Push the target away and knock them down for 2 seconds.
 sw-force-mastery-lightning-effect = Stun your target and inflict 25 heat damage.
 sw-force-mastery-strangulate-effect = Choke your target. Use again on the same target to release them.
+
+ent-SWForceSenseAction = Force Sense
+    .desc = Sense whether a Force user of the opposing side is within 15 tiles, even through walls.
+sw-force-sense-found = There is an opposing Force user nearby.
+sw-force-sense-none = There are no opposing Force users nearby.

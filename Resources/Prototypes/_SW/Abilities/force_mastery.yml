@@ -11,10 +11,29 @@
     event: !type:OpenUiActionEvent
       key: enum.SWForceMasteryUiKey.Key
 
+- type: entity
+  parent: SWLegacySingleIconAction
+  id: SWForceSenseAction
+  name: Force Sense
+  description: Sense whether a Force user of the opposing side is nearby.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 60
+  - type: Sprite
+    layers:
+    - texture: Interface/Actions/eyeclose.png
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:SWForceSenseEvent
+      radius: 15
+
 - type: swForceMasteryCatalog
   id: SWForceMastery
   budget: 10
   abilities:
+  - action: SWForceSenseAction
+    cost: 1
   - action: SWForceInfluenceAction
     cost: 1
     description: sw-force-mastery-influence-effect

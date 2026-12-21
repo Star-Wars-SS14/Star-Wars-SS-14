@@ -11,6 +11,33 @@ namespace Content.Server.Access.Systems;
 
 public sealed partial class IdCardConsoleSystem
 {
+    private bool ValidateConsoleWrite(EntityUid uid, IdCardConsoleComponent console, WriteToTargetIdMessage message,
+        out HashSet<ProtoId<AccessLevelPrototype>>? permissions)
+    {
+        permissions = null;
+        if (!TryComp<SWFactionIdConsoleComponent>(uid, out var faction))
+            return true;
+        var valid = ValidateFactionWrite(console, faction, message, out var factionPermissions);
+        permissions = factionPermissions;
+        return valid;
+    }
+
+    private IdCardConsoleBoundUserInterfaceState FactionConsoleState(EntityUid uid, IdCardConsoleComponent console,
+        IdCardConsoleBoundUserInterfaceState state)
+    {
+        if (!TryComp<SWFactionIdConsoleComponent>(uid, out var faction))
+            return state;
+        var authorized = TryGetFactionPermissions(console, faction, out var permissions);
+        return new IdCardConsoleBoundUserInterfaceState(state.IsPrivilegedIdPresent, authorized, state.IsTargetIdPresent,
+            state.TargetIdFullName, state.TargetIdJobTitle,
+            state.TargetIdAccessList?.Intersect(console.AccessLevels).ToList(),
+            authorized ? permissions.ToList() : new(), state.TargetIdJobPrototype, state.PrivilegedIdName, state.TargetIdName)
+        {
+            SWPrivilegedId = console.PrivilegedIdSlot.Item is { } privileged ? GetNetEntity(privileged) : null,
+            SWTargetId = console.TargetIdSlot.Item is { } target ? GetNetEntity(target) : null,
+        };
+    }
+
     private bool TryGetFactionPermissions(IdCardConsoleComponent console, SWFactionIdConsoleComponent faction,
         out HashSet<ProtoId<AccessLevelPrototype>> permissions)
     {

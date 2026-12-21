@@ -1,9 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server.Chat.Systems;
-// SW start: faction ID consoles
-using Content.Shared._SW.Access;
-// SW end
 using Content.Server.Containers;
 using Content.Shared.Access;
 using Content.Shared.Access.Components;
@@ -67,15 +64,13 @@ public sealed partial class IdCardConsoleSystem : SharedIdCardConsoleSystem
         if (args.Actor is not { Valid: true } player)
             return;
 
-        // SW start: validate the entire request before any card or manifest mutation.
-        HashSet<ProtoId<AccessLevelPrototype>>? swAllowed = null;
-        if (TryComp<SWFactionIdConsoleComponent>(uid, out var faction) &&
-            !ValidateFactionWrite(component, faction, args, out swAllowed))
+        // SW start: validate faction writes before any mutation.
+        if (!ValidateConsoleWrite(uid, component, args, out var factionPermissions))
         {
             UpdateUserInterface(uid, component, args);
             return;
         }
-        TryWriteToTargetId(uid, args.FullName, args.JobTitle, args.AccessList, args.JobPrototype, player, component, swAllowed);
+        TryWriteToTargetId(uid, args.FullName, args.JobTitle, args.AccessList, args.JobPrototype, player, component, factionPermissions);
         // SW end
 
         UpdateUserInterface(uid, component, args);
@@ -94,24 +89,13 @@ public sealed partial class IdCardConsoleSystem : SharedIdCardConsoleSystem
             possibleAccess = _accessReader.FindAccessTags(item).ToList();
         }
 
-        // SW start: send only faction access and the exact permissions the server will accept.
-        var isFaction = TryComp<SWFactionIdConsoleComponent>(uid, out var faction);
-        var factionAuthorized = false;
-        if (isFaction)
-        {
-            factionAuthorized = TryGetFactionPermissions(component, faction!, out var factionPermissions);
-            possibleAccess = factionAuthorized ? factionPermissions.ToList() : new();
-        }
-        // SW end
         IdCardConsoleBoundUserInterfaceState newState;
         // this could be prettier
         if (component.TargetIdSlot.Item is not { Valid: true } targetId)
         {
             newState = new IdCardConsoleBoundUserInterfaceState(
                 component.PrivilegedIdSlot.HasItem,
-                // SW start: use faction authorization for faction consoles.
-                isFaction ? factionAuthorized : PrivilegedIdIsAuthorized(uid, component, out _),
-                // SW end
+                PrivilegedIdIsAuthorized(uid, component, out _),
                 false,
                 null,
                 null,
@@ -136,27 +120,19 @@ public sealed partial class IdCardConsoleSystem : SharedIdCardConsoleSystem
 
             newState = new IdCardConsoleBoundUserInterfaceState(
                 component.PrivilegedIdSlot.HasItem,
-                // SW start: use faction authorization for faction consoles.
-                isFaction ? factionAuthorized : PrivilegedIdIsAuthorized(uid, component, out _),
-                // SW end
+                PrivilegedIdIsAuthorized(uid, component, out _),
                 true,
                 targetIdComponent.FullName,
                 targetIdComponent.LocalizedJobTitle,
-                // SW start: do not expose access outside this console's faction.
-                isFaction ? targetAccessComponent.Tags.Intersect(component.AccessLevels).ToList() : targetAccessComponent.Tags.ToList(),
-                // SW end
+                targetAccessComponent.Tags.ToList(),
                 possibleAccess,
                 jobProto,
                 privilegedIdName,
                 Name(targetId));
         }
 
-        // SW start: state identifies the cards against which the user made the edit.
-        if (isFaction)
-        {
-            newState.SWPrivilegedId = component.PrivilegedIdSlot.Item is { } privileged ? GetNetEntity(privileged) : null;
-            newState.SWTargetId = component.TargetIdSlot.Item is { } target ? GetNetEntity(target) : null;
-        }
+        // SW start: apply faction authorization and card identities.
+        newState = FactionConsoleState(uid, component, newState);
         // SW end
         _userInterface.SetUiState(uid, IdCardConsoleUiKey.Key, newState);
     }
@@ -171,9 +147,9 @@ public sealed partial class IdCardConsoleSystem : SharedIdCardConsoleSystem
         List<ProtoId<AccessLevelPrototype>> newAccessList,
         ProtoId<JobPrototype>? newJobProto,
         EntityUid player,
-        // SW start: use the permissions validated for faction consoles before any mutation.
+        // SW start: pass permissions already validated for this write.
         IdCardConsoleComponent? component = null,
-        HashSet<ProtoId<AccessLevelPrototype>>? swAllowed = null)
+        HashSet<ProtoId<AccessLevelPrototype>>? factionPermissions = null)
         // SW end
     {
         if (!Resolve(uid, ref component))
@@ -239,8 +215,8 @@ public sealed partial class IdCardConsoleSystem : SharedIdCardConsoleSystem
         // Find tags that the original ID had that the console can't change.
         var hiddenTags = oldTags.Except(component.AccessLevels);
 
-        // SW start: faction leaders may manage every configured faction access.
-        ICollection<ProtoId<AccessLevelPrototype>> privilegedPerms = (ICollection<ProtoId<AccessLevelPrototype>>?) swAllowed ?? _accessReader.FindAccessTags(privilegedId.Value);
+        // SW start: faction leaders may manage every configured access.
+        ICollection<ProtoId<AccessLevelPrototype>> privilegedPerms = (ICollection<ProtoId<AccessLevelPrototype>>?) factionPermissions ?? _accessReader.FindAccessTags(privilegedId.Value);
         // SW end
         if (!visibleChanges.All(privilegedPerms.Contains))
         {

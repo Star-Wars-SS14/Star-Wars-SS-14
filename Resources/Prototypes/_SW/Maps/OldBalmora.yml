@@ -53,6 +53,7 @@
           SWExchangeCaptain: [ 1, 1 ]
           SWExchangeOperative: [ 4, 4 ]
 
+          SWNeutralBartender: [1, 1]
           SWCivialian: [-1, -1]
           SWFactoryWorker: [2, 2]
           SWFarmer: [3, 3]

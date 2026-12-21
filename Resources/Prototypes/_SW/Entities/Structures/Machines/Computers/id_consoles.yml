@@ -1,0 +1,144 @@
+- type: entity
+  parent: BaseComputerAiAccess
+  id: SWBaseFactionIdCardConsole
+  abstract: true
+  components:
+  - type: IdCardConsole
+    privilegedIdSlot:
+      name: id-card-console-privileged-id
+      ejectSound: /Audio/Machines/id_swipe.ogg
+      insertSound: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+      ejectOnBreak: true
+      swap: false
+      whitelist:
+        components: [IdCard, Access]
+        requireAll: true
+    targetIdSlot:
+      name: id-card-console-target-id
+      ejectSound: /Audio/Machines/id_swipe.ogg
+      insertSound: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+      ejectOnBreak: true
+      swap: false
+      whitelist:
+        components: [IdCard, Access]
+        requireAll: true
+  - type: ActivatableUI
+    key: enum.IdCardConsoleUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.IdCardConsoleUiKey.Key:
+        type: IdCardConsoleBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: ItemSlots
+  - type: ContainerContainer
+    containers:
+      board: !type:Container
+      IdCardConsole-privilegedId: !type:ContainerSlot
+      IdCardConsole-targetId: !type:ContainerSlot
+  - type: ComputerVisuals
+    stateFrame: computer
+    stateKeyboard: null
+    stateScreen: task_monitor
+    stateKeys: null
+    statePanel: null
+
+- type: entity
+  parent: SWBaseFactionIdCardConsole
+  id: SWIdCardConsoleEmpire
+  name: Empire ID card console
+  description: A terminal for programming Empire ID cards.
+  components:
+  - type: Sprite
+    sprite: _SW/Structures/Machines/ImperialTaskComputer.rsi
+    layers:
+    - map: ["enum.ComputerVisualLayers.Frame"]
+      state: computer
+    - map: ["enum.ComputerVisualLayers.Screen"]
+      state: task_monitor
+  - type: IdCardConsole
+    accessLevels: [SWEmpireMoff, SWEmpireCommander, SWEmpireBase, SWEmpireArsenal, SWEmpireIntelligence, SWEmpireIntelligenceCareTaker, SWEmpireSobrik, SWEmpireMedic]
+  - type: SWFactionIdConsole
+    departments: [SWEmpire, SWSobrik, SWRPIntelligence]
+    leaderJob: SWEmpireMoff
+    departmentHeads: [SWEmpireMajor, SWSobrikCaptain, SWEmpireIntelligenceCaretaker]
+
+- type: entity
+  parent: SWBaseFactionIdCardConsole
+  id: SWIdCardConsoleRepublic
+  name: Republic ID card console
+  description: A terminal for programming Republic ID cards.
+  components:
+  - type: Sprite
+    sprite: _SW/Structures/Machines/RepublicTaskComputer.rsi
+    layers:
+    - map: ["enum.ComputerVisualLayers.Frame"]
+      state: computer
+    - map: ["enum.ComputerVisualLayers.Screen"]
+      state: task_monitor
+  - type: IdCardConsole
+    accessLevels: [SWRepublicGeneral, SWRepublicCommander, SWRepublicBase, SWRepublicArsenal, SWRepublicHavok, SWRepublicMedic]
+  - type: SWFactionIdConsole
+    departments: [SWPepublic, SWRPCommander]
+    leaderJob: SWRepublicGeneral
+    departmentHeads: [SWRepublicCaptain, SWRepublicCommanderCommander]
+
+- type: entity
+  parent: SWBaseFactionIdCardConsole
+  id: SWIdCardConsoleMandalorian
+  name: Mandalorian ID card console
+  description: A terminal for programming Mandalorian ID cards.
+  components:
+  - type: Sprite
+    sprite: _SW/Structures/Machines/MandolorianTaskComputer.rsi
+    layers:
+    - map: ["enum.ComputerVisualLayers.Frame"]
+      state: computer
+    - map: ["enum.ComputerVisualLayers.Screen"]
+      state: task_monitor
+  - type: IdCardConsole
+    accessLevels: [SWMandalorian]
+  - type: SWFactionIdConsole
+    departments: [SWMandalorians]
+    leaderJob: SWMandalorianLeader
+    departmentHeads: []
+
+- type: entity
+  parent: SWBaseFactionIdCardConsole
+  id: SWIdCardConsoleBlackSun
+  name: Black Sun ID card console
+  description: A terminal for programming Black Sun ID cards.
+  components:
+  - type: Sprite
+    sprite: _SW/Structures/Machines/SunComputer.rsi
+    layers:
+    - map: ["enum.ComputerVisualLayers.Frame"]
+      state: computer
+    - map: ["enum.ComputerVisualLayers.Screen"]
+      state: task_monitor
+  - type: IdCardConsole
+    accessLevels: [SWBlackSun]
+  - type: SWFactionIdConsole
+    departments: [SWBlacksun]
+    leaderJob: SWBlackSun
+    departmentHeads: []
+
+- type: entity
+  parent: SWBaseFactionIdCardConsole
+  id: SWIdCardConsoleExchange
+  name: Exchange ID card console
+  description: A terminal for programming Exchange ID cards.
+  components:
+  - type: Sprite
+    sprite: _SW/Structures/Machines/ExchangeComputer.rsi
+    layers:
+    - map: ["enum.ComputerVisualLayers.Frame"]
+      state: computer
+    - map: ["enum.ComputerVisualLayers.Screen"]
+      state: task_monitor
+  - type: IdCardConsole
+    accessLevels: [SWExchange]
+  - type: SWFactionIdConsole
+    departments: [SWExchange]
+    leaderJob: SWExchangeCaptain
+    departmentHeads: []

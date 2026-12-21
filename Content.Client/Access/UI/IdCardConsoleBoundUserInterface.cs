@@ -1,4 +1,7 @@
 using Content.Shared.Access;
+// SW start: faction console presentation
+using Content.Shared._SW.Access;
+// SW end
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Containers.ItemSlots;
@@ -36,7 +39,10 @@ namespace Content.Client.Access.UI
                 _idCardConsoleSystem.Log.Error($"No IdCardConsole component found for {EntMan.ToPrettyString(Owner)}!");
             }
 
-            _window = new IdCardConsoleWindow(this, _prototypeManager, accessLevels)
+            // SW start: restrict jobs and controls to this console's faction.
+            EntMan.TryGetComponent<SWFactionIdConsoleComponent>(Owner, out var faction);
+            _window = new IdCardConsoleWindow(this, _prototypeManager, accessLevels, faction)
+            // SW end
             {
                 Title = EntMan.GetComponent<MetaDataComponent>(Owner).EntityName
             };
@@ -65,13 +71,18 @@ namespace Content.Client.Access.UI
             _window?.UpdateState(castState);
         }
 
-        public void SubmitData(string newFullName, string newJobTitle, List<ProtoId<AccessLevelPrototype>> newAccessList, ProtoId<JobPrototype>? newJobPrototype)
+        // SW start: carry the displayed card identities with a faction request.
+        public void SubmitData(string newFullName, string newJobTitle, List<ProtoId<AccessLevelPrototype>> newAccessList, ProtoId<JobPrototype>? newJobPrototype, NetEntity? privilegedId = null, NetEntity? targetId = null)
+        // SW end
         {
             SendMessage(new WriteToTargetIdMessage(
                 newFullName,
                 newJobTitle,
                 newAccessList,
-                newJobPrototype));
+                // SW start: attach the IDs from the displayed state.
+                newJobPrototype)
+                { SWPrivilegedId = privilegedId, SWTargetId = targetId });
+                // SW end
         }
     }
 }

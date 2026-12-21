@@ -1,5 +1,8 @@
 using System.Linq;
 using Content.Shared.Access;
+// SW start: faction console presentation
+using Content.Shared._SW.Access;
+// SW end
 using Content.Shared.Access.Systems;
 using Content.Shared.CCVar;
 using Content.Shared.Roles;
@@ -29,24 +32,47 @@ namespace Content.Client.Access.UI
         private string? _lastFullName;
         private string? _lastJobTitle;
         private string? _lastJobProto;
+        // SW start: state associated with the two inserted cards.
+        private readonly bool _swFaction;
+        private bool _swEnabled;
+        private NetEntity? _swPrivilegedId;
+        private NetEntity? _swTargetId;
+        // SW end
 
         // The job that will be picked if the ID doesn't have a job on the station.
         private static ProtoId<JobPrototype> _defaultJob = "SWCivialian";
 
+        // SW start: pass the faction configuration to the shared window.
         public IdCardConsoleWindow(IdCardConsoleBoundUserInterface owner, IPrototypeManager prototypeManager,
-            List<ProtoId<AccessLevelPrototype>> accessLevels)
+            List<ProtoId<AccessLevelPrototype>> accessLevels, SWFactionIdConsoleComponent? faction = null)
+        // SW end
         {
             RobustXamlLoader.Load(this);
             IoCManager.InjectDependencies(this);
             _logMill = _logManager.GetSawmill(SharedIdCardConsoleSystem.Sawmill);
 
             _owner = owner;
+            // SW start: a faction console has no crew manifest and uses wider access buttons.
+            _swFaction = faction != null;
+            if (_swFaction)
+            {
+                CrewManifestButton.Visible = false;
+                _accessButtons.Columns = 2;
+                JobPresetOptionButton.AddItem("—", -1);
+                SelectAllButton.Disabled = true;
+                DeselectAllButton.Disabled = true;
+            }
+            // SW end
 
             FullNameLineEdit.OnTextEntered += _ => SubmitData();
             FullNameLineEdit.IsValid = s => s.Length <= _cfgManager.GetCVar(CCVars.MaxNameLength);
             FullNameLineEdit.OnTextChanged += _ =>
             {
-                FullNameSaveButton.Disabled = FullNameSaveButton.Text == _lastFullName;
+                // SW start: a disabled faction console cannot enable its save button.
+                FullNameSaveButton.Disabled = _swFaction
+                    ? !_swEnabled || FullNameLineEdit.Text == _lastFullName
+                    : FullNameSaveButton.Text == _lastFullName;
+                // SW end
             };
             FullNameSaveButton.OnPressed += _ => SubmitData();
 
@@ -54,16 +80,24 @@ namespace Content.Client.Access.UI
             JobTitleLineEdit.IsValid = s => s.Length <= _cfgManager.GetCVar(CCVars.MaxIdJobLength);
             JobTitleLineEdit.OnTextChanged += _ =>
             {
-                JobTitleSaveButton.Disabled = JobTitleLineEdit.Text == _lastJobTitle;
+                // SW start: a disabled faction console cannot enable its save button.
+                JobTitleSaveButton.Disabled = (_swFaction && !_swEnabled) || JobTitleLineEdit.Text == _lastJobTitle;
+                // SW end
             };
             JobTitleSaveButton.OnPressed += _ => SubmitData();
 
             var jobs = _prototypeManager.EnumeratePrototypes<JobPrototype>().ToList();
             jobs.Sort((x, y) => string.Compare(x.LocalizedName, y.LocalizedName, StringComparison.CurrentCulture));
 
+            // SW start: resolve the configured departments only once.
+            var factionJobs = faction?.GetJobs(_prototypeManager);
+            // SW end
             foreach (var job in jobs)
             {
-                if (!job.OverrideConsoleVisibility.GetValueOrDefault(job.SetPreference))
+                // SW start: department configuration defines the complete faction job list.
+                if (factionJobs != null ? !factionJobs.Contains(job.ID) :
+                    !job.OverrideConsoleVisibility.GetValueOrDefault(job.SetPreference))
+                // SW end
                 {
                     continue;
                 }
@@ -86,6 +120,10 @@ namespace Content.Client.Access.UI
 
             JobPresetOptionButton.OnItemSelected += SelectJobPreset;
             _accessButtons.Populate(accessLevels, prototypeManager);
+            // SW start: wait for an authorized server state before enabling access buttons.
+            if (_swFaction)
+                _accessButtons.UpdateState(new(), new());
+            // SW end
             AccessLevelControlContainer.AddChild(_accessButtons);
 
             foreach (var (id, button) in _accessButtons.ButtonsList)
@@ -106,7 +144,10 @@ namespace Content.Client.Access.UI
 
         private void SelectJobPreset(OptionButton.ItemSelectedEventArgs args)
         {
-            if (!_prototypeManager.TryIndex(_jobPrototypeIds[args.Id], out JobPrototype? job))
+            // SW start: the empty selection is not a job.
+            if (args.Id < 0 || args.Id >= _jobPrototypeIds.Count ||
+                !_prototypeManager.TryIndex(_jobPrototypeIds[args.Id], out JobPrototype? job))
+            // SW end
             {
                 return;
             }
@@ -161,6 +202,19 @@ namespace Content.Client.Access.UI
             var interfaceEnabled =
                 state.IsPrivilegedIdPresent && state.IsPrivilegedIdAuthorized && state.IsTargetIdPresent;
 
+            // SW start: discard unsaved text when either physical card changes.
+            if (_swFaction && (_swPrivilegedId != state.SWPrivilegedId || _swTargetId != state.SWTargetId))
+            {
+                _lastFullName = null;
+                _lastJobTitle = null;
+                _lastJobProto = null;
+            }
+            _swPrivilegedId = state.SWPrivilegedId;
+            _swTargetId = state.SWTargetId;
+            _swEnabled = interfaceEnabled;
+            SelectAllButton.Disabled = _swFaction && !interfaceEnabled;
+            DeselectAllButton.Disabled = _swFaction && !interfaceEnabled;
+            // SW end
             var fullNameDirty = _lastFullName != null && FullNameLineEdit.Text != state.TargetIdFullName;
             var jobTitleDirty = _lastJobTitle != null && JobTitleLineEdit.Text != state.TargetIdJobTitle;
 
@@ -184,10 +238,12 @@ namespace Content.Client.Access.UI
 
             JobPresetOptionButton.Disabled = !interfaceEnabled;
 
+            // SW start: access buttons require an authorized card and a target.
             _accessButtons.UpdateState(state.TargetIdAccessList?.ToList() ??
                                        new List<ProtoId<AccessLevelPrototype>>(),
-                                       state.AllowedModifyAccessList?.ToList() ??
+                                       (!_swFaction || interfaceEnabled ? state.AllowedModifyAccessList?.ToList() : null) ??
                                        new List<ProtoId<AccessLevelPrototype>>());
+            // SW end
 
             var jobIndex = _jobPrototypeIds.IndexOf(state.TargetIdJobPrototype);
             // If the job index is < 0 that means they don't have a job registered in the station records
@@ -195,7 +251,9 @@ namespace Content.Client.Access.UI
             // For example, a new ID from a box would have no job index.
             if (jobIndex < 0)
             {
-                jobIndex = _jobPrototypeIds.IndexOf(_defaultJob);
+                // SW start: no automatic job for a foreign or blank card.
+                jobIndex = _swFaction ? -1 : _jobPrototypeIds.IndexOf(_defaultJob);
+                // SW end
             }
 
             JobPresetOptionButton.SelectId(jobIndex);
@@ -207,16 +265,23 @@ namespace Content.Client.Access.UI
 
         private void SubmitData()
         {
-            // Don't send this if it isn't dirty.
-            var jobProtoDirty = _lastJobProto != null &&
-                                _jobPrototypeIds[JobPresetOptionButton.SelectedId] != _lastJobProto;
+            // SW start: never submit without authorization or index an empty selection.
+            if (_swFaction && !_swEnabled)
+                return;
+            var selected = JobPresetOptionButton.SelectedId;
+            var jobProtoDirty = _lastJobProto != null && selected >= 0 && selected < _jobPrototypeIds.Count &&
+                                _jobPrototypeIds[selected] != _lastJobProto;
+            // SW end
 
             _owner.SubmitData(
                 FullNameLineEdit.Text,
                 JobTitleLineEdit.Text,
                 // Iterate over the buttons dictionary, filter by `Pressed`, only get key from the key/value pair
                 _accessButtons.ButtonsList.Where(x => x.Value.Pressed).Select(x => x.Key).ToList(),
-                jobProtoDirty ? _jobPrototypeIds[JobPresetOptionButton.SelectedId] : null);
+                // SW start: include the card identities represented by the window.
+                jobProtoDirty ? _jobPrototypeIds[selected] : null,
+                _swPrivilegedId, _swTargetId);
+                // SW end
         }
     }
 }

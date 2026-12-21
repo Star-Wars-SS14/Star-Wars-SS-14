@@ -35,14 +35,6 @@ namespace Content.Client.Access.UI
 
         public IdCardConsoleWindow(IdCardConsoleBoundUserInterface owner, IPrototypeManager prototypeManager,
             List<ProtoId<AccessLevelPrototype>> accessLevels)
-            // SW start: configure the faction variant through the owner.
-            : this(owner, prototypeManager, accessLevels, owner.GetFaction())
-        {
-        }
-
-        public IdCardConsoleWindow(IdCardConsoleBoundUserInterface owner, IPrototypeManager prototypeManager,
-            List<ProtoId<AccessLevelPrototype>> accessLevels, Content.Shared._SW.Access.SWFactionIdConsoleComponent? faction)
-            // SW end
         {
             RobustXamlLoader.Load(this);
             IoCManager.InjectDependencies(this);
@@ -54,11 +46,7 @@ namespace Content.Client.Access.UI
             FullNameLineEdit.IsValid = s => s.Length <= _cfgManager.GetCVar(CCVars.MaxNameLength);
             FullNameLineEdit.OnTextChanged += _ =>
             {
-                // SW start: preserve authorization while editing.
-                FullNameSaveButton.Disabled = _faction
-                    ? !_factionEnabled || FullNameLineEdit.Text == _lastFullName
-                    : FullNameSaveButton.Text == _lastFullName;
-                // SW end
+                FullNameSaveButton.Disabled = FullNameSaveButton.Text == _lastFullName;
             };
             FullNameSaveButton.OnPressed += _ => SubmitData();
 
@@ -66,23 +54,16 @@ namespace Content.Client.Access.UI
             JobTitleLineEdit.IsValid = s => s.Length <= _cfgManager.GetCVar(CCVars.MaxIdJobLength);
             JobTitleLineEdit.OnTextChanged += _ =>
             {
-                // SW start: preserve authorization while editing.
-                JobTitleSaveButton.Disabled = (_faction && !_factionEnabled) || JobTitleLineEdit.Text == _lastJobTitle;
-                // SW end
+                JobTitleSaveButton.Disabled = JobTitleLineEdit.Text == _lastJobTitle;
             };
             JobTitleSaveButton.OnPressed += _ => SubmitData();
 
             var jobs = _prototypeManager.EnumeratePrototypes<JobPrototype>().ToList();
             jobs.Sort((x, y) => string.Compare(x.LocalizedName, y.LocalizedName, StringComparison.CurrentCulture));
 
-            // SW start: choose jobs from faction departments when configured.
-            var factionJobs = InitializeFaction(faction);
-            // SW end
             foreach (var job in jobs)
             {
-                // SW start: apply the faction filter.
-                if (!(factionJobs?.Contains(job.ID) ?? job.OverrideConsoleVisibility.GetValueOrDefault(job.SetPreference)))
-                // SW end
+                if (!job.OverrideConsoleVisibility.GetValueOrDefault(job.SetPreference))
                 {
                     continue;
                 }
@@ -105,10 +86,6 @@ namespace Content.Client.Access.UI
 
             JobPresetOptionButton.OnItemSelected += SelectJobPreset;
             _accessButtons.Populate(accessLevels, prototypeManager);
-            // SW start: wait for the first authorized state.
-            if (_faction)
-                _accessButtons.UpdateState(new(), new());
-            // SW end
             AccessLevelControlContainer.AddChild(_accessButtons);
 
             foreach (var (id, button) in _accessButtons.ButtonsList)
@@ -129,10 +106,7 @@ namespace Content.Client.Access.UI
 
         private void SelectJobPreset(OptionButton.ItemSelectedEventArgs args)
         {
-            // SW start: ignore the empty faction selection.
-            if (args.Id < 0 || args.Id >= _jobPrototypeIds.Count ||
-                !_prototypeManager.TryIndex(_jobPrototypeIds[args.Id], out JobPrototype? job))
-            // SW end
+            if (!_prototypeManager.TryIndex(_jobPrototypeIds[args.Id], out JobPrototype? job))
             {
                 return;
             }
@@ -187,9 +161,6 @@ namespace Content.Client.Access.UI
             var interfaceEnabled =
                 state.IsPrivilegedIdPresent && state.IsPrivilegedIdAuthorized && state.IsTargetIdPresent;
 
-            // SW start: reset drafts when physical cards change.
-            UpdateFactionState(state, interfaceEnabled);
-            // SW end
             var fullNameDirty = _lastFullName != null && FullNameLineEdit.Text != state.TargetIdFullName;
             var jobTitleDirty = _lastJobTitle != null && JobTitleLineEdit.Text != state.TargetIdJobTitle;
 
@@ -215,9 +186,7 @@ namespace Content.Client.Access.UI
 
             _accessButtons.UpdateState(state.TargetIdAccessList?.ToList() ??
                                        new List<ProtoId<AccessLevelPrototype>>(),
-                                       // SW start: lock access until authorized.
-                                       (!_faction || interfaceEnabled ? state.AllowedModifyAccessList?.ToList() : null) ??
-                                       // SW end
+                                       state.AllowedModifyAccessList?.ToList() ??
                                        new List<ProtoId<AccessLevelPrototype>>());
 
             var jobIndex = _jobPrototypeIds.IndexOf(state.TargetIdJobPrototype);
@@ -226,9 +195,7 @@ namespace Content.Client.Access.UI
             // For example, a new ID from a box would have no job index.
             if (jobIndex < 0)
             {
-                // SW start: retain an empty or foreign faction job.
-                jobIndex = _faction ? -1 : _jobPrototypeIds.IndexOf(_defaultJob);
-                // SW end
+                jobIndex = _jobPrototypeIds.IndexOf(_defaultJob);
             }
 
             JobPresetOptionButton.SelectId(jobIndex);
@@ -240,22 +207,16 @@ namespace Content.Client.Access.UI
 
         private void SubmitData()
         {
-            // SW start: reject disabled faction writes and allow an empty job selection.
-            if (_faction && !_factionEnabled)
-                return;
-            var selected = JobPresetOptionButton.SelectedId;
-            var jobProtoDirty = _lastJobProto != null && selected >= 0 && selected < _jobPrototypeIds.Count &&
-                                _jobPrototypeIds[selected] != _lastJobProto;
-            // SW end
+            // Don't send this if it isn't dirty.
+            var jobProtoDirty = _lastJobProto != null &&
+                                _jobPrototypeIds[JobPresetOptionButton.SelectedId] != _lastJobProto;
 
-            // SW start: attach card identities only for faction consoles.
-            SendConsoleData(
+            _owner.SubmitData(
                 FullNameLineEdit.Text,
                 JobTitleLineEdit.Text,
                 // Iterate over the buttons dictionary, filter by `Pressed`, only get key from the key/value pair
                 _accessButtons.ButtonsList.Where(x => x.Value.Pressed).Select(x => x.Key).ToList(),
-                jobProtoDirty ? _jobPrototypeIds[selected] : null);
-            // SW end
+                jobProtoDirty ? _jobPrototypeIds[JobPresetOptionButton.SelectedId] : null);
         }
     }
 }

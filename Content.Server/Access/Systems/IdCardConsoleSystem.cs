@@ -64,14 +64,7 @@ public sealed partial class IdCardConsoleSystem : SharedIdCardConsoleSystem
         if (args.Actor is not { Valid: true } player)
             return;
 
-        // SW start: validate faction writes before any mutation.
-        if (!ValidateConsoleWrite(uid, component, args, out var factionPermissions))
-        {
-            UpdateUserInterface(uid, component, args);
-            return;
-        }
-        TryWriteToTargetId(uid, args.FullName, args.JobTitle, args.AccessList, args.JobPrototype, player, component, factionPermissions);
-        // SW end
+        TryWriteToTargetId(uid, args.FullName, args.JobTitle, args.AccessList, args.JobPrototype, player, component);
 
         UpdateUserInterface(uid, component, args);
     }
@@ -131,9 +124,6 @@ public sealed partial class IdCardConsoleSystem : SharedIdCardConsoleSystem
                 Name(targetId));
         }
 
-        // SW start: apply faction authorization and card identities.
-        newState = FactionConsoleState(uid, component, newState);
-        // SW end
         _userInterface.SetUiState(uid, IdCardConsoleUiKey.Key, newState);
     }
 
@@ -147,10 +137,7 @@ public sealed partial class IdCardConsoleSystem : SharedIdCardConsoleSystem
         List<ProtoId<AccessLevelPrototype>> newAccessList,
         ProtoId<JobPrototype>? newJobProto,
         EntityUid player,
-        // SW start: pass permissions already validated for this write.
-        IdCardConsoleComponent? component = null,
-        HashSet<ProtoId<AccessLevelPrototype>>? factionPermissions = null)
-        // SW end
+        IdCardConsoleComponent? component = null)
     {
         if (!Resolve(uid, ref component))
             return;
@@ -215,9 +202,7 @@ public sealed partial class IdCardConsoleSystem : SharedIdCardConsoleSystem
         // Find tags that the original ID had that the console can't change.
         var hiddenTags = oldTags.Except(component.AccessLevels);
 
-        // SW start: faction leaders may manage every configured access.
-        ICollection<ProtoId<AccessLevelPrototype>> privilegedPerms = (ICollection<ProtoId<AccessLevelPrototype>>?) factionPermissions ?? _accessReader.FindAccessTags(privilegedId.Value);
-        // SW end
+        var privilegedPerms = _accessReader.FindAccessTags(privilegedId.Value);
         if (!visibleChanges.All(privilegedPerms.Contains))
         {
             _sawmill.Warning($"User {ToPrettyString(uid)} tried to modify permissions they could not give/take!");

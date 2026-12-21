@@ -27,10 +27,6 @@ public sealed partial class IdCardConsoleComponent : Component
         public readonly string JobTitle;
         public readonly List<ProtoId<AccessLevelPrototype>> AccessList;
         public readonly ProtoId<JobPrototype>? JobPrototype;
-        // SW start: bind writes to the cards represented by the displayed state.
-        public NetEntity? SWPrivilegedId;
-        public NetEntity? SWTargetId;
-        // SW end
 
         public WriteToTargetIdMessage(string fullName, string jobTitle, List<ProtoId<AccessLevelPrototype>> accessList, ProtoId<JobPrototype>? jobPrototype)
         {
@@ -93,10 +89,6 @@ public sealed partial class IdCardConsoleComponent : Component
         public readonly List<ProtoId<AccessLevelPrototype>>? TargetIdAccessList;
         public readonly List<ProtoId<AccessLevelPrototype>>? AllowedModifyAccessList;
         public readonly ProtoId<JobPrototype> TargetIdJobPrototype;
-        // SW start: reject stale writes after either card is exchanged.
-        public NetEntity? SWPrivilegedId;
-        public NetEntity? SWTargetId;
-        // SW end
 
         public IdCardConsoleBoundUserInterfaceState(bool isPrivilegedIdPresent,
             bool isPrivilegedIdAuthorized,

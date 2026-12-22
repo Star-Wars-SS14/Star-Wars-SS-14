@@ -24,7 +24,8 @@ namespace Content.Server._SW.Artillery;
 public sealed partial class SWOrbitalStrikeSystem : EntitySystem
 {
     private const float OrbitalMaxIntensity = 36f;
-    private const string OrbitalExplosion = "SWOrbitalHighExplosive";
+    private const string OrbitalExplosion = "SWOrbitalStrikeHighExplosive";
+    private const string LegacyOrbitalExplosion = "SWOrbitalHighExplosive";
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private MobThresholdSystem _thresholds = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -44,7 +45,7 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
 
     private void OnOrbitalResistance(Entity<MobThresholdsComponent> ent, ref GetExplosionResistanceEvent args)
     {
-        if (args.ExplosionPrototype != OrbitalExplosion ||
+        if ((args.ExplosionPrototype != OrbitalExplosion && args.ExplosionPrototype != LegacyOrbitalExplosion) ||
             !TryComp<DamageableComponent>(ent, out var damageable) ||
             !TryComp<InjurableComponent>(ent, out var injurable) ||
             !_thresholds.TryGetThresholdForState(ent, MobState.Critical, out var threshold))
@@ -55,7 +56,7 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
         var reserve = Math.Max(1f, critical * 0.2f);
         var remaining = critical - _damageable.GetTotalDamage((ent, damageable)).Float();
 
-        var prototype = ProtoMan.Index<ExplosionPrototype>(OrbitalExplosion);
+        var prototype = ProtoMan.Index<ExplosionPrototype>(args.ExplosionPrototype);
         var maximum = 0f;
         foreach (var (type, damage) in prototype.DamagePerIntensity.DamageDict)
         {

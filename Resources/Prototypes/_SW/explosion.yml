@@ -11,7 +11,7 @@
   lightColor: Orange
   texturePath: /Textures/Effects/fire.rsi
   fireStates: 3
-  sound:
+  sound: &orbitalBlastSound
     path: /Audio/_SW/Effects/orbital_blast.ogg
     params:
       variation: 0.08
@@ -19,13 +19,30 @@
       referenceDistance: 4
       maxDistance: 40
       rolloffFactor: 0.6
-  soundFar:
+  soundFar: &orbitalBlastFarSound
     path: /Audio/_SW/Effects/orbital_blast_far.ogg
     params:
       variation: 0.08
       volume: 3
   smallSoundIterationThreshold: 0
 
+
+- type: explosion
+  id: SWOrbitalStrikeHighExplosive
+  damagePerIntensity:
+    types:
+      Blunt: 1.2
+      Structural: 40
+  tileBreakChance: [0, 0.5, 1]
+  tileBreakIntensity: [0, 10, 30]
+  tileBreakRerollReduction: 10
+  intensityPerState: 20
+  lightColor: Orange
+  texturePath: /Textures/Effects/fire.rsi
+  fireStates: 3
+  sound: *orbitalBlastSound
+  soundFar: *orbitalBlastFarSound
+  smallSoundIterationThreshold: 0
 - type: explosion
   id: SWDefaultGreen
   damagePerIntensity:

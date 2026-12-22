@@ -45,7 +45,8 @@ public sealed class SWFieldOverlay : Overlay
     private readonly Vector2[] _vertices = new Vector2[192];
     private readonly Vector2[] _cellBuffer = new Vector2[6];
     private readonly SWFieldImpact[] _impactBuffer = new SWFieldImpact[8];
-    private readonly List<DrawVertexUV2DColor> _band = new(4096);
+    private readonly List<DrawVertexUV2DColor> _band = new(16384);
+    private readonly List<DrawVertexUV2DColor> _impactTriangles = new(10000);
     private readonly List<DrawVertexUV2DColor> _fills = new(2048);
     private readonly List<DrawVertexUV2DColor> _lines = new(4096);
     private readonly List<EntityUid> _removed = new();
@@ -106,7 +107,7 @@ public sealed class SWFieldOverlay : Overlay
             var color = Color.FromHex(field.Particle ? "#ffb341" : "#43cfff");
             state.Impacts.RemoveAll(i => (now - i.Time).TotalSeconds > 1.4);
             DrawTransition(args.WorldHandle, center, color, age);
-            DrawImpacts(args.WorldHandle, center, rotation, color, state, now);
+            DrawImpacts(args, center, rotation, field, state, now, alpha);
             DrawBoundary(args, center, rotation, field, state, now, alpha);
         }
         _removed.Clear();
@@ -136,27 +137,23 @@ public sealed class SWFieldOverlay : Overlay
         handle.DrawPrimitives(DrawPrimitiveTopology.LineList, _vertices.AsSpan(0, 96), color.WithAlpha(strength * 0.65f));
     }
 
-    private void DrawImpacts(DrawingHandleWorld handle, Vector2 center, Angle rotation, Color color, State state, TimeSpan now)
+    private void DrawImpacts(in OverlayDrawArgs args, Vector2 center, Angle rotation,
+        SWFieldGeneratorComponent field, State state, TimeSpan now, float alpha)
     {
-        foreach (var impact in state.Impacts)
+        _impactTriangles.Clear();
+        var count = Math.Min(state.Impacts.Count, _impactBuffer.Length);
+        for (var i = 0; i < count; i++)
         {
-            var elapsed = (float) (now - impact.Time).TotalSeconds;
-            var flash = Math.Clamp(1 - elapsed / (impact.Heavy ? 0.55f : 0.3f), 0, 1);
-            if (flash <= 0)
-                continue;
-            var hit = center + rotation.RotateVec(impact.Position);
-            var size = impact.Heavy ? 0.9f : 0.4f;
-            handle.DrawCircle(hit, size, color.WithAlpha(flash * 0.16f));
-            handle.DrawCircle(hit, size * 0.32f, Color.White.WithAlpha(flash * 0.8f));
-            for (var i = 0; i < 6; i++)
-            {
-                var a = i * MathF.Tau / 6 + elapsed * 2;
-                var direction = new Vector2(MathF.Cos(a), MathF.Sin(a));
-                _vertices[i * 2] = hit + direction * size * 0.2f;
-                _vertices[i * 2 + 1] = hit + direction * size * (impact.Heavy ? 1.5f : 1f);
-            }
-            handle.DrawPrimitives(DrawPrimitiveTopology.LineList, _vertices.AsSpan(0, 12), color.WithAlpha(flash * 0.8f));
+            var hit = state.Impacts[i];
+            _impactBuffer[i] = new SWFieldImpact(hit.Position, (float) (now - hit.Time).TotalSeconds, hit.Heavy);
         }
+
+        SWFieldGeometry.BuildImpacts(center, rotation, Math.Clamp(field.RadiusAt(now), 5f, 50f),
+            field.Particle, alpha, _impactBuffer.AsSpan(0, count),
+            args.WorldBounds.CalcBoundingBox(), _impactTriangles);
+        if (_impactTriangles.Count != 0)
+            args.WorldHandle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, Texture.White,
+                CollectionsMarshal.AsSpan(_impactTriangles));
     }
 
     private void DrawBoundary(in OverlayDrawArgs args, Vector2 center, Angle rotation,
@@ -214,6 +211,9 @@ internal static class SWFieldGeometry
     private const float RootThreeOverTwo = 0.8660254f;
     private static readonly Color Ray = Color.FromSrgb(Color.FromHex("#43cfff"));
     private static readonly Color Particle = Color.FromSrgb(Color.FromHex("#ffb341"));
+    private static readonly Color White = Color.FromSrgb(Color.FromHex("#effaff"));
+    private static readonly Color RayRim = Color.FromSrgb(Color.FromHex("#dcefff"));
+    private static readonly Color ParticleRim = Color.FromSrgb(Color.FromHex("#ffe5a7"));
 
     internal static int CellCount(float radius, bool particle)
     {
@@ -281,7 +281,8 @@ internal static class SWFieldGeometry
                     (particle ? Tau * radius / count * 0.52f : Tau * radius / count / 1.5f * RootThreeOverTwo);
                 var falloff = Math.Clamp(1f - MathF.Abs(centerDistance) / 1.7f, 0.05f, 1f);
                 var flicker = 0.88f + 0.12f * MathF.Sin(time * 1.3f + column * 0.41f + row);
-                var lineAlpha = alpha * fadeForZoom * falloff * (0.31f * flicker + 0.65f * pulse);
+                var calm = centerDistance > 0f ? 0.025f : 0.085f;
+                var lineAlpha = alpha * fadeForZoom * falloff * (calm * flicker + 0.65f * pulse);
                 var lineColor = color.WithAlpha(Math.Clamp(lineAlpha, 0f, 0.85f));
                 // Each cell emits only its upper half. Neighbours supply the shared lower edges.
                 for (var i = 0; i < vertices / 2; i++)
@@ -314,16 +315,32 @@ internal static class SWFieldGeometry
                 continue;
             var distance = MathF.Abs(MathF.Atan2(MathF.Sin(mid - time * 0.45f), MathF.Cos(mid - time * 0.45f)));
             var glint = Math.Clamp(1f - distance / 0.09f, 0f, 1f);
-            var bright = alpha * Math.Clamp(0.62f + glint * 0.48f + Pulse(mid, radius, impacts) * 0.25f, 0f, 1f);
-            AddStrip(band, center, rotationRadians, radius, a, b, -0.75f, -0.16f,
-                color.WithAlpha(0f), color.WithAlpha(alpha * 0.08f));
-            AddStrip(band, center, rotationRadians, radius, a, b, -0.16f, -0.025f,
-                color.WithAlpha(alpha * 0.08f), color.WithAlpha(bright));
-            AddStrip(band, center, rotationRadians, radius, a, b, -0.025f, 0.025f,
-                color.WithAlpha(bright), color.WithAlpha(bright));
-            AddStrip(band, center, rotationRadians, radius, a, b, 0.025f, 0.16f,
+            var shimmer = 0.88f + 0.12f * MathF.Sin(mid * 7f - time * 0.5f);
+            var bright = alpha * Math.Clamp((0.52f + glint * 0.3f + Pulse(mid, radius, impacts) * 0.25f) * shimmer, 0f, 0.9f);
+            var rim = particle ? ParticleRim : RayRim;
+            var u = new Vector2(MathF.Cos(a + rotationRadians), MathF.Sin(a + rotationRadians));
+            var v = new Vector2(MathF.Cos(b + rotationRadians), MathF.Sin(b + rotationRadians));
+            // Integer harmonics meet continuously at the seam and average to zero.
+            u *= 1f + (0.045f * MathF.Sin(5f * a - time * 0.35f) +
+                       0.025f * MathF.Sin(11f * a + time * 0.21f)) / radius;
+            v *= 1f + (0.045f * MathF.Sin(5f * b - time * 0.35f) +
+                       0.025f * MathF.Sin(11f * b + time * 0.21f)) / radius;
+            var reflection = alpha * (0.025f + 0.035f * MathF.Pow(0.5f + 0.5f * MathF.Sin(mid * 8f + time * 0.4f), 4f));
+            AddStrip(band, center, radius, u, v, -1.35f, -1.15f,
+                rim.WithAlpha(0f), rim.WithAlpha(reflection));
+            AddStrip(band, center, radius, u, v, -1.15f, -0.95f,
+                rim.WithAlpha(reflection), rim.WithAlpha(0f));
+            AddStrip(band, center, radius, u, v, -2.0f, -0.75f,
+                color.WithAlpha(0f), color.WithAlpha(alpha * 0.035f));
+            AddStrip(band, center, radius, u, v, -0.75f, -0.16f,
+                color.WithAlpha(alpha * 0.035f), color.WithAlpha(alpha * 0.12f));
+            AddStrip(band, center, radius, u, v, -0.16f, -0.025f,
+                color.WithAlpha(alpha * 0.12f), color.WithAlpha(bright));
+            AddStrip(band, center, radius, u, v, -0.025f, 0.025f,
+                rim.WithAlpha(bright), rim.WithAlpha(bright));
+            AddStrip(band, center, radius, u, v, 0.025f, 0.16f,
                 color.WithAlpha(bright), color.WithAlpha(alpha * 0.08f));
-            AddStrip(band, center, rotationRadians, radius, a, b, 0.16f, 0.75f,
+            AddStrip(band, center, radius, u, v, 0.16f, 0.75f,
                 color.WithAlpha(alpha * 0.08f), color.WithAlpha(0f));
         }
     }
@@ -335,23 +352,141 @@ internal static class SWFieldGeometry
         {
             if (impact.Age < 0f || impact.Age > 1.4f)
                 continue;
-            var hitAngle = MathF.Atan2(impact.Position.Y, impact.Position.X);
+            var hitRadius = impact.Position.Length();
+            var hitAngle = hitRadius > 0.0001f ? MathF.Atan2(impact.Position.Y, impact.Position.X) : angle;
             var delta = angle - hitAngle;
-            var arc = MathF.Abs(MathF.Atan2(MathF.Sin(delta), MathF.Cos(delta))) * radius;
-            var direct = Math.Clamp(1f - arc / (impact.Heavy ? 2.5f : 1.4f), 0f, 1f) *
+            var arc = MathF.Abs(MathF.Atan2(MathF.Sin(delta), MathF.Cos(delta))) * Math.Min(radius, hitRadius);
+            var radial = radius - hitRadius;
+            var distance = MathF.Sqrt(radial * radial + arc * arc);
+            var direct = Math.Clamp(1f - distance / (impact.Heavy ? 2.5f : 1.4f), 0f, 1f) *
                          Math.Clamp(1f - impact.Age / 0.45f, 0f, 1f);
-            var wave = Math.Clamp(1f - MathF.Abs(arc - impact.Age * 14f) / (impact.Heavy ? 2f : 1.1f), 0f, 1f) *
+            var wave = Math.Clamp(1f - MathF.Abs(distance - impact.Age * 14f) / (impact.Heavy ? 2f : 1.1f), 0f, 1f) *
                        Math.Clamp(1f - impact.Age / 1.4f, 0f, 1f);
             pulse = Math.Max(pulse, Math.Max(direct, wave));
         }
         return pulse;
     }
 
-    private static void AddStrip(List<DrawVertexUV2DColor> vertices, Vector2 center, float rotation, float radius,
-        float a, float b, float inner, float outer, Color innerColor, Color outerColor)
+    /// <summary>Appends the actual world-space impact triangles to a reusable buffer.</summary>
+    internal static void BuildImpacts(Vector2 center, Angle rotation, float radius, bool particle, float alpha,
+        ReadOnlySpan<SWFieldImpact> impacts, Box2 bounds, List<DrawVertexUV2DColor> triangles)
     {
-        var u = new Vector2(MathF.Cos(a + rotation), MathF.Sin(a + rotation));
-        var v = new Vector2(MathF.Cos(b + rotation), MathF.Sin(b + rotation));
+        var tint = particle ? Particle : Ray;
+        var white = White;
+        if (alpha <= 0f)
+            return;
+        foreach (var impact in impacts)
+        {
+            var age = impact.Age;
+            if (age < 0f || age > 1.4f)
+                continue;
+            var hit = center + rotation.RotateVec(impact.Position);
+            var heavy = impact.Heavy;
+            if (!heavy && age >= 0.8f)
+                continue;
+            var flash = Math.Clamp(1f - age / (heavy ? 0.55f : 0.3f), 0f, 1f);
+            // Keep the contact legible through the first tenth of a second.
+            flash = MathF.Sqrt(flash);
+            var waveFade = Math.Clamp(1f - age / (heavy ? 1.4f : 0.8f), 0f, 1f);
+            var waveRadius = age * (heavy ? 14f : 8f);
+            var extent = Math.Max(waveRadius + 1.2f, heavy ? 3f : 1.6f);
+            if (hit.X + extent < bounds.Left || hit.X - extent > bounds.Right ||
+                hit.Y + extent < bounds.Bottom || hit.Y - extent > bounds.Top)
+                continue;
+
+            var core = heavy ? 0.48f : 0.23f;
+            var halo = heavy ? 2.1f : 0.9f;
+            var width = heavy ? 0.5f : 0.25f;
+            const int segments = 48;
+            var previous = Vector2.UnitX;
+            for (var i = 1; i <= segments; i++)
+            {
+                var a = Tau * i / segments;
+                var next = new Vector2(MathF.Cos(a), MathF.Sin(a));
+                ImpactStrip(triangles, center, hit, radius, previous, next, 0f, core,
+                    white.WithAlpha(alpha * flash * (heavy ? 0.95f : 0.8f)),
+                    tint.WithAlpha(alpha * flash * (heavy ? 0.4f : 0.22f)));
+                ImpactStrip(triangles, center, hit, radius, previous, next, core, halo,
+                    tint.WithAlpha(alpha * flash * (heavy ? 0.4f : 0.22f)), tint.WithAlpha(0f));
+                if (waveRadius > 0.04f && waveFade > 0f)
+                {
+                    ImpactStrip(triangles, center, hit, radius, previous, next, Math.Max(0f, waveRadius - width), waveRadius,
+                        tint.WithAlpha(0f), tint.WithAlpha(alpha * waveFade * (heavy ? 0.58f : 0.32f)), true);
+                    ImpactStrip(triangles, center, hit, radius, previous, next, waveRadius, waveRadius + width,
+                        white.WithAlpha(alpha * waveFade * (heavy ? 0.5f : 0.24f)), tint.WithAlpha(0f), true);
+                }
+                previous = next;
+            }
+
+            // A fine tangent glint has a white centre and transparent tips.
+            var radial = hit - center;
+            var tangent = radial.LengthSquared() > 0.0001f
+                ? Vector2.Normalize(new Vector2(-radial.Y, radial.X))
+                : Vector2.UnitX;
+            var normal = new Vector2(-tangent.Y, tangent.X);
+            var glintLength = heavy ? 2.6f : 1.4f;
+            var glintWidth = heavy ? 0.035f : 0.022f;
+            var glintColor = white.WithAlpha(alpha * flash * (heavy ? 0.85f : 0.7f));
+            var clear = white.WithAlpha(0f);
+            Add(triangles, hit - tangent * glintLength, clear);
+            Add(triangles, hit + normal * glintWidth, glintColor);
+            Add(triangles, hit - normal * glintWidth, glintColor);
+            Add(triangles, hit + tangent * glintLength, clear);
+            Add(triangles, hit - normal * glintWidth, glintColor);
+            Add(triangles, hit + normal * glintWidth, glintColor);
+
+            var sparkFade = Math.Clamp(1f - age / (heavy ? 0.75f : 0.4f), 0f, 1f);
+            var rotationOffset = particle ? 0.43f : 0.11f;
+            var sparks = heavy ? 8 : 5;
+            for (var i = 0; i < sparks; i++)
+            {
+                var a = rotationOffset + i * 2.3999632f + (i % 3 - 1) * age * 0.5f;
+                var direction = new Vector2(MathF.Cos(a), MathF.Sin(a));
+                var side = new Vector2(-direction.Y, direction.X);
+                var speed = (heavy ? 4.0f : 2.8f) * (0.65f + (i % 4) * 0.18f);
+                var basePoint = hit + direction * (core + age * speed);
+                var length = (heavy ? 0.8f : 0.38f) * (0.55f + (i % 3) * 0.23f);
+                var sparkWidth = (particle ? 0.025f : 0.018f) * (heavy ? 1.3f : 1f);
+                var c = tint.WithAlpha(alpha * sparkFade * 0.75f);
+                var tip = white.WithAlpha(alpha * sparkFade * 0.5f);
+                Add(triangles, basePoint + side * sparkWidth, c);
+                Add(triangles, basePoint - side * sparkWidth, c);
+                Add(triangles, basePoint + direction * length, tip);
+            }
+        }
+    }
+
+    private static void ImpactStrip(List<DrawVertexUV2DColor> output, Vector2 center, Vector2 hit, float radius,
+        Vector2 a, Vector2 b, float inner, float outer, Color innerColor, Color outerColor, bool surfaceOnly = false)
+    {
+        var a0 = hit + a * inner;
+        var a1 = hit + a * outer;
+        var b0 = hit + b * inner;
+        var b1 = hit + b * outer;
+        var radiusSquared = radius * radius;
+        // Drop surface triangles that cross the boundary rather than projecting their
+        // vertices onto it, which can create long, degenerate slivers.
+        if (!surfaceOnly || (Vector2.DistanceSquared(a0, center) <= radiusSquared &&
+                             Vector2.DistanceSquared(a1, center) <= radiusSquared &&
+                             Vector2.DistanceSquared(b1, center) <= radiusSquared))
+        {
+            Add(output, a0, innerColor);
+            Add(output, a1, outerColor);
+            Add(output, b1, outerColor);
+        }
+        if (!surfaceOnly || (Vector2.DistanceSquared(a0, center) <= radiusSquared &&
+                             Vector2.DistanceSquared(b1, center) <= radiusSquared &&
+                             Vector2.DistanceSquared(b0, center) <= radiusSquared))
+        {
+            Add(output, a0, innerColor);
+            Add(output, b1, outerColor);
+            Add(output, b0, innerColor);
+        }
+    }
+
+    private static void AddStrip(List<DrawVertexUV2DColor> vertices, Vector2 center, float radius,
+        Vector2 u, Vector2 v, float inner, float outer, Color innerColor, Color outerColor)
+    {
         var a0 = center + u * (radius + inner);
         var a1 = center + u * (radius + outer);
         var b0 = center + v * (radius + inner);

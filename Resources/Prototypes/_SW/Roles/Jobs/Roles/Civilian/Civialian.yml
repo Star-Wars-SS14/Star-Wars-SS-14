@@ -13,7 +13,7 @@
 - type: startingGear
   id: SWCivilianWardrobeGear
   equipment:
-    id: SWIDCardCivilian
+    id: SWPDACivilian
     shoes: SWClothingShoesBootsCitizen
     gloves: SWClothingHandsGlovesСitizen
     jumpsuit: SWCitizenClothing

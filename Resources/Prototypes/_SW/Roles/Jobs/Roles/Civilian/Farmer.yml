@@ -18,7 +18,7 @@
 - type: startingGear
   id: SWFarmerGear
   equipment:
-    id: SWIDCardFarmer
+    id: SWPDAFarmer
     shoes: SWClothingShoesBootsCitizen
     gloves: SWClothingHandsGlovesСitizen
     jumpsuit: SWCitizenClothing

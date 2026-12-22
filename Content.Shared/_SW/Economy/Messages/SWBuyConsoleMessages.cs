@@ -22,6 +22,7 @@ public enum SWBuyConsoleUIKey
 public sealed class SWBuyConsoleBounderUserInterfaceState : SWBasePayableBounderUserInterfaceState
 {
     public List<ProtoId<SWCargoProductPrototype>> Products = new();
+    public List<ProtoId<SWCargoProductPrototype>> SpireProducts = new();
     public List<ProtoId<SWCurrencyPrototype>> Currencies = new();
     public int MaxOrderAmount;
     public SWBuyConsoleBounderUserInterfaceState()

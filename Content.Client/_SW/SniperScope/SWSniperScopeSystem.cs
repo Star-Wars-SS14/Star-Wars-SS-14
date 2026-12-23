@@ -1,5 +1,9 @@
 using System.Numerics;
+using Content.Client.CombatMode;
 using Content.Client.Hands.Systems;
+using Content.Client.Movement.Components;
+using Content.Server._SW.GunPreparation;
+using Content.Shared.Inventory.VirtualItem;
 using Content.Client.Viewport;
 using Content.Shared._SW.SniperScope;
 using Content.Shared.Wieldable.Components;
@@ -19,6 +23,7 @@ public sealed partial class SWSniperScopeSystem : EntitySystem
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private HandsSystem _hands = default!;
+    [Dependency] private CombatModeSystem _combat = default!;
     private SWSniperScopeOverlay _overlay = default!;
 
     public override void Initialize()
@@ -36,14 +41,40 @@ public sealed partial class SWSniperScopeSystem : EntitySystem
 
     public bool IsScopeVisible(in OverlayDrawArgs args) => _overlay.IsVisible(in args);
 
+    public void ResetOffset(EntityUid item)
+    {
+        if (!TryComp<EyeCursorOffsetComponent>(item, out var offset))
+            return;
+        offset.CurrentPosition = Vector2.Zero;
+        offset.TargetPosition = Vector2.Zero;
+    }
+
+    public bool CanUseScope(EntityUid item)
+    {
+        var player = _player.LocalEntity;
+        if (!TryComp<SWGunWieldPreparationComponent>(item, out var prep) || !prep.Prepared)
+            return false;
+
+        if (player == null || !_combat.IsInCombatMode(player) ||
+            !_hands.TryGetActiveItem(player.Value, out var active) || active != item ||
+            !HasComp<SWSniperScopeComponent>(item) ||
+            !TryComp<WieldableComponent>(item, out var wield) || !wield.Wielded)
+            return false;
+
+        foreach (var held in _hands.EnumerateHeld(player.Value))
+        {
+            if (held != item && TryComp<VirtualItemComponent>(held, out var virtualItem) &&
+                virtualItem.BlockingEntity == item)
+                return true;
+        }
+        return false;
+    }
+
     public EntityUid? ScopedWeapon()
     {
         var player = _player.LocalEntity;
-        if (player == null || !_hands.TryGetActiveItem(player.Value, out var item) ||
-            !HasComp<SWSniperScopeComponent>(item) ||
-            !TryComp<WieldableComponent>(item, out var wield) || !wield.Wielded)
+        if (player == null || !_hands.TryGetActiveItem(player.Value, out var item) || !CanUseScope(item.Value))
             return null;
-
         return item;
     }
 }
@@ -77,7 +108,11 @@ public sealed partial class SWSniperScopeOverlay : Overlay
     {
         var weapon = _system.ScopedWeapon();
         if (weapon == null || weapon != _weapon)
+        {
+            if (_weapon != null)
+                _system.ResetOffset(_weapon.Value);
             _opacity = 0f;
+        }
         _weapon = weapon;
         if (weapon != null)
             _opacity = Math.Min(1f, _opacity + args.DeltaSeconds / 0.20f);
@@ -127,6 +162,8 @@ public sealed partial class SWSniperScopeOverlay : Overlay
         _shader.SetParameter("viewSize", size);
         _shader.SetParameter("scopeRadius", Math.Min(viewport.PixelSize.X, viewport.PixelSize.Y) * 0.30f);
         _shader.SetParameter("opacity", _opacity);
+        if (_weapon != null && _entities.TryGetComponent<SWSniperScopeComponent>(_weapon, out var scope))
+            _shader.SetParameter("scopeStyle", (float) scope.Style);
         var handle = args.ScreenHandle;
         handle.UseShader(_shader);
         handle.DrawRect(UIBox2.FromDimensions(origin, size), Color.White);

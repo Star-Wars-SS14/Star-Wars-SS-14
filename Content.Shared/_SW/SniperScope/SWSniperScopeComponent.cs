@@ -4,4 +4,12 @@ namespace Content.Shared._SW.SniperScope;
 [RegisterComponent]
 public sealed partial class SWSniperScopeComponent : Component
 {
+    [DataField] public SWSniperScopeStyle Style = SWSniperScopeStyle.Amber;
+}
+
+public enum SWSniperScopeStyle : byte
+{
+    Amber,
+    Republic,
+    Imperial
 }

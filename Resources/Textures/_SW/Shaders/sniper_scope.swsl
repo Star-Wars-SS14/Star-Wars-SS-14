@@ -1,0 +1,62 @@
+uniform sampler2D SCREEN_TEXTURE;
+uniform highp vec2 scopeCenter;
+uniform highp vec2 viewOrigin;
+uniform highp vec2 viewSize;
+uniform highp float scopeRadius;
+uniform highp float opacity;
+
+highp vec4 scene(highp vec2 screenPos) {
+    highp vec2 uv = (screenPos - viewOrigin) / viewSize;
+    uv = clamp(uv, vec2(0.001), vec2(0.999));
+    uv.y = 1.0 - uv.y;
+    return zTextureSpec(SCREEN_TEXTURE, uv);
+}
+
+void fragment() {
+    highp vec2 p = vec2(FRAGCOORD.x, 1.0 / SCREEN_PIXEL_SIZE.y - FRAGCOORD.y);
+    highp vec2 d = p - scopeCenter;
+    highp float r = length(d) / scopeRadius;
+    highp vec4 original = scene(p);
+    highp vec4 result;
+
+    if (r < 0.90) {
+        // Sample only the already rendered world: this cannot reveal areas outside the viewport.
+        result = scene(scopeCenter + d / 2.7);
+        highp float edgeShade = smoothstep(0.60, 0.90, r) * 0.28;
+        result.rgb *= 1.0 - edgeShade;
+        highp vec2 q = abs(d) / scopeRadius;
+        highp float thin = max(1.0 - smoothstep(0.001, 0.005, q.x), 1.0 - smoothstep(0.001, 0.005, q.y));
+        highp float arms = max((1.0 - smoothstep(0.008, 0.014, q.x)) * smoothstep(0.43, 0.56, q.y),
+                               (1.0 - smoothstep(0.008, 0.014, q.y)) * smoothstep(0.43, 0.56, q.x));
+        // Four marks on each arm, clear of the centre and the thick outer posts.
+        highp float tickXBand = smoothstep(0.06, 0.08, q.x) * (1.0 - smoothstep(0.42, 0.44, q.x));
+        highp float tickYBand = smoothstep(0.06, 0.08, q.y) * (1.0 - smoothstep(0.42, 0.44, q.y));
+        highp float ticksX = tickXBand * (1.0 - smoothstep(0.035, 0.040, q.y)) * (1.0 - smoothstep(0.007, 0.010, abs(fract(q.x / 0.10 + 0.5) - 0.5) * 0.10));
+        highp float ticksY = tickYBand * (1.0 - smoothstep(0.035, 0.040, q.x)) * (1.0 - smoothstep(0.007, 0.010, abs(fract(q.y / 0.10 + 0.5) - 0.5) * 0.10));
+        highp float lines = max(max(thin, arms), max(ticksX, ticksY));
+        lines *= smoothstep(0.025, 0.036, r);
+        result.rgb = mix(result.rgb, vec3(0.025, 0.022, 0.018), lines * 0.91);
+        highp float dot = 1.0 - smoothstep(0.008, 0.016, r);
+        result.rgb = mix(result.rgb, vec3(1.0, 0.56, 0.13), dot);
+    } else if (r < 1.0) {
+        highp float ridge = 0.5 + 0.5 * cos(atan(d.y, d.x) * 100.0);
+        highp float sides = smoothstep(0.62, 0.90, abs(d.x) / max(length(d), 0.001));
+        highp float metal = 0.055 + 0.08 * ridge * sides + 0.08 * (1.0 - smoothstep(0.91, 0.94, r));
+        result = vec4(vec3(metal * 1.08, metal, metal * 0.90), 1.0);
+        highp float brass = smoothstep(0.902, 0.907, r) * (1.0 - smoothstep(0.919, 0.924, r));
+        result.rgb = mix(result.rgb, vec3(0.38, 0.25, 0.13), brass);
+        highp float highlight = smoothstep(0.977, 0.982, r) * (1.0 - smoothstep(0.988, 0.993, r));
+        highlight *= smoothstep(0.25, 0.65, -d.y / max(length(d), 0.001));
+        result.rgb += vec3(0.28, 0.25, 0.20) * highlight;
+    } else {
+        highp vec2 blur = vec2(3.0, 3.0);
+        result = original * 0.20;
+        result += (scene(p + vec2(blur.x, 0.0)) + scene(p - vec2(blur.x, 0.0)) +
+                   scene(p + vec2(0.0, blur.y)) + scene(p - vec2(0.0, blur.y))) * 0.12;
+        result += (scene(p + blur) + scene(p - blur) +
+                   scene(p + vec2(blur.x, -blur.y)) + scene(p + vec2(-blur.x, blur.y))) * 0.08;
+        highp float shade = 0.40 + 0.23 * smoothstep(1.0, 2.6, r);
+        result.rgb *= 1.0 - shade;
+    }
+    COLOR = mix(original, result, opacity);
+}

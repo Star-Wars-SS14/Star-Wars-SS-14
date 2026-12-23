@@ -517,6 +517,7 @@
   - type: CursorOffsetRequiresWield
   - type: GunRequiresWield
   - type: SWGunWieldPreparation
+  - type: SWSniperScope
 
 - type: entity
   name: Beryar's MK-3 Sniper Rifle

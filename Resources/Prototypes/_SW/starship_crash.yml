@@ -89,3 +89,44 @@
     layers:
     - texture: _SW/Effects/StarshipCrash/cockpit.png
   - type: InteractionOutline
+
+- type: swStarshipCrashShip
+  id: SWCrashFreighter
+  weight: 2
+  warning: sw-starship-crash-warning-freighter
+  radio:
+    path: /Audio/_SW/Effects/StarshipCrash/radio-freighter.ogg
+  loot: [ CrateMedicalSupplies, SWCrateMRE ]
+  scrap: [ ScrapSteel, ScrapAirlock1 ]
+  texture: /Textures/_SW/Effects/StarshipCrash/transports.png
+  cropTop: 118
+  nozzleX: 30
+  nozzleY: 79
+
+- type: swStarshipCrashShip
+  id: SWCrashRepublic
+  weight: 1
+  warning: sw-starship-crash-warning-republic
+  radio:
+    path: /Audio/_SW/Effects/StarshipCrash/radio-republic.ogg
+  loot: [ SWStarshipCrashRepublicCrate, CrateMedicalSupplies ]
+  scrap: [ ScrapSteel, ScrapAirlock1 ]
+  recorder: SWStarshipCrashRepublicRecorder
+  texture: /Textures/_SW/Effects/StarshipCrash/transports.png
+  cropTop: 564
+  nozzleX: 30
+  nozzleY: 81
+
+- type: swStarshipCrashShip
+  id: SWCrashEmpire
+  weight: 1
+  warning: sw-starship-crash-warning-empire
+  radio:
+    path: /Audio/_SW/Effects/StarshipCrash/radio-empire.ogg
+  loot: [ SWStarshipCrashEmpireCrate, CrateMedicalSupplies ]
+  scrap: [ ScrapSteel, ScrapAirlock1 ]
+  recorder: SWStarshipCrashEmpireRecorder
+  texture: /Textures/_SW/Effects/StarshipCrash/transports.png
+  cropTop: 1030
+  nozzleX: 30
+  nozzleY: 90

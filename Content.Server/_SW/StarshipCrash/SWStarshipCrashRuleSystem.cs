@@ -29,13 +29,7 @@ public sealed partial class SWStarshipCrashRuleComponent : Component
     [DataField] public int Attempts = 240;
     [DataField] public int Clearance = 4;
     [DataField] public EntProtoId Crash = "SWStarshipCrashInstantEffect";
-    [DataField] public HashSet<string> GroundTiles = new()
-    {
-        "FloorPlanetDirt", "FloorDirt", "FloorPlanetGrass", "FloorGrass", "FloorAsteroidSand",
-        "SWLegacyFloorPlanetDirt", "SWLegacyFloorAsteroidSand", "FloorAstroGrass", "SWLegacyFloorAstroGrass",
-        "CMPlanetDirt", "CMPlanetDesert", "CMPlanetDesert1", "CMPlanetDesert2", "CMPlanetDesert3", "CMPlanetDesert4", "CMPlanetDesert5", "CMPlanetDesert6", "CMPlanetSand", "CMPlanetGrass", "CMPlanetGrass1", "CMPlanetGrass2", "CMPlanetGrass3", "CMPlanetGrassDirt", "CMPlanetGrassDirtNW", "CMPlanetGrassDirtNE", "CMPlanetGrassDirtSE", "CMPlanetGrassDirtSW", "CMPlanetGrassDirtNW2", "CMPlanetGrassDirtSE2", "CMPlanetGrassDirtNE2", "CMPlanetGrassDirtSW2", "CMPlanetGrassDirtNorth", "CMPlanetGrassDirtSouth", "CMPlanetGrassDirtWest", "CMPlanetGrassDirtEast", "CMPlanetMattedGrass", "CMPlanetStrata", "CMPlanetStrataMultiTiles", "RCMPlanetTallGrass", "RCMPlanetTallGrassCompositeNorth", "RCMPlanetTallGrassCompositeEast", "RCMPlanetTallGrassCompositeSouth", "RCMPlanetTallGrassCompositeWest", "RCMPlanetTallGrassCompositeNorthEast", "RCMPlanetTallGrassCompositeNorthWest", "RCMPlanetTallGrassCompositeSouthEast", "RCMPlanetTallGrassCompositeSouthWest", "FloorAsteroidSandUnvariantized",
-
-    };
+    [DataField] public HashSet<string> GroundTiles = new();
     public bool Chosen;
     public bool Done;
     public TimeSpan Due;

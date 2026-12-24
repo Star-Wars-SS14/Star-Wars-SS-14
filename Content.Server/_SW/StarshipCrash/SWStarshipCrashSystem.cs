@@ -26,6 +26,7 @@ using Robust.Server.GameObjects;
 using Robust.Server.GameStates;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
+using Robust.Shared.Localization;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -37,9 +38,6 @@ namespace Content.Server._SW.StarshipCrash;
 [RegisterComponent]
 public sealed partial class SWStarshipCrashServerComponent : Component
 {
-    [DataField] public SoundSpecifier RadioFreighter = new SoundPathSpecifier("/Audio/_SW/Effects/StarshipCrash/radio-freighter.ogg");
-    [DataField] public SoundSpecifier RadioRepublic = new SoundPathSpecifier("/Audio/_SW/Effects/StarshipCrash/radio-republic.ogg");
-    [DataField] public SoundSpecifier RadioEmpire = new SoundPathSpecifier("/Audio/_SW/Effects/StarshipCrash/radio-empire.ogg");
     [DataField] public SoundSpecifier RadioNeutral = new SoundPathSpecifier("/Audio/_SW/Effects/StarshipCrash/radio-neutral.ogg");
     [DataField] public string Explosion = "SWStarshipCrashExplosion";
     [DataField] public float Intensity = 750f;
@@ -47,9 +45,7 @@ public sealed partial class SWStarshipCrashServerComponent : Component
     [DataField] public SoundSpecifier DescentSound = new SoundPathSpecifier("/Audio/_SW/Effects/StarshipCrash/descent.ogg");
     [DataField] public SoundSpecifier DebrisSound = new SoundPathSpecifier("/Audio/_SW/Effects/StarshipCrash/debris.ogg");
     [DataField] public SoundSpecifier FlightSound = new SoundPathSpecifier("/Audio/Effects/Shuttle/shuttle_impact3.ogg");
-    [DataField] public List<EntProtoId> FreighterLoot = new() { "ScrapSteel", "ScrapAirlock1", "CrateMedicalSupplies", "SWCrateMRE" };
-    [DataField] public List<EntProtoId> RepublicLoot = new() { "ScrapSteel", "ScrapAirlock1", "SWStarshipCrashRepublicCrate", "CrateMedicalSupplies", "SWStarshipCrashRepublicRecorder" };
-    [DataField] public List<EntProtoId> EmpireLoot = new() { "ScrapSteel", "ScrapAirlock1", "SWStarshipCrashEmpireCrate", "CrateMedicalSupplies", "SWStarshipCrashEmpireRecorder" };
+    [DataField] public List<ProtoId<SWStarshipCrashShipPrototype>> Ships = new();
     public EntityUid Grid;
     public MapId Map;
     public Vector2 Center;
@@ -69,6 +65,7 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private ILocalizationManager _localization = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ExplosionSystem _explosions = default!;
     [Dependency] private AudioSystem _audio = default!;
@@ -105,6 +102,12 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
             QueueDel(ent);
             return;
         }
+        var selected = ChooseShip(state);
+        if (selected == null)
+        {
+            QueueDel(ent);
+            return;
+        }
         state.Grid = grid;
         state.Map = xform.MapID;
         state.Center = GridPosition(xform, grid);
@@ -112,7 +115,7 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
         ent.Comp.StartedAt = _timing.CurTime;
         ent.Comp.Heading = _random.NextFloat(0f, MathF.PI * 2f);
         ent.Comp.Seed = _random.Next(0, int.MaxValue);
-        ent.Comp.Variant = (SWCrashVariant) (_random.Next(4) switch { 0 or 1 => 0, 2 => 1, _ => 2 });
+        ent.Comp.Variant = selected.ID;
         ent.Comp.Active = true;
         Dirty(ent);
         _pvs.AddGlobalOverride(ent.Owner);
@@ -125,28 +128,50 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
         var station = _stations.GetOwningStation(ent);
         var balmora = _gameMap.GetSelectedMap()?.ID is "oldBalmora" or "newBalmora" &&
                       station is { } owner && HasComp<StationEventEligibleComponent>(owner);
-        var key = balmora ? ent.Comp.Variant switch
-        {
-            SWCrashVariant.Republic => "sw-starship-crash-warning-republic",
-            SWCrashVariant.Empire => "sw-starship-crash-warning-empire",
-            _ => "sw-starship-crash-warning-freighter",
-        } : "sw-starship-crash-warning-neutral";
+        var key = balmora ? selected.Warning.Id : "sw-starship-crash-warning-neutral";
         if (filter.Count > 0)
         {
             _chat.DispatchFilteredAnnouncement(filter,
                 Loc.GetString(key, ("x", (int) state.Center.X), ("y", (int) state.Center.Y), ("seconds", (int) ent.Comp.ImpactDelay)),
                 ent, Loc.GetString(balmora ? "sw-starship-crash-sender-balmora" : "sw-starship-crash-sender"), playSound: false);
         }
-        var sound = !balmora ? state.RadioNeutral : ent.Comp.Variant switch
-        {
-            SWCrashVariant.Republic => state.RadioRepublic,
-            SWCrashVariant.Empire => state.RadioEmpire,
-            _ => state.RadioFreighter,
-        };
+        var sound = balmora ? selected.Radio : state.RadioNeutral;
         if (filter.Count > 0)
             _audio.PlayGlobal(sound, filter, true, sound.Params);
         if (ghosts.Count > 0)
             _audio.PlayGlobal(sound, ghosts, true, sound.Params);
+    }
+
+    private SWStarshipCrashShipPrototype? ChooseShip(SWStarshipCrashServerComponent state)
+    {
+        var ships = new List<SWStarshipCrashShipPrototype>();
+        var totalWeight = 0;
+        foreach (var id in state.Ships)
+        {
+            if (!ProtoMan.TryIndex(id, out var ship) || ship.Weight <= 0 || ship.Weight > int.MaxValue - totalWeight ||
+                string.IsNullOrWhiteSpace(ship.Warning.Id) || !_localization.HasString(ship.Warning.Id) ||
+                string.IsNullOrWhiteSpace(ship.Texture.CanonPath) || ship.Radio == null ||
+                !float.IsFinite(ship.CropTop) || ship.CropTop < 0f ||
+                !float.IsFinite(ship.NozzleX) || !float.IsFinite(ship.NozzleY) ||
+                ship.Loot.Count == 0 || ship.Loot.Any(loot => !ProtoMan.HasIndex(loot)) ||
+                ship.Scrap.Any(scrap => !ProtoMan.HasIndex(scrap)) ||
+                (ship.Recorder is { } recorder && !ProtoMan.HasIndex(recorder)))
+                continue;
+            ships.Add(ship);
+            totalWeight += ship.Weight;
+        }
+        if (totalWeight == 0)
+            return null;
+        var choice = _random.Next(totalWeight);
+        foreach (var ship in ships)
+        {
+            if (choice < ship.Weight)
+            {
+                return ship;
+            }
+            choice -= ship.Weight;
+        }
+        return null;
     }
 
     private Filter CrashRadioRecipients(EntityUid source, MapId map)
@@ -320,12 +345,9 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
 
     private void SpawnCrashLoot(SWStarshipCrashComponent crash, SWStarshipCrashServerComponent state)
     {
-        var loot = crash.Variant switch
-        {
-            SWCrashVariant.Republic => state.RepublicLoot,
-            SWCrashVariant.Empire => state.EmpireLoot,
-            _ => state.FreighterLoot,
-        };
+        if (crash.Variant is not { } variant || !ProtoMan.TryIndex(variant, out var ship))
+            return;
+        var loot = ship.Loot;
         var positions = FindLootPositions(state.Grid, state.Center, crash.Heading, crash.Seed, state.AutomaticGroundTiles)
             .Where(p => !state.WreckPositions.ContainsKey(p)).ToList();
         var fallback = new EntityCoordinates(state.Grid, state.Center);
@@ -335,8 +357,7 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
             QueueDel(blockingWreck);
             state.WreckPositions.Remove(fallback);
         }
-        var cargo = loot.Where(p => p.Id is not ("ScrapSteel" or "ScrapAirlock1") &&
-                                    !p.Id.EndsWith("Recorder", StringComparison.Ordinal)).ToList();
+        var cargo = loot;
         var used = new HashSet<EntityCoordinates>();
         for (var i = 0; i < cargo.Count; i++)
         {
@@ -349,20 +370,17 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
         }
         var near = positions.Where(p => !used.Contains(p) && !state.WreckPositions.ContainsKey(p))
             .OrderBy(p => Vector2.DistanceSquared(p.Position, state.Center)).ToList();
-        foreach (var proto in loot)
+        foreach (var proto in ship.Scrap)
         {
-            if (proto.Id is "ScrapSteel" or "ScrapAirlock1")
-            {
-                if (near.Count == 0)
-                    continue;
-                Spawn(proto, near[0]);
-                near.RemoveAt(0);
-            }
-            else if (proto.Id.EndsWith("Recorder", StringComparison.Ordinal))
-            {
-                // The recorder is small and must survive even on a completely blocked site.
-                Spawn(proto, near.Count > 0 ? near[0] : fallback);
-            }
+            if (near.Count == 0)
+                continue;
+            Spawn(proto, near[0]);
+            near.RemoveAt(0);
+        }
+        if (ship.Recorder is { } recorder)
+        {
+            // The recorder is small and must survive even on a completely blocked site.
+            Spawn(recorder, near.Count > 0 ? near[0] : fallback);
         }
     }
 

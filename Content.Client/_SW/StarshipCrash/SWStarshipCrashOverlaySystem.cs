@@ -7,6 +7,7 @@ using Robust.Shared.Enums;
 using Robust.Shared.Maths;
 using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Timing;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Client._SW.StarshipCrash;
@@ -35,11 +36,11 @@ public sealed partial class SWStarshipCrashOverlay : Overlay
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IResourceCache _resources = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
     private readonly IEntityManager _entities;
     private readonly SharedTransformSystem _transform;
     private readonly MetaDataSystem _metadata;
     private Texture? _burst;
-    private Texture? _transports;
     private Texture? _scrapPanel;
     private Texture? _scrapBent;
     private Texture? _scrapTube;
@@ -59,7 +60,8 @@ public sealed partial class SWStarshipCrashOverlay : Overlay
         var query = _entities.EntityQueryEnumerator<SWStarshipCrashComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var crash, out var xform))
         {
-            if (!crash.Active || xform.MapID != args.MapId || crash.ImpactDelay <= 0)
+            if (!crash.Active || xform.MapID != args.MapId || crash.ImpactDelay <= 0 ||
+                crash.Variant is not { } variant || !_prototypes.TryIndex(variant, out var ship))
                 continue;
             var t = (float) (_timing.CurTime - crash.StartedAt - _metadata.GetPauseTime(uid)).TotalSeconds;
             if (t < 0 || t > crash.ImpactDelay + 8f)
@@ -69,14 +71,14 @@ public sealed partial class SWStarshipCrashOverlay : Overlay
             if (!args.WorldBounds.Enlarged(150).Contains(origin))
                 continue;
             var rotation = xform.GridUid is {} grid ? (float) _transform.GetWorldRotation(grid).Theta : 0f;
-            DrawFrame(args.WorldHandle, origin, rotation + crash.Heading, crash.Variant, crash.Seed, t, crash.ImpactDelay);
+            DrawFrame(args.WorldHandle, origin, rotation + crash.Heading, ship, crash.Seed, t, crash.ImpactDelay);
         }
     }
 
     private const float ShipLength = 18f;
     private const float FlightDuration = 5.5f;
 
-    public void DrawFrame(DrawingHandleWorld h, Vector2 impact, float heading, SWCrashVariant variant, int seed, float time, float delay)
+    public void DrawFrame(DrawingHandleWorld h, Vector2 impact, float heading, SWStarshipCrashShipPrototype variant, int seed, float time, float delay)
     {
         var age = time - delay;
         if (age < -FlightDuration || age > 8f) return;
@@ -129,7 +131,7 @@ public sealed partial class SWStarshipCrashOverlay : Overlay
         }
     }
 
-    private void DrawFlightSmoke(DrawingHandleWorld h, Vector2 impact, float heading, SWCrashVariant variant, int seed, float age)
+    private void DrawFlightSmoke(DrawingHandleWorld h, Vector2 impact, float heading, SWStarshipCrashShipPrototype variant, int seed, float age)
     {
         var direction = new Vector2(MathF.Cos(heading), MathF.Sin(heading));
         var side = new Vector2(-direction.Y, direction.X);
@@ -142,7 +144,7 @@ public sealed partial class SWStarshipCrashOverlay : Overlay
             FlightPose(impact, heading, seed, emitted, out var ship, out var angle, out _);
             var nose = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
             var lateral = new Vector2(-nose.Y, nose.X);
-            var cloud = ship - nose * NozzleX + lateral * NozzleY(variant)
+            var cloud = ship - nose * NozzleX(variant) + lateral * NozzleY(variant)
                 - direction * (life * 0.8f) + side * ((Noise(i, seed) - 0.5f) * life * 0.65f) + new Vector2(0f, life * 0.25f);
             var fade = Math.Clamp(life * 4f, 0f, 1f) * (1f - life / 3.8f);
             var size = 0.35f + life * 0.38f;
@@ -156,24 +158,19 @@ public sealed partial class SWStarshipCrashOverlay : Overlay
         }
     }
 
-    private const float NozzleX = ShipLength * (0.5f - 30f / 1024f);
+    private static float NozzleX(SWStarshipCrashShipPrototype ship) => ShipLength * (0.5f - ship.NozzleX / 1024f);
+    private static float NozzleY(SWStarshipCrashShipPrototype ship) => ShipLength * ship.NozzleY / 1024f;
 
-    private static float NozzleY(SWCrashVariant variant)
-    {
-        var pixels = variant == SWCrashVariant.Republic ? 81f : variant == SWCrashVariant.Empire ? 90f : 79f;
-        return ShipLength * pixels / 1024f;
-    }
-
-    private void DrawEngineSparks(DrawingHandleWorld h, Vector2 ship, float angle, SWCrashVariant variant, int seed, float age)
+    private void DrawEngineSparks(DrawingHandleWorld h, Vector2 ship, float angle, SWStarshipCrashShipPrototype variant, int seed, float age)
     {
         var nose = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
         var side = new Vector2(-nose.Y, nose.X);
-        var damaged = ship - nose * NozzleX + side * NozzleY(variant);
+        var damaged = ship - nose * NozzleX(variant) + side * NozzleY(variant);
         DrawFlare(h, damaged, 2.1f, ((age + FlightDuration) % 0.8f) / 0.8f, 0.65f);
         for (var i = 0; i < 10; i++)
         {
             var phase = (age + FlightDuration + i * 0.071f + (seed & 15) * 0.01f) % 0.7f;
-            var engine = ship - nose * NozzleX + side * (NozzleY(variant) * (i % 2 == 0 ? 1f : -1f));
+            var engine = ship - nose * NozzleX(variant) + side * (NozzleY(variant) * (i % 2 == 0 ? 1f : -1f));
             var p = engine - nose * (phase * 4f) + side * ((Noise(i, seed) - 0.5f) * phase * 1.6f);
             h.DrawLine(p, p - nose * (0.15f + phase * 0.45f), Color.FromHex("#ffb55d").WithAlpha((1f - phase / 0.7f) * 0.85f));
         }
@@ -193,16 +190,18 @@ public sealed partial class SWStarshipCrashOverlay : Overlay
         }
     }
 
-    private void DrawShip(DrawingHandleWorld h, Vector2 p, float angle, SWCrashVariant variant, Color tint)
+    private void DrawShip(DrawingHandleWorld h, Vector2 p, float angle, SWStarshipCrashShipPrototype variant, Color tint)
     {
-        _transports ??= _resources.GetTexture(new ResPath("/Textures/_SW/Effects/StarshipCrash/transports.png"));
-        var row = variant == SWCrashVariant.Republic ? 1 : variant == SWCrashVariant.Empire ? 2 : 0;
-        var width = (float) _transports.Width;
-        // Each ship uses a 448-pixel-high crop; the rows are not evenly spaced.
-        var top = row == 1 ? 564f : row == 2 ? 1030f : 118f;
+        if (!_resources.TryGetResource<TextureResource>(variant.Texture, out var resource))
+            return;
+        var transports = resource.Texture;
+        var width = (float) transports.Width;
+        var top = variant.CropTop;
+        if (!float.IsFinite(top) || top < 0f || width < 2f || top + 448f > transports.Height)
+            return;
         var region = new UIBox2(0.5f, top + 0.5f, width - 0.5f, top + 447.5f);
         h.SetTransform(Matrix3x2.CreateRotation(angle) * Matrix3x2.CreateTranslation(p));
-        h.DrawTextureRectRegion(_transports, Box2.CenteredAround(Vector2.Zero, new Vector2(ShipLength, ShipLength * 448f / 1024f)), tint, region);
+        h.DrawTextureRectRegion(transports, Box2.CenteredAround(Vector2.Zero, new Vector2(ShipLength, ShipLength * 448f / 1024f)), tint, region);
         h.SetTransform(Matrix3x2.Identity);
     }
 

@@ -118,7 +118,9 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
         _pvs.AddGlobalOverride(ent.Owner);
 
         var filter = CrashRadioRecipients(ent.Owner, state.Map);
-        if (filter.Count == 0)
+        var ghosts = Filter.Empty().AddWhereAttachedEntity(uid =>
+            HasComp<GhostComponent>(uid) && Transform(uid).MapID == state.Map);
+        if (filter.Count == 0 && ghosts.Count == 0)
             return;
         var station = _stations.GetOwningStation(ent);
         var balmora = _gameMap.GetSelectedMap()?.ID is "oldBalmora" or "newBalmora" &&
@@ -129,16 +131,22 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
             SWCrashVariant.Empire => "sw-starship-crash-warning-empire",
             _ => "sw-starship-crash-warning-freighter",
         } : "sw-starship-crash-warning-neutral";
-        _chat.DispatchFilteredAnnouncement(filter,
-            Loc.GetString(key, ("x", (int) state.Center.X), ("y", (int) state.Center.Y), ("seconds", (int) ent.Comp.ImpactDelay)),
-            ent, Loc.GetString(balmora ? "sw-starship-crash-sender-balmora" : "sw-starship-crash-sender"), playSound: false);
+        if (filter.Count > 0)
+        {
+            _chat.DispatchFilteredAnnouncement(filter,
+                Loc.GetString(key, ("x", (int) state.Center.X), ("y", (int) state.Center.Y), ("seconds", (int) ent.Comp.ImpactDelay)),
+                ent, Loc.GetString(balmora ? "sw-starship-crash-sender-balmora" : "sw-starship-crash-sender"), playSound: false);
+        }
         var sound = !balmora ? state.RadioNeutral : ent.Comp.Variant switch
         {
             SWCrashVariant.Republic => state.RadioRepublic,
             SWCrashVariant.Empire => state.RadioEmpire,
             _ => state.RadioFreighter,
         };
-        _audio.PlayGlobal(sound, filter, true, sound.Params);
+        if (filter.Count > 0)
+            _audio.PlayGlobal(sound, filter, true, sound.Params);
+        if (ghosts.Count > 0)
+            _audio.PlayGlobal(sound, ghosts, true, sound.Params);
     }
 
     private Filter CrashRadioRecipients(EntityUid source, MapId map)

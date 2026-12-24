@@ -1,0 +1,58 @@
+- type: entity
+  parent: SWBlueDatapad
+  id: SWStarshipCrashRepublicRecorder
+  name: Republic flight recorder
+  description: A recovered military flight recorder with its final log accessible.
+  components:
+  - type: Paper
+    content: sw-starship-crash-recorder-republic
+    editingDisabled: true
+
+- type: entity
+  parent: SWRedDatapad
+  id: SWStarshipCrashEmpireRecorder
+  name: Imperial flight recorder
+  description: A recovered military flight recorder with its final log accessible.
+  components:
+  - type: Paper
+    content: sw-starship-crash-recorder-empire
+    editingDisabled: true
+
+- type: entity
+  id: SWStarshipCrashEngine
+  name: burnt starship engine
+  description: The scorched remains of a starship engine. Its repulsors are fused and the casing is split open.
+  components:
+  - type: Sprite
+    scale: 0.072, 0.072
+    layers:
+    - texture: _SW/Effects/StarshipCrash/engine.png
+  - type: InteractionOutline
+
+- type: entity
+  parent: CrateGenericSteel
+  id: SWStarshipCrashRepublicCrate
+  name: Republic survival equipment crate
+  description: A surviving crate of Republic field equipment.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWRepublicBackpack
+        - id: SW_ClothingHeadRepublicHelmet
+        - id: MedkitFilled
+
+- type: entity
+  parent: CrateGenericSteel
+  id: SWStarshipCrashEmpireCrate
+  name: Imperial survival equipment crate
+  description: A surviving crate of Imperial field equipment.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWStromtrooperHelmet
+        - id: FlashlightLantern
+        - id: MedkitFilled

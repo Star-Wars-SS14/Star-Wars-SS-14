@@ -89,3 +89,12 @@
         volume: 3
         referenceDistance: 4
         rolloffFactor: 0.6
+
+- type: entity
+  id: SWStarshipCrashInstantEffect
+  name: starship crash
+  description: A falling starship strikes the selected location after a warning.
+  parent: SWAdminInstantEffectBase
+  components:
+  - type: SWStarshipCrash
+  - type: SWStarshipCrashServer

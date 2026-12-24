@@ -154,3 +154,11 @@
   - type: SWWanted
   whitelist:
     components: [ SWPossibleCriminal ]
+
+- type: entity
+  parent: BaseGameRule
+  id: SWStarshipCrashRule
+  components:
+  - type: GameRule
+    minPlayers: 0
+  - type: SWStarshipCrashRule

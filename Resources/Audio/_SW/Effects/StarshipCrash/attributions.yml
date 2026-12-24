@@ -1,0 +1,4 @@
+- files: ["descent.ogg", "rupture.ogg", "debris.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Original sound effects generated with OpenAI Sound for this project."
+  source: "https://openai.com/"

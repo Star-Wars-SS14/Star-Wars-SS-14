@@ -1,6 +1,16 @@
 using System.Numerics;
 using System.Linq;
 using Content.Shared.Maps;
+using Content.Shared.Ghost.Components;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Inventory;
+using Content.Shared.Radio;
+using Content.Shared.Radio.Components;
+using Content.Shared.Power.Components;
+using Content.Shared.Power.EntitySystems;
+using Content.Shared.PowerCell;
+using Content.Shared.PowerCell.Components;
+using Robust.Shared.Containers;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
 using Robust.Shared.Physics.Components;
@@ -27,6 +37,10 @@ namespace Content.Server._SW.StarshipCrash;
 [RegisterComponent]
 public sealed partial class SWStarshipCrashServerComponent : Component
 {
+    [DataField] public SoundSpecifier RadioFreighter = new SoundPathSpecifier("/Audio/_SW/Effects/StarshipCrash/radio-freighter.ogg");
+    [DataField] public SoundSpecifier RadioRepublic = new SoundPathSpecifier("/Audio/_SW/Effects/StarshipCrash/radio-republic.ogg");
+    [DataField] public SoundSpecifier RadioEmpire = new SoundPathSpecifier("/Audio/_SW/Effects/StarshipCrash/radio-empire.ogg");
+    [DataField] public SoundSpecifier RadioNeutral = new SoundPathSpecifier("/Audio/_SW/Effects/StarshipCrash/radio-neutral.ogg");
     [DataField] public string Explosion = "SWStarshipCrashExplosion";
     [DataField] public float Intensity = 750f;
     [DataField] public float MaxIntensity = 100f;
@@ -60,6 +74,12 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private PvsOverrideSystem _pvs = default!;
     [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedPowerReceiverSystem _power = default!;
+    [Dependency] private PowerCellSystem _cells = default!;
+    [Dependency] private SharedBatterySystem _battery = default!;
     [Dependency] private IGameMapManager _gameMap = default!;
     [Dependency] private ServerStationSystem _stations = default!;
     [Dependency] private SharedMapSystem _map = default!;
@@ -97,7 +117,9 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
         Dirty(ent);
         _pvs.AddGlobalOverride(ent.Owner);
 
-        var filter = Filter.Empty().AddWhereAttachedEntity(uid => Transform(uid).MapID == state.Map);
+        var filter = CrashRadioRecipients(ent.Owner, state.Map);
+        if (filter.Count == 0)
+            return;
         var station = _stations.GetOwningStation(ent);
         var balmora = _gameMap.GetSelectedMap()?.ID is "oldBalmora" or "newBalmora" &&
                       station is { } owner && HasComp<StationEventEligibleComponent>(owner);
@@ -110,6 +132,79 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
         _chat.DispatchFilteredAnnouncement(filter,
             Loc.GetString(key, ("x", (int) state.Center.X), ("y", (int) state.Center.Y), ("seconds", (int) ent.Comp.ImpactDelay)),
             ent, Loc.GetString(balmora ? "sw-starship-crash-sender-balmora" : "sw-starship-crash-sender"), playSound: false);
+        var sound = !balmora ? state.RadioNeutral : ent.Comp.Variant switch
+        {
+            SWCrashVariant.Republic => state.RadioRepublic,
+            SWCrashVariant.Empire => state.RadioEmpire,
+            _ => state.RadioFreighter,
+        };
+        _audio.PlayGlobal(sound, filter, true, sound.Params);
+    }
+
+    private Filter CrashRadioRecipients(EntityUid source, MapId map)
+    {
+        var filter = Filter.Empty();
+        var radios = EntityQueryEnumerator<ActiveRadioComponent, TransformComponent>();
+        while (radios.MoveNext(out var radioUid, out var radio, out var radioTransform))
+        {
+            if (radioTransform.MapID != map)
+                continue;
+            if (TryComp<HeadsetComponent>(radioUid, out var headset))
+            {
+                if (!headset.Enabled || !headset.IsEquipped)
+                    continue;
+            }
+            else if (!TryComp<RadioSpeakerComponent>(radioUid, out var speaker) || !speaker.Enabled)
+                continue;
+            if (!_power.IsPowered(radioUid))
+                continue;
+            if (HasComp<PowerCellSlotComponent>(radioUid) || HasComp<BatteryComponent>(radioUid))
+            {
+                if (!_cells.TryGetBatteryFromEntityOrSlot(radioUid, out var battery) || _battery.GetCharge(battery.Value.Owner).Charge <= 0)
+                    continue;
+            }
+            // Only a receiver directly held or worn by the player is audible to its owner.
+            if (!_containers.TryGetContainingContainer(radioUid, out var container))
+                continue;
+            var holder = container.Owner;
+            if (!TryComp<ActorComponent>(holder, out var actor) || HasComp<GhostComponent>(holder) ||
+                Transform(holder).MapID != map || !IsHeldOrEquipped(holder, radioUid))
+                continue;
+            // Emergency broadcasts bypass station telecoms; device frequencies still determine jamming.
+            var channels = radio.ReceiveAllChannels
+                ? radio.Channels.Append(new ProtoId<RadioChannelPrototype>("Handheld"))
+                : radio.Channels.AsEnumerable();
+            foreach (var channelId in channels)
+            {
+                if (!ProtoMan.TryIndex(channelId, out RadioChannelPrototype? channel))
+                    continue;
+                var sendAttempt = new RadioSendAttemptEvent(channel, source);
+                RaiseLocalEvent(ref sendAttempt);
+                RaiseLocalEvent(source, ref sendAttempt);
+                if (sendAttempt.Cancelled)
+                    continue;
+                var attempt = new RadioReceiveAttemptEvent(channel, source, radioUid);
+                RaiseLocalEvent(ref attempt);
+                RaiseLocalEvent(radioUid, ref attempt);
+                if (attempt.Cancelled)
+                    continue;
+                filter.AddPlayer(actor.PlayerSession);
+                break;
+            }
+        }
+        return filter;
+    }
+
+    private bool IsHeldOrEquipped(EntityUid holder, EntityUid item)
+    {
+        foreach (var held in _hands.EnumerateHeld((holder, null)))
+            if (held == item)
+                return true;
+        if (_inventory.TryGetContainerSlotEnumerator((holder, null), out var slots))
+            while (slots.NextItem(out var equipped))
+                if (equipped == item)
+                    return true;
+        return false;
     }
 
     public override void Update(float frameTime)
@@ -177,31 +272,39 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
 
     private void SpawnCrashWreckage(SWStarshipCrashComponent crash, SWStarshipCrashServerComponent state)
     {
-        var positions = FindLootPositions(state.Grid, state.Center, crash.Heading, state.AutomaticGroundTiles);
+        var positions = FindLootPositions(state.Grid, state.Center, crash.Heading, crash.Seed, state.AutomaticGroundTiles);
+        var random = new Random(crash.Seed);
+        float Jitter(float range) => (float) (random.NextDouble() * 2 - 1) * range;
         // Reserve the first two positions for surviving crates.
         var near = positions.Skip(2).OrderBy(p => Vector2.DistanceSquared(p.Position, state.Center)).ToList();
         if (near.Count > 0)
         {
-            var engine = Spawn("SWStarshipCrashEngine", near[0]);
-            state.WreckPositions.Add(near[0], engine);
-            near.RemoveAt(0);
+            var separated = near.Where(p => positions.Take(2).All(c => Vector2.DistanceSquared(p.Position, c.Position) >= 6.25f)).ToList();
+            var enginePosition = separated.Count > 0 ? separated[0] : near[0];
+            var engine = Spawn("SWStarshipCrashEngine", enginePosition);
+            _transform.SetLocalRotation(engine, new Angle(crash.Heading + Jitter(0.65f)));
+            state.WreckPositions.Add(enginePosition, engine);
+            near.Remove(enginePosition);
         }
         // Each section uses a different clear tile; spread along and across the flight path.
         var forward = new Vector2(MathF.Cos(crash.Heading), MathF.Sin(crash.Heading));
         var side = new Vector2(-forward.Y, forward.X);
         var sections = new (string Prototype, Vector2 Offset)[]
         {
-            ("SWStarshipCrashHull", -forward * 2f),
-            ("SWStarshipCrashWing", side * 3f),
-            ("SWStarshipCrashCockpit", forward * 3f - side * 2f),
+            ("SWStarshipCrashHull", forward * (-2f + Jitter(1f)) + side * Jitter(1.5f)),
+            ("SWStarshipCrashWing", forward * Jitter(1.5f) + side * (3f + Jitter(1f))),
+            ("SWStarshipCrashCockpit", forward * (3f + Jitter(1f)) + side * (-2f + Jitter(1f))),
         };
         foreach (var (prototype, offset) in sections)
         {
             if (near.Count == 0)
                 break;
             var target = state.Center + offset;
-            var position = near.MinBy(p => Vector2.DistanceSquared(p.Position, target));
+            var separated = near.Where(p => positions.Take(2).All(c => Vector2.DistanceSquared(p.Position, c.Position) >= 6.25f) &&
+                                            state.WreckPositions.Keys.All(w => Vector2.DistanceSquared(p.Position, w.Position) >= 6.25f)).ToList();
+            var position = (separated.Count > 0 ? separated : near).MinBy(p => Vector2.DistanceSquared(p.Position, target));
             var wreck = Spawn(prototype, position);
+            _transform.SetLocalRotation(wreck, new Angle(crash.Heading + Jitter(0.85f)));
             state.WreckPositions.Add(position, wreck);
             near.Remove(position);
         }
@@ -215,7 +318,7 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
             SWCrashVariant.Empire => state.EmpireLoot,
             _ => state.FreighterLoot,
         };
-        var positions = FindLootPositions(state.Grid, state.Center, crash.Heading, state.AutomaticGroundTiles)
+        var positions = FindLootPositions(state.Grid, state.Center, crash.Heading, crash.Seed, state.AutomaticGroundTiles)
             .Where(p => !state.WreckPositions.ContainsKey(p)).ToList();
         var fallback = new EntityCoordinates(state.Grid, state.Center);
         // If all clear cells disappeared, reserve the fallback for the primary crate.
@@ -256,7 +359,7 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
     }
 
     // Bounded flood fill keeps the thrown cargo on dry, uncovered and connected floor.
-    private List<EntityCoordinates> FindLootPositions(EntityUid grid, Vector2 center, float heading, HashSet<string>? automaticGroundTiles)
+    private List<EntityCoordinates> FindLootPositions(EntityUid grid, Vector2 center, float heading, int seed, HashSet<string>? automaticGroundTiles)
     {
         var result = new List<EntityCoordinates>();
         if (!TryComp<MapGridComponent>(grid, out var mapGrid))
@@ -324,19 +427,29 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
             }
         }
         var forward = new Vector2(MathF.Cos(heading), MathF.Sin(heading));
-        var ordered = points.Select(p => (Tile: p, Offset: new Vector2(p.X - origin.X, p.Y - origin.Y)))
+        var random = new Random(seed);
+        var ordered = points.Select(p => (Tile: p, Offset: new Vector2(p.X - origin.X, p.Y - origin.Y), Jitter: random.NextDouble() * 3))
             .Where(p => p.Offset.Length() is >= 6f and <= 8f && Vector2.Dot(p.Offset, forward) > 0f)
-            .OrderByDescending(p => Vector2.Dot(p.Offset, forward) - MathF.Abs(p.Offset.Length() - 7f));
+            .OrderByDescending(p => Vector2.Dot(p.Offset, forward) - MathF.Abs(p.Offset.Length() - 7f) + p.Jitter);
         var selected = new HashSet<Vector2i>();
         foreach (var point in ordered)
         {
             selected.Add(point.Tile);
             result.Add(_map.GridTileToLocal(grid, mapGrid, point.Tile));
         }
-        foreach (var point in points.OrderByDescending(p => (p.X - origin.X) * (p.X - origin.X) + (p.Y - origin.Y) * (p.Y - origin.Y)))
+        foreach (var candidate in points.Select(p => (Tile: p, Jitter: random.NextDouble() * 4))
+                     .OrderByDescending(p => (p.Tile.X - origin.X) * (p.Tile.X - origin.X) +
+                                             (p.Tile.Y - origin.Y) * (p.Tile.Y - origin.Y) + p.Jitter))
         {
-            if (selected.Add(point))
-                result.Add(_map.GridTileToLocal(grid, mapGrid, point));
+            if (selected.Add(candidate.Tile))
+                result.Add(_map.GridTileToLocal(grid, mapGrid, candidate.Tile));
+        }
+        // Spread the two crates apart when the available terrain permits it.
+        if (result.Count > 2)
+        {
+            var second = result.FindIndex(1, p => Vector2.DistanceSquared(p.Position, result[0].Position) >= 6.25f);
+            if (second > 1)
+                (result[1], result[second]) = (result[second], result[1]);
         }
         return result;
     }

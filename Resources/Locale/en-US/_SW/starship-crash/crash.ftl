@@ -1,9 +1,9 @@
 sw-starship-crash-sender = Planetary traffic control
 sw-starship-crash-sender-balmora = Sobrik traffic control
-sw-starship-crash-warning-neutral = A vessel is falling! Impact site ({$x}, {$y}). Impact in {$seconds} seconds. Evacuate immediately!
-sw-starship-crash-warning-freighter = "Sobrik, this is Quartz. Repulsors have failed. We are losing altitude!" Impact site ({$x}, {$y}). Impact in {$seconds} seconds. Clear the area!
-sw-starship-crash-warning-republic = Radar shows a Republic transport losing altitude! Impact site ({$x}, {$y}). Impact in {$seconds} seconds. Evacuate the area immediately!
-sw-starship-crash-warning-empire = "Sobrik, this is Sentinel. Engine failure. Clear the impact zone." Impact site ({$x}, {$y}). Impact in {$seconds} seconds.
+sw-starship-crash-warning-neutral = "Attention, emergency frequency! An unidentified vessel is losing altitude. Leave the impact area immediately!" Impact site ({$x}, {$y}). Impact in {$seconds} seconds.
+sw-starship-crash-warning-freighter = "Sobrik, this is Quartz! Repulsors have failed, we are losing altitude! Pull up! PULL UP!" Impact site ({$x}, {$y}). Impact in {$seconds} seconds. Clear the danger zone!
+sw-starship-crash-warning-republic = "All stations, this is Sobrik. Republic transport on radar. It is falling! Leave the area immediately!" Impact site ({$x}, {$y}). Impact in {$seconds} seconds.
+sw-starship-crash-warning-empire = "Sobrik, this is Sentinel. Both engines have stopped. Clear the impact area! Crew, brace for impact!" Impact site ({$x}, {$y}). Impact in {$seconds} seconds.
 sw-starship-crash-recorder-republic = [head=2]Republic flight recorder[/head]
     Co-pilot: Take her in nose first?
     Commander: There are people down there. Give me starboard thrust.

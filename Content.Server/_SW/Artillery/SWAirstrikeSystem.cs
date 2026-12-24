@@ -2,6 +2,8 @@ using System.Linq;
 using System.Numerics;
 using Content.Server.Explosion.EntitySystems;
 using Content.Shared._SW.Artillery;
+using Content.Shared.Radio;
+using Robust.Shared.Prototypes;
 using Robust.Server.Audio;
 using Robust.Server.GameStates;
 using Robust.Server.GameObjects;
@@ -24,8 +26,6 @@ public sealed partial class SWAirstrikeSystem : EntitySystem
     [Dependency] private ExplosionSystem _explosions = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private PvsOverrideSystem _pvs = default!;
-    private static readonly SoundSpecifier Flyby = new SoundPathSpecifier("/Audio/_SW/Effects/airstrike_flyby.ogg");
-    private static readonly SoundSpecifier Fall = new SoundPathSpecifier("/Audio/_SW/Effects/airstrike_fall.ogg");
 
     public override void Initialize()
     {
@@ -83,12 +83,12 @@ public sealed partial class SWAirstrikeSystem : EntitySystem
             ent.Comp.Impacts = order.Select(i => points[i]).ToArray();
             ent.Comp.ImpactTimes = order.Select(i => times[i]).ToArray();
         }
-        ent.Comp.StartedAt = _timing.CurTime + (ent.Comp.SignalFlare ? TimeSpan.Zero : TimeSpan.FromSeconds(6));
+        ent.Comp.StartedAt = _timing.CurTime + (ent.Comp.SignalFlare ? TimeSpan.Zero : TimeSpan.FromSeconds(state.ReportDelay));
         ent.Comp.Active = true;
         Dirty(ent);
         _pvs.AddGlobalOverride(ent);
         if (ent.Comp.SignalFlare)
-            PlayFlyby(x);
+            PlayFlyby(x, state);
         else
             SendAirstrikeReport(ent.Owner, state, _transform.GetWorldRotation(x).ToWorldVec());
     }
@@ -124,9 +124,9 @@ public sealed partial class SWAirstrikeSystem : EntitySystem
             {
                 state.FlybyPlayed = true;
                 if (elapsed < state.FirstDrop)
-                    PlayFlyby(x);
+                    PlayFlyby(x, state);
             }
-            if (!state.WarningPlayed && elapsed >= state.FirstDrop - 2f)
+            if (!state.WarningPlayed && elapsed >= state.FirstDrop - state.WarningLead)
             {
                 state.WarningPlayed = true;
                 if (elapsed < state.FirstDrop)
@@ -142,7 +142,8 @@ public sealed partial class SWAirstrikeSystem : EntitySystem
                 if (!_maps.TryGetTileRef(state.Grid, grid, target, out var tile) || tile.Tile.IsEmpty)
                     continue;
                 var pos = _transform.ToMapCoordinates(target);
-                _audio.PlayStatic(Fall, Filter.Pvs(pos).AddInRange(pos, 48f), target, true, Fall.Params.WithMaxDistance(48f));
+                if (state.FallSound != null)
+                    _audio.PlayStatic(state.FallSound, Filter.Pvs(pos).AddInRange(pos, 48f), target, true, state.FallSound.Params.WithMaxDistance(48f));
                 state.NextSoundAt = scheduled + 0.55f;
             }
             while (state.Next < strike.Impacts.Length && elapsed >= strike.ImpactTimes[state.Next])
@@ -164,6 +165,15 @@ public sealed partial class SWAirstrikeSystem : EntitySystem
 [RegisterComponent]
 public sealed partial class SWAirstrikeRuntimeComponent : Component
 {
+    [DataField] public List<ProtoId<RadioChannelPrototype>> Channels = new();
+    [DataField] public Dictionary<Direction, SWAirstrikeDirectionReport> Reports = new();
+    [DataField] public SoundSpecifier? WarningSound;
+    [DataField] public SoundSpecifier? FlybySound;
+    [DataField] public SoundSpecifier? FallSound;
+    [DataField] public float ReportDelay;
+    [DataField] public float WarningLead;
+    [DataField] public Color ReportColor = Color.White;
+
     public EntityUid Grid;
     public MapId Map;
     public Vector2 Center;
@@ -174,4 +184,11 @@ public sealed partial class SWAirstrikeRuntimeComponent : Component
     public float FirstDrop = float.PositiveInfinity;
     public bool FlybyPlayed;
     public bool WarningPlayed;
+}
+
+[DataDefinition]
+public sealed partial class SWAirstrikeDirectionReport
+{
+    [DataField] public LocId? Direction;
+    [DataField] public SoundSpecifier? Sound;
 }

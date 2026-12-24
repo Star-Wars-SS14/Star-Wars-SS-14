@@ -28,20 +28,19 @@ public sealed partial class SWAirstrikeSystem
     [Dependency] private PowerCellSystem _cells = default!;
     [Dependency] private SharedBatterySystem _battery = default!;
 
-    private static readonly string[] ImperialChannels =
-        { "SWEmpireGarnison", "SWEmpireRegular", "SWEmpireIntelligence", "SWEmpireCommander", "SWEmpirePilots" };
-    private static readonly string[] Directions = { "n", "ne", "e", "se", "s", "sw", "w", "nw" };
-    private static readonly SoundSpecifier Warning = new SoundPathSpecifier("/Audio/_SW/Effects/airstrike_warning.ogg");
-
-    private void PlayFlyby(TransformComponent xform)
+    private void PlayFlyby(TransformComponent xform, SWAirstrikeRuntimeComponent state)
     {
+        if (state.FlybySound is not { } flyby)
+            return;
         var position = _transform.ToMapCoordinates(xform.Coordinates);
-        _audio.PlayStatic(Flyby, Filter.Pvs(position).AddInRange(position, 64f), xform.Coordinates, true,
-            Flyby.Params.WithMaxDistance(64f));
+        _audio.PlayStatic(flyby, Filter.Pvs(position).AddInRange(position, 64f), xform.Coordinates, true,
+            flyby.Params.WithMaxDistance(64f));
     }
 
     private void PlayAirstrikeWarning(SWAirstrikeRuntimeComponent state, Vector2 course)
     {
+        if (state.WarningSound is not { } warning)
+            return;
         var coords = new EntityCoordinates(state.Grid, state.Center - course * 5f);
         var filter = Filter.Empty();
         var players = EntityQueryEnumerator<ActorComponent, TransformComponent>();
@@ -57,30 +56,29 @@ public sealed partial class SWAirstrikeSystem
                 filter.AddPlayer(actor.PlayerSession);
         }
         if (filter.Count > 0)
-            _audio.PlayStatic(Warning, filter, coords, true,
-                Warning.Params.WithMaxDistance(48f).WithReferenceDistance(12f).WithRolloffFactor(0.35f));
+            _audio.PlayStatic(warning, filter, coords, true,
+                warning.Params.WithMaxDistance(48f).WithReferenceDistance(12f).WithRolloffFactor(0.35f));
     }
 
     private void SendAirstrikeReport(EntityUid source, SWAirstrikeRuntimeComponent state, Vector2 worldCourse)
     {
-        var angle = MathF.Atan2(worldCourse.X, worldCourse.Y);
-        var index = ((int) MathF.Round(angle / (MathF.PI / 4f)) % 8 + 8) % 8;
-        var direction = Directions[index];
-        var recipients = ImperialRecipients(source, state.Map);
+        if (!state.Reports.TryGetValue(worldCourse.GetDir(), out var report) || report.Direction is not { } direction)
+            return;
+        var recipients = ImperialRecipients(source, state.Map, state.Channels);
         if (recipients.Count == 0)
             return;
         var mapPosition = _transform.ToMapCoordinates(new EntityCoordinates(state.Grid, state.Center)).Position;
         var message = Loc.GetString("sw-airstrike-radio-report",
             ("x", (int) mapPosition.X),
             ("y", (int) mapPosition.Y),
-            ("direction", Loc.GetString($"sw-airstrike-direction-{direction}")));
+            ("direction", Loc.GetString(direction)));
         _chat.DispatchFilteredAnnouncement(recipients, message, source, Loc.GetString("sw-airstrike-radio-sender"), playSound: false,
-            colorOverride: Color.FromHex("#d24a4a"));
-        var sound = new SoundPathSpecifier($"/Audio/_SW/Effects/airstrike_radio_{direction}.ogg");
-        _audio.PlayGlobal(sound, recipients, true, sound.Params);
+            colorOverride: state.ReportColor);
+        if (report.Sound is { } sound)
+            _audio.PlayGlobal(sound, recipients, true, sound.Params);
     }
 
-    private Filter ImperialRecipients(EntityUid source, MapId map)
+    private Filter ImperialRecipients(EntityUid source, MapId map, List<ProtoId<RadioChannelPrototype>> channels)
     {
         var filter = Filter.Empty();
         var radios = EntityQueryEnumerator<ActiveRadioComponent, TransformComponent>();
@@ -115,9 +113,8 @@ public sealed partial class SWAirstrikeSystem
                 continue;
             if (!TryComp<ActorComponent>(holder, out var actor) || HasComp<GhostComponent>(holder) || Transform(holder).MapID != map)
                 continue;
-            foreach (var channelName in ImperialChannels)
+            foreach (var id in channels)
             {
-                var id = new ProtoId<RadioChannelPrototype>(channelName);
                 if ((!radio.ReceiveAllChannels && !radio.Channels.Contains(id)) || !ProtoMan.TryIndex(id, out RadioChannelPrototype? channel))
                     continue;
                 var send = new RadioSendAttemptEvent(channel, source);

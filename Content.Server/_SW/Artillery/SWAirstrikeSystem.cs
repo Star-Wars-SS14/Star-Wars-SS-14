@@ -36,7 +36,7 @@ public sealed partial class SWAirstrikeSystem : EntitySystem
     private void OnInit(Entity<SWAirstrikeComponent> ent, ref MapInitEvent args)
     {
         var x = Transform(ent);
-        if (x.GridUid is not { } grid || x.MapID == MapId.Nullspace || !HasComp<MapGridComponent>(grid))
+        if (x.GridUid is not { } grid || x.MapID == MapId.Nullspace || !TryComp<MapGridComponent>(grid, out var mapGrid))
         {
             QueueDel(ent);
             return;
@@ -67,6 +67,11 @@ public sealed partial class SWAirstrikeSystem : EntitySystem
                         continue;
 
                     points.Add(point);
+                    var dropTime = SWAirstrikeComponent.CenterTime + along / SWAirstrikeComponent.Speed +
+                                   (row == 1 ? 0f : SWAirstrikeComponent.WingLag);
+                    var target = new EntityCoordinates(grid, state.Center + point);
+                    if (_maps.TryGetTileRef(grid, mapGrid, target, out var tile) && !tile.Tile.IsEmpty)
+                        state.FirstDrop = Math.Min(state.FirstDrop, dropTime);
                     var delay = _random.NextFloat(0.8f, 1.2f);
                     times.Add(SWAirstrikeComponent.CenterTime + delay + along / SWAirstrikeComponent.Speed +
                               (row == 1 ? 0f : SWAirstrikeComponent.WingLag));
@@ -78,12 +83,14 @@ public sealed partial class SWAirstrikeSystem : EntitySystem
             ent.Comp.Impacts = order.Select(i => points[i]).ToArray();
             ent.Comp.ImpactTimes = order.Select(i => times[i]).ToArray();
         }
-        ent.Comp.StartedAt = _timing.CurTime;
+        ent.Comp.StartedAt = _timing.CurTime + (ent.Comp.SignalFlare ? TimeSpan.Zero : TimeSpan.FromSeconds(6));
         ent.Comp.Active = true;
         Dirty(ent);
         _pvs.AddGlobalOverride(ent);
-        var position = _transform.ToMapCoordinates(x.Coordinates);
-        _audio.PlayStatic(Flyby, Filter.Pvs(position).AddInRange(position, 64f), x.Coordinates, true, Flyby.Params.WithMaxDistance(64f));
+        if (ent.Comp.SignalFlare)
+            PlayFlyby(x);
+        else
+            SendAirstrikeReport(ent.Owner, state, _transform.GetWorldRotation(x).ToWorldVec());
     }
 
     public override void Update(float frameTime)
@@ -112,6 +119,18 @@ public sealed partial class SWAirstrikeSystem : EntitySystem
                 if (elapsed >= landing + SWAirstrikeComponent.FlareDuration)
                     QueueDel(uid);
                 continue;
+            }
+            if (!state.FlybyPlayed && elapsed >= 0f)
+            {
+                state.FlybyPlayed = true;
+                if (elapsed < state.FirstDrop)
+                    PlayFlyby(x);
+            }
+            if (!state.WarningPlayed && elapsed >= state.FirstDrop - 2f)
+            {
+                state.WarningPlayed = true;
+                if (elapsed < state.FirstDrop)
+                    PlayAirstrikeWarning(state, strike.Course);
             }
             while (state.NextSound < strike.Impacts.Length && elapsed >= strike.ImpactTimes[state.NextSound] - 1.05f)
             {
@@ -152,4 +171,7 @@ public sealed partial class SWAirstrikeRuntimeComponent : Component
     public int NextSound;
     public float NextSoundAt;
     public bool OverrideRemoved;
+    public float FirstDrop = float.PositiveInfinity;
+    public bool FlybyPlayed;
+    public bool WarningPlayed;
 }

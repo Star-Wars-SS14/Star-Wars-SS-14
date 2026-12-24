@@ -24,7 +24,7 @@
   description: The scorched remains of a starship engine. Its repulsors are fused and the casing is split open.
   components:
   - type: Sprite
-    scale: 0.072, 0.072
+    scale: 0.060, 0.060
     layers:
     - texture: _SW/Effects/StarshipCrash/engine.png
   - type: InteractionOutline
@@ -56,3 +56,36 @@
         - id: SWStromtrooperHelmet
         - id: FlashlightLantern
         - id: MedkitFilled
+
+- type: entity
+  id: SWStarshipCrashHull
+  name: torn starship hull
+  description: A scorched and twisted piece of starship plating.
+  components:
+  - type: Sprite
+    scale: 0.059, 0.059
+    layers:
+    - texture: _SW/Effects/StarshipCrash/hull.png
+  - type: InteractionOutline
+
+- type: entity
+  id: SWStarshipCrashWing
+  name: starship wing section
+  description: A shattered wing section with melted fittings.
+  components:
+  - type: Sprite
+    scale: 0.078, 0.078
+    layers:
+    - texture: _SW/Effects/StarshipCrash/wing.png
+  - type: InteractionOutline
+
+- type: entity
+  id: SWStarshipCrashCockpit
+  name: starship cockpit wreckage
+  description: Part of a ruined cockpit, with torn wiring and smashed instruments.
+  components:
+  - type: Sprite
+    scale: 0.073, 0.073
+    layers:
+    - texture: _SW/Effects/StarshipCrash/cockpit.png
+  - type: InteractionOutline

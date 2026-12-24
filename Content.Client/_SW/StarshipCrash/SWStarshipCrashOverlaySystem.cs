@@ -5,6 +5,7 @@ using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.Enums;
 using Robust.Shared.Maths;
+using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -37,9 +38,11 @@ public sealed partial class SWStarshipCrashOverlay : Overlay
     private readonly IEntityManager _entities;
     private readonly SharedTransformSystem _transform;
     private readonly MetaDataSystem _metadata;
-    private readonly Vector2[] _vertices = new Vector2[192];
     private Texture? _burst;
     private Texture? _transports;
+    private Texture? _scrapPanel;
+    private Texture? _scrapBent;
+    private Texture? _scrapTube;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
 
@@ -62,259 +65,264 @@ public sealed partial class SWStarshipCrashOverlay : Overlay
             if (t < 0 || t > crash.ImpactDelay + 8f)
                 continue;
             var origin = _transform.GetWorldPosition(xform);
-            // The approach extends 36 tiles behind the marker; include it even when the impact is off screen.
-            if (!args.WorldBounds.Enlarged(42).Contains(origin))
+            // Include the approach and its world-space smoke even when the impact is off screen.
+            if (!args.WorldBounds.Enlarged(150).Contains(origin))
                 continue;
             var rotation = xform.GridUid is {} grid ? (float) _transform.GetWorldRotation(grid).Theta : 0f;
             DrawFrame(args.WorldHandle, origin, rotation + crash.Heading, crash.Variant, crash.Seed, t, crash.ImpactDelay);
         }
     }
 
+    private const float ShipLength = 18f;
+    private const float FlightDuration = 5.5f;
+
     public void DrawFrame(DrawingHandleWorld h, Vector2 impact, float heading, SWCrashVariant variant, int seed, float time, float delay)
     {
-        var direction = new Vector2(MathF.Cos(heading), MathF.Sin(heading));
-        var side = new Vector2(-direction.Y, direction.X);
         var age = time - delay;
-        if (age < 0)
+        if (age < -FlightDuration || age > 8f) return;
+        var forward = new Vector2(MathF.Cos(heading), MathF.Sin(heading));
+        var side = new Vector2(-forward.Y, forward.X);
+        DrawFlightSmoke(h, impact, heading, variant, seed, age);
+        DrawGroundScrape(h, impact, heading, seed, age);
+        if (age < 0f)
         {
-            var progress = Math.Clamp(time / delay, 0f, 1f);
-            var flight = Math.Clamp((time - (delay - 5.5f)) / 5.5f, 0f, 1f);
-            if (flight <= 0f)
-                return;
-            var distance = 36f * (1f - MathF.Pow(flight, 1.18f));
-            var ship = impact - direction * distance;
-            var wobble = MathF.Sin(time * 2.4f + seed * 0.01f) * (0.05f + progress * 0.09f);
-            var jerk = progress > 0.9f ? MathF.Sin((progress - 0.9f) * 55f) * 0.13f : 0f;
-            var angle = heading + wobble + jerk;
-            var scale = 0.65f + 0.35f * progress;
-            var shadow = ship + new Vector2(3.5f, -5f) * (1f - flight);
-            DrawShip(h, shadow, angle, scale, variant, Color.Black.WithAlpha(0.35f));
-            var nose = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
-            var lateral = new Vector2(-nose.Y, nose.X);
-            DrawEngines(h, ship, nose, lateral, scale, variant, time, seed, 1f, true);
-            DrawShip(h, ship, angle, scale, variant, Color.White);
-            var damage = ship - nose * (0.8f * scale) + lateral * (0.65f * scale);
-            DrawFlare(h, damage, 1.15f * scale, time * 0.65f + (seed & 7) * 0.1f, 0.45f);
-            for (var i = 0; i < 7; i++)
-            {
-                var phase = (time * 1.4f + i * 0.39f + (seed & 7) * 0.1f) % 2.7f;
-                var drift = MathF.Sin(time * 2f + i * 2.3f) * 0.15f;
-                var start = damage - nose * (phase * 0.45f) + lateral * drift;
-                var fade = 1f - phase / 2.7f;
-                h.DrawLine(start, start - nose * (0.15f + phase * 0.25f) + lateral * (drift * 0.6f), Color.FromHex("#ffad58").WithAlpha(fade * 0.7f));
-            }
+            FlightPose(impact, heading, seed, age, out var ship, out var angle, out var height);
+            DrawShip(h, ship + new Vector2(1.8f, -2.4f) * height, angle, variant, Color.Black.WithAlpha(0.13f + 0.21f * (1f - height)));
+            DrawShip(h, ship, angle, variant, Color.White);
+            DrawEngineSparks(h, ship, angle, variant, seed, age);
+            DrawWingDamage(h, ship, angle, age, seed);
+            DrawGroundScrape(h, impact, heading, seed, age);
         }
         else
         {
-            if (age < 4f)
-            {
-                // Recreate the final heading and nozzle positions so the two trails persist in place.
-                var finalWobble = MathF.Sin(delay * 2.4f + seed * 0.01f) * 0.14f;
-                var finalJerk = MathF.Sin(5.5f) * 0.13f;
-                var finalAngle = heading + finalWobble + finalJerk;
-                var finalNose = new Vector2(MathF.Cos(finalAngle), MathF.Sin(finalAngle));
-                var finalSide = new Vector2(-finalNose.Y, finalNose.X);
-                DrawEngines(h, impact, finalNose, finalSide, 1f, variant, time, seed, 1f - age / 4f, false);
-            }
-            DrawImpact(h, impact, age, seed);
-            DrawFragments(h, impact, heading, variant, age, seed);
+            var slide = Math.Min(age, 0.5f);
+            var sliding = impact + forward * (7.2f * (slide - slide * slide));
+            if (age < 0.5f)
+                DrawShip(h, sliding, heading, variant, Color.White.WithAlpha(Math.Clamp((0.5f - age) / 0.23f, 0f, 1f)));
+            DrawFragments(h, impact, forward, side, heading, age, seed);
+            DrawImpact(h, impact, forward, side, age, seed);
         }
     }
 
-    private void DrawEngines(DrawingHandleWorld h, Vector2 ship, Vector2 nose, Vector2 side, float scale, SWCrashVariant variant, float time, int seed, float opacity, bool flames)
+    private static void FlightPose(Vector2 impact, float heading, int seed, float age, out Vector2 position, out float angle, out float height)
     {
-        // Atlas is 1024x512 per ship. Nozzles sit at x=0.04 and at the two engine centres.
-        var engineSide = variant == SWCrashVariant.Republic ? 0.96f : variant == SWCrashVariant.Empire ? 0.6f : 0.72f;
-        var engineBase = ship - nose * (3.68f * scale);
-        if (variant == SWCrashVariant.Freighter)
-            engineBase -= side * (0.24f * scale);
-        for (var i = -1; i <= 1; i += 2)
-        {
-            var engine = engineBase + side * (i * engineSide * scale);
-            DrawTrail(h, engine + nose * 1.3f, nose, side, time + i * 0.37f, 1f, seed + i * 13, opacity);
-            if (!flames)
-                continue;
-            for (var n = 0; n < 12; n++)
-            {
-                var phase = (time * 2.1f + n * 0.23f + (seed & 15) * 0.03f) % 2.7f;
-                var fade = 1f - phase / 2.7f;
-                var offset = MathF.Sin(n * 2.4f + time * 3f) * (0.1f + phase * 0.1f);
-                var start = engine - nose * (phase * 0.7f * scale) + side * (offset * scale);
-                h.DrawLine(start, start - nose * ((0.15f + fade * 0.38f) * scale), Color.FromHex(n % 3 == 0 ? "#fff0ae" : "#ff7a2c").WithAlpha(fade * 0.8f));
-            }
-            // One failing nacelle leaves a darker, drifting smoke plume.
-            if (i > 0)
-                for (var n = 0; n < 8; n++)
-                {
-                    var phase = (time * 0.8f + n * 0.38f) % 3f;
-                    var cloud = engine - nose * (0.4f + phase * 0.9f) + side * (0.12f * phase * MathF.Sin(n * 2f));
-                    h.DrawCircle(cloud, 0.2f + phase * 0.12f, Color.FromHex("#292728").WithAlpha((1f - phase / 3f) * 0.22f));
-                }
-        }
+        var f = Math.Clamp((age + FlightDuration) / FlightDuration, 0f, 1f);
+        var remaining = 1f - f;
+        var forward = new Vector2(MathF.Cos(heading), MathF.Sin(heading));
+        var side = new Vector2(-forward.Y, forward.X);
+        var instability = (seed & 1) == 0 ? 1f : -1f;
+        var lateral = instability * remaining * f * (2.4f - 6f * f);
+        var distance = 36f * remaining * (1.12f - 0.12f * remaining);
+        angle = heading + instability * remaining * f * (0.22f - 0.55f * f);
+        position = impact - forward * distance + side * lateral;
+        var descent = Math.Clamp((age + FlightDuration) / (FlightDuration - 0.65f), 0f, 1f);
+        height = 1f - descent * descent;
     }
 
-    private void DrawTrail(DrawingHandleWorld h, Vector2 ship, Vector2 direction, Vector2 side, float t, float progress, int seed, float opacity = 1f)
+    private static float Noise(int index, int seed)
     {
-        for (var i = 19; i >= 0; i--)
+        unchecked
         {
-            var phase = (t * (1.3f + progress) + i * 0.31f + (seed & 31) * 0.02f) % 6f;
-            var drift = MathF.Sin(i * 2.17f + t * 1.2f) * phase * 0.18f;
-            var p = ship - direction * (1.3f + phase * 1.45f) + side * drift;
-            var alpha = (1f - phase / 6f) * (0.13f + progress * 0.12f) * opacity;
-            h.DrawCircle(p, 0.25f + phase * 0.12f, Color.FromHex("#554f4d").WithAlpha(alpha));
-            if (phase < 2.5f)
-                h.DrawCircle(p, 0.08f + phase * 0.08f, Color.FromHex("#ff7228").WithAlpha(alpha * 1.7f));
+            uint x = (uint) index * 747796405u + (uint) seed * 2891336453u + 277803737u;
+            x = ((x >> (int) ((x >> 28) + 4)) ^ x) * 277803737u;
+            return (x ^ (x >> 22)) / (float) uint.MaxValue;
         }
-        for (var i = 0; i < 9; i++)
+    }
+
+    private void DrawFlightSmoke(DrawingHandleWorld h, Vector2 impact, float heading, SWCrashVariant variant, int seed, float age)
+    {
+        var direction = new Vector2(MathF.Cos(heading), MathF.Sin(heading));
+        var side = new Vector2(-direction.Y, direction.X);
+        // Fixed emissions reconstruct the past world trajectory for late arrivals.
+        for (var i = 49; i >= 0; i--)
         {
-            var phase = (t * 1.7f + i * 0.71f + (seed & 15) * 0.04f) % 4f;
-            var p = ship - direction * (1.5f + phase * 1.3f) + side * (MathF.Sin(i * 4f) * phase * 0.3f);
-            var fade = (1f - phase / 4f) * opacity;
-            h.DrawLine(p, p - direction * (0.15f + fade * 0.35f), Color.FromHex("#ffbd5b").WithAlpha(fade * 0.8f));
-            if (i % 3 == 0)
+            var emitted = -FlightDuration + i * 0.11f;
+            var life = age - emitted;
+            if (life < 0f || life > 3.8f) continue;
+            FlightPose(impact, heading, seed, emitted, out var ship, out var angle, out _);
+            var nose = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+            var lateral = new Vector2(-nose.Y, nose.X);
+            var cloud = ship - nose * NozzleX + lateral * NozzleY(variant)
+                - direction * (life * 0.8f) + side * ((Noise(i, seed) - 0.5f) * life * 0.65f) + new Vector2(0f, life * 0.25f);
+            var fade = Math.Clamp(life * 4f, 0f, 1f) * (1f - life / 3.8f);
+            var size = 0.35f + life * 0.38f;
+            DrawSmoke(h, cloud, size * 2.8f, i, Color.FromHex("#282528").WithAlpha(fade * 0.58f));
+            DrawSmoke(h, cloud + side * size * 0.44f, size * 1.8f, i + 2, Color.FromHex("#48413e").WithAlpha(fade * 0.3f));
+            if (life < 1.3f)
             {
-                h.DrawCircle(p, 0.06f + fade * 0.05f, Color.FromHex("#f87838").WithAlpha(fade * 0.6f));
-                var spin = t * (2f + i * 0.1f) + i;
-                var axis = new Vector2(MathF.Cos(spin), MathF.Sin(spin)) * (0.13f + fade * 0.1f);
-                var cross = new Vector2(-axis.Y, axis.X) * 0.5f;
-                Triangle(h, p + axis, p - axis + cross, p - axis - cross, Color.FromHex("#c48f6b").WithAlpha(fade * 0.85f));
+                var wingCloud = ship + lateral * 2.2f - direction * life * 1.2f + side * ((Noise(i + 300, seed) - 0.5f) * life);
+                DrawSmoke(h, wingCloud, 1.1f + life * 1.8f, i + 4, Color.FromHex("#292426").WithAlpha((1f - life / 1.3f) * 0.5f));
             }
         }
     }
 
-    private void DrawShip(DrawingHandleWorld h, Vector2 p, float angle, float scale, SWCrashVariant variant, Color tint)
+    private const float NozzleX = ShipLength * (0.5f - 30f / 1024f);
+
+    private static float NozzleY(SWCrashVariant variant)
+    {
+        var pixels = variant == SWCrashVariant.Republic ? 81f : variant == SWCrashVariant.Empire ? 90f : 79f;
+        return ShipLength * pixels / 1024f;
+    }
+
+    private void DrawEngineSparks(DrawingHandleWorld h, Vector2 ship, float angle, SWCrashVariant variant, int seed, float age)
+    {
+        var nose = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+        var side = new Vector2(-nose.Y, nose.X);
+        var damaged = ship - nose * NozzleX + side * NozzleY(variant);
+        DrawFlare(h, damaged, 2.1f, ((age + FlightDuration) % 0.8f) / 0.8f, 0.65f);
+        for (var i = 0; i < 10; i++)
+        {
+            var phase = (age + FlightDuration + i * 0.071f + (seed & 15) * 0.01f) % 0.7f;
+            var engine = ship - nose * NozzleX + side * (NozzleY(variant) * (i % 2 == 0 ? 1f : -1f));
+            var p = engine - nose * (phase * 4f) + side * ((Noise(i, seed) - 0.5f) * phase * 1.6f);
+            h.DrawLine(p, p - nose * (0.15f + phase * 0.45f), Color.FromHex("#ffb55d").WithAlpha((1f - phase / 0.7f) * 0.85f));
+        }
+    }
+
+    private void DrawWingDamage(DrawingHandleWorld h, Vector2 ship, float angle, float age, int seed)
+    {
+        var forward = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+        var side = new Vector2(-forward.Y, forward.X);
+        var damage = ship + side * 2.2f;
+        DrawFlare(h, damage, 2.2f, 0.45f + ((age + FlightDuration) % 0.7f) * 0.5f, 0.9f);
+        for (var i = 0; i < 7; i++)
+        {
+            var phase = (age + FlightDuration + i * 0.1f) % 0.75f;
+            var p = damage - forward * (phase * 3f) + side * ((Noise(i + 320, seed) - 0.5f) * phase);
+            h.DrawLine(p, p - forward * (0.25f + phase * 0.6f), Color.FromHex("#ffc17b").WithAlpha(1f - phase / 0.75f));
+        }
+    }
+
+    private void DrawShip(DrawingHandleWorld h, Vector2 p, float angle, SWCrashVariant variant, Color tint)
     {
         _transports ??= _resources.GetTexture(new ResPath("/Textures/_SW/Effects/StarshipCrash/transports.png"));
         var row = variant == SWCrashVariant.Republic ? 1 : variant == SWCrashVariant.Empire ? 2 : 0;
-        var region = new UIBox2(0.5f, row * 512 + 0.5f, 1023.5f, row * 512 + 511.5f);
+        var width = (float) _transports.Width;
+        // Each ship uses a 448-pixel-high crop; the rows are not evenly spaced.
+        var top = row == 1 ? 564f : row == 2 ? 1030f : 118f;
+        var region = new UIBox2(0.5f, top + 0.5f, width - 0.5f, top + 447.5f);
         h.SetTransform(Matrix3x2.CreateRotation(angle) * Matrix3x2.CreateTranslation(p));
-        h.DrawTextureRectRegion(_transports, Box2.CenteredAround(Vector2.Zero, new Vector2(8f * scale, 4f * scale)), tint, region);
+        h.DrawTextureRectRegion(_transports, Box2.CenteredAround(Vector2.Zero, new Vector2(ShipLength, ShipLength * 448f / 1024f)), tint, region);
         h.SetTransform(Matrix3x2.Identity);
     }
 
-    // Fragments use bounded atlas regions and analytic trajectories; no transient entities are created.
-    private void DrawFragments(DrawingHandleWorld h, Vector2 impact, float heading, SWCrashVariant variant, float age, int seed)
+    private void DrawGroundScrape(DrawingHandleWorld h, Vector2 impact, float heading, int seed, float age)
     {
-        _transports ??= _resources.GetTexture(new ResPath("/Textures/_SW/Effects/StarshipCrash/transports.png"));
-        var row = variant == SWCrashVariant.Republic ? 1 : variant == SWCrashVariant.Empire ? 2 : 0;
+        if (age < -0.65f || age > 1f) return;
         var forward = new Vector2(MathF.Cos(heading), MathF.Sin(heading));
         var side = new Vector2(-forward.Y, forward.X);
-        for (var i = 0; i < 5; i++)
+        for (var i = 0; i < 8; i++)
         {
-            var lateral = (i - 2) * 0.75f;
-            var landing = 1.6f + i * 0.22f;
-            var t = Math.Min(age, landing);
-            var motion = forward * (1.2f + i * 0.24f) + side * lateral;
-            var ground = impact + motion * t;
-            var arc = Math.Max(0f, t * (landing - t)) * (0.65f + i * 0.08f);
-            var pos = ground + new Vector2(0, arc);
-            var fade = Math.Clamp((4f - age) / 1.2f, 0f, 1f);
-            if (fade > 0)
+            var emitted = -0.65f + i * 0.08f;
+            var life = age - emitted;
+            if (life < 0f || life > 1f) continue;
+            FlightPose(impact, heading, seed, emitted, out var ship, out var angle, out _);
+            var wingSide = new Vector2(-MathF.Sin(angle), MathF.Cos(angle));
+            var point = ship + wingSide * 3.2f - forward * life * 1.5f;
+            DrawSmoke(h, point + side * life * 0.3f, 1f + life * 2f, i, Color.FromHex("#7d6b59").WithAlpha((1f - life) * 0.35f));
+            h.DrawLine(point, point - forward * (0.4f + life), Color.FromHex("#ffc475").WithAlpha(1f - life));
+        }
+    }
+
+    private void DrawFragments(DrawingHandleWorld h, Vector2 impact, Vector2 forward, Vector2 side, float heading, float age, int seed)
+    {
+        if (_scrapPanel == null)
+        {
+            var rsi = _resources.GetResource<RSIResource>(new ResPath("/Textures/Objects/Materials/Scrap/generic.rsi")).RSI;
+            if (!rsi.TryGetState("junk-airlock-2", out var panel) ||
+                !rsi.TryGetState("junk-firelock-2", out var bent) ||
+                !rsi.TryGetState("tube", out var tube))
+                throw new InvalidOperationException("Missing crash scrap RSI states");
+            _scrapPanel = panel.GetFrames(RsiDirection.South)[0];
+            _scrapBent = bent.GetFrames(RsiDirection.South)[0];
+            _scrapTube = tube.GetFrames(RsiDirection.South)[0];
+        }
+        for (var i = 0; i < 16; i++)
+        {
+            var x = (Noise(i + 10, seed) - 0.5f) * 12f;
+            var y = (Noise(i + 40, seed) - 0.5f) * 4f;
+            var start = impact + forward * x + side * y;
+            var speed = 9f + Noise(i + 70, seed) * 8f;
+            var spread = (Noise(i + 100, seed) * 2f - 1f) * 7f;
+            var travel = (1f - MathF.Exp(-age * 0.7f)) / 0.7f;
+            var ground = start + (forward * speed + side * spread) * travel;
+            var flight = 0.65f + Noise(i + 130, seed) * 0.85f;
+            var lift = 1.5f + Noise(i + 160, seed) * 3f;
+            var bounce = age < flight ? lift * age * (flight - age)
+                : age < flight + 0.38f ? lift * 0.3f * (age - flight) * (flight + 0.38f - age) : 0f;
+            var fade = Math.Clamp((3.1f - age) / 0.8f, 0f, 1f);
+            if (fade <= 0f) continue;
+            var pos = ground + new Vector2(0f, bounce);
+            var size = i < 3 ? 2.2f : 0.65f + Noise(i + 190, seed) * 1.15f;
+            h.DrawCircle(ground, size * 0.22f, Color.Black.WithAlpha(fade * 0.18f));
+            var spin = (Noise(i + 220, seed) * 2f - 1f) * 5f;
+            var angle = heading + Noise(i + 250, seed) * MathF.Tau + spin * Math.Min(age, flight + 0.38f);
+            var texture = (i % 3 == 0 ? _scrapPanel : i % 3 == 1 ? _scrapBent : _scrapTube)!;
+            var height = size * texture.Height / texture.Width;
+            h.SetTransform(Matrix3x2.CreateRotation(angle) * Matrix3x2.CreateTranslation(pos));
+            h.DrawTextureRect(texture, Box2.CenteredAround(Vector2.Zero, new Vector2(size, height)), Color.White.WithAlpha(fade));
+            h.SetTransform(Matrix3x2.Identity);
+            if (age < 1.8f)
             {
-                // Region centers vary across the original hull; alpha is retained from the atlas.
-                var left = 120 + i * 145;
-                var top = row * 512 + 145 + (i % 2) * 100;
-                var region = new UIBox2(left + 0.5f, top + 0.5f, left + 150.5f, top + 95.5f);
-                var angle = heading + age * (i % 2 == 0 ? 2.2f : -2.6f) + i;
-                h.SetTransform(Matrix3x2.CreateRotation(angle) * Matrix3x2.CreateTranslation(pos));
-                h.DrawTextureRectRegion(_transports, Box2.CenteredAround(Vector2.Zero, new Vector2(1.35f, 0.85f)), Color.White.WithAlpha(fade), region);
-                h.SetTransform(Matrix3x2.Identity);
-                DrawFlare(h, pos - motion * 0.12f, 1.1f, age * 0.7f + i * 0.19f, fade * 0.48f);
-                for (var n = 0; n < 4; n++)
-                {
-                    var back = n * 0.22f;
-                    var spark = pos - motion * back + side * (0.12f * MathF.Sin(age * 5f + n + i));
-                    h.DrawLine(spark, spark - motion * 0.12f, Color.FromHex("#ffc17b").WithAlpha(fade * (0.7f - n * 0.12f)));
-                }
-            }
-            var sinceLanding = age - landing;
-            if (sinceLanding >= 0f && sinceLanding < 0.55f)
-                DrawFlare(h, ground, 1.65f, sinceLanding / 0.55f, (1f - sinceLanding / 0.55f) * 0.55f);
-            if (age < 8f)
-            {
-                var smokeFade = Math.Clamp((8f - age) / 5f, 0f, 1f);
-                for (var n = 0; n < 3; n++)
-                {
-                    var drift = (age + n * 0.65f) % 3f;
-                    var smoke = ground + side * (0.18f * MathF.Sin(i * 3f + n)) + new Vector2(0, drift * 0.32f);
-                    h.DrawCircle(smoke, 0.25f + drift * 0.17f, Color.FromHex("#687078").WithAlpha(smokeFade * 0.1f * (1f - drift / 3f)));
-                }
-                var ember = ground + side * (MathF.Sin(age * 2f + i) * 0.12f);
-                h.DrawLine(ember, ember + new Vector2(0.08f, 0.15f), Color.FromHex("#fbb46b").WithAlpha(smokeFade * 0.6f));
+                var spark = pos - forward * 0.2f;
+                h.DrawLine(spark, spark - forward * (0.25f + Noise(i + 280, seed) * 0.5f) - side * spread * 0.04f,
+                    Color.FromHex("#ffc17b").WithAlpha(fade * (1f - age / 1.8f)));
             }
         }
+    }
+
+    private void DrawSmoke(DrawingHandleWorld h, Vector2 pos, float size, int index, Color tint)
+    {
+        _burst ??= _resources.GetTexture(new ResPath("/Textures/_SW/Effects/Orbital/burst.png"));
+        // Late frames have irregular silhouettes and no circular flash.
+        var frame = 15 + index % 9;
+        var x = frame % 5 * 384;
+        var y = frame / 5 * 384;
+        h.DrawTextureRectRegion(_burst, Box2.CenteredAround(pos, new Vector2(size, size)), tint,
+            new UIBox2(x + 0.5f, y + 0.5f, x + 383.5f, y + 383.5f));
     }
 
     private void DrawFlare(DrawingHandleWorld h, Vector2 pos, float size, float phase, float opacity)
     {
         _burst ??= _resources.GetTexture(new ResPath("/Textures/_SW/Effects/Orbital/burst.png"));
-        var frame = Math.Clamp((int) ((phase % 1f) * 25f), 0, 24);
+        var frame = Math.Clamp((int) (phase * 25f), 0, 24);
         var x = frame % 5 * 384;
         var y = frame / 5 * 384;
         h.DrawTextureRectRegion(_burst, Box2.CenteredAround(pos, new Vector2(size, size)), Color.White.WithAlpha(opacity), new UIBox2(x + 0.5f, y + 0.5f, x + 383.5f, y + 383.5f));
     }
 
-    private void DrawImpact(DrawingHandleWorld h, Vector2 p, float age, int seed)
+    private void DrawImpact(DrawingHandleWorld h, Vector2 impact, Vector2 forward, Vector2 side, float age, int seed)
     {
-        if (age < 1.35f)
+        for (var i = 0; i < 9; i++)
         {
-            _burst ??= _resources.GetTexture(new ResPath("/Textures/_SW/Effects/Orbital/burst.png"));
-            var frame = Math.Min(24, (int) (age / 1.35f * 25));
-            var x = frame % 5 * 384;
-            var y = frame / 5 * 384;
-            h.DrawTextureRectRegion(_burst, Box2.CenteredAround(p, new Vector2(10f, 10f)), subRegion: new UIBox2(x + 0.5f, y + 0.5f, x + 383.5f, y + 383.5f));
+            var t = age - (i % 5) * 0.14f;
+            if (t < 0f) continue;
+            var slide = Math.Min(age, 0.5f);
+            var x = ((i % 5) - 2) * 2.4f + 7.2f * (slide - slide * slide);
+            var lateral = (Noise(i + 100, seed) - 0.5f) * 3.2f;
+            if (t < 1.4f)
+                DrawFlare(h, impact + forward * x + side * lateral, 2.8f + Noise(i + 120, seed) * 3.5f + t * 1.1f, t / 1.4f, Math.Clamp((1.4f - t) * 2f, 0f, 1f));
         }
         if (age < 1.4f)
+            DrawFlare(h, impact + forward * (7.2f * (Math.Min(age, 0.5f) - Math.Min(age, 0.5f) * Math.Min(age, 0.5f))),
+                9f + age * 2f, age / 1.4f, Math.Clamp((1.4f - age) * 2f, 0f, 1f));
+        if (age < 0.24f)
+            DrawFlare(h, impact, 6f + age * 4f, 0.6f, (1f - age / 0.24f) * 0.95f);
+        for (var i = 0; i < 25; i++)
         {
-            var fade = 1f - age / 1.4f;
-            Ring(h, p, 0.5f + 7f * (1f - fade * fade), 0.18f * fade, Color.FromHex("#ffb35a").WithAlpha(fade * 0.65f), 0, false);
-            h.DrawCircle(p, 2.6f + age, Color.FromHex("#ff822d").WithAlpha(fade * 0.14f));
-            h.DrawCircle(p, 0.65f + age, Color.FromHex("#fff0c5").WithAlpha(Math.Max(0, 0.65f - age * 1.8f)));
-        }
-        for (var i = 0; i < 24; i++)
-        {
-            var a = i * 2.399f + (seed & 255) * 0.07f;
-            var d = new Vector2(MathF.Cos(a), MathF.Sin(a));
-            var speed = 1.1f + i % 5 * 0.55f;
-            if (age < 2.1f)
+            var t = age - (i % 5) * 0.1f;
+            if (t < 0f || t > 7f) continue;
+            var lateral = Noise(i + 140, seed) * 2f - 1f;
+            var cloud = impact + forward * (-3f + Noise(i + 150, seed) * 5f + t * (0.6f + Noise(i + 160, seed)))
+                + side * lateral * (0.6f + t * 0.55f) + new Vector2(0f, t * 0.15f);
+            var fade = Math.Clamp(t * 3f, 0f, 1f) * (1f - t / 7f);
+            var radius = 0.35f + t * 0.19f + Noise(i + 170, seed) * 0.35f;
+            DrawSmoke(h, cloud, radius * 2.5f, i, Color.FromHex(i % 3 == 0 ? "#75665b" : "#393536").WithAlpha(fade * 0.25f));
+            if (t < 1.6f)
             {
-                var fade = 1f - age / 2.1f;
-                var pos = p + d * age * speed;
-                h.DrawLine(pos, pos - d * (0.1f + fade * 0.4f), Color.FromHex("#ffc16b").WithAlpha(fade));
+                var spark = impact + forward * (t * (4f + Noise(i + 180, seed) * 5f)) + side * lateral * t * 5f;
+                h.DrawLine(spark, spark - forward * 0.45f, Color.FromHex("#ffc17b").WithAlpha((1f - t / 1.6f) * 0.8f));
             }
-            var smokeAge = age - i % 5 * 0.12f;
-            if (smokeAge < 0 || smokeAge >= 8f)
-                continue;
-            var smokeFade = Math.Min(1f, smokeAge * 2f) * (1f - smokeAge / 8f);
-            var cloud = p + d * (0.7f + smokeAge * (0.2f + i % 4 * 0.09f)) + new Vector2(0, smokeAge * 0.13f);
-            h.DrawCircle(cloud, 0.35f + smokeAge * 0.15f, Color.FromHex("#5e5752").WithAlpha(smokeFade * 0.14f));
-            if (smokeAge < 3f)
-                h.DrawCircle(cloud, 0.15f + smokeAge * 0.08f, Color.FromHex("#ed7738").WithAlpha(smokeFade * (1f - smokeAge / 3f) * 0.22f));
         }
     }
-
-    private void Ring(DrawingHandleWorld h, Vector2 p, float radius, float width, Color color, float rotation, bool dashed)
-    {
-        var count = 0;
-        for (var i = 0; i < 32; i++)
-        {
-            if (dashed && i % 2 == 1)
-                continue;
-            var a = rotation + i * MathF.Tau / 32f;
-            var b = rotation + (i + 1) * MathF.Tau / 32f;
-            var da = new Vector2(MathF.Cos(a), MathF.Sin(a));
-            var db = new Vector2(MathF.Cos(b), MathF.Sin(b));
-            var inner = Math.Max(0, radius - width);
-            _vertices[count++] = p + da * inner; _vertices[count++] = p + da * radius; _vertices[count++] = p + db * radius;
-            _vertices[count++] = p + da * inner; _vertices[count++] = p + db * radius; _vertices[count++] = p + db * inner;
-        }
-        h.DrawPrimitives(DrawPrimitiveTopology.TriangleList, _vertices.AsSpan(0, count), color);
-    }
-
-    private void Triangle(DrawingHandleWorld h, Vector2 a, Vector2 b, Vector2 c, Color color)
-    {
-        _vertices[0] = a; _vertices[1] = b; _vertices[2] = c;
-        h.DrawPrimitives(DrawPrimitiveTopology.TriangleList, _vertices.AsSpan(0, 3), color);
-    }
-
 }

@@ -2,7 +2,7 @@ sw-starship-crash-sender = Planetary traffic control
 sw-starship-crash-sender-balmora = Sobrik traffic control
 sw-starship-crash-warning-neutral = A vessel is falling! Impact site ({$x}, {$y}). Impact in {$seconds} seconds. Evacuate immediately!
 sw-starship-crash-warning-freighter = "Sobrik, this is Quartz. Repulsors have failed. We are losing altitude!" Impact site ({$x}, {$y}). Impact in {$seconds} seconds. Clear the area!
-sw-starship-crash-warning-republic = "Sobrik, this is Beacon. We have lost propulsion. Evacuate the impact area!" Impact site ({$x}, {$y}). Impact in {$seconds} seconds.
+sw-starship-crash-warning-republic = Radar shows a Republic transport losing altitude! Impact site ({$x}, {$y}). Impact in {$seconds} seconds. Evacuate the area immediately!
 sw-starship-crash-warning-empire = "Sobrik, this is Sentinel. Engine failure. Clear the impact zone." Impact site ({$x}, {$y}). Impact in {$seconds} seconds.
 sw-starship-crash-recorder-republic = [head=2]Republic flight recorder[/head]
     Co-pilot: Take her in nose first?
@@ -26,3 +26,10 @@ ent-SWStarshipCrashRepublicCrate = Republic survival equipment crate
     .desc = A surviving crate of Republic field equipment.
 ent-SWStarshipCrashEmpireCrate = Imperial survival equipment crate
     .desc = A surviving crate of Imperial field equipment.
+
+ent-SWStarshipCrashHull = Torn starship hull
+    .desc = A scorched and twisted piece of starship plating.
+ent-SWStarshipCrashWing = Starship wing section
+    .desc = A shattered wing section with melted fittings.
+ent-SWStarshipCrashCockpit = Starship cockpit wreckage
+    .desc = Part of a ruined cockpit, with torn wiring and smashed instruments.

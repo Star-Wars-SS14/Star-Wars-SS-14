@@ -30,7 +30,6 @@ public sealed partial class SWStarshipCrashServerComponent : Component
     [DataField] public string Explosion = "SWStarshipCrashExplosion";
     [DataField] public float Intensity = 750f;
     [DataField] public float MaxIntensity = 100f;
-    [DataField] public float LootDelay = 4f;
     [DataField] public SoundSpecifier DescentSound = new SoundPathSpecifier("/Audio/_SW/Effects/StarshipCrash/descent.ogg");
     [DataField] public SoundSpecifier DebrisSound = new SoundPathSpecifier("/Audio/_SW/Effects/StarshipCrash/debris.ogg");
     [DataField] public SoundSpecifier FlightSound = new SoundPathSpecifier("/Audio/Effects/Shuttle/shuttle_impact3.ogg");
@@ -46,6 +45,10 @@ public sealed partial class SWStarshipCrashServerComponent : Component
     public bool DebrisPlayed;
     public bool Impacted;
     public bool LootSpawned;
+    public bool GlobalPvsRemoved;
+    public MapCoordinates ImpactPosition;
+    public TimeSpan NextExplosionCheck;
+    public Dictionary<EntityCoordinates, EntityUid> WreckPositions = new();
 }
 
 public sealed partial class SWStarshipCrashSystem : EntitySystem
@@ -141,8 +144,10 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
             if (!state.Impacted && elapsed >= crash.ImpactDelay)
             {
                 state.Impacted = true;
-                _explosions.QueueExplosion(_transform.ToMapCoordinates(xform.Coordinates), state.Explosion,
+                state.ImpactPosition = _transform.ToMapCoordinates(xform.Coordinates);
+                _explosions.QueueExplosion(state.ImpactPosition, state.Explosion,
                     state.Intensity, 5f, state.MaxIntensity, uid, maxTileBreak: 1, canCreateVacuum: false);
+                SpawnCrashWreckage(crash, state);
             }
             if (state.Impacted && !state.DebrisPlayed && elapsed >= crash.ImpactDelay + 0.7f)
             {
@@ -151,15 +156,57 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
                 _audio.PlayStatic(state.DebrisSound, Filter.Pvs(pos).AddInRange(pos, 40f), xform.Coordinates, true,
                     state.DebrisSound.Params.WithMaxDistance(40f).WithReferenceDistance(6f).WithRolloffFactor(0.5f));
             }
-            if (state.Impacted && !state.LootSpawned && elapsed >= crash.ImpactDelay + state.LootDelay)
+            if (state.Impacted && !state.LootSpawned && _timing.CurTime >= state.NextExplosionCheck)
             {
-                state.LootSpawned = true;
-                SpawnCrashLoot(crash, state);
+                state.NextExplosionCheck = _timing.CurTime + TimeSpan.FromSeconds(elapsed >= crash.ImpactDelay + 8f ? 1 : 0.2);
+                if (!_explosions.IsSWCrashExplosionPending(uid, state.Explosion, state.ImpactPosition))
+                {
+                    state.LootSpawned = true;
+                    SpawnCrashLoot(crash, state);
+                }
+                else if (elapsed >= crash.ImpactDelay + 8f && !state.GlobalPvsRemoved)
+                {
+                    state.GlobalPvsRemoved = true;
+                    _pvs.RemoveGlobalOverride(uid);
+                }
             }
-            if (elapsed >= crash.ImpactDelay + Math.Max(8f, state.LootDelay + 1f))
+            if (state.LootSpawned && elapsed >= crash.ImpactDelay + 8f)
                 QueueDel(uid);
         }
     }
+
+    private void SpawnCrashWreckage(SWStarshipCrashComponent crash, SWStarshipCrashServerComponent state)
+    {
+        var positions = FindLootPositions(state.Grid, state.Center, crash.Heading, state.AutomaticGroundTiles);
+        // Reserve the first two positions for surviving crates.
+        var near = positions.Skip(2).OrderBy(p => Vector2.DistanceSquared(p.Position, state.Center)).ToList();
+        if (near.Count > 0)
+        {
+            var engine = Spawn("SWStarshipCrashEngine", near[0]);
+            state.WreckPositions.Add(near[0], engine);
+            near.RemoveAt(0);
+        }
+        // Each section uses a different clear tile; spread along and across the flight path.
+        var forward = new Vector2(MathF.Cos(crash.Heading), MathF.Sin(crash.Heading));
+        var side = new Vector2(-forward.Y, forward.X);
+        var sections = new (string Prototype, Vector2 Offset)[]
+        {
+            ("SWStarshipCrashHull", -forward * 2f),
+            ("SWStarshipCrashWing", side * 3f),
+            ("SWStarshipCrashCockpit", forward * 3f - side * 2f),
+        };
+        foreach (var (prototype, offset) in sections)
+        {
+            if (near.Count == 0)
+                break;
+            var target = state.Center + offset;
+            var position = near.MinBy(p => Vector2.DistanceSquared(p.Position, target));
+            var wreck = Spawn(prototype, position);
+            state.WreckPositions.Add(position, wreck);
+            near.Remove(position);
+        }
+    }
+
     private void SpawnCrashLoot(SWStarshipCrashComponent crash, SWStarshipCrashServerComponent state)
     {
         var loot = crash.Variant switch
@@ -168,8 +215,15 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
             SWCrashVariant.Empire => state.EmpireLoot,
             _ => state.FreighterLoot,
         };
-        var positions = FindLootPositions(state.Grid, state.Center, crash.Heading, state.AutomaticGroundTiles);
+        var positions = FindLootPositions(state.Grid, state.Center, crash.Heading, state.AutomaticGroundTiles)
+            .Where(p => !state.WreckPositions.ContainsKey(p)).ToList();
         var fallback = new EntityCoordinates(state.Grid, state.Center);
+        // If all clear cells disappeared, reserve the fallback for the primary crate.
+        if (positions.Count == 0 && state.WreckPositions.TryGetValue(fallback, out var blockingWreck))
+        {
+            QueueDel(blockingWreck);
+            state.WreckPositions.Remove(fallback);
+        }
         var cargo = loot.Where(p => p.Id is not ("ScrapSteel" or "ScrapAirlock1") &&
                                     !p.Id.EndsWith("Recorder", StringComparison.Ordinal)).ToList();
         var used = new HashSet<EntityCoordinates>();
@@ -182,16 +236,8 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
             used.Add(destination);
             Spawn(cargo[i], destination);
         }
-        var near = positions.Where(p => !used.Contains(p))
+        var near = positions.Where(p => !used.Contains(p) && !state.WreckPositions.ContainsKey(p))
             .OrderBy(p => Vector2.DistanceSquared(p.Position, state.Center)).ToList();
-        if (near.Count > 0)
-        {
-            Spawn("SWStarshipCrashEngine", near[0]);
-            used.Add(near[0]);
-            near.RemoveAt(0);
-        }
-        else if (positions.Count == 0 || !used.Contains(fallback))
-            Spawn("SWStarshipCrashEngine", fallback);
         foreach (var proto in loot)
         {
             if (proto.Id is "ScrapSteel" or "ScrapAirlock1")

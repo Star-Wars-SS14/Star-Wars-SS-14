@@ -4,14 +4,12 @@ sw-starship-crash-warning-neutral = A vessel is falling! Impact site ({$x}, {$y}
 sw-starship-crash-warning-freighter = "Sobrik, this is Quartz. Repulsors have failed. We are losing altitude!" Impact site ({$x}, {$y}). Impact in {$seconds} seconds. Clear the area!
 sw-starship-crash-warning-republic = "Sobrik, this is Beacon. We have lost propulsion. Evacuate the impact area!" Impact site ({$x}, {$y}). Impact in {$seconds} seconds.
 sw-starship-crash-warning-empire = "Sobrik, this is Sentinel. Engine failure. Clear the impact zone." Impact site ({$x}, {$y}). Impact in {$seconds} seconds.
-sw-starship-crash-recorder-republic =
-    [head=2]Republic flight recorder[/head]
+sw-starship-crash-recorder-republic = [head=2]Republic flight recorder[/head]
     Co-pilot: Take her in nose first?
     Commander: There are people down there. Give me starboard thrust.
     Co-pilot: No response!
     Commander: Hold it with me. Just a little longer...
-sw-starship-crash-recorder-empire =
-    [head=2]Imperial flight recorder[/head]
+sw-starship-crash-recorder-empire = [head=2]Imperial flight recorder[/head]
     Pilot: Port repulsor lost. Orders to eject?
     Commander: Purge the codes first.
     Pilot: Memory clear, sir.

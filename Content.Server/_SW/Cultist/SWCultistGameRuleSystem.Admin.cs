@@ -21,7 +21,9 @@ public sealed partial class SWCultistGameRuleSystem
 
     private void OnCultistVerbs(GetVerbsEvent<Verb> args)
     {
-        if (!TryComp<ActorComponent>(args.User, out var actor) ||
+        if (GameTicker.RunLevel != GameRunLevel.InRound ||
+            !TryGetSingleActiveCultistRule(out _, out _) ||
+            !TryComp<ActorComponent>(args.User, out var actor) ||
             !_cultAdmin.HasAdminFlag(actor.PlayerSession, AdminFlags.Fun) ||
             !TryComp<ActorComponent>(args.Target, out _))
             return;
@@ -63,9 +65,7 @@ public sealed partial class SWCultistGameRuleSystem
             !TryComp<ActorComponent>(target, out var actor) ||
             !TryPlayer(actor.PlayerSession, out var body, out var mind, out var job) || body != target)
             return unavailable;
-        var query = QueryActiveRules();
-        if (!query.MoveNext(out var uid, out var rule, out _, out _) ||
-            query.MoveNext(out _, out _, out _, out _) || !rule.EligibleJobs.Contains(job) ||
+        if (!TryGetSingleActiveCultistRule(out var uid, out var rule) || !rule.EligibleJobs.Contains(job) ||
             rule.AutomaticSelectionPending || rule.PendingObjectives != null ||
             rule.ManualPlan is { Published: false } || rule.ManualPlan is { Uncertain: true } ||
             rule.Members.Any(member => member.Mind == mind || member.Body == body) ||
@@ -165,7 +165,7 @@ public sealed partial class SWCultistGameRuleSystem
             }
             var chosen = new List<(ICommonSession Session, EntityUid Body, EntityUid Mind)> { (actor.PlayerSession, body, mind) };
             var assigned = AssignManualCandidates(rule, plan, chosen, template, selection, definition, previous, out var refused);
-            if (!assigned && refused && plan.Unresolved.Count == 0 && !rule.Members.Any(member => member.Mind == mind))
+            if (refused && plan.Unresolved.Count == 0 && !rule.Members.Any(member => member.Mind == mind))
             {
                 rule.PendingObjectives = null;
                 ClearManualPlan(rule);

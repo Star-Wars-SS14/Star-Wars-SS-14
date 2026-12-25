@@ -163,6 +163,19 @@ public sealed partial class SWCultistGameRuleSystem
         return true;
     }
 
+    private bool TryGetSingleActiveCultistRule(out EntityUid uid, out SWCultistGameRuleComponent rule)
+    {
+        var query = QueryActiveRules();
+        if (query.MoveNext(out uid, out var activeRule, out _, out _) &&
+            !query.MoveNext(out _, out _, out _, out _))
+        {
+            rule = activeRule;
+            return true;
+        }
+        rule = default!;
+        return false;
+    }
+
     private bool TryPrepareManual(IReadOnlyList<ICommonSession> players, EntityUid target, bool itemObjective,
         out EntityUid ruleUid, out SWCultistGameRuleComponent rule,
         out List<(ICommonSession Session, EntityUid Body, EntityUid Mind)> chosen, out EntityUid owner,
@@ -180,14 +193,11 @@ public sealed partial class SWCultistGameRuleSystem
             return false;
         }
 
-        var query = QueryActiveRules();
-        if (!query.MoveNext(out ruleUid, out var activeRule, out _, out _) ||
-            query.MoveNext(out _, out _, out _, out _))
+        if (!TryGetSingleActiveCultistRule(out ruleUid, out rule))
         {
             error = Loc.GetString("sw-cultist-test-rule-unavailable");
             return false;
         }
-        rule = activeRule;
         if (rule.Members.Count != 0 || rule.ObjectiveAssigned || rule.ManualPlan != null || rule.AutomaticSelectionPending ||
             rule.PendingObjectives != null)
         {

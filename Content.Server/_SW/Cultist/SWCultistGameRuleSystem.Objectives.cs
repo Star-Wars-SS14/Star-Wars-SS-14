@@ -274,7 +274,7 @@ public sealed partial class SWCultistGameRuleSystem
         if ((!initial && !rule.PendingRosterUpdates.Contains(mindId)) ||
             HasCultistRole(rule, mindId) != true || !TryLivingBody(mindId, out var body) ||
             !_minds.TryGetMind(body, out var currentMind, out var mind) || currentMind != mindId ||
-            mind.OwnedEntity != body || mind.VisitingEntity != null ||
+            mind.VisitingEntity != null ||
             !_players.TryGetSessionById(mind.UserId, out var session) ||
             session.Status != SessionStatus.InGame || session.AttachedEntity != body ||
             !TryComp<ActorComponent>(body, out var actor) || actor.PlayerSession != session)

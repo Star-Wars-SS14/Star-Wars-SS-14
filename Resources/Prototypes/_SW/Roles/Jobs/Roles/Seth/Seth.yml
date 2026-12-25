@@ -2,11 +2,12 @@
 - type: startingGear
   id: SobrikCaptainGear
   equipment:
-    jumpsuit: SWClothingUniformJumpsuitFleece
-    outerClothing: SW_BallamorSuit
-    head: SW_ClothingHeadBallamor
+    jumpsuit: SWIKZTJumpsuit
+    outerClothing: SWIKZTArmorOfficer
+    head: SWIKZTHelmetOfficer
     belt: SWEmpireTacticalBelt
-    shoes: SWClothingShoesBootsballamor
+    gloves: SWIKZTGloves
+    shoes: SWIKZTBoots
     id: SWIDCardSobrikCaptain
     ears: SWClothingHeadsetGarnisonCaptain
     back: SWImperialBackpackCamo
@@ -15,11 +16,12 @@
 - type: startingGear
   id: SobrikOfficerGear
   equipment:
-    jumpsuit: SWClothingUniformJumpsuitFleece
-    outerClothing: SWSobrikSuit
-    mask: SWClothingMaskBallamor
+    jumpsuit: SWIKZTJumpsuit
+    outerClothing: SWIKZTArmorPatrol
+    head: SWIKZTHelmetPatrol
     belt: SWEmpireTacticalBelt
-    shoes: SWClothingShoesBootsSobrik
+    gloves: SWIKZTGloves
+    shoes: SWIKZTBoots
     id: SWIDCardSobrikOfficer
     ears: SWClothingHeadsetGarnison
     back: SWImperialBackpackCamo
@@ -28,11 +30,12 @@
 - type: startingGear
   id: SobrikMedicGear
   equipment:
-    jumpsuit: SWClothingUniformJumpsuitFleece
-    outerClothing: SWSobrikSuit
-    mask: SWClothingMaskBallamor
+    jumpsuit: SWIKZTJumpsuit
+    outerClothing: SWIKZTArmorPatrol
+    head: SWIKZTHelmetPatrol
     belt: SWEmpireTacticalBelt
-    shoes: SWClothingShoesBootsSobrik
+    gloves: SWIKZTGloves
+    shoes: SWIKZTBoots
     id: SWIDCardSobrikMedic
     ears: SWClothingHeadsetGarnison
     back: SWImperialBackpack

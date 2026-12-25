@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server._SW.ModularSaber;
 using Content.Server.Antag;
@@ -268,13 +269,19 @@ public sealed partial class SWCultistGameRuleSystem
         }
     }
 
+    private bool TryGetOwnedLivingBody(EntityUid mindId, out EntityUid body, [NotNullWhen(true)] out MindComponent? mind)
+    {
+        mind = null;
+        return TryLivingBody(mindId, out body) &&
+               _minds.TryGetMind(body, out var currentMind, out mind) && currentMind == mindId;
+    }
+
     private void TrySendCultistNotification(SWCultistGameRuleComponent rule, EntityUid mindId)
     {
         var initial = rule.PendingInitialBriefings.TryGetValue(mindId, out var text);
         if (!initial && !rule.PendingRosterUpdates.Contains(mindId))
             return;
-        if (HasCultistRole(rule, mindId) != true || !TryLivingBody(mindId, out var body) ||
-            !_minds.TryGetMind(body, out var currentMind, out var mind) || currentMind != mindId ||
+        if (HasCultistRole(rule, mindId) != true || !TryGetOwnedLivingBody(mindId, out var body, out var mind) ||
             mind.VisitingEntity != null ||
             !_players.TryGetSessionById(mind.UserId, out var session) ||
             session.Status != SessionStatus.InGame || session.AttachedEntity != body ||
@@ -288,8 +295,7 @@ public sealed partial class SWCultistGameRuleSystem
                 !TryComp<MindComponent>(member.Mind, out var partnerMind) ||
                 (partnerMind.OwnedEntity == null && partnerMind.UserId == null))
                 continue;
-            if (TryLivingBody(member.Mind, out var partnerBody) &&
-                _minds.TryGetMind(partnerBody, out var currentPartnerMind, out _) && currentPartnerMind == member.Mind)
+            if (TryGetOwnedLivingBody(member.Mind, out var partnerBody, out _))
                 partners.Add(Name(partnerBody));
             else
                 partners.Add(partnerMind.CharacterName ?? Loc.GetString("access-reader-unknown-id"));

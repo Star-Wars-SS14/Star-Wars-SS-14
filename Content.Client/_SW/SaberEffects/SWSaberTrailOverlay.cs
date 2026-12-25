@@ -19,9 +19,9 @@ public sealed class SWSaberTrailOverlay : Overlay
     private static readonly ushort[] Indices = MakeIndices();
     private readonly DrawVertexUV2DColor[] _vertices = new DrawVertexUV2DColor[(Segments + 1) * Lanes];
     private readonly IEntityManager _entities;
-    private readonly SharedTransformSystem _transform;
     private readonly IGameTiming _timing;
-    private readonly List<Swing> _swings = new();
+    private readonly Dictionary<EntityUid, HeldTrail> _held = new();
+    private readonly List<EntityUid> _expired = new();
     internal readonly List<SWSaberFlightTrail> Flights = new();
     private ShaderInstance? _shader;
     public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
@@ -29,21 +29,59 @@ public sealed class SWSaberTrailOverlay : Overlay
     public SWSaberTrailOverlay(IEntityManager entities, IGameTiming timing)
     {
         _entities = entities;
-        _transform = entities.System<SharedTransformSystem>();
         _timing = timing;
         ZIndex = (int) ContentDrawDepth.Effects;
     }
 
-    internal void AddSwing(EntityUid user, EntityUid weapon, MapId map, Angle aim, float sweep, float length, bool dual,
-        bool heavy, Color color, TimeSpan now)
+    internal void SampleHeld(EntityUid weapon, MapId map, Vector2 center, SWSaberPose pose, float length,
+        bool dual, Color color, TimeSpan now)
     {
-        if (_swings.Count >= 64) _swings.RemoveAt(0);
-        _swings.Add(new Swing(user, weapon, map, aim, sweep, length, dual, heavy, color, now));
+        var strength = Math.Clamp(pose.Trail, 0f, 1f);
+        if (!_held.TryGetValue(weapon, out var trail))
+        {
+            if (strength <= 0.001f || _held.Count >= 64) return;
+            _held[weapon] = trail = new HeldTrail();
+        }
+        else if (strength <= 0.001f && (now - trail.LastVisible).TotalSeconds > 0.20)
+        {
+            _held.Remove(weapon);
+            return;
+        }
+        if (strength > 0.001f) trail.LastVisible = now;
+        var root = center + pose.Grip;
+        if (trail.Count > 0 && (trail.Map != map || Vector2.DistanceSquared(root, trail.Roots[trail.Count - 1]) > 4f || now < trail.Last))
+            trail.Count = 0;
+        trail.Map = map;
+        trail.Color = color;
+        trail.Length = length;
+        trail.Dual = dual;
+        trail.Last = now;
+        // Bound both the sampling rate and retained history, even on very fast clients.
+        if (trail.Count > 0 && (now - trail.Times[trail.Count - 1]).TotalSeconds < 0.012)
+            return;
+        if (trail.Count == HeldTrail.Capacity)
+        {
+            Array.Copy(trail.Roots, 1, trail.Roots, 0, --trail.Count);
+            Array.Copy(trail.Directions, 1, trail.Directions, 0, trail.Count);
+            Array.Copy(trail.Times, 1, trail.Times, 0, trail.Count);
+            Array.Copy(trail.Strengths, 1, trail.Strengths, 0, trail.Count);
+        }
+        var n = trail.Count++;
+        trail.Roots[n] = root;
+        trail.Directions[n] = pose.Blade.ToWorldVec();
+        trail.Times[n] = now;
+        trail.Strengths[n] = strength;
     }
+
+    internal void ClearHeld(EntityUid weapon) => _held.Remove(weapon);
 
     internal void Prune(TimeSpan now)
     {
-        _swings.RemoveAll(s => (now - s.Start).TotalSeconds > 0.38);
+        _expired.Clear();
+        foreach (var (weapon, trail) in _held)
+            if ((now - trail.Last).TotalSeconds > 0.25 || (now - trail.LastVisible).TotalSeconds > 0.20 || !_entities.EntityExists(weapon))
+                _expired.Add(weapon);
+        foreach (var weapon in _expired) _held.Remove(weapon);
         Flights.RemoveAll(f => f.Ended is {} end && (now - end).TotalSeconds > 0.18);
     }
 
@@ -56,14 +94,12 @@ public sealed class SWSaberTrailOverlay : Overlay
             _shader ??= IoCManager.Resolve<IPrototypeManager>().Index(Glow).Instance();
             handle.UseShader(_shader);
             var now = _timing.RealTime;
-            foreach (var swing in _swings)
+            foreach (var (weapon, trail) in _held)
             {
-                if (!_entities.TryGetComponent(swing.Weapon, out ItemToggleComponent? toggle) || !toggle.Activated || swing.Map != args.MapId || !_entities.TryGetComponent(swing.User, out TransformComponent? xform) || xform.MapID != swing.Map)
-                    continue;
-                var origin = _transform.GetWorldPosition(xform);
-                if (!args.WorldAABB.Enlarged(2f).Contains(origin)) continue;
-                DrawSwing(handle, origin, swing.Aim, swing.Sweep, swing.Length, swing.Dual, swing.Heavy, swing.Color,
-                    (float) (now - swing.Start).TotalSeconds);
+                if (trail.Map != args.MapId || trail.Count < 2 || (now - trail.LastVisible).TotalSeconds > 0.20 ||
+                    !_entities.TryGetComponent(weapon, out ItemToggleComponent? toggle) || !toggle.Activated ||
+                    !args.WorldAABB.Enlarged(2f).Contains(trail.Roots[trail.Count - 1])) continue;
+                DrawHeld(handle, trail, now);
             }
             foreach (var flight in Flights)
             {
@@ -75,86 +111,30 @@ public sealed class SWSaberTrailOverlay : Overlay
         finally { handle.UseShader(old); }
     }
 
-    internal void DrawSwing(DrawingHandleWorld handle, Vector2 origin, Angle aim, float rawSweep, float length,
-        bool dual, bool heavy, Color color, float age)
+    private void DrawHeld(DrawingHandleWorld handle, HeldTrail trail, TimeSpan now)
     {
-        if (age < 0 || age > 0.38f)
-            return;
-        var sweep = MathF.Abs(rawSweep) < 0.01f ? 1.3f : rawSweep;
-        for (var side = 0; side < (dual ? 2 : 1); side++)
-        {
-            var direction = aim + new Angle(side * MathF.PI);
-            if (heavy)
-                DrawWide(handle, origin, direction, sweep, length, color, age);
-            else
-                DrawThrust(handle, origin, direction, sweep, length, color, age);
-        }
-    }
-
-    private void DrawThrust(DrawingHandleWorld h, Vector2 origin, Angle aim, float sweep, float length, Color color, float age)
-    {
-        var extend = Smooth((age - 0.035f) / 0.075f);
-        var retract = Smooth((age - 0.115f) / 0.13f);
-        var fade = 1f - Smooth((age - 0.14f) / 0.20f);
-        var direction = aim + new Angle(MathF.CopySign(0.23f * (1f - extend) - 0.08f * retract, sweep));
-        var dir = direction.ToWorldVec();
-        var normal = new Vector2(-dir.Y, dir.X);
-        var reach = 0.60f + 0.40f * extend - 0.24f * retract;
-        for (var i = 0; i <= Segments; i++)
-        {
-            var f = i / (float) Segments;
-            var taper = Smooth(f * 6f) * Smooth((1f - f) * 7f);
-            var bend = MathF.Sin(f * MathF.PI) * (1f - extend) * 0.12f;
-            SetVertex(i, origin + dir * (length * reach * (0.25f + 0.75f * f)) + normal * bend,
-                normal, 0.12f * taper, color, fade * taper * 0.95f);
-        }
-        h.DrawPrimitives(DrawPrimitiveTopology.TriangleList, Texture.White, Indices, _vertices);
-        // Curved residual filament is displaced behind the accelerating point.
-        for (var i = 0; i <= Segments; i++)
-        {
-            var f = i / (float) Segments;
-            var taper = Smooth(f * 4f) * Smooth((1f - f) * 5f);
-            var angle = aim + new Angle(MathF.CopySign((1f - f) * 0.48f * extend, sweep));
-            var d = angle.ToWorldVec();
-            SetVertex(i, origin + d * length * (0.64f + 0.34f * f) * reach,
-                new Vector2(-d.Y, d.X), 0.055f * taper, color, fade * extend * taper * 0.48f);
-        }
-        h.DrawPrimitives(DrawPrimitiveTopology.TriangleList, Texture.White, Indices, _vertices);
-    }
-
-    private void DrawWide(DrawingHandleWorld h, Vector2 origin, Angle aim, float sweep, float length, Color color, float age)
-    {
-        var progress = Smooth((age - 0.035f) / 0.145f);
-        var fade = 1f - Smooth((age - 0.16f) / 0.22f);
-        var head = -0.07f * Smooth(age / 0.035f) + 1.07f * progress;
-        var tail = MathF.Max(0f, head - 0.72f * (1f - 0.55f * Smooth((age - 0.18f) / 0.2f)));
-        // Broad translucent asymmetric veil and a much narrower cutting edge.
-        for (var layer = 0; layer < 3; layer++)
+        for (var side = 0; side < (trail.Dual ? 2 : 1); side++)
         {
             for (var i = 0; i <= Segments; i++)
             {
-                var f = i / (float) Segments;
-                var p = tail + (head - tail) * f;
-                var d = (aim + new Angle(sweep * (0.5f - p))).ToWorldVec();
-                var taper = Smooth(f * 4f) * Smooth((1f - f) * 7f);
-                var radius = length * (0.83f + 0.12f * f + 0.025f * MathF.Sin(p * 7f));
-                var width = layer == 0 ? 0.19f : layer == 1 ? 0.045f : 0.016f;
-                var shift = layer == 0 ? -0.09f : layer == 1 ? 0.04f : -0.17f;
-                SetVertex(i, origin + d * (radius + shift), d, width * taper, color,
-                    fade * taper * (layer == 0 ? 0.22f : layer == 1 ? 0.8f : 0.3f) * (0.25f + 0.75f * f));
+                var t = i / (float) Segments * (trail.Count - 1);
+                var index = Math.Min((int)t, trail.Count - 2);
+                var blend = t - index;
+                var root = Vector2.Lerp(trail.Roots[index], trail.Roots[index + 1], blend);
+                var dir = Vector2.Lerp(trail.Directions[index], trail.Directions[index + 1], blend) * (side == 0 ? 1f : -1f);
+                var age = (float)(now - trail.Times[index]).TotalSeconds;
+                var strength = (trail.Strengths[index] + (trail.Strengths[index + 1] - trail.Strengths[index]) * blend);
+                var alpha = Math.Clamp(1f - age / 0.20f, 0f, 1f) * strength * 0.28f;
+                var glow = Color.FromSrgb(trail.Color);
+                for (var lane = 0; lane < Lanes; lane++)
+                {
+                    var radius = 0.18f + lane * 0.205f;
+                    var intensity = lane == 0 || lane == Lanes - 1 ? 0f : 1f;
+                    _vertices[i * Lanes + lane] = new(root + dir * trail.Length * radius, glow.WithAlpha(alpha * intensity));
+                }
             }
-            h.DrawPrimitives(DrawPrimitiveTopology.TriangleList, Texture.White, Indices, _vertices);
+            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, Texture.White, Indices, _vertices);
         }
-        var blade = (aim + new Angle(sweep * (0.5f - head))).ToWorldVec();
-        var normal = new Vector2(-blade.Y, blade.X);
-        for (var i = 0; i <= Segments; i++)
-        {
-            var f = i / (float) Segments;
-            var taper = Smooth(f * 7f) * Smooth((1f - f) * 9f);
-            SetVertex(i, origin + blade * (length * (0.30f + 0.68f * f)), normal,
-                0.075f * taper, color, fade * taper * 0.85f);
-        }
-        h.DrawPrimitives(DrawPrimitiveTopology.TriangleList, Texture.White, Indices, _vertices);
     }
 
     private void DrawFlight(DrawingHandleWorld handle, SWSaberFlightTrail flight, TimeSpan now)
@@ -241,6 +221,19 @@ public sealed class SWSaberTrailOverlay : Overlay
         return indices;
     }
 
-    private readonly record struct Swing(EntityUid User, EntityUid Weapon, MapId Map, Angle Aim, float Sweep, float Length,
-        bool Dual, bool Heavy, Color Color, TimeSpan Start);
+    private sealed class HeldTrail
+    {
+        public const int Capacity = 32;
+        public readonly Vector2[] Roots = new Vector2[Capacity];
+        public readonly Vector2[] Directions = new Vector2[Capacity];
+        public readonly TimeSpan[] Times = new TimeSpan[Capacity];
+        public readonly float[] Strengths = new float[Capacity];
+        public int Count;
+        public MapId Map;
+        public Color Color;
+        public float Length;
+        public bool Dual;
+        public TimeSpan Last;
+        public TimeSpan LastVisible;
+    }
 }

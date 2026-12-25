@@ -5,5 +5,6 @@ namespace Content.Shared._SW.SaberEffects;
 public sealed partial class SWSaberMotionComponent : Component
 {
     [DataField] public bool DoubleBlade;
-    [DataField] public float BladeLength = 1.05f;
+    [DataField] public float BladeLength = 0.988f;
+    [DataField] public System.Numerics.Vector2 GripPivot = default;
 }

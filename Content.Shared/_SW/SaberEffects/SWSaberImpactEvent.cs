@@ -20,8 +20,10 @@ public sealed class SWSaberImpactEvent : EntityEventArgs
     public readonly SWSaberImpactKind Kind;
     public readonly Color Color;
     public readonly Color? OtherColor;
+    public readonly NetEntity? Weapon;
+    public readonly NetEntity? OtherWeapon;
 
-    public SWSaberImpactEvent(NetCoordinates position, Angle incoming, Angle outgoing, SWSaberImpactKind kind, Color color, Color? otherColor)
+    public SWSaberImpactEvent(NetCoordinates position, Angle incoming, Angle outgoing, SWSaberImpactKind kind, Color color, Color? otherColor, NetEntity? weapon, NetEntity? otherWeapon)
     {
         Position = position;
         Incoming = incoming;
@@ -29,5 +31,7 @@ public sealed class SWSaberImpactEvent : EntityEventArgs
         Kind = kind;
         Color = color;
         OtherColor = otherColor;
+        Weapon = weapon;
+        OtherWeapon = otherWeapon;
     }
 }

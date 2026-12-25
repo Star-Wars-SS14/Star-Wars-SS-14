@@ -52,7 +52,7 @@ public sealed partial class SWMeleeWeaponSystem
         var contact = new MapCoordinates(target.Position - direction * MathF.Min(0.55f, delta.Length() / 2f), target.MapId);
         var clash = IsActiveSaber(attackingWeapon);
         SendImpact(defender, contact, direction, -direction, clash ? SWSaberImpactKind.Saber : SWSaberImpactKind.Physical,
-            GetBladeColor(weapon), clash ? GetBladeColor(attackingWeapon) : null);
+            GetBladeColor(weapon), clash ? GetBladeColor(attackingWeapon) : null, weapon, clash ? attackingWeapon : null);
     }
 
     private void OnSaberStrike(Entity<DamageableComponent> ent, ref AttackedEvent args)
@@ -69,7 +69,7 @@ public sealed partial class SWMeleeWeaponSystem
         var delta = target.Position - source.Position;
         var direction = delta.LengthSquared() > 0.0001f ? Vector2.Normalize(delta) : Vector2.UnitX;
         var contact = new MapCoordinates(target.Position - direction * MathF.Min(0.35f, delta.Length() / 2f), target.MapId);
-        SendImpact(ent.Owner, contact, direction, -direction, SWSaberImpactKind.Strike, GetBladeColor(args.Used), null);
+        SendImpact(ent.Owner, contact, direction, -direction, SWSaberImpactKind.Strike, GetBladeColor(args.Used), null, args.Used, null);
     }
 
     private void OnReflectionSucceeded(Entity<SWWeaponBlockComponent> ent, ref SWSaberReflectionSucceededEvent args)
@@ -86,18 +86,18 @@ public sealed partial class SWMeleeWeaponSystem
         var outgoing = args.Outgoing.LengthSquared() > 0.0001f ? Vector2.Normalize(args.Outgoing) : -incoming;
         var contact = args.Contact is { } hit && hit.MapId == target.MapId
             ? hit : new MapCoordinates(target.Position - incoming * 0.34f, target.MapId);
-        SendImpact(origin, contact, incoming, outgoing, SWSaberImpactKind.Blaster, GetBladeColor(ent.Owner), null);
+        SendImpact(origin, contact, incoming, outgoing, SWSaberImpactKind.Blaster, GetBladeColor(ent.Owner), null, ent.Owner, null);
     }
 
     private void SendImpact(EntityUid anchorEntity, MapCoordinates point, Vector2 incoming, Vector2 outgoing,
-        SWSaberImpactKind kind, Color color, Color? otherColor)
+        SWSaberImpactKind kind, Color color, Color? otherColor, EntityUid weapon, EntityUid? otherWeapon)
     {
         var xform = Transform(anchorEntity);
         if ((xform.GridUid ?? xform.MapUid) is not { } anchor)
             return;
 
         var position = _saberTransform.ToCoordinates(anchor, point);
-        var ev = new SWSaberImpactEvent(GetNetCoordinates(position), incoming.ToAngle(), outgoing.ToAngle(), kind, color, otherColor);
+        var ev = new SWSaberImpactEvent(GetNetCoordinates(position), incoming.ToAngle(), outgoing.ToAngle(), kind, color, otherColor, GetNetEntity(weapon), otherWeapon is { } other ? GetNetEntity(other) : null);
         RaiseNetworkEvent(ev, Filter.Pvs(position, entityMan: EntityManager));
     }
 }

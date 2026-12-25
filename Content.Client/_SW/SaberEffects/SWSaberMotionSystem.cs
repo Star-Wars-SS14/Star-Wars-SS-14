@@ -26,6 +26,7 @@ public sealed partial class SWSaberMotionSystem : EntitySystem
         _overlays.AddOverlay(_overlay);
         SubscribeLocalEvent<SWSaberFlightComponent, ComponentStartup>(OnFlightStart);
         SubscribeLocalEvent<SWSaberFlightComponent, ComponentShutdown>(OnFlightEnd);
+        InitializeHeld();
         UpdatesOutsidePrediction = true;
     }
 
@@ -33,6 +34,7 @@ public sealed partial class SWSaberMotionSystem : EntitySystem
     {
         _overlays.RemoveOverlay(_overlay);
         _flights.Clear();
+        _held.Clear();
         base.Shutdown();
     }
 
@@ -75,25 +77,23 @@ public sealed partial class SWSaberMotionSystem : EntitySystem
             trail.Returning = TryComp(uid, out SWSaberFlightComponent? flight) && flight.Returning;
             if (TryComp(uid, out SpriteComponent? sprite))
                 rotation += sprite.Rotation;
-            trail.Sample(position, rotation + Angle.FromDegrees(45), now);
+            trail.Sample(position, rotation + Vector2.One.ToWorldAngle(), now);
         }
+        UpdateHeld(now);
         _overlay.Prune(now);
     }
 
     /// <summary>Called after the stock body lunge; returns true when the stock arc is replaced.</summary>
     public bool TrySwing(EntityUid user, EntityUid weapon, Angle angle, Vector2 localPos, string? animation)
     {
-        if (!TryComp(weapon, out SWSaberMotionComponent? motion) ||
-            !TryComp(weapon, out ItemToggleComponent? toggle) || !toggle.Activated ||
+        if (!_held.TryGetValue(weapon, out var held) || held.User != user ||
+            !TryResolveLayers(weapon, held, out _, out _, out var xform, out _, out _) ||
             !TryComp(weapon, out MeleeWeaponComponent? melee) ||
-            !TryComp(user, out TransformComponent? xform) || xform.MapID == MapId.Nullspace ||
-            !_appearance.TryGetData<Color>(weapon, ToggleableVisuals.Color, out var color))
+            !_appearance.TryGetData<Color>(weapon, ToggleableVisuals.Color, out _))
             return false;
         var parentRotation = _transform.GetWorldRotation(xform.ParentUid);
-        var sweep = (float) angle.Theta * (melee.SwingLeft ? -1 : 1);
         var heavy = animation == melee.WideAnimation.ToString();
-        _overlay.AddSwing(user, weapon, xform.MapID, parentRotation + localPos.ToWorldAngle(), sweep,
-            motion.BladeLength, motion.DoubleBlade, heavy, color, _timing.RealTime);
+        held.Player.Attack(parentRotation + localPos.ToWorldAngle(), heavy, _timing.RealTime);
         return true;
     }
 }

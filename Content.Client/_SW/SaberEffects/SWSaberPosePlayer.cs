@@ -142,22 +142,34 @@ internal sealed class SWSaberPosePlayer
         else if (attackActive)
         {
             var sign = (_sequence == 1 ? -1f : 1f) * hand;
-            var thrust = form == SWSaberForm.Swift ? _sequence != 1 : form == SWSaberForm.Duel && _sequence == 2;
+            var thrust = !_heavy && !dual && _sequence == 2 && form != SWSaberForm.Power;
             var power = form == SWSaberForm.Power;
             var aim = _attackAim.ToWorldVec();
-            var lateral = new Vector2(aim.Y, -aim.X);
-            var windAngle = thrust ? 0.30f : dual ? 1.35f : power ? 1.18f : form == SWSaberForm.Swift ? 0.55f : 0.86f;
-            var cutAngle = thrust ? (_sequence == 2 ? 0.14f : -0.10f) : dual ? -1.30f : power ? -1.05f : form == SWSaberForm.Swift ? -0.48f : -0.75f;
-            var wind = new SWSaberPose(aim * (thrust ? 0.05f : 0.01f) + lateral * sign * (dual ? 0.24f : 0.18f),
-                _attackAim + new Angle(sign * windAngle), 0.25f);
-            var cut = new SWSaberPose(aim * (thrust ? 0.30f : power ? 0.25f : 0.21f) - lateral * sign * (thrust ? 0.03f : dual ? 0.20f : 0.14f),
-                _attackAim + new Angle(sign * cutAngle), 1f);
-            var prepare = power ? 0.085f : thrust ? 0.055f : 0.075f;
-            var strike = power ? 0.19f : form == SWSaberForm.Swift ? 0.09f : thrust ? 0.12f : 0.15f;
-            if (!_heavy) { prepare *= 0.85f; strike *= 0.85f; }
-            var follow = power ? new SWSaberPose(cut.Grip - lateral * sign * 0.04f,
-                cut.Blade + new Angle(-sign * 0.28f), 0.75f) : cut;
-            target = AttackPose(_origin, wind, cut, follow, idle, attackAge, prepare, strike, power);
+            // Positive lateral is clockwise; blade angles use the opposite sign.
+            var lateral = new Vector2(aim.Y, -aim.X) * sign;
+            var width = dual ? (_heavy ? 0.25f : 0.20f) : power ? 0.20f :
+                form == SWSaberForm.Swift ? 0.11f : 0.16f;
+            var windAngle = thrust ? 0.18f : dual ? 1.15f : power ? 1.05f :
+                form == SWSaberForm.Swift ? 0.55f : 0.85f;
+            var cutAngle = thrust ? -0.05f : dual ? -2.35f : power ? -1.05f :
+                form == SWSaberForm.Swift ? -0.55f : -0.85f;
+            if (_heavy)
+            {
+                if (!dual) width *= 1.2f;
+                windAngle *= 1.2f;
+                cutAngle *= 1.2f;
+            }
+            var wind = new SWSaberPose(aim * (thrust ? 0.02f : 0.04f) + lateral * width,
+                _attackAim + new Angle(-sign * windAngle), 0f);
+            var cut = new SWSaberPose(aim * (thrust ? 0.34f : power ? 0.24f : 0.22f) -
+                                      lateral * (thrust ? 0.02f : width),
+                _attackAim + new Angle(-sign * cutAngle), 1f);
+            var follow = new SWSaberPose(cut.Grip + aim * (power ? 0.035f : 0.015f) - lateral * 0.025f,
+                cut.Blade + new Angle(sign * (dual ? 0.32f : power ? 0.24f : 0.10f)), 0f);
+            var prepare = power ? 0.085f : form == SWSaberForm.Swift ? 0.045f : 0.065f;
+            var strike = dual ? 0.18f : power ? 0.20f : form == SWSaberForm.Swift ? 0.12f : 0.16f;
+            if (!_heavy) { prepare *= 0.85f; strike *= 0.9f; }
+            target = AttackPose(_origin, wind, cut, follow, idle, aim, attackAge, prepare, strike, dual, power);
         }
         else if (_catchAt != TimeSpan.MinValue && now >= _catchAt && (now - _catchAt).TotalSeconds < 0.25)
         {
@@ -211,15 +223,30 @@ internal sealed class SWSaberPosePlayer
     }
 
     private static SWSaberPose AttackPose(SWSaberPose origin, SWSaberPose wind, SWSaberPose cut,
-        SWSaberPose follow, SWSaberPose idle, float age, float prepare, float strike, bool power)
+        SWSaberPose follow, SWSaberPose idle, Vector2 aim, float age, float prepare, float strike,
+        bool dual, bool power)
     {
-        if (age < prepare) return Mix(origin, wind, Smooth(age / prepare));
-        if (age < prepare + strike) return Mix(wind, cut, Smooth((age - prepare) / strike));
+        if (age < prepare)
+            return Mix(origin, wind, Smooth(age / prepare)) with { Trail = 0f };
+
+        if (age < prepare + strike)
+        {
+            var progress = Smooth((age - prepare) / strike);
+            // Preserve the intended rotation for a staff, including sweeps wider than pi.
+            var blade = dual
+                ? wind.Blade + new Angle((cut.Blade.Theta - wind.Blade.Theta) * progress)
+                : Mix(wind, cut, progress).Blade;
+            var grip = Vector2.Lerp(wind.Grip, cut.Grip, progress) +
+                       aim * (MathF.Sin(MathF.PI * progress) * 0.035f);
+            return new SWSaberPose(grip, blade, MathF.Sin(MathF.PI * progress) * 0.9f + 0.1f * progress);
+        }
+
         var after = age - prepare - strike;
-        const float followTime = 0.08f;
-        if (power && after < followTime) return Mix(cut, follow, Smooth(after / followTime));
-        var delay = power ? followTime : 0f;
-        return Mix(follow, idle, Smooth((after - delay) / (0.58f - prepare - strike - delay)));
+        var followTime = power ? 0.10f : 0.06f;
+        if (after < followTime)
+            return Mix(cut with { Trail = 0.1f }, follow, Smooth(after / followTime));
+        return Mix(follow, idle, Smooth((after - followTime) / (0.58f - prepare - strike - followTime)))
+            with { Trail = 0f };
     }
 
     private static SWSaberPose Mix(SWSaberPose a, SWSaberPose b, float t)

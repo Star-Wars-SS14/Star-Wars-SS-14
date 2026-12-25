@@ -17,6 +17,7 @@ public sealed partial class SWSaberMotionSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     private SWSaberTrailOverlay _overlay = default!;
+    private SWSaberBackTrailOverlay _backOverlay = default!;
     private readonly Dictionary<EntityUid, SWSaberFlightTrail> _flights = new();
 
     public override void Initialize()
@@ -24,6 +25,8 @@ public sealed partial class SWSaberMotionSystem : EntitySystem
         base.Initialize();
         _overlay = new SWSaberTrailOverlay(EntityManager, _timing);
         _overlays.AddOverlay(_overlay);
+        _backOverlay = new SWSaberBackTrailOverlay(_overlay);
+        _overlays.AddOverlay(_backOverlay);
         SubscribeLocalEvent<SWSaberFlightComponent, ComponentStartup>(OnFlightStart);
         SubscribeLocalEvent<SWSaberFlightComponent, ComponentShutdown>(OnFlightEnd);
         InitializeHeld();
@@ -32,6 +35,7 @@ public sealed partial class SWSaberMotionSystem : EntitySystem
 
     public override void Shutdown()
     {
+        _overlays.RemoveOverlay(_backOverlay);
         _overlays.RemoveOverlay(_overlay);
         _flights.Clear();
         _held.Clear();

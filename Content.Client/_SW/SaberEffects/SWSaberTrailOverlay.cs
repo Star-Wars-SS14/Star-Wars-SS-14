@@ -34,7 +34,7 @@ public sealed class SWSaberTrailOverlay : Overlay
     }
 
     internal void SampleHeld(EntityUid weapon, MapId map, Vector2 center, SWSaberPose pose, float length,
-        bool dual, Color color, TimeSpan now)
+        bool dual, Color color, TimeSpan now, bool behind)
     {
         var direction = pose.Blade.ToWorldVec();
         if (!float.IsFinite(center.X) || !float.IsFinite(center.Y) ||
@@ -66,6 +66,7 @@ public sealed class SWSaberTrailOverlay : Overlay
             if (MathF.Abs(turn) > 2.1f || (now - trail.Times[trail.Count - 1]).TotalSeconds > 0.12)
                 trail.Count = 0;
         }
+        trail.Behind = behind;
         trail.Map = map;
         trail.Color = color;
         trail.Length = length;
@@ -102,7 +103,9 @@ public sealed class SWSaberTrailOverlay : Overlay
         Flights.RemoveAll(f => f.Ended is {} end && (now - end).TotalSeconds > 0.18);
     }
 
-    protected override void Draw(in OverlayDrawArgs args)
+    protected override void Draw(in OverlayDrawArgs args) => DrawPass(args, false);
+
+    internal void DrawPass(in OverlayDrawArgs args, bool behind)
     {
         var handle = args.WorldHandle;
         var old = handle.GetShader();
@@ -113,11 +116,12 @@ public sealed class SWSaberTrailOverlay : Overlay
             var now = _timing.RealTime;
             foreach (var (weapon, trail) in _held)
             {
-                if (trail.Map != args.MapId || trail.Count < 2 || (now - trail.LastVisible).TotalSeconds > 0.20 ||
+                if (trail.Behind != behind || trail.Map != args.MapId || trail.Count < 2 || (now - trail.LastVisible).TotalSeconds > 0.20 ||
                     !_entities.TryGetComponent(weapon, out ItemToggleComponent? toggle) || !toggle.Activated ||
                     !args.WorldAABB.Enlarged(2f).Contains(trail.Roots[trail.Count - 1])) continue;
                 DrawHeld(handle, trail, now);
             }
+            if (behind) return;
             foreach (var flight in Flights)
             {
                 if (flight.Map != args.MapId || flight.Count < 2 || !_entities.TryGetComponent(flight.Entity, out ItemToggleComponent? flightToggle) || !flightToggle.Activated) continue;
@@ -170,8 +174,15 @@ public sealed class SWSaberTrailOverlay : Overlay
                 for (var lane = 0; lane < Lanes; lane++)
                 {
                     var radius = lane == 3 ? 0.96f : lane == 4 ? 1.03f : 0.18f + lane * 0.25f;
-                    var intensity = lane == 0 || lane == Lanes - 1 ? 0f : lane == 3 ? 2.2f : 0.75f;
-                    var tint = lane == 3 ? Color.FromSrgb(Color.InterpolateBetween(trail.Color, Color.White, 0.7f)) : glow;
+                    // Concentrate the bright edge at the tip; the rest remains a colored afterglow.
+                    var intensity = lane switch
+                    {
+                        1 => 0.30f,
+                        2 => 0.85f,
+                        3 => 1.8f + 1.2f * strength,
+                        _ => 0f,
+                    };
+                    var tint = lane == 3 ? Color.FromSrgb(Color.InterpolateBetween(trail.Color, Color.White, 0.65f)) : glow;
                     _vertices[i * Lanes + lane] = new(root + dir * trail.Length * radius, tint.WithAlpha(alpha * intensity));
                 }
             }
@@ -292,7 +303,23 @@ public sealed class SWSaberTrailOverlay : Overlay
         public Color Color;
         public float Length;
         public bool Dual;
+        public bool Behind;
         public TimeSpan Last;
         public TimeSpan LastVisible;
     }
+}
+
+/// <summary>Renders held trails behind living sprites when the held saber is behind its owner.</summary>
+public sealed class SWSaberBackTrailOverlay : Overlay
+{
+    private readonly SWSaberTrailOverlay _trails;
+    public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
+
+    public SWSaberBackTrailOverlay(SWSaberTrailOverlay trails)
+    {
+        _trails = trails;
+        ZIndex = (int) ContentDrawDepth.BelowMobs;
+    }
+
+    protected override void Draw(in OverlayDrawArgs args) => _trails.DrawPass(args, true);
 }

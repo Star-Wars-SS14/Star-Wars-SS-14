@@ -7,6 +7,9 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Item.ItemToggle.Components;
 using Content.Shared.Toggleable;
 using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
+using Robust.Client.Utility;
+using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Map;
 using Robust.Shared.Serialization.TypeSerializers.Implementations;
 
@@ -15,6 +18,7 @@ namespace Content.Client._SW.SaberEffects;
 public sealed partial class SWSaberMotionSystem
 {
     [Dependency] private SpriteSystem _sprites = default!;
+    [Dependency] private IEyeManager _eye = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     private readonly Dictionary<EntityUid, HeldSaber> _held = new();
     private readonly List<EntityUid> _expiredHeld = new();
@@ -27,6 +31,7 @@ public sealed partial class SWSaberMotionSystem
         public readonly HandLocation Location = location;
         public readonly string HandId = handId;
         public readonly SWSaberPosePlayer Player = new();
+        public bool Behind;
     }
 
     private void InitializeHeld()
@@ -86,6 +91,8 @@ public sealed partial class SWSaberMotionSystem
         }
         if (!_held.TryGetValue(uid, out var previous) || previous.User != args.User || previous.Hilt != hilt || previous.Blade != blade || previous.HandId != handId)
             _held[uid] = new HeldSaber(args.User, hilt, blade, hand.Value.Location, handId);
+        else
+            previous.Behind = false; // HandsSystem recreated the layers at the front.
         for (var i = _overlay.Flights.Count - 1; i >= 0; i--)
         {
             var flight = _overlay.Flights[i];
@@ -163,6 +170,22 @@ public sealed partial class SWSaberMotionSystem
                 continue;
             }
             var facing = _transform.GetWorldRotation(xform);
+            var screenAngle = (facing + _eye.CurrentEye.Rotation).Reduced().FlipPositive();
+            var screenFacing = sprite.EnableDirectionOverride
+                ? sprite.DirectionOverride.Convert(RsiDirectionType.Dir4).Convert()
+                : SpriteComponent.Layer.GetDirection(RsiDirectionType.Dir4, screenAngle).Convert();
+            var behind = screenFacing switch
+            {
+                Direction.North => true,
+                Direction.East => held.Location == HandLocation.Left,
+                Direction.West => held.Location == HandLocation.Right,
+                _ => false,
+            };
+            if (behind != held.Behind)
+            {
+                MoveHeldLayers(held, sprite, hilt, blade, behind);
+                held.Behind = behind;
+            }
             var blocking = _appearance.TryGetData<bool>(weapon, SWWeaponBlockVisuals.Blocking, out var active) && active;
             var form = TryComp(held.User, out SWSaberFormComponent? selected) ? selected.Form : SWSaberForm.Duel;
             var pose = held.Player.Sample(facing, held.Location == HandLocation.Left, blocking, motion.DoubleBlade, form, now);
@@ -177,9 +200,44 @@ public sealed partial class SWSaberMotionSystem
             _sprites.LayerSetOffset(blade, offset);
             _sprites.LayerSetColor(blade, color);
             var center = _transform.GetWorldPosition(xform) + spriteRotation.RotateVec(sprite.Offset);
-            _overlay.SampleHeld(weapon, xform.MapID, center, pose, motion.BladeLength, motion.DoubleBlade, color, now);
+            _overlay.SampleHeld(weapon, xform.MapID, center, pose, motion.BladeLength, motion.DoubleBlade, color, now, behind);
         }
         foreach (var weapon in _expiredHeld)
             _held.Remove(weapon);
+    }
+    private void MoveHeldLayers(HeldSaber held, SpriteComponent sprite, SpriteComponent.Layer hilt,
+        SpriteComponent.Layer blade, bool behind)
+    {
+        var entity = (held.User, sprite);
+        var hiltMaskKey = $"{held.Hilt}-displacement";
+        var bladeMaskKey = $"{held.Blade}-displacement";
+        _sprites.TryGetLayer(entity, hiltMaskKey, out var hiltMask, false);
+        _sprites.TryGetLayer(entity, bladeMaskKey, out var bladeMask, false);
+
+        // The displacement layer must render immediately before its target layer.
+        var layers = new (string Key, SpriteComponent.Layer? Layer)[]
+        {
+            (hiltMaskKey, hiltMask), (held.Hilt, hilt),
+            (bladeMaskKey, bladeMask), (held.Blade, blade),
+        };
+        foreach (var (key, layer) in layers)
+            if (layer != null)
+                _sprites.RemoveLayer(entity, key);
+
+        if (behind)
+        {
+            for (var i = layers.Length - 1; i >= 0; i--)
+            {
+                var (key, layer) = layers[i];
+                if (layer != null)
+                    _sprites.LayerMapSet(entity, key, _sprites.AddLayer(entity, layer, 0));
+            }
+        }
+        else
+        {
+            foreach (var (key, layer) in layers)
+                if (layer != null)
+                    _sprites.LayerMapSet(entity, key, _sprites.AddLayer(entity, layer));
+        }
     }
 }

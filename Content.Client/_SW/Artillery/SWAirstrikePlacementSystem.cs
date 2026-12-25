@@ -4,6 +4,7 @@ using Content.Shared._SW.Artillery;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.Placement;
+using Robust.Client.Placement.Modes;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.CustomControls;
@@ -32,6 +33,7 @@ public sealed partial class SWAirstrikePlacementSystem : EntitySystem
     [Dependency] private SharedMapSystem _maps = default!;
 
     private EntityCoordinates? _start;
+    private bool _captured;
     private PlacementMode? _mode;
     private PlacementInformation? _permission;
     private EntityUid? _actor;
@@ -47,7 +49,8 @@ public sealed partial class SWAirstrikePlacementSystem : EntitySystem
 
     private bool IsStrike(PlacementInformation? info) => TryStrike(info, out _);
     private bool IsOurs => _placement.IsActive && !_placement.Eraser
-        && (IsStrike(_placement.CurrentPermission) || _placement.CurrentMode is SWAirstrikePlacement);
+        && _placement is PlacementManager { Hijack: null }
+        && _placement.CurrentMode is SWAirstrikePlacement && IsStrike(_placement.CurrentPermission);
     private bool SameSelection => _placement.IsActive && !_placement.Eraser
         && ReferenceEquals(_mode, _placement.CurrentMode)
         && ReferenceEquals(_permission, _placement.CurrentPermission)
@@ -75,13 +78,16 @@ public sealed partial class SWAirstrikePlacementSystem : EntitySystem
 
     private bool Down(ICommonSession? session, EntityCoordinates coords, EntityUid uid)
     {
+        NormalizeMode();
         _start = null;
+        _captured = false;
         if (!IsOurs)
             return false;
         var viewport = CurrentViewport;
-        if (!IsStrike(_placement.CurrentPermission) || viewport?.Window?.IsFocused != true
+        if (viewport?.Window?.IsFocused != true
             || _player.LocalSession?.AttachedEntity is not { } actor || !coords.IsValid(EntityManager))
-            return true;
+            return false;
+        _captured = true;
         var mapCoords = _transform.ToMapCoordinates(coords);
         if (!_maps.TryFindGridAt(mapCoords, out var grid, out _) || !HasComp<MapGridComponent>(grid))
             return true;
@@ -95,9 +101,12 @@ public sealed partial class SWAirstrikePlacementSystem : EntitySystem
 
     private bool Up(ICommonSession? session, EntityCoordinates coords, EntityUid uid)
     {
-        var handled = IsOurs || _start != null;
+        var handled = _captured;
         var start = _start;
+        _captured = false;
         _start = null;
+        if (!handled)
+            return false;
         if (start == null || !SameSelection || !TryStrike(_permission, out var strike)
             || CurrentViewport?.Window != _window || !coords.IsValid(EntityManager)
             || !start.Value.IsValid(EntityManager)
@@ -127,9 +136,48 @@ public sealed partial class SWAirstrikePlacementSystem : EntitySystem
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
+        NormalizeMode();
         if (_start != null && (!SameSelection || !_input.GetKeyBindings(EngineKeyFunctions.EditorPlaceObject)
                 .Any(binding => binding.State == BoundKeyState.Down)))
             _start = null;
+    }
+
+    // F5's override persists across selections, including selections of unrelated entities.
+    private void NormalizeMode()
+    {
+        if (!_placement.IsActive || _placement.Eraser || _placement is not PlacementManager manager
+            || manager.Hijack != null || _placement.CurrentPermission is not { IsTile: false, EntityType: { } id } info
+            || !ProtoMan.TryIndex<EntityPrototype>(id, out var prototype))
+            return;
+
+        var strike = IsStrike(info);
+        if (strike == (_placement.CurrentMode is SWAirstrikePlacement))
+            return;
+
+        if (strike)
+        {
+            info.PlacementOption = nameof(SWAirstrikePlacement);
+            _placement.CurrentMode = new SWAirstrikePlacement(manager);
+            return;
+        }
+
+        var mode = prototype.PlacementMode;
+        if (mode == nameof(SWAirstrikePlacement) || !_placement.AllModeNames.Contains(mode))
+            mode = nameof(PlaceFree);
+        // BeginPlacing clears F5's selection even though the same prototype remains active.
+        var window = _ui.WindowRoot.Children.OfType<EntitySpawnWindow>()
+            .FirstOrDefault(w => !w.Disposed && w.SelectedButton?.PrototypeID == id
+                && w.SelectedPrototype?.ID == id);
+        var button = window?.SelectedButton;
+        info.PlacementOption = mode;
+        _placement.BeginPlacing(info);
+        if (window is { Disposed: false, SelectedButton: null } && window.Parent == _ui.WindowRoot
+            && button is { Disposed: false, Parent: not null } && window.SelectedPrototype?.ID == id
+            && ReferenceEquals(_placement.CurrentPermission, info) && _placement.CurrentMode?.ModeName == mode)
+        {
+            window.SelectedButton = button;
+            button.ActualButton.Pressed = true;
+        }
     }
 
     private static bool TryCourse(EntityCoordinates start, EntityCoordinates end, bool signal, out Direction direction)

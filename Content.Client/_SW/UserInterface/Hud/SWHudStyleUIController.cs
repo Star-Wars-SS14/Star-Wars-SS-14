@@ -11,8 +11,6 @@ namespace Content.Client._SW.UserInterface.Hud;
 /// <summary>Puts the HUD's metal on the standard game screen, between the world and the widgets.</summary>
 public sealed partial class SWHudStyleUIController : UIController
 {
-    private const string TerminalTheme = "SWTerminalTheme";
-
     [Dependency] private IConfigurationManager _cfg = default!;
 
     public override void Initialize()
@@ -27,7 +25,7 @@ public sealed partial class SWHudStyleUIController : UIController
     private void LeaveBaseLooks()
     {
         var style = _cfg.GetCVar(SWVars.HudStyle);
-        if (style is "light" or "console" or SWVars.VanillaHudStyle)
+        if (style is "light" or "console" || SWVars.IsVanillaHud(style))
             return;
 
         _cfg.SetCVar(SWVars.HudStyle, "console");
@@ -38,8 +36,10 @@ public sealed partial class SWHudStyleUIController : UIController
 
     private void UpdateDecor()
     {
+        var vanilla = SWVars.IsVanillaHud(_cfg.GetCVar(SWVars.HudStyle));
+
         // Both SW looks use the same live decoration; keep its original snapshots across changes.
-        if (_cfg.GetCVar(SWVars.HudStyle) != SWVars.VanillaHudStyle &&
+        if (!vanilla &&
             _decor is { Disposed: false } && ReferenceEquals(_decor.Parent, UIManager.ActiveScreen))
             return;
 
@@ -48,8 +48,7 @@ public sealed partial class SWHudStyleUIController : UIController
         _decor = null;
         UIManager.GetUIController<SWTerminalStyleUIController>().ApplyHandAccent();
 
-        if (_cfg.GetCVar(SWVars.HudStyle) == SWVars.VanillaHudStyle ||
-            UIManager.ActiveScreen is not DefaultGameScreen screen)
+        if (vanilla || UIManager.ActiveScreen is not DefaultGameScreen screen)
             return;
 
         _decor = new SWHudDecor(screen);

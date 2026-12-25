@@ -1,4 +1,8 @@
 using System.Numerics;
+//SW start: the sniper camera follows the same gate as the scope.
+using Content.Client._SW.SniperScope;
+using Content.Shared._SW.SniperScope;
+//SW end
 using Content.Client.Movement.Components;
 using Content.Client.Movement.Systems;
 using Content.Shared.Camera;
@@ -42,6 +46,18 @@ public sealed partial class WieldableSystem : SharedWieldableSystem
 
         if (!wieldableComp.Wielded)
             return;
+
+        //SW start: do not accumulate sniper camera offset before confirmed preparation.
+        if (HasComp<SWSniperScopeComponent>(entity.Owner))
+        {
+            var scope = EntityManager.System<SWSniperScopeSystem>();
+            if (!scope.CanUseScope(entity.Owner))
+            {
+                scope.ResetOffset(entity.Owner);
+                return;
+            }
+        }
+        //SW end
 
         var offset = _eyeOffset.OffsetAfterMouse(entity.Owner, null);
         if (offset == null)

@@ -80,18 +80,26 @@ public sealed class SWSaberImpactOverlay : Overlay
         var amber = Color.FromSrgb(new Color(1f, 0.53f, 0.17f));
         var input = incoming.ToVec();
         var output = outgoing.ToVec();
-        var scale = kind == SWSaberImpactKind.Strike ? 0.58f : 1f;
+        if (!float.IsFinite(origin.X) || !float.IsFinite(origin.Y) || !float.IsFinite(age) ||
+            !float.IsFinite(input.X) || !float.IsFinite(input.Y) || !float.IsFinite(output.X) || !float.IsFinite(output.Y))
+            return;
+        var scale = kind == SWSaberImpactKind.Strike ? 0.48f : kind == SWSaberImpactKind.Saber ? 0.8f : 1f;
 
         DrawFlash(vertices, origin, primary, amber, flash, scale, kind == SWSaberImpactKind.Saber);
         switch (kind)
         {
             case SWSaberImpactKind.Saber:
-                DrawCorona(vertices, origin, input, secondary, travel, fade, 1f);
-                DrawCorona(vertices, origin, -input, primary, travel, fade, -1f);
+                var tangent = Perp(input);
+                DrawCorona(vertices, origin, tangent, secondary, travel * 0.8f, fade * 0.75f, 1f);
+                DrawCorona(vertices, origin, -tangent, primary, travel, fade, -1f);
                 break;
             case SWSaberImpactKind.Blaster:
-                Line(vertices, origin - input * 0.42f, origin, 0.065f, Color.White, flash);
-                Line(vertices, origin, origin + output * (0.48f + travel * 0.25f), 0.09f, primary, fade);
+                var kink = origin - input * 0.21f + Perp(input) * 0.045f;
+                Line(vertices, origin - input * 0.46f, kink, 0.035f, primary, flash);
+                Line(vertices, kink, origin, 0.055f, Color.White, flash);
+                var exit = origin + output * 0.19f + Perp(output) * 0.045f;
+                Line(vertices, origin, exit, 0.065f, primary, fade);
+                Line(vertices, exit, origin + output * (0.48f + travel * 0.25f), 0.055f, primary, fade);
                 Line(vertices, origin, origin + output * (0.36f + travel * 0.22f), 0.025f, Color.White, fade);
                 break;
             case SWSaberImpactKind.Strike:
@@ -148,14 +156,24 @@ public sealed class SWSaberImpactOverlay : Overlay
             var random = new Vector2(MathF.Cos(theta), MathF.Sin(theta));
             var axis = kind == SWSaberImpactKind.Strike ? input : output;
             var directed = kind == SWSaberImpactKind.Strike || kind == SWSaberImpactKind.Blaster;
+            if (kind == SWSaberImpactKind.Saber)
+            {
+                axis = Perp(input) * (i % 2 == 0 ? 1f : -1f);
+                directed = true;
+            }
             var dir = directed ? Vector2.Normalize(axis * 0.85f + random * 0.65f) : random;
             var speed = (0.32f + Next(ref state) * 0.95f) * scale;
             var localTime = Math.Clamp(t * (0.8f + Next(ref state) * 0.5f), 0f, 1f);
             var distance = 1f - MathF.Exp(-3f * localTime);
             var length = (0.09f + Next(ref state) * 0.25f) * scale * (1f - localTime * 0.5f);
+            var longSpark = kind == SWSaberImpactKind.Saber && i % 7 == 0;
+            if (longSpark)
+                length *= 2f;
+            var sparkFade = longSpark ? fade * MathF.Max(0f, 1f - t * 3f) : fade;
             var pos = p + dir * (0.06f + speed * distance) + new Vector2(0, -0.15f * localTime * localTime);
-            var tint = kind == SWSaberImpactKind.Physical ? amber : i % 4 == 0 ? amber : i % 2 == 0 ? primary : secondary;
-            Spark(v, pos, dir, length, (0.025f + Next(ref state) * 0.025f) * scale, tint, fade);
+            var tint = kind == SWSaberImpactKind.Physical ? amber : kind == SWSaberImpactKind.Saber ?
+                (i % 2 == 0 ? primary : secondary) : i % 4 == 0 ? amber : primary;
+            Spark(v, pos, dir, length, (0.025f + Next(ref state) * 0.025f) * scale, tint, sparkFade);
             if (kind == SWSaberImpactKind.Saber && i % 5 == 0 && t < 0.6f)
                 Line(v, pos - dir * length * 0.5f, pos + Perp(dir) * 0.08f, 0.012f, tint, fade * 0.6f);
         }

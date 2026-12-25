@@ -42,6 +42,9 @@ public sealed partial class SWSaberMotionSystem : EntitySystem
     {
         if (_flights.Count >= 64 || !HasComp<SWSaberMotionComponent>(ent))
             return;
+        foreach (var old in _overlay.Flights)
+            if (old.Entity == ent.Owner)
+                old.CatchConsumed = true;
         var trail = new SWSaberFlightTrail(ent.Owner);
         _flights[ent.Owner] = trail;
         _overlay.Flights.Add(trail);
@@ -50,7 +53,11 @@ public sealed partial class SWSaberMotionSystem : EntitySystem
     private void OnFlightEnd(Entity<SWSaberFlightComponent> ent, ref ComponentShutdown args)
     {
         if (_flights.Remove(ent.Owner, out var trail))
+        {
+            trail.Returning |= ent.Comp.Returning;
             trail.Ended = _timing.RealTime;
+            TryCatchReturnedSaber(ent.Owner, trail);
+        }
     }
 
     public override void FrameUpdate(float frameTime)
@@ -77,7 +84,8 @@ public sealed partial class SWSaberMotionSystem : EntitySystem
             trail.Returning = TryComp(uid, out SWSaberFlightComponent? flight) && flight.Returning;
             if (TryComp(uid, out SpriteComponent? sprite))
                 rotation += sprite.Rotation;
-            trail.Sample(position, rotation + Vector2.One.ToWorldAngle(), now);
+            var grip = position + rotation.RotateVec(motion.GripPivot);
+            trail.Sample(grip, rotation + Vector2.One.ToWorldAngle(), now);
         }
         UpdateHeld(now);
         _overlay.Prune(now);
@@ -110,6 +118,7 @@ internal sealed class SWSaberFlightTrail(EntityUid entity)
     public float Length;
     public bool DoubleBlade;
     public bool Returning;
+    public bool CatchConsumed;
     public TimeSpan? Ended;
     public void Clear() => Count = 0;
     public void Sample(Vector2 pos, Angle rot, TimeSpan now)

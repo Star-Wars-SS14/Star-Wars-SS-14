@@ -36,7 +36,14 @@ public sealed class SWSaberTrailOverlay : Overlay
     internal void SampleHeld(EntityUid weapon, MapId map, Vector2 center, SWSaberPose pose, float length,
         bool dual, Color color, TimeSpan now)
     {
+        var direction = pose.Blade.ToWorldVec();
+        if (!float.IsFinite(center.X) || !float.IsFinite(center.Y) ||
+            !float.IsFinite(pose.Grip.X) || !float.IsFinite(pose.Grip.Y) ||
+            !float.IsFinite(direction.X) || !float.IsFinite(direction.Y) ||
+            !float.IsFinite(length) || !float.IsFinite(pose.Trail) || !float.IsFinite(pose.Guard))
+            return;
         var strength = Math.Clamp(pose.Trail, 0f, 1f);
+        var guard = Math.Clamp(pose.Guard, 0f, 1f);
         if (!_held.TryGetValue(weapon, out var trail))
         {
             if (strength <= 0.001f || _held.Count >= 64) return;
@@ -51,6 +58,14 @@ public sealed class SWSaberTrailOverlay : Overlay
         var root = center + pose.Grip;
         if (trail.Count > 0 && (trail.Map != map || Vector2.DistanceSquared(root, trail.Roots[trail.Count - 1]) > 4f || now < trail.Last))
             trail.Count = 0;
+        if (trail.Count > 0 && guard > 0.001f && trail.Guards[trail.Count - 1] > 0.001f)
+        {
+            var previous = trail.Directions[trail.Count - 1];
+            var current = pose.Blade.ToWorldVec();
+            var turn = MathF.Atan2(previous.X * current.Y - previous.Y * current.X, Vector2.Dot(previous, current));
+            if (MathF.Abs(turn) > 2.1f || (now - trail.Times[trail.Count - 1]).TotalSeconds > 0.12)
+                trail.Count = 0;
+        }
         trail.Map = map;
         trail.Color = color;
         trail.Length = length;
@@ -65,12 +80,14 @@ public sealed class SWSaberTrailOverlay : Overlay
             Array.Copy(trail.Directions, 1, trail.Directions, 0, trail.Count);
             Array.Copy(trail.Times, 1, trail.Times, 0, trail.Count);
             Array.Copy(trail.Strengths, 1, trail.Strengths, 0, trail.Count);
+            Array.Copy(trail.Guards, 1, trail.Guards, 0, trail.Count);
         }
         var n = trail.Count++;
         trail.Roots[n] = root;
         trail.Directions[n] = pose.Blade.ToWorldVec();
         trail.Times[n] = now;
         trail.Strengths[n] = strength;
+        trail.Guards[n] = guard;
     }
 
     internal void ClearHeld(EntityUid weapon) => _held.Remove(weapon);
@@ -113,28 +130,69 @@ public sealed class SWSaberTrailOverlay : Overlay
 
     private void DrawHeld(DrawingHandleWorld handle, HeldTrail trail, TimeSpan now)
     {
+        var end = trail.Times[trail.Count - 1];
+        var start = now - TimeSpan.FromSeconds(0.20);
+        if (start < trail.Times[0])
+            start = trail.Times[0];
+        if (start >= end)
+            return;
+
         for (var side = 0; side < (trail.Dual ? 2 : 1); side++)
         {
+            var index = 0;
             for (var i = 0; i <= Segments; i++)
             {
-                var t = i / (float) Segments * (trail.Count - 1);
-                var index = Math.Min((int)t, trail.Count - 2);
-                var blend = t - index;
+                var sampleTime = start + TimeSpan.FromTicks((end - start).Ticks * i / Segments);
+                while (index < trail.Count - 2 && trail.Times[index + 1] < sampleTime)
+                    index++;
+                var interval = (trail.Times[index + 1] - trail.Times[index]).Ticks;
+                var blend = interval > 0
+                    ? Math.Clamp((float)(sampleTime - trail.Times[index]).Ticks / interval, 0f, 1f)
+                    : 0f;
                 var root = Vector2.Lerp(trail.Roots[index], trail.Roots[index + 1], blend);
-                var dir = Vector2.Lerp(trail.Directions[index], trail.Directions[index + 1], blend) * (side == 0 ? 1f : -1f);
-                var age = (float)(now - trail.Times[index]).TotalSeconds;
-                var strength = (trail.Strengths[index] + (trail.Strengths[index + 1] - trail.Strengths[index]) * blend);
+                var guard = trail.Guards[index] + (trail.Guards[index + 1] - trail.Guards[index]) * blend;
+                var first = trail.Directions[index];
+                var second = trail.Directions[index + 1];
+                var turn = MathF.Atan2(first.X * second.Y - first.Y * second.X, Vector2.Dot(first, second));
+                var angle = turn * blend;
+                var dir = new Vector2(first.X * MathF.Cos(angle) - first.Y * MathF.Sin(angle),
+                    first.X * MathF.Sin(angle) + first.Y * MathF.Cos(angle));
+                dir *= side == 0 ? 1f : -1f;
+                var age = (float)(now - sampleTime).TotalSeconds;
+                var strength = trail.Strengths[index] + (trail.Strengths[index + 1] - trail.Strengths[index]) * blend;
+                if (guard > 0.001f)
+                {
+                    SetGuardVertices(i, root, dir, trail.Length, trail.Color, age, guard * strength);
+                    continue;
+                }
                 var alpha = Math.Clamp(1f - age / 0.20f, 0f, 1f) * strength * 0.28f;
                 var glow = Color.FromSrgb(trail.Color);
                 for (var lane = 0; lane < Lanes; lane++)
                 {
-                    var radius = 0.18f + lane * 0.205f;
-                    var intensity = lane == 0 || lane == Lanes - 1 ? 0f : 1f;
-                    _vertices[i * Lanes + lane] = new(root + dir * trail.Length * radius, glow.WithAlpha(alpha * intensity));
+                    var radius = lane == 3 ? 0.96f : lane == 4 ? 1.03f : 0.18f + lane * 0.25f;
+                    var intensity = lane == 0 || lane == Lanes - 1 ? 0f : lane == 3 ? 2.2f : 0.75f;
+                    var tint = lane == 3 ? Color.FromSrgb(Color.InterpolateBetween(trail.Color, Color.White, 0.7f)) : glow;
+                    _vertices[i * Lanes + lane] = new(root + dir * trail.Length * radius, tint.WithAlpha(alpha * intensity));
                 }
             }
             handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, Texture.White, Indices, _vertices);
         }
+    }
+
+    private void SetGuardVertices(int index, Vector2 root, Vector2 direction, float length, Color color, float age, float strength)
+    {
+        // 0.14 s of a 0.48 s revolution leaves about 105 degrees of recorded arc.
+        var tail = Smooth(Math.Clamp(1f - age / 0.14f, 0f, 1f));
+        var head = 0.55f + 0.45f * Smooth(Math.Clamp(age / 0.012f, 0f, 1f));
+        var alpha = tail * head * strength;
+        var glow = Color.FromSrgb(color);
+        var edge = Color.FromSrgb(Color.InterpolateBetween(color, Color.White, 0.72f));
+        var n = index * Lanes;
+        _vertices[n] = new(root + direction * length * 0.20f, glow.WithAlpha(0f));
+        _vertices[n + 1] = new(root + direction * length * 0.48f, glow.WithAlpha(alpha * 0.16f));
+        _vertices[n + 2] = new(root + direction * length * 0.76f, glow.WithAlpha(alpha * 0.38f));
+        _vertices[n + 3] = new(root + direction * length * 0.96f, edge.WithAlpha(alpha * 0.72f));
+        _vertices[n + 4] = new(root + direction * length * 1.04f, glow.WithAlpha(0f));
     }
 
     private void DrawFlight(DrawingHandleWorld handle, SWSaberFlightTrail flight, TimeSpan now)
@@ -228,6 +286,7 @@ public sealed class SWSaberTrailOverlay : Overlay
         public readonly Vector2[] Directions = new Vector2[Capacity];
         public readonly TimeSpan[] Times = new TimeSpan[Capacity];
         public readonly float[] Strengths = new float[Capacity];
+        public readonly float[] Guards = new float[Capacity];
         public int Count;
         public MapId Map;
         public Color Color;

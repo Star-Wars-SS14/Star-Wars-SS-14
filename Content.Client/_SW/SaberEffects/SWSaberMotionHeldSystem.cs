@@ -84,9 +84,30 @@ public sealed partial class SWSaberMotionSystem
             _overlay.ClearHeld(uid);
             return;
         }
-        if (_held.TryGetValue(uid, out var previous) && previous.User == args.User && previous.Hilt == hilt && previous.Blade == blade && previous.HandId == handId)
+        if (!_held.TryGetValue(uid, out var previous) || previous.User != args.User || previous.Hilt != hilt || previous.Blade != blade || previous.HandId != handId)
+            _held[uid] = new HeldSaber(args.User, hilt, blade, hand.Value.Location, handId);
+        for (var i = _overlay.Flights.Count - 1; i >= 0; i--)
+        {
+            var flight = _overlay.Flights[i];
+            if (flight.Entity == uid && flight.Ended != null)
+            {
+                TryCatchReturnedSaber(uid, flight);
+                break;
+            }
+        }
+    }
+
+    private void TryCatchReturnedSaber(EntityUid weapon, SWSaberFlightTrail flight)
+    {
+        if (flight.CatchConsumed || !flight.Returning || flight.Ended is not {} ended || flight.Count == 0 ||
+            _timing.RealTime - ended > TimeSpan.FromSeconds(0.15) ||
+            !_held.TryGetValue(weapon, out var held) ||
+            !TryResolveLayers(weapon, held, out _, out _, out var xform, out _, out _) ||
+            xform.MapID != flight.Map ||
+            Vector2.DistanceSquared(_transform.GetWorldPosition(xform), flight.Positions[flight.Count - 1]) > 2.25f)
             return;
-        _held[uid] = new HeldSaber(args.User, hilt, blade, hand.Value.Location, handId);
+        flight.CatchConsumed = true;
+        held.Player.Catch(flight.Rotations[flight.Count - 1], _timing.RealTime);
     }
 
     public void Impact(EntityUid weapon, Angle toward, bool parried)

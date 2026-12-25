@@ -15,10 +15,12 @@ using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Chat;
 using Content.Shared.Dataset;
+using Content.Shared.Examine;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC;
+using Content.Shared.PowerCell;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Roles;
 using Content.Shared.Silicons.Borgs.Components;
@@ -39,6 +41,7 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
     [Dependency] private NPCSteeringSystem _steering = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private PowerCellSystem _power = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SWFactionGameruleSystem _factions = default!;
     [Dependency] private SWAutoTargetingGunSystem _autoGun = default!;
@@ -61,6 +64,7 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
         SubscribeLocalEvent<SWDroidCommanderComponent, SWDroidAttackActionEvent>(OnAttackOrder);
         SubscribeLocalEvent<SWDroidCommanderComponent, MobStateChangedEvent>(OnCommanderMobStateChanged);
         SubscribeLocalEvent<SWDroidCommanderComponent, ComponentShutdown>(OnCommanderShutdown);
+        SubscribeLocalEvent<SWDroidCommandableComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<SWDroidCommandableComponent, ComponentShutdown>(OnDroidShutdown);
         SubscribeLocalEvent<SWDroidCommandableComponent, MobStateChangedEvent>(OnDroidMobStateChanged);
         SubscribeLocalEvent<SWDroidCommandableComponent, SWAutoTargetingGunAttemptEvent>(OnAutoGunAttempt);
@@ -83,10 +87,7 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
                 continue;
 
             var commander = CompOrNull<SWDroidCommanderComponent>(uid);
-            var hasNearbyDroid = TryFindNearbyDroidForAction(
-                factionMember,
-                transform,
-                out _);
+            var hasNearbyDroid = TryFindCommandableDroid(uid, factionMember, transform, out _, out _, out _);
 
             if (hasNearbyDroid)
             {
@@ -236,7 +237,8 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
                 continue;
             }
 
-            SetOrder(droid, droidComp, uid, order, coordinates, target);
+            if (CanReceiveOrders(droid))
+                SetOrder(droid, droidComp, uid, order, coordinates, target);
         }
 
         UpdateOrderActions(uid, component);
@@ -289,7 +291,7 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
 
     private void OnAutoGunAttempt(Entity<SWDroidCommandableComponent> ent, ref SWAutoTargetingGunAttemptEvent args)
     {
-        if (!IsAvailableDroid(ent.Owner))
+        if (!CanReceiveOrders(ent.Owner))
         {
             args.Cancel();
             return;
@@ -367,12 +369,12 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
         var query = EntityQueryEnumerator<SWDroidCommandableComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var commandable, out var droidTransform))
         {
-            if (!IsAvailableDroid(uid) ||
-                !TryGetCommandRank(factionMember, commandable.Faction, out var candidateRank) ||
-                !CanTakeCommand(commander, commandable, candidateRank) ||
-                !commanderTransform.Coordinates.TryDistance(EntityManager, droidTransform.Coordinates, out var distance) ||
+            if (!commanderTransform.Coordinates.TryDistance(EntityManager, droidTransform.Coordinates, out var distance) ||
                 distance > commandable.CommandRange ||
-                distance >= closestDistance)
+                distance >= closestDistance ||
+                !CanReceiveOrders(uid) ||
+                !TryGetCommandRank(factionMember, commandable.Faction, out var candidateRank) ||
+                !CanTakeCommand(commander, commandable, candidateRank))
             {
                 continue;
             }
@@ -386,28 +388,39 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
         return droid != default;
     }
 
-    private bool TryFindNearbyDroidForAction(
-        SWFactionMemberComponent factionMember,
-        TransformComponent commanderTransform,
-        out int rank)
+    private void OnExamined(Entity<SWDroidCommandableComponent> droid, ref ExaminedEvent args)
     {
-        rank = 0;
+        if (!args.IsInDetailsRange || !_mobState.IsAlive(droid))
+            return;
 
-        var query = EntityQueryEnumerator<SWDroidCommandableComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var commandable, out var droidTransform))
-        {
-            if (!IsAvailableDroid(uid) ||
-                !TryGetCommandRank(factionMember, commandable.Faction, out rank) ||
-                !commanderTransform.Coordinates.TryDistance(EntityManager, droidTransform.Coordinates, out var distance) ||
-                distance > commandable.CommandRange)
-            {
-                continue;
-            }
+        var message = GetCommandHint(droid, args.Examiner);
+        args.PushMarkup(Loc.GetString(message, ("range", droid.Comp.CommandRange)));
+    }
 
-            return true;
-        }
+    private string GetCommandHint(Entity<SWDroidCommandableComponent> droid, EntityUid user)
+    {
+        if (!TryComp<BorgChassisComponent>(droid, out var chassis))
+            return "sw-droid-command-missing-core";
 
-        return false;
+        var personality = chassis.ModuleContainer.ContainedEntities.Any(HasComp<SWDroidPersonalityModuleComponent>);
+        if (!personality && !HasAICore(droid))
+            return "sw-droid-command-missing-core";
+        if (string.IsNullOrEmpty(droid.Comp.Faction))
+            return "sw-droid-command-missing-chip";
+        if (!_power.HasDrawCharge(droid.Owner))
+            return "sw-droid-command-no-power";
+        if (personality)
+            return "sw-droid-command-personality";
+        if (!TryComp<SWFactionMemberComponent>(user, out var member) ||
+            member.Faction != droid.Comp.Faction)
+            return "sw-droid-command-wrong-faction";
+        if (!TryGetCommandRank(member, droid.Comp.Faction, out var rank))
+            return "sw-droid-command-no-rank";
+        if (droid.Comp.ActiveCommander == user)
+            return "sw-droid-command-already";
+        return CanTakeCommand(user, droid.Comp, rank)
+            ? "sw-droid-command-ready"
+            : "sw-droid-command-lower-rank";
     }
 
     private bool TryFindNearbyCommandedDroidForAction(
@@ -446,11 +459,13 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
         if (factionMember.Faction != factionId)
             return false;
 
-        var factionEntity = _factions.GetFactionEntity(factionId);
-        if (factionEntity == null)
+        // Ghost-spawned soldiers can have a faction job even when no faction round rule is running.
+        var faction = _factions.GetFactionEntity(factionId)?.Comp;
+        if (faction == null &&
+            (!_prototype.TryIndex<EntityPrototype>(factionId, out var prototype) ||
+             !prototype.TryComp<SWFactionComponent>(out faction, EntityManager.ComponentFactory)))
             return false;
 
-        var faction = factionEntity.Value.Comp;
         if (factionMember.IsLeader)
         {
             rank = int.MaxValue;
@@ -474,7 +489,7 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
             return true;
         }
 
-        return rank > droid.ActiveCommanderRank;
+        return droid.ActiveCommander != commander && rank > droid.ActiveCommanderRank;
     }
 
     private bool IsAvailableDroid(EntityUid uid)
@@ -482,7 +497,10 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
         return !TerminatingOrDeleted(uid) && _mobState.IsAlive(uid) && HasAICore(uid);
     }
 
-    private bool HasAICore(EntityUid uid)
+    // Losing charge suspends orders without breaking the existing commander's assignment.
+    private bool CanReceiveOrders(EntityUid uid) => IsAvailableDroid(uid) && _power.HasDrawCharge(uid);
+
+    public bool HasAICore(EntityUid uid)
     {
         if (!TryComp<BorgChassisComponent>(uid, out var chassis))
             return false;
@@ -555,7 +573,7 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
 
     public bool TrySetFollowTarget(EntityUid droid, EntityUid target)
     {
-        if (!IsAvailableDroid(droid) ||
+        if (!CanReceiveOrders(droid) ||
             !TryComp<SWDroidCommandableComponent>(droid, out var droidComp))
         {
             return false;
@@ -573,7 +591,7 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
         SWDroidOrderType order, EntityCoordinates coordinates)
     {
         if (order is not (SWDroidOrderType.Stay or SWDroidOrderType.GoTo or SWDroidOrderType.Follow) ||
-            !IsAvailableDroid(droid) || !TryComp<SWDroidCommandableComponent>(droid, out var commandable) ||
+            !CanReceiveOrders(droid) || !TryComp<SWDroidCommandableComponent>(droid, out var commandable) ||
             commandable.Faction != faction || !HasComp<HTNComponent>(droid) ||
             commandable.ActiveCommander != commander && !CanTakeCommand(commander, commandable, rank))
             return false;

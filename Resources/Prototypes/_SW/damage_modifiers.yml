@@ -1,4 +1,14 @@
 - type: damageModifierSet
+  id: SWMarkII
+  coefficients:
+    Blunt: 0.4
+    Slash: 0.4
+    Piercing: 0.4
+    Heat: 0.4
+    Shock: 0.4
+    Radiation: 0
+
+- type: damageModifierSet
   id: SWColicoid
   coefficients:
     Blunt: 0.5

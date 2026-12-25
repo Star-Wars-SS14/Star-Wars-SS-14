@@ -1,0 +1,57 @@
+- type: entity
+  parent: BaseStructure
+  placement:
+    mode: SnapgridBorder
+  id: SWPazaakTable
+  name: pazaak table
+  description: A table for playing pazaak.
+  components:
+  - type: SWPazaakTable
+    stakes: [0, 50, 100, 250]
+    currency: SWEmpireCreditCurrency
+    cards: [1, 2, 3, 4, 5, 6, -1, -2, -3, -4, -5, -6, 11, 12, 13, 14, 15, 16]
+    defaultDeck: [1, 2, 3, -1, -2, -3, 11, 12, 13, 14]
+    maxCopies: 2
+    turnSeconds: 90
+    resultSeconds: 3
+    matchResultSeconds: 12
+    droidSeconds: 1
+  - type: Transform
+    anchored: false
+  - type: Sprite
+    sprite: _SW/Structures/Furniture/pazaak.rsi
+    state: table
+  - type: Icon
+    sprite: _SW/Structures/Furniture/pazaak.rsi
+    state: table
+  - type: Animateable
+  - type: PlaceableSurface
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.96
+        density: 55
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+  - type: SpriteFade
+  - type: Climbable
+  - type: Bonkable
+    bonkDamage:
+      types:
+        Blunt: 4
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepHull
+  - type: Tag
+    tags:
+    - ForceFixRotations
+  - type: ActivatableUI
+    key: enum.SWPazaakUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.SWPazaakUiKey.Key:
+        type: SWPazaakBoundUserInterface

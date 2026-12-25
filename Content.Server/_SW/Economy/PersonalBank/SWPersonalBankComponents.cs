@@ -22,5 +22,7 @@ public sealed partial class SWPersonalBankAccountComponent : Component
 
     public EntityUid Card;
     public int Balance;
+    // Capacity reserved for returning or settling an in-progress transaction.
+    public int ReservedCapacity;
     public ulong Version;
 }

@@ -44,3 +44,6 @@ sw-cultist-admin-target = Игрок — цель культа или держи
 sw-cultist-admin-objectives = Не удалось восстановить цель культа.
 sw-cultist-admin-uncertain = Назначение не завершено. Проверьте журнал перед повторной попыткой.
 sw-cultist-admin-no-target = Нет доступной цели для культа.
+
+sw-cultist-roster-update = Состав культа изменился. {$partner}
+sw-cultist-partners = Ваши союзники: {$partner}.

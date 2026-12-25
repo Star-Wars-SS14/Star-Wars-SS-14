@@ -89,7 +89,16 @@ public sealed partial class SWCultistGameRuleSystem
         var body = args.Container.Owner;
         // Minds also move to brains during surgery and gibbing; only mobs replace the body.
         if (!HasComp<GhostComponent>(body) && HasComp<MobStateComponent>(body))
+        {
             TrackCultistBody(ent.Owner, body);
+            TrySendPendingCultistNotification(ent.Owner);
+        }
+    }
+
+    private void OnCultistMobStateChanged(Entity<SWCultistTrackedBodyComponent> ent, ref MobStateChangedEvent args)
+    {
+        if (args.OldMobState == MobState.Dead && args.NewMobState is MobState.Alive or MobState.Critical)
+            TrySendPendingCultistNotification(ent.Comp.Mind);
     }
 
     private void OnCultistGibbed(Entity<SWCultistTrackedBodyComponent> ent, ref BeingGibbedEvent args)

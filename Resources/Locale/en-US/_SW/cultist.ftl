@@ -45,3 +45,6 @@ sw-cultist-admin-objectives = The cult's shared objectives cannot be safely reco
 sw-cultist-admin-uncertain = Assignment may be incomplete. Check the server logs before retrying.
 
 sw-cultist-admin-no-target = No eligible objective is available; no cultist was assigned.
+
+sw-cultist-roster-update = The cult roster has changed. {$partner}
+sw-cultist-partners = Your allies are {$partner}.

@@ -27,13 +27,13 @@
       faction: EmpireFaction
       job: SWSith
     - type: ForceAbilityDistanceInteract
+      grantAttractAction: false
     - type: MobThresholds
       thresholds:
         0: Alive
         400: Critical
         500: Dead
     - type: SWForceUserBlock
-    - type: SWDashAbility
     - type: SlowOnDamage
       speedModifierThresholds:
         100: 0.8
@@ -70,9 +70,5 @@
       damageRecovery:
         types:
           Asphyxiation: -5.0
-    - type: SWLightningAbility
-      damage:
-        types:
-          Heat: 25
-    - type: SWStrangulateAbility
-    - type: SWSendMessageAbility
+    - type: SWForceMastery
+      side: Sith

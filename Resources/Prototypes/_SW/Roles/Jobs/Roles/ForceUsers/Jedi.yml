@@ -24,13 +24,13 @@
       faction: RepublicFaction
       job: SWJedi
     - type: ForceAbilityDistanceInteract
+      grantAttractAction: false
     - type: MobThresholds
       thresholds:
         0: Alive
         400: Critical
         500: Dead
     - type: SWForceUserBlock
-    - type: SWDashAbility
     - type: SlowOnDamage
       speedModifierThresholds:
         100: 0.8
@@ -67,27 +67,5 @@
       damageRecovery:
         types:
           Asphyxiation: -5.0
-    - type: SWPushAbility
-    - type: SWHealAbility
-      damageContainers:
-        - Biological
-      modifyBloodLevel: 30
-      delay: 1
-      damage:
-        types:
-          Heat: -3.75
-          Shock: -3.75
-          Cold: -3.75
-          Caustic: -3.75
-          Poison: -7.5
-          Radiation: -7.5
-          Asphyxiation: -7.5
-          Bloodloss: -7.5
-          Blunt: -5
-          Slash: -5
-          Piercing: -5
-      healingBeginSound:
-        path: "/Audio/Items/Medical/ointment_begin.ogg"
-      healingEndSound:
-        path: "/Audio/Items/Medical/ointment_end.ogg"
-    - type: SWSendMessageAbility
+    - type: SWForceMastery
+      side: Jedi

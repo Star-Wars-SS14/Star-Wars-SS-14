@@ -1,6 +1,7 @@
 using Content.Shared.Ghost.Components;
 using System.Linq;
 using Content.Server._SW;
+using Content.Server._SW.ForceUsers.Mastery;
 using Content.Server._SW.ForceUsers.SendMessageAbility;
 using Content.Server._SW.GlobalWar.Politics;
 using Content.Server.GameTicking;
@@ -32,6 +33,7 @@ public sealed partial class SWGlobalWarSpawnSystem
     [Dependency] private ServerGameTicker _ticker = default!;
     [Dependency] private SWGlobalWarAssignmentsSystem _assignments = default!;
     [Dependency] private ForceAbilityDistanceInteractSystem _forceInteract = default!;
+    [Dependency] private SWForceMasterySystem _forceMastery = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private TagSystem _tags = default!;
 
@@ -225,6 +227,7 @@ public sealed partial class SWGlobalWarSpawnSystem
     {
         if (!_tags.HasTag(body, ForceUserTag))
             return;
+        _forceMastery.EndLife(body);
         var actions = new HashSet<string>();
         if (TryComp<ForceAbilityDistanceInteractComponent>(body, out var interact))
         {

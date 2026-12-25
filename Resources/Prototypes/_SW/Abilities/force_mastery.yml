@@ -1,0 +1,136 @@
+- type: entity
+  parent: SWLegacySingleIconAction
+  id: SWForceMasteryAction
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - texture: Interface/Actions/shop.png
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:OpenUiActionEvent
+      key: enum.SWForceMasteryUiKey.Key
+
+- type: entity
+  parent: SWLegacySingleIconAction
+  id: SWForceSenseAction
+  name: Force Sense
+  description: Sense whether a Force user of the opposing side is nearby.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 60
+  - type: Sprite
+    layers:
+    - texture: Interface/Actions/eyeclose.png
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:SWForceSenseEvent
+      radius: 15
+
+- type: swForceMasteryCatalog
+  id: SWForceMastery
+  budget: 10
+  abilities:
+  - action: SWForceSenseAction
+    cost: 1
+  - action: SWForceInfluenceAction
+    cost: 1
+    description: sw-force-mastery-influence-effect
+    components:
+    - type: SWSendMessageAbility
+  - action: ActionForceAttract
+    cost: 2
+    description: sw-force-mastery-attract-effect
+  - action: SWDashAction
+    cost: 3
+    description: sw-force-mastery-dash-effect
+    components:
+    - type: SWDashAbility
+
+  - action: SWForceStunDroid
+    side: Jedi
+    cost: 1
+  - action: SWForceProject
+    side: Jedi
+    cost: 2
+  - action: SWForceRescue
+    side: Jedi
+    cost: 3
+  - action: SWForceArmor
+    side: Jedi
+    cost: 3
+  - action: SWHealAction
+    side: Jedi
+    cost: 4
+    description: sw-force-mastery-heal-effect
+    components:
+    - type: SWHealAbility
+      damageContainers:
+      - Biological
+      modifyBloodLevel: 30
+      delay: 1
+      damage:
+        types:
+          Heat: -3.75
+          Shock: -3.75
+          Cold: -3.75
+          Caustic: -3.75
+          Poison: -7.5
+          Radiation: -7.5
+          Asphyxiation: -7.5
+          Bloodloss: -7.5
+          Blunt: -5
+          Slash: -5
+          Piercing: -5
+      healingBeginSound:
+        path: "/Audio/Items/Medical/ointment_begin.ogg"
+      healingEndSound:
+        path: "/Audio/Items/Medical/ointment_end.ogg"
+  - action: SWForceStasis
+    side: Jedi
+    cost: 4
+  - action: ActionForcePush
+    side: Jedi
+    cost: 5
+    description: sw-force-mastery-push-effect
+    components:
+    - type: SWPushAbility
+      knockedDownDuration: 2
+  - action: SWForceMeditation
+    side: Jedi
+    cost: 5
+
+  - action: SWForceWound
+    side: Sith
+    cost: 1
+  - action: SWForceFear
+    side: Sith
+    cost: 2
+  - action: SWForceCharge
+    side: Sith
+    cost: 3
+  - action: SWForceScream
+    side: Sith
+    cost: 3
+  - action: ActionSithForceLightning
+    side: Sith
+    cost: 4
+    description: sw-force-mastery-lightning-effect
+    components:
+    - type: SWLightningAbility
+      damage:
+        types:
+          Heat: 25
+  - action: SWForceDrain
+    side: Sith
+    cost: 4
+  - action: ActionStrangulate
+    side: Sith
+    cost: 5
+    description: sw-force-mastery-strangulate-effect
+    components:
+    - type: SWStrangulateAbility
+  - action: SWForceChainLightning
+    side: Sith
+    cost: 5

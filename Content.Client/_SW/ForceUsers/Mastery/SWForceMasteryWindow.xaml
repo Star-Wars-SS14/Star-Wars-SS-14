@@ -1,0 +1,68 @@
+<sw:SWTerminalWindow xmlns="https://spacestation14.io"
+                     xmlns:sw="clr-namespace:Content.Client._SW.UserInterface"
+                     xmlns:mastery="clr-namespace:Content.Client._SW.ForceUsers.Mastery"
+                     Title="{Loc 'sw-force-mastery-title'}"
+                     MinSize="680 400" SetSize="882 650">
+    <BoxContainer Orientation="Vertical" SeparationOverride="10" Margin="4 0 4 4">
+        <BoxContainer SeparationOverride="4">
+            <Button Name="CommonTab" Text="{Loc 'sw-force-mastery-common'}" MinHeight="38" />
+            <Button Name="SideTab" MinHeight="38" />
+            <Control HorizontalExpand="True" />
+            <BoxContainer Orientation="Vertical" SeparationOverride="5" VerticalAlignment="Center">
+                <BoxContainer SeparationOverride="12">
+                    <Label StyleClasses="SWTermText" Text="{Loc 'sw-force-mastery-points'}" />
+                    <Label Name="Budget" StyleClasses="SWTermValue" HorizontalExpand="True" Align="Right" />
+                </BoxContainer>
+                <BoxContainer Name="Pips" SeparationOverride="3" SetHeight="6" />
+            </BoxContainer>
+        </BoxContainer>
+
+        <BoxContainer VerticalExpand="True" SeparationOverride="12">
+            <ScrollContainer Name="ListScroll" HScrollEnabled="False" HorizontalExpand="True"
+                             SizeFlagsStretchRatio="0.88" ReserveScrollbarSpace="True">
+                <BoxContainer Name="Offers" Orientation="Vertical" SeparationOverride="4" />
+            </ScrollContainer>
+
+            <PanelContainer Name="Details" HorizontalExpand="True" StyleClasses="SWTermCard">
+                <BoxContainer Orientation="Vertical" SeparationOverride="8" Margin="12">
+                    <ScrollContainer Name="DetailScroll" HScrollEnabled="False" VerticalExpand="True">
+                        <BoxContainer Orientation="Vertical" SeparationOverride="7">
+                            <mastery:SWForceMasteryEmblem Name="Emblem" SetHeight="80">
+                                <EntityPrototypeView Name="TechniqueIcon" SetSize="44 44" Stretch="Fill"
+                                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </mastery:SWForceMasteryEmblem>
+                            <Label Name="TechniqueName" StyleClasses="SWTermHeading" Align="Center" ClipText="True" />
+                            <PanelContainer StyleClasses="SWTermDivider" MinHeight="2" />
+                            <RichTextLabel Name="Description" StyleClasses="SWTermText" />
+                        </BoxContainer>
+                    </ScrollContainer>
+                    <BoxContainer SeparationOverride="12">
+                        <BoxContainer HorizontalExpand="True" Orientation="Vertical" SeparationOverride="2">
+                            <Label StyleClasses="SWTermText" Text="{Loc 'sw-force-mastery-cost'}" Align="Center" />
+                            <Label Name="Price" StyleClasses="SWTermMoney" Align="Center" />
+                        </BoxContainer>
+                        <PanelContainer StyleClasses="SWTermDivider" MinWidth="2" />
+                        <BoxContainer HorizontalExpand="True" Orientation="Vertical" SeparationOverride="2">
+                            <Label StyleClasses="SWTermText" Text="{Loc 'sw-force-mastery-cooldown'}" Align="Center" />
+                            <Label Name="Cooldown" StyleClasses="SWTermValue" Align="Center" />
+                        </BoxContainer>
+                    </BoxContainer>
+                    <Button Name="Choose" MinHeight="38" StyleClasses="SWTermButton" Disabled="True" />
+                </BoxContainer>
+            </PanelContainer>
+        </BoxContainer>
+
+        <PanelContainer StyleClasses="SWTermDivider" MinHeight="2" />
+        <BoxContainer SeparationOverride="14">
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="4">
+                <BoxContainer SeparationOverride="8" MinHeight="36">
+                    <Label Name="SelectionLabel" StyleClasses="SWTermValue" VAlign="Center" />
+                    <BoxContainer Name="Selection" SeparationOverride="5" />
+                </BoxContainer>
+                <Label Name="Status" StyleClasses="SWTermText" Text="{Loc 'sw-force-mastery-loading'}" ClipText="True" />
+            </BoxContainer>
+            <Button Name="Confirm" Text="{Loc 'sw-force-mastery-confirm'}" MinWidth="204" MinHeight="44"
+                    VerticalAlignment="Center" Disabled="True" />
+        </BoxContainer>
+    </BoxContainer>
+</sw:SWTerminalWindow>

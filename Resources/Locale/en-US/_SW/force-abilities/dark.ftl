@@ -1,0 +1,14 @@
+ent-SWForceWound = Force wound
+    .desc = Inflict 10 blunt damage and light bleeding within 5 tiles. Interrupts damage-sensitive actions. Droids are immune.
+ent-SWForceFear = Fear
+    .desc = Limit your target’s view to 3 tiles and increase their weapon spread by 50% for 4 seconds. Range 6 tiles. Force users, droids and those protected by meditation are immune.
+ent-SWForceCharge = Force charge
+    .desc = Rush an enemy 3 to 7 tiles away. Land near them to inflict 15 blunt damage. Walls and closed doors block your path.
+ent-SWForceScream = Force scream
+    .desc = Affect a 90° cone up to 5 tiles away. Deal 30 stamina damage, slow targets by 25% for 3 seconds, and muffle their hearing for 4 seconds. Headsets protect hearing.
+ent-SWForceDrain = Drain life
+    .desc = Deal 12 damage per second for 3 seconds within 5 tiles. Heal for half the damage dealt, up to 18 health. You cannot move or attack while draining. Stuns and losing sight interrupt the drain. Droids and critical targets are immune.
+ent-SWForceChainLightning = Chain lightning
+    .desc = After 1.2 seconds, strike a target within 7 tiles and jump to up to three more within 3 tiles of each other, including allies. Deals 30, 22, 15 and 10 heat damage. Damage interrupts preparation. A lightsaber block stops the chain.
+ent-SWForceScreamSlowdown = Force scream slowdown
+ent-SWForceChainLightningBeam = Chain lightning

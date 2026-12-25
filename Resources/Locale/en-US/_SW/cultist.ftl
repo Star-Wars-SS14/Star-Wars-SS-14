@@ -35,3 +35,13 @@ sw-cultist-roundend-completed = completed
 sw-cultist-roundend-not-completed = not completed
 sw-cultist-roundend-survived = At least one cultist survived.
 sw-cultist-roundend-none-survived = No cultists survived.
+
+sw-cultist-admin-verb = Cultist
+sw-cultist-admin-verb-description = Make this player a cultist.
+sw-cultist-admin-success = Cultist assignment started.
+sw-cultist-admin-unavailable = The player or cult rule is unavailable, or assignment is already in progress.
+sw-cultist-admin-target = This player is the cult's objective or its current holder.
+sw-cultist-admin-objectives = The cult's shared objectives cannot be safely recovered.
+sw-cultist-admin-uncertain = Assignment may be incomplete. Check the server logs before retrying.
+
+sw-cultist-admin-no-target = No eligible objective is available; no cultist was assigned.

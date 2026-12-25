@@ -65,6 +65,7 @@ public sealed partial class SWCultistGameRuleSystem : GameRuleSystem<SWCultistGa
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<Content.Shared.Verbs.GetVerbsEvent<Content.Shared.Verbs.Verb>>(OnCultistVerbs);
         SubscribeLocalEvent<SWCultistObjectiveComponent, ObjectiveGetProgressEvent>(OnSurvivalProgress);
         SubscribeLocalEvent<SWCultistKillConditionComponent, ObjectiveGetProgressEvent>(OnKillProgress);
         SubscribeLocalEvent<SWCultistStealConditionComponent, ObjectiveGetProgressEvent>(OnStealProgress);

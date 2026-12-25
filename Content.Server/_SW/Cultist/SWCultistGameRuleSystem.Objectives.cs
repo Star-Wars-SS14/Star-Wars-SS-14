@@ -245,11 +245,27 @@ public sealed partial class SWCultistGameRuleSystem
 
     private void SendCultistBriefing(SWCultistGameRuleComponent rule, (EntityUid Mind, EntityUid Body) member, string text)
     {
-        var partners = rule.Members.Where(x => x.Mind != member.Mind).Select(x => Name(x.Body)).ToArray();
+        if (!TryLivingBody(member.Mind, out var body) ||
+            !_minds.TryGetMind(body, out var currentMind, out var mind) || currentMind != member.Mind ||
+            mind.VisitingEntity != null || !_players.TryGetSessionById(mind.UserId, out var session) ||
+            session.Status != SessionStatus.InGame || session.AttachedEntity != body)
+            return;
+
+        string PartnerName((EntityUid Mind, EntityUid Body) partner)
+        {
+            if (TryLivingBody(partner.Mind, out var partnerBody) &&
+                _minds.TryGetMind(partnerBody, out var partnerMind, out _) && partnerMind == partner.Mind)
+                return Name(partnerBody);
+            return TryComp<MindComponent>(partner.Mind, out var partnerMindComp)
+                ? partnerMindComp.CharacterName ?? Loc.GetString("access-reader-unknown-id")
+                : Loc.GetString("access-reader-unknown-id");
+        }
+
+        var partners = rule.Members.Where(x => x.Mind != member.Mind).Select(PartnerName).ToArray();
         var partner = partners.Length > 0
             ? Loc.GetString("sw-cultist-partner", ("partner", string.Join(", ", partners)))
             : Loc.GetString("sw-cultist-alone");
-        _antags.SendBriefing(member.Body, Loc.GetString("sw-cultist-briefing", ("partner", partner), ("objective", text)), null, rule.BriefingSound);
+        _antags.SendBriefing(session, Loc.GetString("sw-cultist-briefing", ("partner", partner), ("objective", text)), null, rule.BriefingSound);
     }
 
     private bool InPersonalInventory(EntityUid body, EntityUid item)

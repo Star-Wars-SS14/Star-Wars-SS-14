@@ -19,6 +19,9 @@ public sealed partial class SWSaberMotionSystem : EntitySystem
     private SWSaberTrailOverlay _overlay = default!;
     private SWSaberBackTrailOverlay _backOverlay = default!;
     private readonly Dictionary<EntityUid, SWSaberFlightTrail> _flights = new();
+    internal static readonly TimeSpan CatchTimeout = TimeSpan.FromSeconds(1);
+    private readonly Dictionary<(EntityUid Weapon, uint FlightId), (EntityUid User, TimeSpan Received)> _pendingCatches = new();
+    private readonly List<(EntityUid Weapon, uint FlightId)> _expiredCatches = new();
 
     public override void Initialize()
     {
@@ -27,6 +30,7 @@ public sealed partial class SWSaberMotionSystem : EntitySystem
         _overlays.AddOverlay(_overlay);
         _backOverlay = new SWSaberBackTrailOverlay(_overlay);
         _overlays.AddOverlay(_backOverlay);
+        SubscribeNetworkEvent<SWSaberCaughtEvent>(OnCaught);
         SubscribeLocalEvent<SWSaberFlightComponent, ComponentStartup>(OnFlightStart);
         SubscribeLocalEvent<SWSaberFlightComponent, ComponentShutdown>(OnFlightEnd);
         InitializeHeld();
@@ -38,6 +42,7 @@ public sealed partial class SWSaberMotionSystem : EntitySystem
         _overlays.RemoveOverlay(_backOverlay);
         _overlays.RemoveOverlay(_overlay);
         _flights.Clear();
+        _pendingCatches.Clear();
         _held.Clear();
         base.Shutdown();
     }
@@ -49,7 +54,7 @@ public sealed partial class SWSaberMotionSystem : EntitySystem
         foreach (var old in _overlay.Flights)
             if (old.Entity == ent.Owner)
                 old.CatchConsumed = true;
-        var trail = new SWSaberFlightTrail(ent.Owner);
+        var trail = new SWSaberFlightTrail(ent.Owner) { FlightId = ent.Comp.FlightId };
         _flights[ent.Owner] = trail;
         _overlay.Flights.Add(trail);
     }
@@ -59,9 +64,21 @@ public sealed partial class SWSaberMotionSystem : EntitySystem
         if (_flights.Remove(ent.Owner, out var trail))
         {
             trail.Returning |= ent.Comp.Returning;
+            if (ent.Comp.FlightId != 0) trail.FlightId = ent.Comp.FlightId;
             trail.Ended = _timing.RealTime;
-            TryCatchReturnedSaber(ent.Owner, trail);
+            TryCatchReturnedSabers(_timing.RealTime);
         }
+    }
+
+    private void OnCaught(SWSaberCaughtEvent ev)
+    {
+        if (ev.FlightId == 0 || !TryGetEntity(ev.Weapon, out var weapon) || weapon == null ||
+            !TryGetEntity(ev.User, out var user) || user == null || _pendingCatches.Count >= 64)
+            return;
+        var key = (weapon.Value, ev.FlightId);
+        if (!_pendingCatches.ContainsKey(key))
+            _pendingCatches.Add(key, (user.Value, _timing.RealTime));
+        TryCatchReturnedSabers(_timing.RealTime);
     }
 
     public override void FrameUpdate(float frameTime)
@@ -83,15 +100,28 @@ public sealed partial class SWSaberMotionSystem : EntitySystem
                 trail.Clear();
             trail.Map = xform.MapID;
             trail.Color = color;
-            trail.Length = motion.BladeLength;
             trail.DoubleBlade = motion.DoubleBlade;
-            trail.Returning = TryComp(uid, out SWSaberFlightComponent? flight) && flight.Returning;
+            if (TryComp(uid, out SWSaberFlightComponent? flight))
+            {
+                trail.Returning = flight.Returning;
+                if (flight.FlightId != 0) trail.FlightId = flight.FlightId;
+            }
+            var scale = Vector2.One;
             if (TryComp(uid, out SpriteComponent? sprite))
+            {
                 rotation += sprite.Rotation;
-            var grip = position + rotation.RotateVec(motion.GripPivot);
-            trail.Sample(grip, rotation + Vector2.One.ToWorldAngle(), now);
+                scale = sprite.Scale;
+            }
+            var grip = position + rotation.RotateVec(motion.GripPivot * scale);
+            var length = motion.BladeLength * (Vector2.Normalize(Vector2.One) * scale).Length();
+            trail.Sample(grip, rotation + (Vector2.One * scale).ToWorldAngle(), length, now);
         }
         UpdateHeld(now);
+        TryCatchReturnedSabers(now);
+        _expiredCatches.Clear();
+        foreach (var (key, pending) in _pendingCatches)
+            if (now - pending.Received > CatchTimeout) _expiredCatches.Add(key);
+        foreach (var key in _expiredCatches) _pendingCatches.Remove(key);
         _overlay.Prune(now);
     }
 
@@ -116,16 +146,18 @@ internal sealed class SWSaberFlightTrail(EntityUid entity)
     public readonly Vector2[] Positions = new Vector2[24];
     public readonly Angle[] Rotations = new Angle[24];
     public readonly TimeSpan[] Times = new TimeSpan[24];
+    public readonly float[] Lengths = new float[24];
+    public uint FlightId;
     public int Count;
     public MapId Map;
     public Color Color;
-    public float Length;
     public bool DoubleBlade;
     public bool Returning;
     public bool CatchConsumed;
+    public bool WasHeldAfterFlight;
     public TimeSpan? Ended;
     public void Clear() => Count = 0;
-    public void Sample(Vector2 pos, Angle rot, TimeSpan now)
+    public void Sample(Vector2 pos, Angle rot, float length, TimeSpan now)
     {
         if (Count > 0 && (now - Times[Count - 1]).TotalSeconds < 0.025)
             return;
@@ -136,10 +168,12 @@ internal sealed class SWSaberFlightTrail(EntityUid entity)
             Array.Copy(Positions, 1, Positions, 0, Count - 1);
             Array.Copy(Rotations, 1, Rotations, 0, Count - 1);
             Array.Copy(Times, 1, Times, 0, Count - 1);
+            Array.Copy(Lengths, 1, Lengths, 0, Count - 1);
             Count--;
         }
         Positions[Count] = pos;
         Rotations[Count] = rot;
+        Lengths[Count] = length;
         Times[Count++] = now;
     }
 }

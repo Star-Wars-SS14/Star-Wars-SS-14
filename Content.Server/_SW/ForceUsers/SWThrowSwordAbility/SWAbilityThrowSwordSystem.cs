@@ -20,6 +20,7 @@ public sealed partial class SWAbilityThrowSwordSystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physicsSystem = default!;
     [Dependency] private ItemToggleSystem _toggle = default!;
     [Dependency] private TagSystem _tag = default!;
+    private uint _nextFlightId;
     private static readonly ProtoId<TagPrototype> SaberTag = "SWEnergySwordTag";
 
     public override void Initialize()
@@ -50,6 +51,10 @@ public sealed partial class SWAbilityThrowSwordSystem : EntitySystem
 
         var flight = EnsureComp<SWSaberFlightComponent>(ent.Owner);
         flight.Returning = false;
+        _nextFlightId = unchecked(_nextFlightId + 1);
+        if (_nextFlightId == 0)
+            _nextFlightId = 1;
+        flight.FlightId = _nextFlightId;
         Dirty(ent.Owner, flight);
     }
 

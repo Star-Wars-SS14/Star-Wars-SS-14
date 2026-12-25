@@ -185,7 +185,7 @@ internal sealed class SWSaberPosePlayer
         {
             target = Mix(_pose, idle, 1f - MathF.Exp(-dt * 11f));
         }
-        if (spin || contactActive || attackActive || guard) _exitingGuard = false;
+        if (contactActive || attackActive || guard) _exitingGuard = false;
         _spinning = spin;
         // An ordinary hit adds a brief impulse without replacing the attack trajectory.
         if (!_parried && impactAge >= 0f && impactAge < 0.16f)

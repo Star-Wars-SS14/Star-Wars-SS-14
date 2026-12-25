@@ -100,7 +100,7 @@ public sealed class SWSaberTrailOverlay : Overlay
             if ((now - trail.Last).TotalSeconds > 0.25 || (now - trail.LastVisible).TotalSeconds > 0.20 || !_entities.EntityExists(weapon))
                 _expired.Add(weapon);
         foreach (var weapon in _expired) _held.Remove(weapon);
-        Flights.RemoveAll(f => f.Ended is {} end && (now - end).TotalSeconds > 0.18);
+        Flights.RemoveAll(f => f.Ended is {} end && now - end > SWSaberMotionSystem.CatchTimeout);
     }
 
     protected override void Draw(in OverlayDrawArgs args) => DrawPass(args, false);
@@ -124,6 +124,7 @@ public sealed class SWSaberTrailOverlay : Overlay
             if (behind) return;
             foreach (var flight in Flights)
             {
+                if (flight.Ended is {} ended && (now - ended).TotalSeconds >= 0.18) continue;
                 if (flight.Map != args.MapId || flight.Count < 2 || !_entities.TryGetComponent(flight.Entity, out ItemToggleComponent? flightToggle) || !flightToggle.Activated) continue;
                 if (!args.WorldAABB.Enlarged(3f).Contains(flight.Positions[flight.Count - 1])) continue;
                 DrawFlight(handle, flight, now);
@@ -219,13 +220,13 @@ public sealed class SWSaberTrailOverlay : Overlay
                 var t = f * (flight.Count - 1);
                 var index = Math.Min((int)t, flight.Count - 2);
                 var blend = t - index;
-                var pos = Vector2.Lerp(flight.Positions[index], flight.Positions[index + 1], blend);
-                var sampleAge = (float)(now - flight.Times[index]).TotalSeconds;
+                InterpolateFlightSample(flight, index, blend, out var pos, out var rotation, out var length, out var sampleTime);
+                var sampleAge = (float)(now - sampleTime).TotalSeconds;
                 var duration = flight.Returning ? 0.28f : 0.5f;
                 var alpha = Math.Clamp(1f - sampleAge / duration, 0, 1) * collapse * Smooth(f * 4f);
-                var dir = flight.Rotations[index].ToWorldVec() * (side == 0 ? 1f : -1f);
+                var dir = rotation.ToWorldVec() * (side == 0 ? 1f : -1f);
                 var normal = new Vector2(-dir.Y, dir.X);
-                pos = Vector2.Lerp(last, pos, collapse) + dir * flight.Length * (lane == 0 ? 0.34f : 0.75f) * collapse;
+                pos = Vector2.Lerp(last, pos, collapse) + dir * length * (lane == 0 ? 0.34f : 0.75f) * collapse;
                 SetVertex(i, pos, normal, (lane == 0 ? 0.11f : 0.045f) * alpha, flight.Color,
                     alpha * (flight.Returning ? 0.65f : 0.43f));
             }
@@ -239,22 +240,34 @@ public sealed class SWSaberTrailOverlay : Overlay
                 var f = i / (float) Segments;
                 var t = f * (flight.Count - 1);
                 var index = Math.Min((int)t, flight.Count - 2);
-                var pos = Vector2.Lerp(flight.Positions[index], flight.Positions[index + 1], t - index);
-                var age = (float)(now - flight.Times[index]).TotalSeconds;
+                InterpolateFlightSample(flight, index, t - index, out var pos, out var rotation, out var length, out var sampleTime);
+                var age = (float)(now - sampleTime).TotalSeconds;
                 var alpha = Math.Clamp(1f - age / (flight.Returning ? 0.28f : 0.5f), 0, 1) * collapse * Smooth(f * 4f);
-                var direction = flight.Rotations[index].ToWorldVec() * (side == 0 ? 1f : -1f);
+                var direction = rotation.ToWorldVec() * (side == 0 ? 1f : -1f);
                 pos = Vector2.Lerp(last, pos, collapse);
                 var glow = Color.FromSrgb(flight.Color);
                 for (var lane = 0; lane < Lanes; lane++)
                 {
                     var radius = 0.22f + lane * 0.18f;
                     var intensity = lane == 0 || lane == Lanes - 1 ? 0f : 0.14f;
-                    _vertices[i * Lanes + lane] = new(pos + direction * flight.Length * radius * collapse,
+                    _vertices[i * Lanes + lane] = new(pos + direction * length * radius * collapse,
                         glow.WithAlpha(alpha * intensity));
                 }
             }
             handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, Texture.White, Indices, _vertices);
         }
+    }
+
+    internal static void InterpolateFlightSample(SWSaberFlightTrail flight, int index, float blend,
+        out Vector2 position, out Angle rotation, out float length, out TimeSpan time)
+    {
+        position = Vector2.Lerp(flight.Positions[index], flight.Positions[index + 1], blend);
+        var first = flight.Rotations[index].ToWorldVec();
+        var second = flight.Rotations[index + 1].ToWorldVec();
+        var delta = MathF.Atan2(first.X * second.Y - first.Y * second.X, Vector2.Dot(first, second));
+        rotation = flight.Rotations[index] + new Angle(delta * blend);
+        length = flight.Lengths[index] + (flight.Lengths[index + 1] - flight.Lengths[index]) * blend;
+        time = flight.Times[index] + TimeSpan.FromTicks((long)((flight.Times[index + 1] - flight.Times[index]).Ticks * blend));
     }
 
     private static float Smooth(float value)

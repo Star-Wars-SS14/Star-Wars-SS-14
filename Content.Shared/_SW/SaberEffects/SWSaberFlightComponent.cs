@@ -7,4 +7,7 @@ public sealed partial class SWSaberFlightComponent : Component
 {
     [AutoNetworkedField]
     public bool Returning;
+
+    [AutoNetworkedField]
+    public uint FlightId;
 }

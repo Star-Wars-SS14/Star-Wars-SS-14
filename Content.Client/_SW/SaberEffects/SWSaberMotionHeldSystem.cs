@@ -37,6 +37,26 @@ public sealed partial class SWSaberMotionSystem
     private void InitializeHeld()
     {
         SubscribeLocalEvent<SWSaberMotionComponent, HeldVisualsUpdatedEvent>(OnSaberHeldUpdated);
+        SubscribeLocalEvent<SWSaberMotionComponent, GotEquippedHandEvent>(OnSaberEquipped);
+        SubscribeLocalEvent<SWSaberMotionComponent, GotUnequippedHandEvent>(OnSaberUnequipped);
+    }
+
+    private void OnSaberEquipped(EntityUid uid, SWSaberMotionComponent motion, GotEquippedHandEvent args)
+    {
+        foreach (var flight in _overlay.Flights)
+            if (flight.Entity == uid)
+                flight.WasHeldAfterFlight = true;
+    }
+
+    private void OnSaberUnequipped(EntityUid uid, SWSaberMotionComponent motion, GotUnequippedHandEvent args)
+    {
+        foreach (var flight in _overlay.Flights)
+        {
+            if (flight.Entity != uid || (flight.Ended == null && !flight.WasHeldAfterFlight))
+                continue;
+            flight.CatchConsumed = true;
+            _pendingCatches.Remove((uid, flight.FlightId));
+        }
     }
 
     internal bool TryApplyHeldSaberVisuals(EntityUid uid, GetInhandVisualsEvent args)
@@ -93,34 +113,36 @@ public sealed partial class SWSaberMotionSystem
             _held[uid] = new HeldSaber(args.User, hilt, blade, hand.Value.Location, handId);
         else
             previous.Behind = false; // HandsSystem recreated the layers at the front.
-        for (var i = _overlay.Flights.Count - 1; i >= 0; i--)
-        {
-            var flight = _overlay.Flights[i];
-            if (flight.Entity == uid && flight.Ended != null)
-            {
-                TryCatchReturnedSaber(uid, flight);
-                break;
-            }
-        }
+        TryCatchReturnedSabers(_timing.RealTime);
     }
 
-    private void TryCatchReturnedSaber(EntityUid weapon, SWSaberFlightTrail flight)
+    private void TryCatchReturnedSabers(TimeSpan now)
     {
-        if (flight.CatchConsumed || !flight.Returning || flight.Ended is not {} ended || flight.Count == 0 ||
-            _timing.RealTime - ended > TimeSpan.FromSeconds(0.15) ||
-            !_held.TryGetValue(weapon, out var held) ||
-            !TryResolveLayers(weapon, held, out _, out _, out var xform, out _, out _) ||
-            xform.MapID != flight.Map ||
-            Vector2.DistanceSquared(_transform.GetWorldPosition(xform), flight.Positions[flight.Count - 1]) > 2.25f)
-            return;
-        flight.CatchConsumed = true;
-        held.Player.Catch(flight.Rotations[flight.Count - 1], _timing.RealTime);
+        foreach (var flight in _overlay.Flights)
+        {
+            if (flight.CatchConsumed || flight.FlightId == 0 || flight.Ended == null || flight.Count == 0 ||
+                !_pendingCatches.TryGetValue((flight.Entity, flight.FlightId), out var pending) ||
+                now - pending.Received > CatchTimeout || now - flight.Ended.Value > CatchTimeout ||
+                !_held.TryGetValue(flight.Entity, out var held) || held.User != pending.User ||
+                !TryResolveLayers(flight.Entity, held, out _, out _, out _, out _, out _))
+                continue;
+            flight.CatchConsumed = true;
+            _pendingCatches.Remove((flight.Entity, flight.FlightId));
+            held.Player.Catch(flight.Rotations[flight.Count - 1], now);
+        }
     }
 
     public void Impact(EntityUid weapon, Angle toward, bool parried)
     {
         if (_held.TryGetValue(weapon, out var held))
             held.Player.Impact(toward, parried, _timing.RealTime);
+    }
+
+    private bool IsStillInSameHand(EntityUid weapon, HeldSaber held)
+    {
+        return TryComp(held.User, out HandsComponent? hands) &&
+               _hands.IsHolding((held.User, hands), weapon, out var handId) && handId == held.HandId &&
+               _hands.TryGetHand((held.User, hands), handId, out var hand) && hand.Value.Location == held.Location;
     }
 
     private bool TryResolveLayers(EntityUid weapon, HeldSaber held, out SWSaberMotionComponent motion,
@@ -134,9 +156,7 @@ public sealed partial class SWSaberMotionSystem
         blade = default!;
         if (!TryComp(weapon, out ItemToggleComponent? toggle) || !toggle.Activated ||
             !TryComp(weapon, out SWSaberMotionComponent? foundMotion) ||
-            !TryComp(held.User, out HandsComponent? hands) ||
-            !_hands.IsHolding((held.User, hands), weapon, out var handId) || handId != held.HandId ||
-            !_hands.TryGetHand((held.User, hands), handId, out var hand) || hand.Value.Location != held.Location ||
+            !IsStillInSameHand(weapon, held) ||
             !TryComp(held.User, out SpriteComponent? foundSprite) ||
             !TryComp(weapon, out SpriteComponent? source) || source.LayerData.Count < 2 ||
             !TryComp(held.User, out TransformComponent? foundXform) || foundXform.MapID == MapId.Nullspace ||
@@ -189,22 +209,41 @@ public sealed partial class SWSaberMotionSystem
             var blocking = _appearance.TryGetData<bool>(weapon, SWWeaponBlockVisuals.Blocking, out var active) && active;
             var form = TryComp(held.User, out SWSaberFormComponent? selected) ? selected.Form : SWSaberForm.Duel;
             var pose = held.Player.Sample(facing, held.Location == HandLocation.Left, blocking, motion.DoubleBlade, form, now);
-            var spriteRotation = sprite.NoRotation ? Angle.Zero : facing;
-            var rotation = pose.Blade - Vector2.One.ToWorldAngle() - spriteRotation;
-            var grip = (-spriteRotation).RotateVec(pose.Grip);
-            var pivot = motion.GripPivot;
-            var offset = grip - rotation.RotateVec(pivot);
+            var baseRotation = sprite.NoRotation ? -_eye.CurrentEye.Rotation : facing;
+            if (!sprite.NoRotation && sprite.SnapCardinals)
+                baseRotation -= screenAngle.RoundToCardinalAngle();
+            if (!TryCalculateHeldTransform(sprite.LocalMatrix, baseRotation, pose, motion.GripPivot,
+                    out var rotation, out var offset, out var lengthScale))
+                continue;
             _sprites.LayerSetRotation(hilt, rotation);
             _sprites.LayerSetRotation(blade, rotation);
             _sprites.LayerSetOffset(hilt, offset);
             _sprites.LayerSetOffset(blade, offset);
             _sprites.LayerSetColor(blade, color);
-            var center = _transform.GetWorldPosition(xform) + spriteRotation.RotateVec(sprite.Offset);
-            _overlay.SampleHeld(weapon, xform.MapID, center, pose, motion.BladeLength, motion.DoubleBlade, color, now, behind);
+            var center = _transform.GetWorldPosition(xform) + baseRotation.RotateVec(sprite.Offset);
+            _overlay.SampleHeld(weapon, xform.MapID, center, pose, motion.BladeLength * lengthScale, motion.DoubleBlade, color, now, behind);
         }
         foreach (var weapon in _expiredHeld)
             _held.Remove(weapon);
     }
+    internal static bool TryCalculateHeldTransform(Matrix3x2 local, Angle baseRotation, SWSaberPose pose,
+        Vector2 pivot, out Angle rotation, out Vector2 offset, out float lengthScale)
+    {
+        var matrix = local * Matrix3x2.CreateRotation((float) baseRotation.Theta);
+        if (!Matrix3x2.Invert(matrix, out var inverse))
+        {
+            rotation = default;
+            offset = default;
+            lengthScale = 0f;
+            return false;
+        }
+        var localDirection = Vector2.TransformNormal(pose.Blade.ToWorldVec(), inverse);
+        rotation = localDirection.ToWorldAngle() - Vector2.One.ToWorldAngle();
+        offset = Vector2.TransformNormal(pose.Grip, inverse) - rotation.RotateVec(pivot);
+        lengthScale = Vector2.TransformNormal(rotation.RotateVec(Vector2.Normalize(Vector2.One)), matrix).Length();
+        return true;
+    }
+
     private void MoveHeldLayers(HeldSaber held, SpriteComponent sprite, SpriteComponent.Layer hilt,
         SpriteComponent.Layer blade, bool behind)
     {

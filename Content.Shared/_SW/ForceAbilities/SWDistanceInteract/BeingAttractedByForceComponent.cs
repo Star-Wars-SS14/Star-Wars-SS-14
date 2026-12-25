@@ -10,5 +10,6 @@ namespace Content.Shared._SW.ForceAbilities;
 public sealed partial class BeingAttractedByForceComponent : Component
 {
     public EntityUid? User = default!;
+    public bool OwnsPickupBlock;
 
 }

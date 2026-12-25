@@ -67,7 +67,7 @@ public sealed partial class SWCultistGameRuleSystem
             return unavailable;
         if (!TryGetSingleActiveCultistRule(out var uid, out var rule) || !rule.EligibleJobs.Contains(job) ||
             rule.AutomaticSelectionPending || rule.PendingObjectives != null ||
-            rule.ManualPlan is { Published: false } || rule.ManualPlan is { Uncertain: true } ||
+            rule.ManualPlan is { Published: false } ||
             rule.Members.Any(member => member.Mind == mind || member.Body == body) ||
             rule.PartiallyModifiedBodies.Contains(body) || HasCultistRole(rule, mind) != false)
             return unavailable;

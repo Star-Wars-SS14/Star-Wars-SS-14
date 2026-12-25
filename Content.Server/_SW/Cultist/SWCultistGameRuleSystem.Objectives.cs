@@ -271,8 +271,9 @@ public sealed partial class SWCultistGameRuleSystem
     private void TrySendCultistNotification(SWCultistGameRuleComponent rule, EntityUid mindId)
     {
         var initial = rule.PendingInitialBriefings.TryGetValue(mindId, out var text);
-        if ((!initial && !rule.PendingRosterUpdates.Contains(mindId)) ||
-            HasCultistRole(rule, mindId) != true || !TryLivingBody(mindId, out var body) ||
+        if (!initial && !rule.PendingRosterUpdates.Contains(mindId))
+            return;
+        if (HasCultistRole(rule, mindId) != true || !TryLivingBody(mindId, out var body) ||
             !_minds.TryGetMind(body, out var currentMind, out var mind) || currentMind != mindId ||
             mind.VisitingEntity != null ||
             !_players.TryGetSessionById(mind.UserId, out var session) ||
@@ -280,19 +281,21 @@ public sealed partial class SWCultistGameRuleSystem
             !TryComp<ActorComponent>(body, out var actor) || actor.PlayerSession != session)
             return;
 
-        string PartnerName((EntityUid Mind, EntityUid Body) partner)
+        var partners = new List<string>();
+        foreach (var member in rule.Members)
         {
-            if (TryLivingBody(partner.Mind, out var partnerBody) &&
-                _minds.TryGetMind(partnerBody, out var partnerMind, out _) && partnerMind == partner.Mind)
-                return Name(partnerBody);
-            return TryComp<MindComponent>(partner.Mind, out var partnerMindComp)
-                ? partnerMindComp.CharacterName ?? Loc.GetString("access-reader-unknown-id")
-                : Loc.GetString("access-reader-unknown-id");
+            if (member.Mind == mindId || HasCultistRole(rule, member.Mind) != true ||
+                !TryComp<MindComponent>(member.Mind, out var partnerMind) ||
+                (partnerMind.OwnedEntity == null && partnerMind.UserId == null))
+                continue;
+            if (TryLivingBody(member.Mind, out var partnerBody) &&
+                _minds.TryGetMind(partnerBody, out var currentPartnerMind, out _) && currentPartnerMind == member.Mind)
+                partners.Add(Name(partnerBody));
+            else
+                partners.Add(partnerMind.CharacterName ?? Loc.GetString("access-reader-unknown-id"));
         }
 
-        var partners = rule.Members.Where(x => x.Mind != mindId && HasCultistRole(rule, x.Mind) == true)
-            .Select(PartnerName).ToArray();
-        var partner = partners.Length switch
+        var partner = partners.Count switch
         {
             0 => Loc.GetString("sw-cultist-alone"),
             1 => Loc.GetString("sw-cultist-partner", ("partner", partners[0])),

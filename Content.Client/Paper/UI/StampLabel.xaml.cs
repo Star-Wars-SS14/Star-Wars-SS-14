@@ -37,7 +37,13 @@ public sealed partial class StampLabel : Label
         var clampedScale = Vector2.Min(availableSize / desiredTextSize, Vector2.One);
         var keepAspectRatio = MathF.Min(clampedScale.X, clampedScale.Y);
         const float shimmerReduction = 0.1f;
-        _textScaling = Vector2.One * MathF.Round(keepAspectRatio / shimmerReduction) * shimmerReduction;
+        //SW start: Never round a compressed stamp beyond its available area.
+        var roundedScale = MathF.Round(keepAspectRatio / shimmerReduction) * shimmerReduction;
+        var scale = keepAspectRatio < 1f
+            ? roundedScale > 0f ? MathF.Min(roundedScale, keepAspectRatio) : keepAspectRatio
+            : roundedScale;
+        _textScaling = Vector2.One * scale;
+        //SW end
         return desiredTextSize;
     }
 

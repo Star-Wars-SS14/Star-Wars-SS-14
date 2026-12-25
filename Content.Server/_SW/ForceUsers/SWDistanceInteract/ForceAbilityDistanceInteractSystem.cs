@@ -14,6 +14,7 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Server._SW.Unpickuppable;
 using Content.Shared._SW.ForceAbilities;
+using Content.Shared._SW.SaberEffects;
 
 namespace Content.Server._SW;
 public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
@@ -169,6 +170,7 @@ public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
             return;
 
         _physicsSystem.SetLinearVelocity(item, Vector2.Zero);
+        RemComp<SWSaberFlightComponent>(item);
         RemComp<BeingAttractedByForceComponent>(item);
         RemComp<SWUnpickuppableComponent>(item);
     }

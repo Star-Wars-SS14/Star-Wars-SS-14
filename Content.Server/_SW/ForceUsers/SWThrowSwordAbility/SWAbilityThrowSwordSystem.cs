@@ -5,6 +5,12 @@ using Content.Shared._SW;
 using Content.Server.Hands.Systems;
 using Content.Shared.Item;
 using Content.Server._SW.Unpickuppable;
+using Content.Shared._SW.SaberEffects;
+using Content.Shared._SW.ForceAbilities;
+using Content.Shared.Item.ItemToggle;
+using Content.Shared.Item.ItemToggle.Components;
+using Content.Shared.Tag;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._SW;
 
@@ -12,11 +18,18 @@ public sealed partial class SWAbilityThrowSwordSystem : EntitySystem
 {
     [Dependency] private ForceAbilityDistanceInteractSystem _force = default!;
     [Dependency] private SharedPhysicsSystem _physicsSystem = default!;
+    [Dependency] private ItemToggleSystem _toggle = default!;
+    [Dependency] private TagSystem _tag = default!;
+    private static readonly ProtoId<TagPrototype> SaberTag = "SWEnergySwordTag";
+
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<SWAbilityThrowSwordComponent, BeforeThrowEvent>(BeforeThrow);
         SubscribeLocalEvent<SWSwordThrowableComponent, LandEvent>(OnLand);
+        SubscribeLocalEvent<SWSwordThrowableComponent, ThrownEvent>(OnThrown);
+        SubscribeLocalEvent<SWSwordThrowableComponent, StopThrowEvent>(OnStopThrow);
+        SubscribeLocalEvent<SWSaberFlightComponent, ItemToggledEvent>(OnToggled);
     }
 
     private void BeforeThrow(Entity<SWAbilityThrowSwordComponent> ent, ref BeforeThrowEvent args)
@@ -29,14 +42,48 @@ public sealed partial class SWAbilityThrowSwordSystem : EntitySystem
         }
     }
 
+    private void OnThrown(Entity<SWSwordThrowableComponent> ent, ref ThrownEvent args)
+    {
+        if (args.User is not { } user || !HasComp<SWAbilityThrowSwordComponent>(user) ||
+            !_tag.HasTag(ent.Owner, SaberTag) || !_toggle.IsActivated(ent.Owner))
+            return;
+
+        var flight = EnsureComp<SWSaberFlightComponent>(ent.Owner);
+        flight.Returning = false;
+        Dirty(ent.Owner, flight);
+    }
+
+    private void OnStopThrow(Entity<SWSwordThrowableComponent> ent, ref StopThrowEvent args)
+    {
+        if (TryComp<SWSaberFlightComponent>(ent.Owner, out var flight) && !flight.Returning)
+            RemComp<SWSaberFlightComponent>(ent.Owner);
+    }
+
+    private void OnToggled(Entity<SWSaberFlightComponent> ent, ref ItemToggledEvent args)
+    {
+        if (!args.Activated)
+            RemComp<SWSaberFlightComponent>(ent.Owner);
+    }
+
     private void OnLand(Entity<SWSwordThrowableComponent> ent, ref LandEvent args)
     {
         if (args.User == null)
         {
+            RemComp<SWSaberFlightComponent>(ent.Owner);
             return;
         }
         RemComp<SWUnpickuppableComponent>(ent);
         _force.StartAttractingByForce(args.User.Value, ent.Owner, returnToAnyHand: ent.Comp.ReturnToAnyHand);
+        if (TryComp<SWSaberFlightComponent>(ent.Owner, out var flight))
+        {
+            if (TryComp<BeingAttractedByForceComponent>(ent.Owner, out var attracted) && attracted.User == args.User)
+            {
+                flight.Returning = true;
+                Dirty(ent.Owner, flight);
+            }
+            else
+                RemComp<SWSaberFlightComponent>(ent.Owner);
+        }
         _physicsSystem.ApplyAngularImpulse(ent.Owner, 2f);
     }
 }

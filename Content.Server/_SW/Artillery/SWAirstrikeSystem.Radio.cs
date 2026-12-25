@@ -46,7 +46,7 @@ public sealed partial class SWAirstrikeSystem
         var players = EntityQueryEnumerator<ActorComponent, TransformComponent>();
         while (players.MoveNext(out var uid, out var actor, out var transform))
         {
-            if (transform.MapID != state.Map || HasComp<GhostComponent>(uid))
+            if (transform.MapID != state.Map)
                 continue;
             var position = _transform.ToCoordinates(state.Grid, _transform.ToMapCoordinates(transform.Coordinates)).Position;
             var offset = position - state.Center;

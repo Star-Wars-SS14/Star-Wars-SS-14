@@ -42,6 +42,15 @@ public sealed partial class SWAirstrikeSystem : EntitySystem
             return;
         }
         var state = EnsureComp<SWAirstrikeRuntimeComponent>(ent);
+        if (!ent.Comp.SignalFlare &&
+            (!float.IsFinite(state.ImpactTotalIntensity) || state.ImpactTotalIntensity <= 0f ||
+             !float.IsFinite(state.ImpactIntensitySlope) || state.ImpactIntensitySlope <= 0f ||
+             !float.IsFinite(state.ImpactMaxTileIntensity) || state.ImpactMaxTileIntensity <= 0f))
+        {
+            Log.Error($"Airstrike {ent.Owner} has invalid explosion settings; removing marker.");
+            QueueDel(ent);
+            return;
+        }
         state.Grid = grid;
         state.Map = x.MapID;
         state.Center = _transform.ToCoordinates(grid, _transform.ToMapCoordinates(x.Coordinates)).Position;
@@ -152,7 +161,10 @@ public sealed partial class SWAirstrikeSystem : EntitySystem
                 var target = new EntityCoordinates(state.Grid, state.Center + strike.Impacts[index]);
                 if (!_maps.TryGetTileRef(state.Grid, grid, target, out var tile) || tile.Tile.IsEmpty)
                     continue;
-                _explosions.QueueExplosion(_transform.ToMapCoordinates(target), "SWOrbitalHighExplosive", 340f, 5f, 23f, uid, maxTileBreak: 1, canCreateVacuum: false);
+                _explosions.QueueExplosion(_transform.ToMapCoordinates(target), SWOrbitalStrikeSystem.OrbitalExplosion,
+                    state.ImpactTotalIntensity, state.ImpactIntensitySlope,
+                    Math.Min(SWOrbitalStrikeSystem.OrbitalMaxIntensity, state.ImpactMaxTileIntensity), uid,
+                    maxTileBreak: 1, canCreateVacuum: false);
                 strike.Fired |= 1UL << index;
                 DirtyField(uid, strike, nameof(SWAirstrikeComponent.Fired));
             }
@@ -170,6 +182,9 @@ public sealed partial class SWAirstrikeRuntimeComponent : Component
     [DataField] public SoundSpecifier? WarningSound;
     [DataField] public SoundSpecifier? FlybySound;
     [DataField] public SoundSpecifier? FallSound;
+    [DataField] public float ImpactTotalIntensity = 340f;
+    [DataField] public float ImpactIntensitySlope = 5f;
+    [DataField] public float ImpactMaxTileIntensity = 23f;
     [DataField] public float ReportDelay;
     [DataField] public float WarningLead;
     [DataField] public Color ReportColor = Color.White;

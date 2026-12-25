@@ -99,6 +99,9 @@
   components:
   - type: SWAirstrike
   - type: SWAirstrikeRuntime
+    impactTotalIntensity: 620
+    impactIntensitySlope: 7.5
+    impactMaxTileIntensity: 34.5
     reportDelay: 6
     warningLead: 2
     reportColor: "#d24a4a"

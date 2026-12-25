@@ -26,27 +26,21 @@ public sealed partial class SWAbilityThrowSwordSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<SWAbilityThrowSwordComponent, BeforeThrowEvent>(BeforeThrow);
         SubscribeLocalEvent<SWSwordThrowableComponent, LandEvent>(OnLand);
         SubscribeLocalEvent<SWSwordThrowableComponent, ThrownEvent>(OnThrown);
         SubscribeLocalEvent<SWSwordThrowableComponent, StopThrowEvent>(OnStopThrow);
         SubscribeLocalEvent<SWSaberFlightComponent, ItemToggledEvent>(OnToggled);
     }
 
-    private void BeforeThrow(Entity<SWAbilityThrowSwordComponent> ent, ref BeforeThrowEvent args)
-    {
-        if (HasComp<SWSwordThrowableComponent>(args.ItemUid))
-        {
-            //We do it to avoid
-            //that someone can catch sword while it is throwed
-            EnsureComp<SWUnpickuppableComponent>(args.ItemUid);
-        }
-    }
-
     private void OnThrown(Entity<SWSwordThrowableComponent> ent, ref ThrownEvent args)
     {
-        if (args.User is not { } user || !HasComp<SWAbilityThrowSwordComponent>(user) ||
-            !_tag.HasTag(ent.Owner, SaberTag) || !_toggle.IsActivated(ent.Owner))
+        if (args.User is not { } user || !HasComp<SWAbilityThrowSwordComponent>(user))
+            return;
+
+        ent.Comp.OwnsThrowPickupBlock |= !HasComp<SWUnpickuppableComponent>(ent.Owner);
+        EnsureComp<SWUnpickuppableComponent>(ent.Owner);
+
+        if (!_tag.HasTag(ent.Owner, SaberTag) || !_toggle.IsActivated(ent.Owner))
             return;
 
         var flight = EnsureComp<SWSaberFlightComponent>(ent.Owner);
@@ -60,6 +54,7 @@ public sealed partial class SWAbilityThrowSwordSystem : EntitySystem
 
     private void OnStopThrow(Entity<SWSwordThrowableComponent> ent, ref StopThrowEvent args)
     {
+        ReleaseThrowPickupBlock(ent);
         if (TryComp<SWSaberFlightComponent>(ent.Owner, out var flight) && !flight.Returning)
             RemComp<SWSaberFlightComponent>(ent.Owner);
     }
@@ -72,12 +67,12 @@ public sealed partial class SWAbilityThrowSwordSystem : EntitySystem
 
     private void OnLand(Entity<SWSwordThrowableComponent> ent, ref LandEvent args)
     {
+        ReleaseThrowPickupBlock(ent);
         if (args.User == null)
         {
             RemComp<SWSaberFlightComponent>(ent.Owner);
             return;
         }
-        RemComp<SWUnpickuppableComponent>(ent);
         _force.StartAttractingByForce(args.User.Value, ent.Owner, returnToAnyHand: ent.Comp.ReturnToAnyHand);
         if (TryComp<SWSaberFlightComponent>(ent.Owner, out var flight))
         {
@@ -91,4 +86,16 @@ public sealed partial class SWAbilityThrowSwordSystem : EntitySystem
         }
         _physicsSystem.ApplyAngularImpulse(ent.Owner, 2f);
     }
+    private void ReleaseThrowPickupBlock(Entity<SWSwordThrowableComponent> ent)
+    {
+        if (!ent.Comp.OwnsThrowPickupBlock)
+            return;
+
+        ent.Comp.OwnsThrowPickupBlock = false;
+        if (TryComp<BeingAttractedByForceComponent>(ent.Owner, out var attraction))
+            attraction.OwnsPickupBlock = true;
+        else
+            RemComp<SWUnpickuppableComponent>(ent.Owner);
+    }
+
 }

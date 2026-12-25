@@ -1,0 +1,129 @@
+- type: entity
+  abstract: true
+  id: SWBaseFieldGenerator
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _SW/Structures/FieldGenerators.rsi
+    drawdepth: Objects
+    noRot: true
+    offset: 0, 0.6875
+    layers:
+    - state: ray
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-1.3,-0.65,1.3,0.65"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Transform
+    anchored: true
+  - type: Damageable
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: SWFieldGenerator
+  - type: ActivatableUI
+    key: enum.SWFieldGeneratorUiKey.Key
+    blockSpectators: true
+  - type: UserInterface
+    interfaces:
+      enum.SWFieldGeneratorUiKey.Key:
+        type: SWFieldGeneratorBoundUserInterface
+        interactionRange: 2.5
+
+- type: entity
+  parent: SWBaseFieldGenerator
+  id: SWRayFieldGenerator
+  name: ray field generator
+  description: Blocks incoming blaster bolts and orbital strikes. Bolts can leave from inside.
+  components:
+  - type: Destructible
+    generateOverkillThreshold: false
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 500
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        offset: 0
+        spawn:
+          SWRayFieldGeneratorWreck:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+
+- type: entity
+  parent: SWBaseFieldGenerator
+  id: SWParticleFieldGenerator
+  name: particle field generator
+  description: Blocks physical bodies in both directions while letting blaster bolts pass.
+  components:
+  - type: Sprite
+    layers:
+    - state: particle
+  - type: Destructible
+    generateOverkillThreshold: false
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 500
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        offset: 0
+        spawn:
+          SWParticleFieldGeneratorWreck:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+  - type: SWFieldGenerator
+    particle: true
+
+- type: entity
+  abstract: true
+  id: SWBaseFieldGeneratorWreck
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _SW/Structures/FieldGenerators.rsi
+    drawdepth: Objects
+    noRot: true
+    offset: 0, 0.6875
+    layers:
+    - state: ray-broken
+  - type: Transform
+    anchored: true
+
+- type: entity
+  parent: SWBaseFieldGeneratorWreck
+  id: SWRayFieldGeneratorWreck
+  name: wrecked ray field generator
+  description: The ruined remains of a ray field generator.
+
+- type: entity
+  parent: SWBaseFieldGeneratorWreck
+  id: SWParticleFieldGeneratorWreck
+  name: wrecked particle field generator
+  description: The ruined remains of a particle field generator.
+  components:
+  - type: Sprite
+    layers:
+    - state: particle-broken

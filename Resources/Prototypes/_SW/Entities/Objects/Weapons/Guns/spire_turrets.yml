@@ -1,0 +1,53 @@
+- type: entity
+  id: SWSpireTurretFlatpackEmpire
+  parent: BaseFlatpack
+  name: imperial turret flatpack
+  description: A single-use autonomous turret flatpack. Unpack it with a multitool.
+  components:
+  - type: Flatpack
+    entity: SWSpireTurretEmpire
+
+- type: entity
+  id: SWSpireTurretFlatpackRepublic
+  parent: BaseFlatpack
+  name: republic turret flatpack
+  description: A single-use autonomous turret flatpack. Unpack it with a multitool.
+  components:
+  - type: Flatpack
+    entity: SWSpireTurretRepublic
+
+- type: entity
+  id: SWSpireTurretEmpire
+  parent: SWTurret
+  name: autonomous imperial turret
+  components:
+  - type: SWSpireTurret
+    enemyFaction: RepublicFaction
+  - type: SWTurretConsole
+  - type: SWTargetingConfigTargets
+    defaultAllowedJobs: true
+    targetUnconfiguredJobs: false
+    targetHumanoidsWithoutId: false
+    targetAnimals: false
+  - type: UserInterface
+    interfaces:
+      enum.SWTurretConsoleUiKey.Key:
+        type: SWTurretConsoleBoundUserInterface
+
+- type: entity
+  id: SWSpireTurretRepublic
+  parent: SWTurretRepublic
+  name: autonomous republic turret
+  components:
+  - type: SWSpireTurret
+    enemyFaction: EmpireFaction
+  - type: SWTurretConsole
+  - type: SWTargetingConfigTargets
+    defaultAllowedJobs: true
+    targetUnconfiguredJobs: false
+    targetHumanoidsWithoutId: false
+    targetAnimals: false
+  - type: UserInterface
+    interfaces:
+      enum.SWTurretConsoleUiKey.Key:
+        type: SWTurretConsoleBoundUserInterface

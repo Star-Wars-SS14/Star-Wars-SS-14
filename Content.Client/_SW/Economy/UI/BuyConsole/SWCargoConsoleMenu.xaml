@@ -48,6 +48,9 @@
                     <Label Text="Вывести" HorizontalExpand="True" />
                 </Button>
             </BoxContainer>
+            <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
+                <BoxContainer Name="SpireProducts" Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" />
+            </ScrollContainer>
         </TabContainer>
     </BoxContainer>
 </controls:FancyWindow>

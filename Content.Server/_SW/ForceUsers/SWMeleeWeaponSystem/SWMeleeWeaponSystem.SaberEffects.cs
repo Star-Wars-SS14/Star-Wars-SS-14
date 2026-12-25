@@ -9,7 +9,6 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Tag;
 using Content.Shared.Toggleable;
-using Content.Shared.Weapons.Reflect;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -74,7 +73,7 @@ public sealed partial class SWMeleeWeaponSystem
 
     private void OnReflectionSucceeded(Entity<SWWeaponBlockComponent> ent, ref SWSaberReflectionSucceededEvent args)
     {
-        if (!IsActiveSaber(ent.Owner) || (args.Type & ReflectType.Energy) == 0)
+        if (!IsActiveSaber(ent.Owner))
             return;
 
         var origin = ent.Comp.CurrentUser ?? ent.Owner;

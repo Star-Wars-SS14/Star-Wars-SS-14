@@ -43,6 +43,25 @@
     - SWDroidModule
 
 - type: entity
+  parent: BaseBorgModule
+  id: SWDroidPersonalityModule
+  name: droid personality module
+  description: Replaces the AI core. Install a faction chip and a charged cell to offer this droid to a ghost.
+  components:
+  - type: SWDroidModuleCategory
+    category: AiCore
+  - type: SWDroidPersonalityModule
+  - type: Sprite
+    layers:
+    - state: generic
+    - state: icon-diagnosis
+  - type: Item
+    size: Small
+  - type: Tag
+    tags:
+    - SWDroidModule
+
+- type: entity
   parent: [ BaseBorgModule, BaseProviderBorgModule ]
   id: SWDroidBlasterModule
   name: droid blaster module

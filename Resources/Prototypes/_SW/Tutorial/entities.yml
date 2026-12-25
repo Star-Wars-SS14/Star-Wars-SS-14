@@ -80,6 +80,10 @@
   name: broken droid
   description: It stands there and does not shoot.
   components:
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: SWDroidPersonalityHost
+    enabled: false
   - type: MobThresholds
     thresholds:
       0: Alive
@@ -104,6 +108,10 @@
   name: combat droid
   description: It went out of control.
   components:
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: SWDroidPersonalityHost
+    enabled: false
   - type: SWTutorialEnemy
   - type: HTN
     blackboard:

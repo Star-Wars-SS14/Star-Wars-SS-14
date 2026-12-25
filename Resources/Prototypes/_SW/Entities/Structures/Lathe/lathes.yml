@@ -332,6 +332,7 @@
     recipes:
     - SWDroidChassisSLR
     - SWDroidAICoreModuleSLR
+    - SWDroidPersonalityModuleSLR
     - SWDroidBlasterModuleSLR
   - type: ActivatableUI
     key: enum.SWLatheUiKey.Key

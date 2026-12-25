@@ -35,7 +35,7 @@
   - type: Injurable
     damageContainer: Inorganic
   - type: Damageable
-    damageModifierSet: Metallic
+    damageModifierSet: SWMarkII
   - type: Repairable
     doAfterDelay: 8
     fuelCost: 15
@@ -107,6 +107,19 @@
         true
   - type: SWDroidCommandable
     commandRange: 3
+  - type: SWDroidPersonalityHost
+    roleComponents:
+    - type: GhostRole
+      name: sw-droid-personality-role-name
+      rules: sw-droid-personality-role-rules
+      allowMovement: true
+      mindRoles:
+      - MindRoleGhostRoleSilicon
+    - type: GhostTakeoverAvailable
+    roleDescriptions:
+      EmpireFaction: sw-droid-personality-role-description-empire
+      RepublicFaction: sw-droid-personality-role-description-republic
+  - type: SWDroidPlayerInteraction
   - type: SWDroidDoorNavigation
   - type: SWAutoTargetingGun
     range: 10

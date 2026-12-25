@@ -1,0 +1,15 @@
+{
+  "size": {
+    "y": 64,
+    "x": 64
+  },
+  "states": [
+    {
+      "name": "table",
+      "directions": 1
+    }
+  ],
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "github:nioan10"
+}

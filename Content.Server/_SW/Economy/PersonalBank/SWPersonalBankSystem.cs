@@ -52,6 +52,7 @@ public sealed partial class SWPersonalBankSystem : EntitySystem
         while (accounts.MoveNext(out _, out var account))
         {
             account.Balance = 0;
+            account.ReservedCapacity = 0;
             account.Version++;
         }
     }
@@ -137,7 +138,7 @@ public sealed partial class SWPersonalBankSystem : EntitySystem
                 !HasComp<ItemComponent>(item) || !HasComp<CashComponent>(item) ||
                 !TryComp<StackComponent>(item, out var stack) || stack.Unlimited || stack.Count <= 0 ||
                 cashStack == null || stack.StackTypeId != cashStack.StackTypeId ||
-                account.Balance > int.MaxValue - stack.Count)
+                account.Balance > int.MaxValue - account.ReservedCapacity - stack.Count)
                 continue;
 
             var amount = stack.Count;

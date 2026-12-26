@@ -1,5 +1,8 @@
 using System.Linq;
 using Content.Server.Administration.Logs;
+//SW start
+using Content.Server._SW.ZLevels;
+//SW end
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.Reactions;
 using Content.Server.Fluids.EntitySystems;
@@ -81,8 +84,16 @@ public sealed partial class AtmosphereSystem : SharedAtmosphereSystem
 
     private void OnTileChanged(ref TileChangedEvent ev)
     {
+        //SW start
+        TryComp<SWZRiftAtmosphereComponent>(ev.Entity.Owner, out var rift);
+        //SW end
         foreach (var change in ev.Changes)
         {
+            //SW start
+            if (!change.NewTile.IsEmpty && rift != null)
+                rift.Cells.Remove(change.GridIndices);
+
+            //SW end
             InvalidateTile(ev.Entity.Owner, change.GridIndices);
         }
     }

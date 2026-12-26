@@ -31,7 +31,7 @@
   id: SWOrbitalStrikeHighExplosive
   damagePerIntensity:
     types:
-      Blunt: 1.2
+      Blunt: 3.34
       Structural: 40
   tileBreakChance: [0, 0.5, 1]
   tileBreakIntensity: [0, 10, 30]

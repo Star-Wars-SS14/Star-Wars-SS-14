@@ -36,6 +36,8 @@ public sealed partial class SWSaberMotionSystem
 
     private void InitializeHeld()
     {
+        // ContainerSystem updates owner visibility in FrameUpdate.
+        UpdatesAfter.Add(typeof(ContainerSystem));
         SubscribeLocalEvent<SWSaberMotionComponent, HeldVisualsUpdatedEvent>(OnSaberHeldUpdated);
         SubscribeLocalEvent<SWSaberMotionComponent, GotEquippedHandEvent>(OnSaberEquipped);
         SubscribeLocalEvent<SWSaberMotionComponent, GotUnequippedHandEvent>(OnSaberUnequipped);
@@ -184,8 +186,6 @@ public sealed partial class SWSaberMotionSystem
                 _overlay.ClearHeld(weapon);
                 continue;
             }
-            if (!sprite.Visible)
-                _overlay.ClearHeld(weapon);
             if (!_appearance.TryGetData<Color>(weapon, ToggleableVisuals.Color, out var color))
             {
                 _overlay.ClearHeld(weapon);
@@ -216,15 +216,22 @@ public sealed partial class SWSaberMotionSystem
                 baseRotation -= screenAngle.RoundToCardinalAngle();
             if (!TryCalculateHeldTransform(sprite.LocalMatrix, baseRotation, pose, motion.GripPivot,
                     out var rotation, out var offset, out var lengthScale))
+            {
+                _overlay.ClearHeld(weapon);
                 continue;
+            }
             _sprites.LayerSetRotation(hilt, rotation);
             _sprites.LayerSetRotation(blade, rotation);
             _sprites.LayerSetOffset(hilt, offset);
             _sprites.LayerSetOffset(blade, offset);
             _sprites.LayerSetColor(blade, color);
-            var center = _transform.GetWorldPosition(xform) + baseRotation.RotateVec(sprite.Offset);
-            if (sprite.Visible)
+            if (sprite.Visible && !sprite.ContainerOccluded)
+            {
+                var center = _transform.GetWorldPosition(xform) + baseRotation.RotateVec(sprite.Offset);
                 _overlay.SampleHeld(weapon, xform.MapID, center, pose, motion.BladeLength * lengthScale, motion.DoubleBlade, color, now, behind);
+            }
+            else
+                _overlay.ClearHeld(weapon);
         }
         foreach (var weapon in _expiredHeld)
             _held.Remove(weapon);

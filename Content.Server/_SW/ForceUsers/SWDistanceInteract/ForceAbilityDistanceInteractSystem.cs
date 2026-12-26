@@ -16,6 +16,7 @@ using Content.Shared.Mobs.Components;
 using Content.Server._SW.Unpickuppable;
 using Content.Shared._SW.ForceAbilities;
 using Content.Shared._SW.SaberEffects;
+using Content.Shared.Throwing;
 
 namespace Content.Server._SW;
 public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
@@ -25,6 +26,7 @@ public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physicsSystem = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private ActionsSystem _actionsSystem = default!;
+    [Dependency] private ThrownItemSystem _thrownItemSystem = default!;
     public override void Initialize()
     {
         SubscribeLocalEvent<ForceAbilityDistanceInteractComponent, ComponentInit>(OnCompInit);
@@ -127,6 +129,13 @@ public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
                     var flightId = TryComp<SWSaberFlightComponent>(item, out var flight) && flight.Returning
                         ? flight.FlightId
                         : 0;
+                    if ((usercords.Position - targetcords.Position).Length() < SharedInteractionSystem.InteractionRange &&
+                        TryComp<SWSwordThrowableComponent>(item, out var sword) && sword.OwnsThrowPickupBlock &&
+                        TryComp<ThrownItemComponent>(item, out var thrown))
+                    {
+                        // Transfer the throw-owned pickup block to the attraction before its cleanup.
+                        _thrownItemSystem.StopThrow(item, thrown);
+                    }
                     StopAttractingByForce(uid, comp);
                     if ((usercords.Position - targetcords.Position).Length() >= SharedInteractionSystem.InteractionRange)
                         continue;

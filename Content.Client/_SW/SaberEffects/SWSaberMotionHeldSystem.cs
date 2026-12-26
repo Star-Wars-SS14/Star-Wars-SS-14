@@ -5,6 +5,7 @@ using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Item.ItemToggle.Components;
+using Content.Shared.Stealth.Components;
 using Content.Shared.Toggleable;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -225,7 +226,8 @@ public sealed partial class SWSaberMotionSystem
             _sprites.LayerSetOffset(hilt, offset);
             _sprites.LayerSetOffset(blade, offset);
             _sprites.LayerSetColor(blade, color);
-            if (sprite.Visible && !sprite.ContainerOccluded)
+            if (sprite.Visible && !sprite.ContainerOccluded &&
+                (!TryComp(held.User, out StealthComponent? stealth) || !stealth.Enabled))
             {
                 var center = _transform.GetWorldPosition(xform) + baseRotation.RotateVec(sprite.Offset);
                 _overlay.SampleHeld(weapon, xform.MapID, center, pose, motion.BladeLength * lengthScale, motion.DoubleBlade, color, now, behind);

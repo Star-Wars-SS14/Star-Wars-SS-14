@@ -1,12 +1,41 @@
 - type: entity
   parent: SWBaseHelmet
   id: SW_ClothingHeadExchangeHelmet
-  name: exchange helmet
+  name: thug helmet
+  description: An old street thug's helmet. It will not save you from every trouble, but it hides your face and survives a couple of blaster shots.
   components:
   - type: Sprite
     sprite: _SW/Clothing/Head/Helmets/Exchange/Helmet.rsi
   - type: Clothing
     sprite: _SW/Clothing/Head/Helmets/Exchange/Helmet.rsi
+  - type: PressureProtection
+    highPressureMultiplier: 0.3
+    lowPressureMultiplier: 1000
+
+- type: entity
+  parent: SWBaseHelmet
+  id: SWExchangeCaptainHelmet
+  name: exchange captain helmet
+  description: A sand-grey helmet with a blue visor and a life-support feed. An Exchange captain stays in the game even in open space.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Head/Helmets/exchange_new/captain.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Head/Helmets/exchange_new/captain.rsi
+  - type: PressureProtection
+    highPressureMultiplier: 0.3
+    lowPressureMultiplier: 1000
+
+- type: entity
+  parent: SWBaseHelmet
+  id: SWExchangeGangsterHelmet
+  name: exchange gangster helmet
+  description: A battered helmet with red trim and a dark visor. Hides the face and keeps the head together in any firefight.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Head/Helmets/exchange_new/gangster.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Head/Helmets/exchange_new/gangster.rsi
   - type: PressureProtection
     highPressureMultiplier: 0.3
     lowPressureMultiplier: 1000

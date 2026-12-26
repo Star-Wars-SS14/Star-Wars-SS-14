@@ -5,7 +5,10 @@
   suffix: SW
   components:
   - type: SWRespawnGameruleSpawnpoint
-    blacklist:
+    # Mine rocks inherit WallComponent, while SW map boundaries still use the Wall tag.
+    blacklist: &MineWallBlacklist
+      components:
+        - Wall
       tags:
         - Wall
     respawnProto: SWWallRockMining
@@ -20,9 +23,7 @@
   suffix: SW
   components:
   - type: SWRespawnGameruleSpawnpoint
-    blacklist:
-      tags:
-        - Wall
+    blacklist: *MineWallBlacklist
     respawnProto: WallRock
   - type: Sprite
     layers:
@@ -49,9 +50,7 @@
         density: 1000
         hard: false
   - type: SWRespawnGameruleSpawnpoint
-    blacklist:
-      tags:
-        - Wall
+    blacklist: *MineWallBlacklist
     respawnProto: SWRockWithOrWithoutOre
   - type: Sprite
     layers:

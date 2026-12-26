@@ -35,3 +35,15 @@ sw-cultist-roundend-completed = выполнена
 sw-cultist-roundend-not-completed = не выполнена
 sw-cultist-roundend-survived = Хотя бы один культист выжил.
 sw-cultist-roundend-none-survived = Ни один культист не выжил.
+
+sw-cultist-admin-verb = Культист
+sw-cultist-admin-verb-description = Назначить игрока культистом.
+sw-cultist-admin-success = Культист назначен.
+sw-cultist-admin-unavailable = Игрок недоступен или назначение невозможно.
+sw-cultist-admin-target = Игрок — цель культа или держит целевой предмет.
+sw-cultist-admin-objectives = Не удалось восстановить цель культа.
+sw-cultist-admin-uncertain = Назначение не завершено. Проверьте журнал перед повторной попыткой.
+sw-cultist-admin-no-target = Нет доступной цели для культа.
+
+sw-cultist-roster-update = Состав культа изменился. {$partner}
+sw-cultist-partners = Ваши союзники: {$partner}.

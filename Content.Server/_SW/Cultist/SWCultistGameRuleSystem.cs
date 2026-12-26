@@ -65,10 +65,13 @@ public sealed partial class SWCultistGameRuleSystem : GameRuleSystem<SWCultistGa
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<Content.Shared.Verbs.GetVerbsEvent<Content.Shared.Verbs.Verb>>(OnCultistVerbs);
         SubscribeLocalEvent<SWCultistObjectiveComponent, ObjectiveGetProgressEvent>(OnSurvivalProgress);
         SubscribeLocalEvent<SWCultistKillConditionComponent, ObjectiveGetProgressEvent>(OnKillProgress);
         SubscribeLocalEvent<SWCultistStealConditionComponent, ObjectiveGetProgressEvent>(OnStealProgress);
         SubscribeLocalEvent<SWCultistUnavailableConditionComponent, ObjectiveGetProgressEvent>(OnUnavailableProgress);
+        SubscribeLocalEvent<SWCultistTrackedBodyComponent, PlayerAttachedEvent>(OnCultistPlayerAttached);
+        SubscribeLocalEvent<SWCultistTrackedBodyComponent, MobStateChangedEvent>(OnCultistMobStateChanged);
         SubscribeLocalEvent<SWCultistTrackedBodyComponent, BeingGibbedEvent>(OnCultistGibbed);
         SubscribeLocalEvent<SWCultistTrackedBodyComponent, EntityTerminatingEvent>(OnCultistBodyTerminating);
         SubscribeLocalEvent<SWCultistBodyTrackerComponent, MindGotAddedEvent>(OnCultistMindAdded);

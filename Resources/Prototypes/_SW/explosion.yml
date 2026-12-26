@@ -55,3 +55,25 @@
   texturePath: /Textures/Effects/fire.rsi
   fireStates: 3
   temperature: 800
+
+- type: explosion
+  id: SWStarshipCrashExplosion
+  damagePerIntensity:
+    types:
+      Blunt: 9
+      Structural: 40
+  tileBreakChance: [0, 0.5, 1]
+  tileBreakIntensity: [0, 10, 30]
+  tileBreakRerollReduction: 10
+  intensityPerState: 20
+  lightColor: Orange
+  texturePath: /Textures/Effects/fire.rsi
+  fireStates: 3
+  sound:
+    path: /Audio/_SW/Effects/StarshipCrash/rupture.ogg
+    params:
+      volume: 0
+      maxDistance: 40
+  soundFar:
+    path: /Audio/_SW/Effects/orbital_blast_far.ogg
+  smallSoundIterationThreshold: 0

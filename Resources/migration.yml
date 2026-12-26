@@ -911,9 +911,7 @@ WallCult: WallBrick
 WallClown: WallGold
 WallClock: WallBrass
 WallPlastic: WallSolid
-ClockworkGrille: Grille
-ClockworkGrilleBroken: GrilleBroken
-ClockworkGrilleDiagonal: GrilleDiagonal
+# SW keeps all three ClockworkGrille variants in _SW/Construction.
 ClockworkWindow: Window
 ClockworkWindowDiagonal: WindowDiagonal
 WindowClockworkDirectional: WindowDirectional

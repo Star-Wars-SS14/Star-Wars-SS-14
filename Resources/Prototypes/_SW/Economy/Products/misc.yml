@@ -55,6 +55,6 @@
     state: off-icon
   product: SWPlasmaSwordSyndicate
   cost:
-    SWBlackMarketSupplyScores: 1000
+    SWBlackMarketSupplyScores: 1500
   category: sw-category-melee
   group: SWSpecialToolsMarket

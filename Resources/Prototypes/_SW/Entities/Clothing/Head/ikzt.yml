@@ -1,0 +1,69 @@
+- type: entity
+  parent: ClothingHeadBase
+  id: SWIKZTHelmetOfficer
+  name: IKZT officer helmet
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Head/Helmets/IKZT/officer.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Head/Helmets/IKZT/officer.rsi
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - Snout
+    - FacialHair
+    - HeadTop
+    - HeadSide
+    - Head
+    hideOnToggle: true
+
+- type: entity
+  parent: ClothingHeadBase
+  id: SWIKZTHelmetPatrol
+  name: IKZT patrol helmet
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Head/Helmets/IKZT/patrol.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Head/Helmets/IKZT/patrol.rsi
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - Snout
+    - FacialHair
+    - HeadTop
+    - HeadSide
+    - Head
+    hideOnToggle: true
+
+# SW: respirator variant: acid/poison protection, breath mask, blocks the mask slot while worn,
+# and refuses to equip while a mask is occupied.
+- type: entity
+  parent: ClothingHeadBase
+  id: SWIKZTHelmetPatrolRespirator
+  name: IKZT patrol respirator helmet
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Head/Helmets/IKZT/patrol_respirator.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Head/Helmets/IKZT/patrol_respirator.rsi
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - Snout
+    - FacialHair
+    - HeadTop
+    - HeadSide
+    - Head
+    hideOnToggle: true
+  - type: BreathMask
+  - type: Armor
+    modifiers:
+      coefficients:
+        Caustic: 0.5
+        Poison: 0.5
+  - type: SlotBlock
+    slots: [ mask ]
+  - type: SWRequireFreeSlots
+    slots:
+    - mask

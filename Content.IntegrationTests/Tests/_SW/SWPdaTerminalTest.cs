@@ -254,7 +254,7 @@ public sealed class SWPdaTerminalTest
         await pair.RunTicksSync(2);
 
         var questId = 0;
-        var quest = default(SWQuestRecord);
+        var quest = default(SWQuestRecord)!;
         await server.WaitAssertion(() =>
         {
             var boardComp = entMan.GetComponent<SWQuestBoardComponent>(boardA);

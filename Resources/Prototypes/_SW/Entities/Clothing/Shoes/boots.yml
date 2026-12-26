@@ -125,6 +125,8 @@
   name: exchange captain boots
   description: Tall boots with reinforced soles and steel toe caps. A vibro dagger waits in the shaft as the captain's final argument.
   components:
+  # SW: Keep the hidden vibro dagger, but not the combat boots' wound slowdown.
+  - !Remove type: ClothingSlowOnDamageModifier
   - type: Sprite
     sprite: _SW/Clothing/Shoes/Boots/exchange_new/captain.rsi
   - type: Clothing
@@ -136,6 +138,8 @@
   name: exchange gangster boots
   description: Sturdy boots with red inserts. A vibro blade hides in the shaft in case negotiations go sideways.
   components:
+  # SW: Keep the hidden vibro dagger, but not the combat boots' wound slowdown.
+  - !Remove type: ClothingSlowOnDamageModifier
   - type: Sprite
     sprite: _SW/Clothing/Shoes/Boots/exchange_new/gangster.rsi
   - type: Clothing

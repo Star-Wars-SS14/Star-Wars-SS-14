@@ -39,6 +39,11 @@
     sprite: _SW/Clothing/Hands/Gloves/exchange_new/captain.rsi
   - type: Clothing
     sprite: _SW/Clothing/Hands/Gloves/exchange_new/captain.rsi
+  - type: FingerprintMask
+  - type: Insulated
+  - type: Fiber
+    fiberMaterial: fibers-insulative
+    fiberColor: fibers-black
 
 - type: entity
   parent: ClothingHandsBase
@@ -50,3 +55,6 @@
     sprite: _SW/Clothing/Hands/Gloves/exchange_new/gangster.rsi
   - type: Clothing
     sprite: _SW/Clothing/Hands/Gloves/exchange_new/gangster.rsi
+  - type: FingerprintMask
+  - type: Fiber
+    fiberColor: fibers-black

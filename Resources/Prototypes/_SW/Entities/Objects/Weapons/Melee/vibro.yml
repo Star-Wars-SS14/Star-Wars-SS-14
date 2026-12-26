@@ -22,6 +22,10 @@
     damage:
       types:
         Slash: 0.01
+  - type: SWWeaponBlock
+    requiresForceUser: false
+    blocksMelee: true
+    blocksProjectiles: false
   # BaseSword supplies Slicing; keep it inactive until the blade is switched on.
   - type: Tool
     qualities: []

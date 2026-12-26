@@ -1,8 +1,8 @@
 - type: entity
   parent: EnergySword
   id: SWPlasmaSwordSyndicate
-  name: syndicate plasma vibroblade
-  description: A black-gold vibroblade projecting a searing cyan plasma edge. Burns armor and deflects blaster bolts. Usable by anyone.
+  name: syndicate plasma sword
+  description: A black-gold plasma sword projecting a searing cyan plasma edge. Burns armor and parries melee attacks. Usable by anyone.
   components:
   - type: Sprite
     sprite: _SW/Objects/Weapons/Melee/plasma_sword.rsi
@@ -67,8 +67,7 @@
   - type: SWWeaponBlock
     requiresForceUser: false
     blocksMelee: true
-    blocksProjectiles: true
-    projectileReflectProb: 1
+    blocksProjectiles: false
   - type: Reflect
     reflectProb: 0.0
   - type: SWDisableRGBEnergySword

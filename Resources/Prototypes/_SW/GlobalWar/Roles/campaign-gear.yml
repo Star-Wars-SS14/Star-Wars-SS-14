@@ -6,7 +6,7 @@
     shoes: SWClothingShoesBootsJackFilled
     ears: SWClothingHeadsetRepublic
     back: SWRepublicBackpack
-    id: SWIDCardRepublicGeneral
+    id: SWPDARepublicGeneral
 
 - type: startingGear
   id: SWGlobalWarRepublicWarMinisterGear
@@ -15,7 +15,7 @@
     shoes: SWClothingShoesBootsJackFilled
     ears: SWClothingHeadsetRepublic
     back: SWRepublicBackpack
-    id: SWIDCardRepublicCaptain
+    id: SWPDARepublicCaptain
 
 - type: startingGear
   id: SWGlobalWarRepublicLogisticsMinisterGear
@@ -24,7 +24,7 @@
     shoes: SWClothingShoesBootsJackFilled
     ears: SWClothingHeadsetRepublic
     back: SWRepublicBackpack
-    id: SWIDCardRepublicCaptain
+    id: SWPDARepublicCaptain
 
 - type: startingGear
   id: SWGlobalWarRepublicIndustryMinisterGear
@@ -33,7 +33,7 @@
     shoes: SWClothingShoesBootsJackFilled
     ears: SWClothingHeadsetRepublic
     back: SWRepublicBackpack
-    id: SWIDCardRepublicCaptain
+    id: SWPDARepublicCaptain
 
 - type: startingGear
   id: SWGlobalWarRepublicLogisticsWorkerGear
@@ -42,7 +42,7 @@
     shoes: SWClothingShoesBootsJackFilled
     ears: SWClothingHeadsetRepublic
     back: SWRepublicBackpack
-    id: SWIDCardRepublicEngineer
+    id: SWPDARepublicEngineer
 
 - type: startingGear
   id: SWGlobalWarRepublicIndustryWorkerGear
@@ -51,7 +51,7 @@
     shoes: SWClothingShoesBootsJackFilled
     ears: SWClothingHeadsetRepublic
     back: SWRepublicBackpack
-    id: SWIDCardRepublicEngineer
+    id: SWPDARepublicEngineer
 
 - type: startingGear
   id: SWGlobalWarRepublicSeniorOfficerGear
@@ -60,7 +60,7 @@
     shoes: SWClothingShoesBootsJackFilled
     ears: SWClothingHeadsetRepublic
     back: SWRepublicBackpack
-    id: SWIDCardRepublicGeneral
+    id: SWPDARepublicGeneral
 
 - type: startingGear
   id: SWGlobalWarRepublicJuniorOfficerGear
@@ -69,7 +69,7 @@
     shoes: SWClothingShoesBootsJackFilled
     ears: SWClothingHeadsetRepublic
     back: SWRepublicBackpack
-    id: SWIDCardRepublicLieutenant
+    id: SWPDARepublicLieutenant
 
 - type: startingGear
   id: SWGlobalWarRepublicPilotGear
@@ -78,7 +78,7 @@
     shoes: SWClothingShoesBootsJackFilled
     ears: SWClothingHeadsetRepublicPilot
     back: SWRepublicBackpack
-    id: SWIDCardRepublicPilot
+    id: SWPDARepublicPilot
 
 - type: startingGear
   id: SWGlobalWarRepublicSoldierGear
@@ -87,7 +87,7 @@
     shoes: SWClothingShoesBootsJackFilled
     ears: SWClothingHeadsetRepublic
     back: SWRepublicBackpack
-    id: SWIDCardRepublicSoldier
+    id: SWPDARepublicSoldier
 
 - type: startingGear
   id: SWGlobalWarRepublicIntelligenceGear
@@ -99,13 +99,13 @@
     shoes: SWClothingShoesBootsJackFilled
     ears: SWClothingHeadsetRepublic
     back: SWRepublicBackpack
-    id: SWIDCardRepublicSoldier
+    id: SWPDARepublicSoldier
 
 - type: startingGear
   id: SWGlobalWarRepublicCitizenGear
   equipment:
     back: SWRepublicBackpack
-    id: SWIDCardCivilian
+    id: SWPDACivilian
     jumpsuit: SWCitizenClothing
     shoes: SWClothingShoesBootsCitizen
     ears: SWClothingHeadsetRepublic
@@ -118,7 +118,7 @@
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetRegular
     back: SWImperialBackpack
-    id: SWIDCardEmpireMoff
+    id: SWPDAEmpireMoff
 
 - type: startingGear
   id: SWGlobalWarEmpireWarMinisterGear
@@ -127,7 +127,7 @@
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetRegular
     back: SWImperialBackpack
-    id: SWIDCardEmpireMajor
+    id: SWPDAEmpireMajor
 
 - type: startingGear
   id: SWGlobalWarEmpireLogisticsMinisterGear
@@ -136,7 +136,7 @@
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetRegular
     back: SWImperialBackpack
-    id: SWIDCardEmpireMajor
+    id: SWPDAEmpireMajor
 
 - type: startingGear
   id: SWGlobalWarEmpireIndustryMinisterGear
@@ -145,7 +145,7 @@
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetRegular
     back: SWImperialBackpack
-    id: SWIDCardEmpireMajor
+    id: SWPDAEmpireMajor
 
 - type: startingGear
   id: SWGlobalWarEmpireLogisticsWorkerGear
@@ -154,7 +154,7 @@
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetRegular
     back: SWImperialBackpack
-    id: SWIDCardEmpireEngineer
+    id: SWPDAEmpireEngineer
 
 - type: startingGear
   id: SWGlobalWarEmpireIndustryWorkerGear
@@ -163,7 +163,7 @@
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetRegular
     back: SWImperialBackpack
-    id: SWIDCardEmpireEngineer
+    id: SWPDAEmpireEngineer
 
 - type: startingGear
   id: SWGlobalWarEmpireSeniorOfficerGear
@@ -172,7 +172,7 @@
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetRegular
     back: SWImperialBackpack
-    id: SWIDCardEmpireMoff
+    id: SWPDAEmpireMoff
 
 - type: startingGear
   id: SWGlobalWarEmpireJuniorOfficerGear
@@ -181,7 +181,7 @@
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetRegular
     back: SWImperialBackpack
-    id: SWIDCardEmpireLieutenant
+    id: SWPDAEmpireLieutenant
 
 - type: startingGear
   id: SWGlobalWarEmpirePilotGear
@@ -190,7 +190,7 @@
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetEmpirePilot
     back: SWImperialBackpack
-    id: SWIDCardEmpirePilot
+    id: SWPDAEmpirePilot
 
 - type: startingGear
   id: SWGlobalWarEmpireSoldierGear
@@ -199,7 +199,7 @@
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetRegular
     back: SWImperialBackpack
-    id: SWIDCardEmpireSoldier
+    id: SWPDAEmpireSoldier
 
 - type: startingGear
   id: SWGlobalWarEmpireIntelligenceGear
@@ -211,13 +211,13 @@
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetRegular
     back: SWImperialBackpack
-    id: SWIDCardEmpireSoldier
+    id: SWPDAEmpireSoldier
 
 - type: startingGear
   id: SWGlobalWarEmpireCitizenGear
   equipment:
     back: SWImperialBackpack
-    id: SWIDCardCivilian
+    id: SWPDACivilian
     jumpsuit: SWCitizenClothing
     shoes: SWClothingShoesBootsCitizen
     ears: SWClothingHeadsetRegular

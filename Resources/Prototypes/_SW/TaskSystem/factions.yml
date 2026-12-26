@@ -19,6 +19,8 @@
     - SWRepublicLieutenant
     - SWRepublicSoldier
     - SWRepublicMedic
+    - SWRepublicEngineer
+    - SWRepublicPilot
     - SWRepublicRecruit
     - SWJedi
     commandRanks:
@@ -65,6 +67,8 @@
     - SWEmpireLieutenant
     - SWEmpireSoldier
     - SWEmpireMedic
+    - SWEmpireEngineer
+    - SWEmpirePilot
     - SWEmpireIntelligenceCaretaker
     - SWEmpireIntelligenceAgent
     - SWSith

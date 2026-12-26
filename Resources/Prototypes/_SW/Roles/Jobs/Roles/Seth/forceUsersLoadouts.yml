@@ -6,7 +6,7 @@
     gloves: ClothingHandsGlovesColorBlack
     shoes: SWClothingShoesBootsSith
     ears: SWClothingHeadsetAllEmpire
-    id: SWIDCardSith
+    id: SWPDASith
     neck: SWClothingNeckCloakSithCloak
 
 - type: startingGear
@@ -16,7 +16,7 @@
     jumpsuit: SWClothingUniformJumpsuitJedi
     shoes: SWClothingShoesBootsJedi
     ears: SWClothingHeadsetRepublicAll
-    id: SWIDCardJedi
+    id: SWPDAJedi
     neck: SWClothingNeckCloakJediCloak
 
 # Standalone NPC kits: player choices are applied through role loadouts.
@@ -28,7 +28,7 @@
     gloves: ClothingHandsGlovesColorBlack
     shoes: SWClothingShoesBootsSith
     ears: SWClothingHeadsetAllEmpire
-    id: SWIDCardSith
+    id: SWPDASith
     neck: SWClothingNeckCloakSithCloak
     pocket1: SWModularSaber
   storage:
@@ -44,7 +44,7 @@
     jumpsuit: SWClothingUniformJumpsuitJedi
     shoes: SWClothingShoesBootsJedi
     ears: SWClothingHeadsetRepublicAll
-    id: SWIDCardJedi
+    id: SWPDAJedi
     neck: SWClothingNeckCloakJediCloak
     pocket1: SWModularSaber
   storage:

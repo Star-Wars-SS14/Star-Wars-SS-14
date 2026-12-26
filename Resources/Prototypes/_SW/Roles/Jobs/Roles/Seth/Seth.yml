@@ -8,7 +8,7 @@
     belt: SWEmpireTacticalBelt
     gloves: SWIKZTGloves
     shoes: SWIKZTBoots
-    id: SWIDCardSobrikCaptain
+    id: SWPDASobrikCaptain
     ears: SWClothingHeadsetGarnisonCaptain
     back: SWImperialBackpackCamo
     suitstorage: SWE1BlasterRifle
@@ -22,7 +22,7 @@
     belt: SWEmpireTacticalBelt
     gloves: SWIKZTGloves
     shoes: SWIKZTBoots
-    id: SWIDCardSobrikOfficer
+    id: SWPDASobrikOfficer
     ears: SWClothingHeadsetGarnison
     back: SWImperialBackpackCamo
     suitstorage: SWE1BlasterRifle
@@ -36,7 +36,7 @@
     belt: SWEmpireTacticalBelt
     gloves: SWIKZTGloves
     shoes: SWIKZTBoots
-    id: SWIDCardSobrikMedic
+    id: SWPDASobrikMedic
     ears: SWClothingHeadsetGarnison
     back: SWImperialBackpack
     suitstorage: SWE1BlasterRifle
@@ -52,7 +52,7 @@
     jumpsuit: SWClothingUniformJumpsuitFleece
     head: SW_ClothingHeadImperialHelmet
     belt: SWEmpireTacticalBelt
-    id: SWIDCardEmpireSoldier
+    id: SWPDAEmpireSoldier
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetRegular
     back: SWImperialBackpack
@@ -66,7 +66,7 @@
     jumpsuit: SWClothingUniformJumpsuitFleece
     head: SWClothingHeadImperialPilotHelmet
     belt: SWEmpireTacticalBelt
-    id: SWIDCardEmpirePilot
+    id: SWPDAEmpirePilot
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetEmpirePilot
     back: SWImperialBackpack
@@ -81,7 +81,7 @@
     jumpsuit: SWClothingUniformJumpsuitFleece
     head: SW_ClothingHeadImperialHelmet
     belt: ClothingBeltUtilityEngineering
-    id: SWIDCardEmpireEngineer
+    id: SWPDAEmpireEngineer
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetRegular
     back: SWImperialBackpack
@@ -94,7 +94,7 @@
     jumpsuit: SWClothingUniformJumpsuitFleece
     head: SW_ClothingHeadMedicImperialHelmet
     belt: SWEmpireTacticalBelt
-    id: SWIDCardEmpireMedic
+    id: SWPDAEmpireMedic
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetRegular
     back: SWImperialBackpack
@@ -114,7 +114,7 @@
     belt: SWEmpireTacticalBelt
     shoes: SWClothingShoesBootsJackFilled
     eyes: ClothingEyesGlassesSunglasses
-    id: SWIDCardEmpireMoff
+    id: SWPDAEmpireMoff
     ears: SWClothingHeadsetAllEmpire
     suitstorage: SWE1BlasterRifle
 
@@ -128,7 +128,7 @@
     shoes: SWClothingShoesBootsOfficers
     head: SWClothingHeadMajorImperialHelmet
     belt: SWEmpireTacticalBelt
-    id: SWIDCardEmpireMajor
+    id: SWPDAEmpireMajor
     ears: SWClothingHeadsetRegularCom
     suitstorage: SWE1BlasterRifle
 
@@ -141,7 +141,7 @@
     shoes: SWClothingShoesBootsOfficers
     head: SWClothingHeadLieutenantImperialHelmet
     belt: SWEmpireTacticalBelt
-    id: SWIDCardEmpireLieutenant
+    id: SWPDAEmpireLieutenant
     ears: SWClothingHeadsetRegularCom
     back: SWImperialBackpack
     suitstorage: SWE1BlasterRifle
@@ -155,7 +155,7 @@
     shoes: SWClothingShoesBootsJackFilled
     gloves: ClothingHandsGlovesCombat
     back: ClothingBackpackMilitarySatchel
-    id: SWIDCardMandalorianLeader
+    id: SWPDAMandalorianLeader
     ears: SWClothingHeadsetMandalorian
     suitstorage: SWJ111Rancor
 
@@ -168,7 +168,7 @@
     shoes: SWClothingShoesBootsJackFilled
     gloves: ClothingHandsGlovesCombat
     back: ClothingBackpackMilitarySatchel
-    id: SWIDCardMandalorianVeteran
+    id: SWPDAMandalorianVeteran
     ears: SWClothingHeadsetMandalorian
     suitstorage: SWJ111Rancor
 
@@ -180,7 +180,7 @@
     shoes: SWClothingShoesBootsJackFilled
     gloves: ClothingHandsGlovesCombat
     back: ClothingBackpackMilitarySatchel
-    id: SWIDCardMandalorianWarrior
+    id: SWPDAMandalorianWarrior
     ears: SWClothingHeadsetMandalorian
     suitstorage: SWJ111Rancor
 
@@ -192,7 +192,7 @@
     back: ClothingBackpackMilitarySatchel
     shoes: SWClothingShoesBootsJackFilled
     gloves: ClothingHandsGlovesCombat
-    id: SWIDCardMandalorianRecruit
+    id: SWPDAMandalorianRecruit
     ears: SWClothingHeadsetMandalorian
     suitstorage: SWJ111Rancor
 
@@ -206,7 +206,7 @@
     shoes: SWClothingShoesBootsJackFilled
     head: SW_ClothingHeadGeneralRepublicHelmet
     belt: SWRepublicTacticalBelt
-    id: SWIDCardRepublicGeneral
+    id: SWPDARepublicGeneral
     ears: SWClothingHeadsetRepublicAll
     back: SWRepublicTacticalBackpack
     suitstorage: SWH206Renegade
@@ -219,7 +219,7 @@
     shoes: SWClothingShoesBootsJackFilled
     head: SWClothingHeadСaptainRepublicHelmet
     belt: SWRepublicTacticalBelt
-    id: SWIDCardRepublicCaptain
+    id: SWPDARepublicCaptain
     ears: SWClothingHeadsetRepublicCom
     back: SWRepublicTacticalBackpack
     suitstorage: SWH206Renegade
@@ -232,7 +232,7 @@
     shoes: SWClothingShoesBootsJackFilled
     head: SW_ClothingHeadLieutenantRepublicHelmet
     belt: SWRepublicTacticalBelt
-    id: SWIDCardRepublicLieutenant
+    id: SWPDARepublicLieutenant
     ears: SWClothingHeadsetRepublicCom
     back: SWRepublicTacticalBackpack
     suitstorage: SWH206Renegade
@@ -246,7 +246,7 @@
     shoes: SWClothingShoesBootsJackFilled
     head: SW_ClothingHeadRepublicHelmet
     belt: SWRepublicTacticalBelt
-    id: SWIDCardRepublicSoldier
+    id: SWPDARepublicSoldier
     ears: SWClothingHeadsetRepublic
     back: SWRepublicTacticalBackpack
     suitstorage: SWH206Renegade
@@ -259,7 +259,7 @@
     shoes: SWClothingShoesBootsJackFilled
     head: SWClothingHeadRepublicPilotHelmet
     belt: SWRepublicTacticalBelt
-    id: SWIDCardRepublicPilot
+    id: SWPDARepublicPilot
     ears: SWClothingHeadsetRepublicPilot
     back: SWRepublicTacticalBackpack
     pocket1: HandHeldMassScanner
@@ -273,7 +273,7 @@
     shoes: SWClothingShoesBootsJackFilled
     head: SW_ClothingHeadRepublicHelmet
     belt: ClothingBeltUtilityEngineering
-    id: SWIDCardRepublicEngineer
+    id: SWPDARepublicEngineer
     ears: SWClothingHeadsetRepublic
     back: SWRepublicTacticalBackpack
     eyes: ClothingEyesGlassesMeson
@@ -287,7 +287,7 @@
     shoes: SWClothingShoesBootsJackFilled
     head: SW_ClothingHeadMedicRepublicHelmet
     belt: SWRepublicTacticalBelt
-    id: SWIDCardRepublicMedic
+    id: SWPDARepublicMedic
     ears: SWClothingHeadsetRepublic
     back: SWRepublicTacticalBackpack
     suitstorage: SWH206Renegade
@@ -304,7 +304,7 @@
     shoes: SWClothingShoesBootsJackFilled
     head: SW_ClothingHeadRepublicHelmet
     belt: SWRepublicTacticalBelt
-    id: SWIDCardRepublicRecruit
+    id: SWPDARepublicRecruit
     ears: SWClothingHeadsetRepublic
     suitstorage: SWH206Renegade
 
@@ -377,7 +377,7 @@
     jumpsuit: SWClothingUniformJumpsuitImperialIntelligence
     head: SW_ClothingHeadImperialIntelligenceHelmet
     belt: SWInvisGeneratorBelt
-    id: SWIDCardEmpireIntelligenceCaretaker
+    id: SWPDAIntelligenceCaretaker
     shoes: SWClothingShoesBootsCombatSilentFilled
     gloves: ClothingHandsGlovesCombat
     ears: SWClothingHeadsetAllEmpire
@@ -392,7 +392,7 @@
     back: SWImperialBackpackCamo
     head: SW_ClothingHeadImperialIntelligenceHelmet
     belt: SWInvisGeneratorBelt
-    id: SWIDCardEmpireIntelligenceAgent
+    id: SWPDAIntelligenceAgent
     shoes: SWClothingShoesBootsCombatSilentFilled
     gloves: ClothingHandsGlovesCombat
     ears: SWClothingHeadsetIntelligence
@@ -407,7 +407,7 @@
     back: SWRepublicTacticalBackpack
     head: SW_ClothingHeadCommanderHavokHelmet
     belt: SWRepublicTacticalBelt
-    id: SWIDCardHavokCommander
+    id: SWPDAHavokCommander
     neck: SWClothingNeckHavok
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetHavokCommander
@@ -421,7 +421,7 @@
     back: SWRepublicTacticalBackpack
     head: SW_ClothingHeadLieutenantHavokHelmet
     belt: SWRepublicTacticalBelt
-    id: SWIDCardHavokLieutenant
+    id: SWPDAHavokLieutenant
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetHavok
     suitstorage: SWH206Renegade
@@ -434,7 +434,7 @@
     back: SWRepublicTacticalBackpack
     head: SW_ClothingHeadMedicalHavokHelmet
     belt: SWRepublicTacticalBelt
-    id: SWIDCardHavokMedic
+    id: SWPDAHavokMedic
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetHavok
     suitstorage: SWH206Renegade
@@ -450,7 +450,7 @@
     back: SWRepublicTacticalBackpack
     head: SW_ClothingHeadStormtrooperHavokHelmet
     belt: SWRepublicTacticalBelt
-    id: SWIDCardHavokStormtrooper
+    id: SWPDAHavokStormtrooper
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetHavok
     suitstorage: SWEL34
@@ -463,7 +463,7 @@
     back: SWRepublicTacticalBackpack
     head: SWClothingHeadSniperHavokHelmet
     belt: SWRepublicTacticalBelt
-    id: SWIDCardHavokSniper
+    id: SWPDAHavokSniper
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetHavok
     suitstorage: SWBeryaramk3
@@ -477,7 +477,7 @@
     back: ClothingBackpackMilitarySatchel
     head: SWHelmetSunSquadLeader
     belt: ClothingBeltSalvageWebbing
-    id: SWIDCardBlackSun
+    id: SWPDABlackSun
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetBlackSun
     suitstorage: SWZ1BlasterCarbine
@@ -490,7 +490,7 @@
     back: ClothingBackpackMilitarySatchel
     head: SWHelmetSunSquad
     belt: ClothingBeltSalvageWebbing
-    id: SWIDCardBlackSunMercenary
+    id: SWPDABlackSunMercenary
     shoes: SWClothingShoesBootsCombatFilled
     ears: SWClothingHeadsetBlackSun
     suitstorage: SWZ1BlasterCarbine
@@ -506,7 +506,7 @@
     shoes: SWExchangeCaptainBoots
     gloves: SWExchangeCaptainGloves
     head: SWExchangeCaptainHelmet
-    id: SWIDCardExchangeCaptain
+    id: SWPDAExchangeCaptain
     ears: SWClothingHeadsetExchange
     suitstorage: SWMK3BlasterRifle
 
@@ -521,7 +521,7 @@
     eyes: ClothingEyesGlassesSunglasses
     shoes: SWExchangeGangsterBoots
     head: SWExchangeGangsterHelmet
-    id: SWIDCardExchangeOperative
+    id: SWPDAExchangeOperative
     ears: SWClothingHeadsetExchange
     suitstorage: SWMK3BlasterRifle
 
@@ -529,7 +529,7 @@
 - type: startingGear
   id: CitizenGear
   equipment:
-    id: SWIDCardCivilian
+    id: SWPDACivilian
     jumpsuit: SWCitizenClothing
     shoes: SWClothingShoesBootsCitizen
     gloves: SWClothingHandsGlovesСitizen
@@ -539,7 +539,7 @@
 - type: startingGear
   id: NeutralBartenderGear
   equipment:
-    id: SWIDCardNeutralBartender
+    id: SWPDABartender
     outerClothing: ClothingOuterWinterBar
     shoes: SWClothingShoesBootsCitizen
     gloves: SWClothingHandsGlovesСitizen

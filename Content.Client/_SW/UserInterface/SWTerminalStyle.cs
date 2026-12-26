@@ -1,3 +1,4 @@
+using System;
 using Content.Client.Resources;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
@@ -70,9 +71,55 @@ public static class SWTerminalStyle
         ("Mandalorian", Color.FromHex("#D9A441"), Color.FromHex("#7A5A17"), Color.FromHex("#936D1C"), Color.FromHex("#B0862C")),
         ("BlackSun", Color.FromHex("#9B5DE5"), Color.FromHex("#5B2A9D"), Color.FromHex("#6E36B8"), Color.FromHex("#8250CC")),
         ("Exchange", Color.FromHex("#2BBBB3"), Color.FromHex("#0F6B68"), Color.FromHex("#13807C"), Color.FromHex("#22A39C")),
+        ("Sith", Color.FromHex("#FF1F2E"), Color.FromHex("#8B1420"), Color.FromHex("#A81A28"), Color.FromHex("#BB2734")),
+        ("Jedi", Color.FromHex("#7FD0FF"), Color.FromHex("#1F5468"), Color.FromHex("#286A82"), Color.FromHex("#4FA6C4")),
+        ("Havok", Color.FromHex("#FF4438"), Color.FromHex("#8B1D17"), Color.FromHex("#A8241C"), Color.FromHex("#BB3128")),
+        ("Intelligence", Color.FromHex("#B06CFF"), Color.FromHex("#4E2387"), Color.FromHex("#5E2BA3"), Color.FromHex("#6F35BE")),
+        ("Sobrik", Color.FromHex("#FFB020"), Color.FromHex("#8A5A10"), Color.FromHex("#A36D14"), Color.FromHex("#BC8220")),
+        ("Civilian", Color.FromHex("#B8C4CC"), Color.FromHex("#3A4046"), Color.FromHex("#474D54"), Color.FromHex("#565D66")),
+        ("Rebel", Color.FromHex("#9DB83C"), Color.FromHex("#4C5A17"), Color.FromHex("#5C6D1C"), Color.FromHex("#6E8226")),
         (NeutralAccent, Color.FromHex("#8E97A8"), Color.FromHex("#3A3F4A"), Color.FromHex("#474D5A"), Color.FromHex("#7C8493")),
         (MoneyAccent, MoneyColor, Color.FromHex("#7A5A17"), Color.FromHex("#936D1C"), Color.FromHex("#B0862C")),
         ("Season", Color.FromHex("#9BE7FF"), Color.FromHex("#1F5468"), Color.FromHex("#286A82"), Color.FromHex("#4FA6C4")),
+    };
+
+    /// <summary>
+    /// Faction prototype ids to accent names, following the existing XxxFaction convention.
+    /// </summary>
+    private static readonly (string Id, string Accent)[] FactionAccents =
+    {
+        ("EmpireFaction", "Empire"),
+        ("RepublicFaction", "Republic"),
+        ("MandalorianFaction", "Mandalorian"),
+        ("BlackSunFaction", "BlackSun"),
+        ("ExchangeFaction", "Exchange"),
+        ("SithFaction", "Sith"),
+        ("JediFaction", "Jedi"),
+        ("HavokFaction", "Havok"),
+        ("IntelligenceFaction", "Intelligence"),
+        ("SobrikFaction", "Sobrik"),
+        ("CivilianFaction", "Civilian"),
+        ("RebelFaction", "Rebel"),
+    };
+
+    /// <summary>
+    /// Fallback stems, most specific first, for ids that carry prefixes or suffixes
+    /// (e.g. a compound name that still contains "sith" must not fall through to "empire").
+    /// </summary>
+    private static readonly (string Stem, string Accent)[] FactionStems =
+    {
+        ("blacksun", "BlackSun"),
+        ("sith", "Sith"),
+        ("jedi", "Jedi"),
+        ("havok", "Havok"),
+        ("intelligence", "Intelligence"),
+        ("sobrik", "Sobrik"),
+        ("civilian", "Civilian"),
+        ("rebel", "Rebel"),
+        ("exchange", "Exchange"),
+        ("mandalorian", "Mandalorian"),
+        ("republic", "Republic"),
+        ("empire", "Empire"),
     };
 
     /// <summary>
@@ -108,15 +155,22 @@ public static class SWTerminalStyle
     /// </summary>
     public static string AccentOf(string? faction)
     {
-        return faction switch
+        if (string.IsNullOrEmpty(faction))
+            return NeutralAccent;
+
+        foreach (var (id, accent) in FactionAccents)
         {
-            "EmpireFaction" => "Empire",
-            "RepublicFaction" => "Republic",
-            "MandalorianFaction" => "Mandalorian",
-            "BlackSunFaction" => "BlackSun",
-            "ExchangeFaction" => "Exchange",
-            _ => NeutralAccent,
-        };
+            if (string.Equals(id, faction, StringComparison.OrdinalIgnoreCase))
+                return accent;
+        }
+
+        foreach (var (stem, accent) in FactionStems)
+        {
+            if (faction.Contains(stem, StringComparison.OrdinalIgnoreCase))
+                return accent;
+        }
+
+        return NeutralAccent;
     }
 
     public const string RegularFont = "/Fonts/_SW/JetBrainsMono/JetBrainsMono-Regular.ttf";
@@ -172,6 +226,14 @@ public static class SWTerminalStyle
                 E<ContainerButton>().Class(mainClass).PseudoDisabled().Modulate(Color.White).Box(Box(Disabled, DividerColor, 1, 8, 8)),
                 E<ContainerButton>().Class(mainClass).ParentOf(E<Label>()).Font(main).FontColor(Color.White).AlignMode(Label.AlignMode.Center),
                 E<ContainerButton>().Class(mainClass).PseudoDisabled().ParentOf(E<Label>()).FontColor(TextOff),
+
+                // Per-accent text and tab looks, so a faction window reads in its own colour.
+                E<Label>().Class(Title + name).Font(title).FontColor(accent),
+                E<Label>().Class(Heading + name).Font(heading).FontColor(accent),
+                E<ContainerButton>().Class(TabActive + name).PseudoNormal().Modulate(Color.White).Box(TabBox(Color.Transparent, accent)),
+                E<ContainerButton>().Class(TabActive + name).PseudoHovered().Modulate(Color.White).Box(TabBox(Color.Transparent, accent)),
+                E<ContainerButton>().Class(TabActive + name).PseudoPressed().Modulate(Color.White).Box(TabBox(Color.Transparent, accent)),
+                E<ContainerButton>().Class(TabActive + name).ParentOf(E<Label>()).Font(chip).FontColor(accent).AlignMode(Label.AlignMode.Center),
             });
         }
 

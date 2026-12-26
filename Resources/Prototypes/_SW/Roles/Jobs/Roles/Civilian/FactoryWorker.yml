@@ -12,7 +12,7 @@
 - type: startingGear
   id: SWFactoryWorkerGear
   equipment:
-    id: SWIDCardFactoryWorker
+    id: SWPDAFactoryWorker
     jumpsuit: SWClothingUniformCivilianDockworker
     shoes: ClothingShoesBootsWork
     gloves: ClothingHandsGlovesColorYellow

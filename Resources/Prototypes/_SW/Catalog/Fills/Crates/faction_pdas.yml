@@ -1,0 +1,183 @@
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDAEmpire
+  name: "Imperial PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionEmpire
+        - id: SWPDAEmpireSoldier
+        - id: SWPDAEmpireMedic
+        - id: SWPDAEmpireEngineer
+        - id: SWPDAEmpirePilot
+        - id: SWPDAEmpireLieutenant
+        - id: SWPDAEmpireMajor
+        - id: SWPDAEmpireMoff
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDARepublic
+  name: "Republic PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionRepublic
+        - id: SWPDARepublicGeneral
+        - id: SWPDARepublicCaptain
+        - id: SWPDARepublicLieutenant
+        - id: SWPDARepublicSoldier
+        - id: SWPDARepublicRecruit
+        - id: SWPDARepublicMedic
+        - id: SWPDARepublicEngineer
+        - id: SWPDARepublicPilot
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDAMandalorian
+  name: "Mandalorian PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionMandalorian
+        - id: SWPDAMandalorianLeader
+        - id: SWPDAMandalorianVeteran
+        - id: SWPDAMandalorianWarrior
+        - id: SWPDAMandalorianRecruit
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDABlacksun
+  name: "Black Sun PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionBlackSun
+        - id: SWPDABlackSun
+        - id: SWPDABlackSunMercenary
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDAExchange
+  name: "Exchange PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionExchange
+        - id: SWPDAExchangeCaptain
+        - id: SWPDAExchangeOperative
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDARebel
+  name: "Rebel Alliance PDA crate"
+  description: "Contains every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDARebel
+        - id: SWPDARebelLeader
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDASobrik
+  name: "Sobrik PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionSobrik
+        - id: SWPDASobrikCaptain
+        - id: SWPDASobrikOfficer
+        - id: SWPDASobrikMedic
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDAIntelligence
+  name: "Imperial Intelligence PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionIntelligence
+        - id: SWPDAIntelligenceAgent
+        - id: SWPDAIntelligenceCaretaker
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDAHavok
+  name: "Havok PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionHavok
+        - id: SWPDAHavokCommander
+        - id: SWPDAHavokLieutenant
+        - id: SWPDAHavokMedic
+        - id: SWPDAHavokStormtrooper
+        - id: SWPDAHavokSniper
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDAJedi
+  name: "Jedi PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionJedi
+        - id: SWPDAJedi
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDASith
+  name: "Sith PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionSith
+        - id: SWPDASith
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDACivilian
+  name: "Civilian PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionCivilian
+        - id: SWPDACivilian
+        - id: SWPDABartender
+        - id: SWPDAFarmer
+        - id: SWPDAFactoryWorker

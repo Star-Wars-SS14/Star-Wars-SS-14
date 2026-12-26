@@ -1,0 +1,188 @@
+<ui:SWTerminalWindow xmlns="https://spacestation14.io"
+                     xmlns:ui="clr-namespace:Content.Client._SW.UserInterface"
+                     MinSize="900 540" SetSize="900 540">
+    <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True">
+
+        <PanelContainer Name="ChassisPanel" HorizontalExpand="True" VerticalExpand="True" Margin="10">
+            <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True" Margin="12">
+
+                <!-- Screen column -->
+                <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
+                    <PanelContainer Name="ScreenBezel" HorizontalExpand="True" VerticalExpand="True">
+                        <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" Margin="8">
+
+                            <BoxContainer Orientation="Horizontal" HorizontalExpand="True" MinHeight="26">
+                                <Label Name="FactionLabel" StyleClasses="SWTermTitle" VerticalAlignment="Center"/>
+                                <Control HorizontalExpand="True"/>
+                                <!-- Status block: round clock + balance in its own framed window -->
+                                <PanelContainer Name="StatusFramePanel" VerticalAlignment="Center">
+                                    <BoxContainer Orientation="Horizontal" MinHeight="20">
+                                        <Label Name="ClockLabel" StyleClasses="SWTermText" VerticalAlignment="Center" Margin="8 0 10 0"/>
+                                        <Label Name="BalanceLabel" StyleClasses="SWTermMoney" VerticalAlignment="Center" Margin="0 0 8 0"/>
+                                    </BoxContainer>
+                                </PanelContainer>
+                            </BoxContainer>
+
+                            <PanelContainer StyleClasses="SWTermDivider" HorizontalExpand="True" MinHeight="2"/>
+
+                            <!-- Tab bar in its own framed window, with dividers between tabs -->
+                            <PanelContainer Name="TabFramePanel" HorizontalExpand="True" Margin="0 4">
+                                <BoxContainer Orientation="Horizontal" HorizontalExpand="True" MinHeight="26">
+                                    <ContainerButton Name="TabMainButton" StyleClasses="SWTermTabActive">
+                                        <Label Name="TabMainLabel" Text="{Loc 'sw-pda-tab-main'}"/>
+                                    </ContainerButton>
+                                    <PanelContainer Name="TabDivider1" SetWidth="2" VerticalExpand="True" Margin="0 5"/>
+                                    <ContainerButton Name="TabQuestsButton" StyleClasses="SWTermTab">
+                                        <Label Name="TabQuestsLabel" Text="{Loc 'sw-pda-tab-quests'}"/>
+                                    </ContainerButton>
+                                    <PanelContainer Name="TabDivider2" SetWidth="2" VerticalExpand="True" Margin="0 5"/>
+                                    <ContainerButton Name="TabSpiresButton" StyleClasses="SWTermTab">
+                                        <Label Name="TabSpiresLabel" Text="{Loc 'sw-pda-tab-spires'}"/>
+                                    </ContainerButton>
+                                    <Control HorizontalExpand="True"/>
+                                    <Label Name="ModelLabel" StyleClasses="SWTermText" VerticalAlignment="Center"/>
+                                </BoxContainer>
+                            </PanelContainer>
+
+                            <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" Margin="0 6">
+
+                                <BoxContainer Name="DossierPanel" Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True">
+                                    <PanelContainer Name="CardFramePanel" HorizontalExpand="True" VerticalExpand="True" Margin="0 0 4 0">
+                                        <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="8">
+                                            <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
+                                                <TextureRect Name="JobIconRect" SetSize="32 32" Stretch="KeepAspectCentered" Margin="0 0 10 0"/>
+                                                <BoxContainer Orientation="Vertical" HorizontalExpand="True">
+                                                    <Label Name="OwnerLabel" StyleClasses="SWTermValue"/>
+                                                    <Label Name="JobLabel" StyleClasses="SWTermText"/>
+                                                </BoxContainer>
+                                            </BoxContainer>
+                                            <Label Name="FactionLineLabel" StyleClasses="SWTermText" Margin="0 8 0 0"/>
+                                            <Label Name="LocationLabel" StyleClasses="SWTermText"/>
+                                            <Label Name="AlertLabel" StyleClasses="SWTermText"/>
+                                            <PanelContainer Name="MismatchNoticePanel" Margin="0 6 0 0" Visible="False">
+                                                <Label Name="MismatchNoticeLabel" StyleClasses="SWTermText" Margin="6 3"/>
+                                            </PanelContainer>
+                                        </BoxContainer>
+                                    </PanelContainer>
+                                    <PanelContainer Name="BodyFramePanel" HorizontalExpand="True" VerticalExpand="True" Margin="4 0 0 0">
+                                        <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="8">
+                                            <Label Name="BankLabel" StyleClasses="SWTermMoney"/>
+                                            <BoxContainer Orientation="Horizontal" Margin="0 10 0 0">
+                                                <ContainerButton Name="MainFlashlightButton" StyleClasses="SWTermButtonSmall" ToggleMode="True">
+                                                    <Label Text="{Loc 'sw-pda-flashlight-main'}"/>
+                                                </ContainerButton>
+                                                <ContainerButton Name="MainEjectIdButton" StyleClasses="SWTermButtonSmall" Margin="6 0 0 0">
+                                                    <Label Text="{Loc 'sw-pda-eject-id-main'}"/>
+                                                </ContainerButton>
+                                                <ContainerButton Name="MainEjectBankButton" StyleClasses="SWTermButtonSmall" Margin="6 0 0 0">
+                                                    <Label Text="{Loc 'sw-pda-eject-bank-main'}"/>
+                                                </ContainerButton>
+                                            </BoxContainer>
+                                        </BoxContainer>
+                                    </PanelContainer>
+                                </BoxContainer>
+
+                                <BoxContainer Name="QuestsPanel" Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True" Visible="False">
+                                    <PanelContainer Name="QuestsFramePanel" HorizontalExpand="True" VerticalExpand="True" Margin="0 0 4 0">
+                                        <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
+                                            <BoxContainer Name="QuestsList" Orientation="Vertical" HorizontalExpand="True"/>
+                                        </ScrollContainer>
+                                    </PanelContainer>
+                                    <PanelContainer Name="QuestDetailPanel" StyleClasses="SWTermFrame" SetWidth="360" Margin="4 0 0 0" VerticalExpand="True">
+                                        <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
+                                            <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="8">
+                                                <Label Name="QuestTitleLabel" StyleClasses="SWTermHeading"/>
+                                                <Label Name="QuestGiverLabel" StyleClasses="SWTermText"/>
+                                                <Label Name="QuestContactLabel" StyleClasses="SWTermText"/>
+                                                <ProgressBar Name="QuestProgressBar" MinValue="0" MaxValue="1" SetHeight="8" HorizontalExpand="True" Margin="0 8 0 2"/>
+                                                <Label Name="QuestProgressLabel" StyleClasses="SWTermText"/>
+                                                <Label Name="QuestTakersLabel" StyleClasses="SWTermText"/>
+                                                <Label Name="QuestDescLabel" StyleClasses="SWTermText" Margin="0 8 0 0"/>
+                                                <BoxContainer Orientation="Horizontal" Margin="0 10 0 0">
+                                                    <ContainerButton Name="QuestTakeButton" StyleClasses="SWTermButtonSmall"><Label Text="{Loc 'sw-pda-quest-take'}"/></ContainerButton>
+                                                    <ContainerButton Name="QuestLeaveButton" StyleClasses="SWTermButtonSmall" Margin="6 0 0 0"><Label Text="{Loc 'sw-pda-quest-leave'}"/></ContainerButton>
+                                                    <ContainerButton Name="QuestCompleteButton" StyleClasses="SWTermButtonSmall" Margin="6 0 0 0"><Label Text="{Loc 'sw-pda-quest-complete'}"/></ContainerButton>
+                                                </BoxContainer>
+                                            </BoxContainer>
+                                        </ScrollContainer>
+                                    </PanelContainer>
+                                </BoxContainer>
+
+                                <BoxContainer Name="SpiresPanel" Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True" Visible="False">
+                                    <PanelContainer Name="SpiresFramePanel" HorizontalExpand="True" VerticalExpand="True" Margin="0 0 4 0">
+                                        <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
+                                            <BoxContainer Name="SpiresList" Orientation="Vertical" HorizontalExpand="True"/>
+                                        </ScrollContainer>
+                                    </PanelContainer>
+                                    <PanelContainer Name="SpireDetailPanel" StyleClasses="SWTermFrame" SetWidth="360" Margin="4 0 0 0" VerticalExpand="True">
+                                        <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
+                                            <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="8">
+                                                <Label Name="SpireNameLabel" StyleClasses="SWTermHeading"/>
+                                                <Label Name="SpireOwnerLabel" StyleClasses="SWTermText"/>
+                                                <Label Name="SpireStatusLabel" StyleClasses="SWTermText"/>
+                                                <ProgressBar Name="SpireCaptureBar" MinValue="0" MaxValue="1" SetHeight="8" HorizontalExpand="True" Margin="0 8 0 2"/>
+                                                <Label Name="SpireCaptureLabel" StyleClasses="SWTermText"/>
+                                                <ProgressBar Name="SpirePayoutBar" MinValue="0" MaxValue="1" SetHeight="8" HorizontalExpand="True" Margin="0 8 0 2"/>
+                                                <Label Name="SpirePayoutLabel" StyleClasses="SWTermText"/>
+                                            </BoxContainer>
+                                        </ScrollContainer>
+                                    </PanelContainer>
+                                </BoxContainer>
+                            </BoxContainer>
+
+                            <PanelContainer StyleClasses="SWTermDivider" HorizontalExpand="True" MinHeight="2"/>
+
+                            <!-- Ticker bar: voice cell + one clipped track holding two copies of the text.
+                                 The track box moves by negative Margin; when it has scrolled exactly one
+                                 copy width, the offset wraps, so the loop is seamless and nothing overlaps. -->
+                            <BoxContainer Name="TickerRow" Orientation="Horizontal" HorizontalExpand="True" MinHeight="24" Margin="0 4 0 0">
+                                <PanelContainer Name="VoiceCellPanel" VerticalExpand="True">
+                                    <Label Name="VoiceLabel" StyleClasses="SWTermHeading" VerticalAlignment="Center" Margin="8 0"/>
+                                </PanelContainer>
+                                <PanelContainer Name="TickerClipPanel" RectClipContent="True" HorizontalExpand="True" VerticalExpand="True" Margin="4 0 0 0">
+                                    <BoxContainer Name="TickerBox" Orientation="Horizontal" HorizontalAlignment="Left">
+                                        <Label Name="TickerTextA" StyleClasses="SWTermText" VerticalAlignment="Center"/>
+                                        <!-- Left margin equals TickerGap in SWPdaMenu.xaml.cs so the loop step stays seamless. -->
+                                        <Label Name="TickerTextB" StyleClasses="SWTermText" VerticalAlignment="Center" Margin="48 0 0 0"/>
+                                    </BoxContainer>
+                                </PanelContainer>
+                            </BoxContainer>
+                        </BoxContainer>
+                    </PanelContainer>
+
+                    <BoxContainer Name="ScrewsBox" Orientation="Horizontal" HorizontalExpand="True" Margin="2 6 2 0">
+                        <PanelContainer SetSize="7 7"/>
+                        <PanelContainer SetSize="7 7" Margin="8 0 0 0"/>
+                        <Control HorizontalExpand="True"/>
+                        <PanelContainer SetSize="7 7"/>
+                        <PanelContainer SetSize="7 7" Margin="8 0 0 0"/>
+                    </BoxContainer>
+                </BoxContainer>
+
+                <!-- Hardware rail inside the chassis -->
+                <BoxContainer Orientation="Vertical" SetWidth="64" Margin="10 0 0 0">
+                    <ContainerButton Name="FlashlightRailButton" StyleClasses="SWTermButtonSmall" Margin="0 0 0 6">
+                        <TextureRect Name="FlashlightIcon" SetSize="24 24" Stretch="KeepAspectCentered" HorizontalAlignment="Center"/>
+                    </ContainerButton>
+                    <PanelContainer Name="FlashlightLed" SetSize="10 10" HorizontalAlignment="Center" Margin="0 0 0 10"/>
+                    <ContainerButton Name="EjectIdRailButton" StyleClasses="SWTermButtonSmall" Margin="0 0 0 6">
+                        <TextureRect Name="EjectIdIcon" SetSize="24 24" Stretch="KeepAspectCentered" HorizontalAlignment="Center"/>
+                    </ContainerButton>
+                    <PanelContainer Name="IdLed" SetSize="10 10" HorizontalAlignment="Center" Margin="0 0 0 10"/>
+                    <ContainerButton Name="EjectBankRailButton" StyleClasses="SWTermButtonSmall" Margin="0 0 0 6">
+                        <TextureRect Name="EjectBankIcon" SetSize="24 24" Stretch="KeepAspectCentered" HorizontalAlignment="Center"/>
+                    </ContainerButton>
+                    <PanelContainer Name="BankLed" SetSize="10 10" HorizontalAlignment="Center" Margin="0 0 0 10"/>
+                    <BoxContainer Name="GrilleBox" Orientation="Vertical" Margin="12 12 12 0">
+                        <PanelContainer SetHeight="2" Margin="0 0 0 3"/>
+                        <PanelContainer SetHeight="2" Margin="0 0 0 3"/>
+                        <PanelContainer SetHeight="2" Margin="0 0 0 3"/>
+                        <PanelContainer SetHeight="2" Margin="0 0 0 3"/>
+                        <PanelContainer SetHeight="2" Margin="0 0 0 3"/>
+                    </BoxContainer>
+                    <Control VerticalExpand="True"/>
+                </BoxContainer>
+            </BoxContainer>
+        </PanelContainer>
+    </BoxContainer>
+</ui:SWTerminalWindow>

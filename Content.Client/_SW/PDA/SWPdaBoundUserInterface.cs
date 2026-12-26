@@ -1,0 +1,60 @@
+using Content.Shared._SW.PDA;
+using JetBrains.Annotations;
+using Robust.Client.UserInterface;
+
+namespace Content.Client._SW.PDA;
+
+[UsedImplicitly]
+public sealed class SWPdaBoundUserInterface : BoundUserInterface
+{
+    [ViewVariables]
+    private SWPdaMenu? _menu;
+
+    public SWPdaBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
+    {
+    }
+
+    protected override void Open()
+    {
+        base.Open();
+
+        if (_menu == null)
+            CreateMenu();
+    }
+
+    private void CreateMenu()
+    {
+        _menu = this.CreateWindowCenteredLeft<SWPdaMenu>();
+
+        _menu.OnFlashlightToggle += () => SendMessage(new SWPdaToggleFlashlightMessage());
+        _menu.OnEjectBankCard += () => SendMessage(new SWPdaEjectBankCardMessage());
+        _menu.OnEjectIdCard += () => SendMessage(new SWPdaEjectIdCardMessage());
+        _menu.OnBeep += () => SendMessage(new SWPdaUiBeepMessage());
+        _menu.OnTakeQuest += id => SendMessage(new SWPdaTakeQuestMessage { QuestId = id });
+        _menu.OnLeaveQuest += id => SendMessage(new SWPdaLeaveQuestMessage { QuestId = id });
+        _menu.OnCompleteQuest += id => SendMessage(new SWPdaCompleteQuestMessage { QuestId = id });
+    }
+
+    protected override void UpdateState(BoundUserInterfaceState state)
+    {
+        base.UpdateState(state);
+
+        if (_menu == null || state is not SWPdaBoundUserInterfaceState swState)
+            return;
+
+        _menu.UpdateState(swState);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+
+        // SW: window may already be disposed when the UI tears down; Orphan()
+        // on a disposed control throws DebugAssertException.
+        if (!disposing || _menu == null || _menu.Disposed)
+            return;
+
+        _menu.Close();
+        _menu = null;
+    }
+}

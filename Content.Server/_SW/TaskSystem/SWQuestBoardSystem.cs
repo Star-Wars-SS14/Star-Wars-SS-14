@@ -3,6 +3,7 @@ using Content.Server.GameTicking;
 using Content.Shared._SW.QuestBoard;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
+using Content.Shared.Interaction;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.PDA;
@@ -28,6 +29,8 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ServerGameTicker _gameTicker = default!;
@@ -137,26 +140,23 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
         return $"{card.FullName}{job}";
     }
 
-    private string? ResolveMarker()
-    {
-        var boards = EntityQueryEnumerator<SWQuestBoardComponent>();
-        while (boards.MoveNext(out _, out var boardComponent))
-            return boardComponent.BoardPalletFaction;
-        return null;
-    }
-
-    // Collect items on ALL board pallets into a single HashSet so an item spanning
-    // multiple pallets is counted exactly once.
-    private HashSet<EntityUid> ItemsOnBoardPallets(string itemProtoId)
+    // Collect items on every pallet belonging to the given board pallet factions into a single
+    // set so an item spanning multiple pallets is counted exactly once.
+    private HashSet<EntityUid> ItemsOnBoardPallets(string itemProtoId, IReadOnlyCollection<string> markers)
     {
         var result = new HashSet<EntityUid>();
-        var marker = ResolveMarker();
-        if (marker == null) return result;
+        CollectItemsOnBoardPallets(itemProtoId, markers, result);
+        return result;
+    }
+
+    private void CollectItemsOnBoardPallets(string itemProtoId, IReadOnlyCollection<string> markers, HashSet<EntityUid> result)
+    {
+        if (markers.Count == 0) return;
 
         var pallets = EntityQueryEnumerator<SWTransferPalletComponent>();
         while (pallets.MoveNext(out var palletUid, out var palletComponent))
         {
-            if (palletComponent.OwnerFaction != marker) continue;
+            if (!markers.Contains(palletComponent.OwnerFaction)) continue;
             foreach (var item in _lookup.GetEntitiesIntersecting(palletUid, LookupFlags.Dynamic | LookupFlags.Sundries))
             {
                 if (result.Contains(item)) continue;
@@ -165,7 +165,19 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
                     result.Add(item);
             }
         }
-        return result;
+    }
+
+    // Collects the pallet faction markers declared by all existing boards.
+    private HashSet<string> CollectBoardMarkers()
+    {
+        var markers = new HashSet<string>();
+        var boards = EntityQueryEnumerator<SWQuestBoardComponent>();
+        while (boards.MoveNext(out _, out var board))
+        {
+            if (!string.IsNullOrEmpty(board.BoardPalletFaction))
+                markers.Add(board.BoardPalletFaction);
+        }
+        return markers;
     }
 
     private void QueueDeleteEntities(IEnumerable<EntityUid> entities)
@@ -183,10 +195,14 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
         _pollTimer = 0f;
 
         var changed = false;
+        var markers = CollectBoardMarkers();
+        var items = new HashSet<EntityUid>();
         foreach (var quest in _quests)
         {
             if (!quest.IsServerQuest || quest.Closed || string.IsNullOrEmpty(quest.ItemProto)) continue;
-            var live = Math.Min(ItemsOnBoardPallets(quest.ItemProto).Count, quest.Needed);
+            items.Clear();
+            CollectItemsOnBoardPallets(quest.ItemProto, markers, items);
+            var live = Math.Min(items.Count, quest.Needed);
             if (live != quest.Collected)
             {
                 quest.Collected = live;
@@ -322,7 +338,7 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
             return;
         }
 
-        var items = ItemsOnBoardPallets(quest.ItemProto);
+        var items = ItemsOnBoardPallets(quest.ItemProto, new[] { ent.Comp.BoardPalletFaction });
         if (items.Count < quest.Needed) return;
 
         QueueDeleteEntities(items.Take(quest.Needed));

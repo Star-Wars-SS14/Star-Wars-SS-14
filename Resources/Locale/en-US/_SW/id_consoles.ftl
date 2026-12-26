@@ -1,0 +1,10 @@
+ent-SWIdCardConsoleEmpire = Empire ID card console
+    .desc = A terminal for programming Empire ID cards.
+ent-SWIdCardConsoleRepublic = Republic ID card console
+    .desc = A terminal for programming Republic ID cards.
+ent-SWIdCardConsoleMandalorian = Mandalorian ID card console
+    .desc = A terminal for programming Mandalorian ID cards.
+ent-SWIdCardConsoleBlackSun = Black Sun ID card console
+    .desc = A terminal for programming Black Sun ID cards.
+ent-SWIdCardConsoleExchange = Exchange ID card console
+    .desc = A terminal for programming Exchange ID cards.

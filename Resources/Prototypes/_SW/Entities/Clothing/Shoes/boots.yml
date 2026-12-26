@@ -61,7 +61,8 @@
 - type: entity
   parent: ClothingShoesBaseButcherable
   id: SWClothingShoesBootsExchange
-  name: exchange boots
+  name: thug boots
+  description: Worn boots of a street thug. Light, comfortable and ready for a long chase through the back alleys.
   components:
   - type: Sprite
     sprite: _SW/Clothing/Shoes/Boots/exchange.rsi
@@ -117,3 +118,25 @@
     sprite: _SW/Clothing/Shoes/Boots/IKZT/boots.rsi
   - type: Clothing
     sprite: _SW/Clothing/Shoes/Boots/IKZT/boots.rsi
+
+- type: entity
+  parent: SWClothingShoesBootsCombatFilled
+  id: SWExchangeCaptainBoots
+  name: exchange captain boots
+  description: Tall boots with reinforced soles and steel toe caps. A vibro dagger waits in the shaft as the captain's final argument.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Shoes/Boots/exchange_new/captain.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Shoes/Boots/exchange_new/captain.rsi
+
+- type: entity
+  parent: SWClothingShoesBootsCombatFilled
+  id: SWExchangeGangsterBoots
+  name: exchange gangster boots
+  description: Sturdy boots with red inserts. A vibro blade hides in the shaft in case negotiations go sideways.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Shoes/Boots/exchange_new/gangster.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Shoes/Boots/exchange_new/gangster.rsi

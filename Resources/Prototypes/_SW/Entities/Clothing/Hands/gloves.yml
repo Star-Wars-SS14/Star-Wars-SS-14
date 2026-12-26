@@ -28,3 +28,25 @@
     sprite: _SW/Clothing/Hands/Gloves/IKZT/gloves.rsi
   - type: Clothing
     sprite: _SW/Clothing/Hands/Gloves/IKZT/gloves.rsi
+
+- type: entity
+  parent: ClothingHandsBase
+  id: SWExchangeCaptainGloves
+  name: exchange captain gloves
+  description: Leather gloves with brass-knuckle inserts. They keep the captain's hands clean while signing the dirtiest contracts.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Hands/Gloves/exchange_new/captain.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Hands/Gloves/exchange_new/captain.rsi
+
+- type: entity
+  parent: ClothingHandsBase
+  id: SWExchangeGangsterGloves
+  name: exchange gangster gloves
+  description: Red tactical gloves with metal plates over the knuckles. Good for holding a blaster and for convincing debtors.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Hands/Gloves/exchange_new/gangster.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Hands/Gloves/exchange_new/gangster.rsi

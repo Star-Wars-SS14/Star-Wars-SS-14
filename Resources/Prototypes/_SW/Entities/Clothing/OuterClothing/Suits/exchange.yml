@@ -1,12 +1,65 @@
 - type: entity
   parent: [ClothingOuterBase, AllowSuitStorageClothing]
   id: SWExchangeSuit
-  name: exchange suit
+  name: thug suit
+  description: Worn armor of a street thug. No Exchange insignia left, just heavy plates and a few fresh scratches.
   components:
   - type: Sprite
     sprite: _SW/Clothing/OuterClothing/Suits/Exchange/Exchange.rsi
   - type: Clothing
     sprite: _SW/Clothing/OuterClothing/Suits/Exchange/Exchange.rsi
+  - type: PressureProtection
+    highPressureMultiplier: 0.3
+    lowPressureMultiplier: 1000
+  - type: Armor
+    modifiers:
+      coefficients:
+        Caustic: 0.3
+        Heat: 0.4
+        Blunt: 0.5
+        Slash: 0.4
+        Piercing: 0.4
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.95
+  - type: HeldSpeedModifier
+
+- type: entity
+  parent: [ClothingOuterBase, AllowSuitStorageClothing]
+  id: SWExchangeCaptainVest
+  name: exchange captain vest
+  description: A reinforced Exchange captain's vest with steel shoulder plates and crimson accents. Made for closing deals with a blaster within reach.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/OuterClothing/Vests/exchange_new/captain.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/OuterClothing/Vests/exchange_new/captain.rsi
+  - type: PressureProtection
+    highPressureMultiplier: 0.3
+    lowPressureMultiplier: 1000
+  - type: Armor
+    modifiers:
+      coefficients:
+        Caustic: 0.3
+        Heat: 0.4
+        Blunt: 0.5
+        Slash: 0.4
+        Piercing: 0.4
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.95
+  - type: HeldSpeedModifier
+
+- type: entity
+  parent: [ClothingOuterBase, AllowSuitStorageClothing]
+  id: SWExchangeGangsterVest
+  name: exchange gangster vest
+  description: A worn vest of an Exchange street enforcer. The red shirt underneath and the armor plates make it clear who owns this street.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/OuterClothing/Vests/exchange_new/gangster.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/OuterClothing/Vests/exchange_new/gangster.rsi
   - type: PressureProtection
     highPressureMultiplier: 0.3
     lowPressureMultiplier: 1000

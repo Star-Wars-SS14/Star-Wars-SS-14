@@ -2,3 +2,8 @@
   license: "CC-BY-SA-3.0"
   copyright: "Created for nioan10 using AI-assisted procedural audio synthesis; original assets."
   source: "https://github.com/nioan10/Star-Wars-SS-14-new-new"
+
+- files: ["imperial_strike_warning.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Voice by Ksenia Zorina - Studio Host via ElevenLabs, processed for Star Wars SS14; original radio signals created for Star Wars SS14."
+  source: "https://elevenlabs.io/"

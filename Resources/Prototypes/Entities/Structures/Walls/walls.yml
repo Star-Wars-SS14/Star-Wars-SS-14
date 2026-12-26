@@ -12,6 +12,7 @@
   - type: ExplosionResistance # SW: preserve walls during orbital strikes
     modifiers:
       SWOrbitalHighExplosive: 0
+      SWOrbitalStrikeHighExplosive: 0
   - type: Anchorable
     flags:
     - Anchorable

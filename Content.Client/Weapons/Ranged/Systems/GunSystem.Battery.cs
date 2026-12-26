@@ -1,4 +1,5 @@
 using Content.Shared.Weapons.Ranged.Components;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client.Weapons.Ranged.Systems;
 
@@ -22,6 +23,15 @@ public sealed partial class GunSystem
 
     private void OnControl(Entity<BatteryAmmoProviderComponent> ent, ref AmmoCounterControlEvent args)
     {
-        args.Control = new BoxesStatusControl();
+        // SW: Read the projectile prototype's ammo color for the battery ammo counter.
+        Color? color = null;
+
+        if (ProtoMan.TryIndex<EntityPrototype>(ent.Comp.Prototype, out var projectileProto) &&
+            projectileProto.TryComp<AmmoComponent>(out var ammo, Factory))
+        {
+            color = ammo.Color;
+        }
+
+        args.Control = new BoxesStatusControl(color);
     }
 }

@@ -1,0 +1,12 @@
+- type: entity
+  parent: MuzzleFlashEffect
+  id: SWMuzzleFlashEffect
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: BelowMobs
+    layers:
+    - shader: unshaded
+      map: [ "enum.EffectLayers.Unshaded" ]
+      sprite: _SW/Objects/Weapons/Guns/Projectiles/muzzle_flash.rsi
+      state: muzzle

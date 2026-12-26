@@ -236,15 +236,20 @@ public sealed class BulletRender : BaseBulletRenderer
 
 public sealed class BatteryBulletRenderer : BaseBulletRenderer
 {
-    private static readonly Color ItemColor = Color.FromHex("#E00000");
+    private static readonly Color DefaultItemColor = Color.FromHex("#E00000");
     private static readonly Color ItemColorGone = Color.Black;
+
+    private readonly Color _itemColor;
 
     private const int SizeH = 10;
     private const int SizeV = 10;
     private const int Separation = 4;
 
-    public BatteryBulletRenderer()
+    // SW: Allow per-ammo colors; null keeps the vanilla red.
+    public BatteryBulletRenderer(Color? itemColor = null)
     {
+        _itemColor = itemColor ?? DefaultItemColor;
+
         Parameters = new LayoutParameters
         {
             ItemWidth = SizeH,
@@ -257,7 +262,7 @@ public sealed class BatteryBulletRenderer : BaseBulletRenderer
 
     protected override void DrawItem(DrawingHandleScreen handle, Vector2 renderPos, bool spent, bool altColor)
     {
-        var color = spent ? ItemColorGone : ItemColor;
+        var color = spent ? ItemColorGone : _itemColor;
         handle.DrawRect(UIBox2.FromDimensions(renderPos, new Vector2(SizeH, SizeV)), color);
     }
 }

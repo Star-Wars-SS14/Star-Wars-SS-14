@@ -13,10 +13,14 @@ public sealed class MuzzleFlashEvent : EntityEventArgs
 
     public Angle Angle;
 
-    public MuzzleFlashEvent(NetEntity uid, string prototype, Angle angle)
+    // SW: Optional ammo color used to tint the muzzle flash and its light.
+    public Color? Color;
+
+    public MuzzleFlashEvent(NetEntity uid, string prototype, Angle angle, Color? color = null)
     {
         Uid = uid;
         Prototype = prototype;
         Angle = angle;
+        Color = color;
     }
 }

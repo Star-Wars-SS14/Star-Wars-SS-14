@@ -343,6 +343,10 @@ public sealed partial class GunSystem : SharedGunSystem
             lifetime = despawn.Lifetime;
         }
 
+        // SW: Tint the flash and light with the ammo color; unset keeps vanilla visuals.
+        var flashColor = message.Color ?? Color.White;
+        var lightColor = message.Color ?? Color.FromHex("#cc8e2b");
+
         var anim = new Animation()
         {
             Length = TimeSpan.FromSeconds(lifetime),
@@ -355,8 +359,8 @@ public sealed partial class GunSystem : SharedGunSystem
                     InterpolationMode = AnimationInterpolationMode.Linear,
                     KeyFrames =
                     {
-                        new AnimationTrackProperty.KeyFrame(Color.White.WithAlpha(1f), 0),
-                        new AnimationTrackProperty.KeyFrame(Color.White.WithAlpha(0f), lifetime)
+                        new AnimationTrackProperty.KeyFrame(flashColor.WithAlpha(1f), 0),
+                        new AnimationTrackProperty.KeyFrame(flashColor.WithAlpha(0f), lifetime)
                     }
                 }
             }
@@ -372,7 +376,7 @@ public sealed partial class GunSystem : SharedGunSystem
 
         Lights.SetEnabled(gunUid, true, light);
         Lights.SetRadius(gunUid, 2f, light);
-        Lights.SetColor(gunUid, Color.FromHex("#cc8e2b"), light);
+        Lights.SetColor(gunUid, lightColor, light);
         Lights.SetEnergy(gunUid, 5f, light);
 
         var animTwo = new Animation()

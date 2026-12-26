@@ -14,8 +14,21 @@ public sealed partial class SWPdaTerminalComponent : Component
     [DataField, AutoNetworkedField]
     public string FactionId = string.Empty;
 
+    /// <summary>
+    /// Faction style key used by the client terminal theme (for example "sobrik").
+    /// Lets sub-factions use their own accent instead of the major faction's one.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public string FactionStyleId = string.Empty;
+
     [DataField, AutoNetworkedField]
     public Color FactionColor = Color.White;
+
+    /// <summary>
+    /// Secondary tint used by the PDA screen shader for the sweep highlight.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public Color FactionSilkColor = Color.FromHex("#ffffff");
 
     /// <summary>
     /// Chassis body colour of the PDA window, meant to match the item sprite's body.

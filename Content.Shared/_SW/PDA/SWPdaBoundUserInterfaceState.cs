@@ -13,7 +13,9 @@ public sealed class SWPdaBoundUserInterfaceState : BoundUserInterfaceState
     public string? StationName;
     public string FactionName = string.Empty;
     public string FactionId = string.Empty;
+    public string FactionStyleId = string.Empty;
     public string FactionColor = "#ffffff";
+    public string FactionSilkColor = "#ffffff";
     public string ChassisColor = "#2b3138";
     public int Balance;
     public string CurrencyShortName = "₡";

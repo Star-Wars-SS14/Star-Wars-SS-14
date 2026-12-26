@@ -30,11 +30,10 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
 
     private const float TickerSpeed = 55f;
     private const float TickerGap = 48f;
+    private const float TickerClipLeftMargin = 4f;
     private const string TickerSeparator = "   |   ";
     private const string RowDash = " - ";
     private const string SelectedMark = "> ";
-
-    private const int TickerChromeOffset = 170;
 
     private static readonly Color LedOn = Color.FromHex("#5CB353");
     private static readonly Color LedOff = Color.FromHex("#3a2a2a");
@@ -62,7 +61,7 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
 
     private Color _factionColor = Color.White;
     private int _currentTab;
-    private int _lastClipWidth = -1;
+    private float _lastClipWidth = -1f;
 
     private TimeSpan _roundElapsedAtLastState;
     private TimeSpan _stateReceivedAt;
@@ -218,7 +217,9 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
         _state = state;
 
         _factionColor = Color.FromHex(state.FactionColor);
-        SetFaction(state.FactionId);
+        // Prefer the sub-faction style key so Sobrik, Intelligence and Sith do not paint
+        // with the generic Empire accent (and likewise for Republic sub-factions).
+        SetFaction(string.IsNullOrEmpty(state.FactionStyleId) ? state.FactionId : state.FactionStyleId);
         SetAccentColor(_factionColor);
 
         _chassisBox.BackgroundColor = Color.FromHex(state.ChassisColor);
@@ -232,7 +233,7 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
         ApplyTabStyles();
 
         _screenStyleBox.SetTint(_factionColor);
-        _screenStyleBox.SetTint2(FactionSilkOf(state.FactionId));
+        _screenStyleBox.SetTint2(Color.FromHex(state.FactionSilkColor));
 
         _cardFrameBox.BorderColor = _factionColor;
         _bodyFrameBox.BorderColor = _factionColor;
@@ -379,7 +380,12 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
         foreach (var quest in state.Quests)
         {
             var captured = quest.Id;
-            var label = new Label { Text = (quest.Id == _selectedQuest ? SelectedMark : string.Empty) + $"{quest.Title}{RowDash}{quest.Reward}" };
+            var text = (quest.Id == _selectedQuest ? SelectedMark : string.Empty) +
+                       (quest.Closed ? $"{Loc.GetString("sw-pda-quest-closed")} " : string.Empty) +
+                       $"{quest.Title}{RowDash}{quest.Reward}";
+            var label = new Label { Text = text };
+            if (quest.Closed)
+                label.FontColorOverride = SWTerminalStyle.TextOff;
             var button = new ContainerButton { HorizontalExpand = true };
             button.AddStyleClass(SWTerminalStyle.OptionItem);
             button.AddChild(label);
@@ -399,13 +405,29 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
             return;
         }
 
-        QuestTitleLabel.Text = selected.Title;
+        QuestTitleLabel.Text = selected.Closed
+            ? $"{selected.Title}{RowDash}{Loc.GetString("sw-pda-quest-closed")}"
+            : selected.Title;
         QuestGiverLabel.Text = Loc.GetString("sw-pda-quest-giver", ("giver", selected.Giver));
         QuestContactLabel.Text = Loc.GetString("sw-pda-quest-contact", ("contact", selected.Contact));
         QuestDescLabel.Text = selected.Description;
-        var needed = Math.Max(1, selected.Needed);
-        QuestProgressBar.Value = Math.Clamp((float) selected.Collected / needed, 0f, 1f);
-        QuestProgressLabel.Text = Loc.GetString("sw-pda-quest-progress", ("collected", selected.Collected), ("needed", selected.Needed));
+
+        // Only server quests track collectable items; user posts have no progress to show.
+        var showProgress = selected.IsServerQuest && selected.Needed > 0;
+        QuestProgressBar.Visible = showProgress;
+        QuestProgressLabel.Visible = showProgress;
+        if (showProgress)
+        {
+            var needed = selected.Needed;
+            QuestProgressBar.Value = Math.Clamp((float) selected.Collected / needed, 0f, 1f);
+            QuestProgressLabel.Text = Loc.GetString("sw-pda-quest-progress", ("collected", selected.Collected), ("needed", selected.Needed));
+        }
+        else
+        {
+            QuestProgressBar.Value = 0;
+            QuestProgressLabel.Text = string.Empty;
+        }
+
         QuestTakersLabel.Text = selected.Takers.Count == 0
             ? Loc.GetString("sw-pda-quest-no-takers")
             : Loc.GetString("sw-pda-quest-takers", ("takers", string.Join(", ", selected.Takers)));
@@ -426,8 +448,10 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
         QuestContactLabel.Text = string.Empty;
         QuestDescLabel.Text = string.Empty;
         QuestProgressLabel.Text = string.Empty;
-        QuestTakersLabel.Text = string.Empty;
         QuestProgressBar.Value = 0;
+        QuestProgressBar.Visible = false;
+        QuestProgressLabel.Visible = false;
+        QuestTakersLabel.Text = string.Empty;
         QuestTakeButton.Visible = false;
         QuestLeaveButton.Visible = false;
         QuestCompleteButton.Visible = false;
@@ -461,7 +485,9 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
             ClockLabel.Text = "--:--";
         }
 
-        var available = PixelSize.X - TickerChromeOffset - VoiceCellPanel.PixelSize.X;
+        // Measure in virtual units: SetWidth and label sizes share the same layout space,
+        // so UI scaling no longer shrinks or stretches the clipped track.
+        var available = TickerRow.Size.X - VoiceCellPanel.Size.X - TickerClipLeftMargin;
         if (available > 0 && available != _lastClipWidth)
         {
             _lastClipWidth = available;
@@ -470,6 +496,8 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
 
         if (_tickerText.Length == 0)
             return;
+        // TickerTextB carries a left margin equal to TickerGap, so one copy-width plus the
+        // gap is exactly the distance between the starts of the two labels.
         var step = TickerTextA.DesiredSize.X + TickerGap;
         if (step <= 0f)
             return;
@@ -477,25 +505,5 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
         if (_tickerOffset >= step)
             _tickerOffset -= step;
         TickerBox.Margin = new Thickness(-_tickerOffset, 0, 0, 0);
-    }
-
-    private static Color FactionSilkOf(string factionId)
-    {
-        return factionId switch
-        {
-            "empire" => Color.FromHex("#ffe9ea"),
-            "republic" => Color.FromHex("#eaf4ff"),
-            "mandalorian" => Color.FromHex("#fff6da"),
-            "blacksun" => Color.FromHex("#ffefdc"),
-            "exchange" => Color.FromHex("#e6fffb"),
-            "sobrik" => Color.FromHex("#fff3dc"),
-            "intelligence" => Color.FromHex("#f3eaff"),
-            "havok" => Color.FromHex("#ffecec"),
-            "jedi" => Color.FromHex("#eef8ff"),
-            "sith" => Color.FromHex("#ffe8e8"),
-            "civilian" => Color.FromHex("#eef3f6"),
-            "rebel" => Color.FromHex("#f2f6e2"),
-            _ => Color.FromHex("#ffffff"),
-        };
     }
 }

@@ -135,14 +135,15 @@
                             <!-- Ticker bar: voice cell + one clipped track holding two copies of the text.
                                  The track box moves by negative Margin; when it has scrolled exactly one
                                  copy width, the offset wraps, so the loop is seamless and nothing overlaps. -->
-                            <BoxContainer Orientation="Horizontal" HorizontalExpand="True" MinHeight="24" Margin="0 4 0 0">
+                            <BoxContainer Name="TickerRow" Orientation="Horizontal" HorizontalExpand="True" MinHeight="24" Margin="0 4 0 0">
                                 <PanelContainer Name="VoiceCellPanel" VerticalExpand="True">
                                     <Label Name="VoiceLabel" StyleClasses="SWTermHeading" VerticalAlignment="Center" Margin="8 0"/>
                                 </PanelContainer>
                                 <PanelContainer Name="TickerClipPanel" RectClipContent="True" HorizontalExpand="True" VerticalExpand="True" Margin="4 0 0 0">
                                     <BoxContainer Name="TickerBox" Orientation="Horizontal" HorizontalAlignment="Left">
                                         <Label Name="TickerTextA" StyleClasses="SWTermText" VerticalAlignment="Center"/>
-                                        <Label Name="TickerTextB" StyleClasses="SWTermText" VerticalAlignment="Center"/>
+                                        <!-- Left margin equals TickerGap in SWPdaMenu.xaml.cs so the loop step stays seamless. -->
+                                        <Label Name="TickerTextB" StyleClasses="SWTermText" VerticalAlignment="Center" Margin="48 0 0 0"/>
                                     </BoxContainer>
                                 </PanelContainer>
                             </BoxContainer>

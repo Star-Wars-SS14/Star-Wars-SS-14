@@ -13,7 +13,9 @@ using Content.Shared.PDA;
 using Content.Shared.Roles;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Server._SW.PDA;
 
@@ -27,13 +29,24 @@ public sealed partial class SWPdaTerminalSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IComponentFactory _componentFactory = default!;
     [Dependency] private ServerGameTicker _gameTicker = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private const float PushInterval = 1.0f;
     private float _pushAccumulator;
 
+    private readonly Dictionary<ProtoId<JobPrototype>, (string FactionId, string FactionName)> _jobFactions = new();
+    private bool _jobFactionsBuilt;
+
+    private readonly List<SWSpireMonitorRowData> _cachedSpireRows = new();
+    private readonly List<SWQuestRecord> _cachedQuests = new();
+    private bool _sharedCacheBuilt;
+    private GameTick _sharedCacheTick;
+
     public override void Initialize()
     {
         base.Initialize();
+
+        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
 
         Subs.BuiEvents<SWPdaTerminalComponent>(SWPdaUiKey.Key, subs =>
         {
@@ -46,9 +59,46 @@ public sealed partial class SWPdaTerminalSystem : EntitySystem
             subs.Event<SWPdaLeaveQuestMessage>(OnLeaveQuest);
             subs.Event<SWPdaCompleteQuestMessage>(OnCompleteQuest);
         });
+
+        SubscribeLocalEvent<SWPdaTerminalComponent, EntInsertedIntoContainerMessage>(OnBankSlotChanged);
+        SubscribeLocalEvent<SWPdaTerminalComponent, EntRemovedFromContainerMessage>(OnBankSlotRemoved);
     }
 
-    private void OnOpened(Entity<SWPdaTerminalComponent> ent, ref BoundUIOpenedEvent args) => PushState(ent);
+    private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
+    {
+        _jobFactions.Clear();
+        _jobFactionsBuilt = false;
+        InvalidateSharedCache();
+    }
+
+    private void InvalidateSharedCache()
+    {
+        _sharedCacheBuilt = false;
+        _cachedSpireRows.Clear();
+        _cachedQuests.Clear();
+    }
+
+    private void OnBankSlotChanged(Entity<SWPdaTerminalComponent> ent, ref EntInsertedIntoContainerMessage args)
+    {
+        if (args.Container.ID != PdaComponent.PdaBankSlotId)
+            return;
+
+        PushState(ent);
+    }
+
+    private void OnBankSlotRemoved(Entity<SWPdaTerminalComponent> ent, ref EntRemovedFromContainerMessage args)
+    {
+        if (args.Container.ID != PdaComponent.PdaBankSlotId)
+            return;
+
+        PushState(ent);
+    }
+
+    private void OnOpened(Entity<SWPdaTerminalComponent> ent, ref BoundUIOpenedEvent args)
+    {
+        InvalidateSharedCache();
+        PushState(ent);
+    }
 
     private void OnToggleFlashlight(Entity<SWPdaTerminalComponent> ent, ref SWPdaToggleFlashlightMessage args)
     {
@@ -76,18 +126,21 @@ public sealed partial class SWPdaTerminalSystem : EntitySystem
     private void OnTakeQuest(Entity<SWPdaTerminalComponent> ent, ref SWPdaTakeQuestMessage args)
     {
         _questBoard.TakeQuestFromTerminal(args.Actor, args.QuestId);
+        InvalidateSharedCache();
         PushState(ent);
     }
 
     private void OnLeaveQuest(Entity<SWPdaTerminalComponent> ent, ref SWPdaLeaveQuestMessage args)
     {
         _questBoard.LeaveQuestFromTerminal(args.Actor, args.QuestId);
+        InvalidateSharedCache();
         PushState(ent);
     }
 
     private void OnCompleteQuest(Entity<SWPdaTerminalComponent> ent, ref SWPdaCompleteQuestMessage args)
     {
         _questBoard.CompleteQuestFromTerminal(args.Actor, args.QuestId);
+        InvalidateSharedCache();
         PushState(ent);
     }
 
@@ -101,7 +154,13 @@ public sealed partial class SWPdaTerminalSystem : EntitySystem
 
         var query = EntityQueryEnumerator<SWPdaTerminalComponent>();
         while (query.MoveNext(out var uid, out var comp))
+        {
+            // Only open UIs need a fresh state; avoids enumerating world systems for every PDA.
+            if (!_ui.IsUiOpen(uid, SWPdaUiKey.Key))
+                continue;
+
             PushState(new Entity<SWPdaTerminalComponent>(uid, comp));
+        }
     }
 
     private void PushState(Entity<SWPdaTerminalComponent> ent)
@@ -113,9 +172,11 @@ public sealed partial class SWPdaTerminalSystem : EntitySystem
         {
             FactionName = Loc.GetString(ent.Comp.FactionName),
             FactionId = ent.Comp.FactionId,
+            FactionStyleId = ent.Comp.FactionStyleId,
             FactionColor = ent.Comp.FactionColor.ToHex(),
+            FactionSilkColor = ent.Comp.FactionSilkColor.ToHex(),
             ChassisColor = ent.Comp.ChassisColor.ToHex(),
-            RoundElapsed = _gameTicker.RoundDuration(),
+            RoundElapsed = _gameTicker.GetRoundTime(),
         };
 
         foreach (var line in ent.Comp.PropagandaLines)
@@ -170,20 +231,45 @@ public sealed partial class SWPdaTerminalSystem : EntitySystem
         }
 
         var bankCard = _itemSlots.GetItemOrNull(ent.Owner, PdaComponent.PdaBankSlotId);
-        if (bankCard != null &&
-            TryComp<SWPersonalBankCardComponent>(bankCard.Value, out var bankCardComp) &&
-            TryComp<SWPersonalBankAccountComponent>(bankCardComp.Mind, out var account))
+        if (bankCard is { } bankCardUid &&
+            !TerminatingOrDeleted(bankCardUid) &&
+            !EntityManager.IsQueuedForDeletion(bankCardUid) &&
+            TryComp<SWPersonalBankCardComponent>(bankCardUid, out var bankCardComp) &&
+            TryComp<SWPersonalBankAccountComponent>(bankCardComp.Mind, out var account) &&
+            account.Card == bankCardUid)
         {
             state.HasBankCard = true;
+            state.Balance = account.Balance;
             if (_prototype.TryIndex(account.Currency, out var currency) && currency != null)
                 state.CurrencyShortName = Loc.GetString(currency.ShortName);
         }
+
+        EnsureSharedCache();
+        state.SpireRows.AddRange(_cachedSpireRows);
+        state.Quests.AddRange(_cachedQuests);
+
+        _ui.SetUiState(ent.Owner, SWPdaUiKey.Key, state);
+    }
+
+    /// <summary>
+    /// Builds the world-derived parts of the state (spire list and shared quest pool) once per tick.
+    /// </summary>
+    private void EnsureSharedCache()
+    {
+        var tick = _timing.CurTick;
+        if (_sharedCacheBuilt && _sharedCacheTick == tick)
+            return;
+
+        _sharedCacheBuilt = true;
+        _sharedCacheTick = tick;
+        _cachedSpireRows.Clear();
+        _cachedQuests.Clear();
 
         var spires = EntityQueryEnumerator<SWFactionSpireComponent>();
         while (spires.MoveNext(out var spireUid, out var spire))
         {
             var isNeutral = spire.OwnerFaction == string.Empty;
-            state.SpireRows.Add(new SWSpireMonitorRowData
+            _cachedSpireRows.Add(new SWSpireMonitorRowData
             {
                 SpireName = MetaData(spireUid).EntityName ?? string.Empty,
                 OwnerFaction = spire.OwnerFaction,
@@ -197,11 +283,7 @@ public sealed partial class SWPdaTerminalSystem : EntitySystem
             });
         }
 
-        var boards = EntityQueryEnumerator<SWQuestBoardComponent>();
-        while (boards.MoveNext(out _, out var board))
-            state.Quests.AddRange(board.Quests);
-
-        _ui.SetUiState(ent.Owner, SWPdaUiKey.Key, state);
+        _questBoard.AppendQuestsTo(_cachedQuests);
     }
 
     /// <summary>
@@ -209,20 +291,38 @@ public sealed partial class SWPdaTerminalSystem : EntitySystem
     /// </summary>
     private bool TryMatchFaction(ProtoId<JobPrototype> job, out string factionId, out string factionName)
     {
+        EnsureJobFactions();
+        if (_jobFactions.TryGetValue(job, out var match))
+        {
+            factionId = match.FactionId;
+            factionName = match.FactionName;
+            return true;
+        }
+
         factionId = string.Empty;
         factionName = string.Empty;
+        return false;
+    }
+
+    private void EnsureJobFactions()
+    {
+        if (_jobFactionsBuilt)
+            return;
+
+        _jobFactions.Clear();
         foreach (var proto in _prototype.EnumeratePrototypes<EntityPrototype>())
         {
             if (!proto.TryGetComponent<SWFactionComponent>(out var faction, _componentFactory))
                 continue;
-            if (!faction.RelatedJobs.Contains(job))
-                continue;
 
-            factionId = proto.ID;
-            factionName = faction.Name;
-            return true;
+            foreach (var job in faction.RelatedJobs)
+            {
+                if (!_jobFactions.ContainsKey(job))
+                    _jobFactions[job] = (proto.ID, faction.Name);
+            }
         }
-        return false;
+
+        _jobFactionsBuilt = true;
     }
 
     private Color GetFactionColor(string factionId)

@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._SW.PDA; // SW: terminal check for the bank slot
 using Content.Shared.Containers.ItemSlots; // SW: ItemSlotsSystem for PDA bank slot
 using Content.Shared.Hands.Components;
 using Content.Shared.Inventory;
@@ -57,6 +58,7 @@ public sealed partial class SWPersonalBankSystem
             while (idSlots.NextItem(out var idItem))
             {
                 if (TryComp<PdaComponent>(idItem, out _) &&
+                    HasComp<SWPdaTerminalComponent>(idItem) &&
                     _itemSlots.TryInsert(idItem, PdaComponent.PdaBankSlotId, card, body))
                     return true;
             }

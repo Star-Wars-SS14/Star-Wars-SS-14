@@ -1,6 +1,7 @@
 using Content.Server.Access.Components;
 using Content.Shared._SW.Droids;
 using Content.Shared._SW.TaskSystem;
+using Content.Shared.Access.Systems;
 using Content.Shared.Inventory;
 using Content.Shared.Roles;
 using Content.Shared.Silicons.Borgs.Components;
@@ -11,6 +12,7 @@ namespace Content.Server._SW.Droids;
 public sealed partial class SWDroidLoyaltySystem : EntitySystem
 {
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedIdCardSystem _idCards = default!;
 
     public bool IsTargetProtected(EntityUid droid, EntityUid target)
     {
@@ -44,12 +46,22 @@ public sealed partial class SWDroidLoyaltySystem : EntitySystem
     {
         job = default;
 
-        if (_inventory.TryGetSlotEntity(target, "id", out var idCard) &&
-            TryComp<PresetIdCardComponent>(idCard, out var idCardComp) &&
-            idCardComp.JobName != null)
+        if (_inventory.TryGetSlotEntity(target, "id", out var idSlot) &&
+            _idCards.TryGetIdCard(idSlot.Value, out var idCard))
         {
-            job = idCardComp.JobName.Value;
-            return true;
+            // The id slot may hold a PDA with the ID card nested inside it.
+            if (TryComp<PresetIdCardComponent>(idCard.Owner, out var idCardComp) &&
+                idCardComp.JobName != null)
+            {
+                job = idCardComp.JobName.Value;
+                return true;
+            }
+
+            if (idCard.Comp.JobPrototype is { } jobPrototype)
+            {
+                job = jobPrototype;
+                return true;
+            }
         }
 
         if (TryComp<PresetIdCardComponent>(target, out var targetIdComp) &&

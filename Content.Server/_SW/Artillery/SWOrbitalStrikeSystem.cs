@@ -104,19 +104,20 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
         Dirty(ent);
         if (!ent.Comp.Precision)
             _pvs.AddGlobalOverride(ent.Owner);
-        if (warning != null &&
-            (!TryComp<SWStrikeWarningCooldownComponent>(mapEntity, out var cooldown) || _timing.CurTime >= cooldown.NextWarning))
+        if (warning == null ||
+            (warning.Cooldown > 0 && TryComp<SWStrikeWarningCooldownComponent>(mapEntity, out var cooldown) &&
+             _timing.CurTime < cooldown.NextWarning))
+            return;
+
+        var position = _transform.ToMapCoordinates(new EntityCoordinates(state.Grid, state.Center)).Position;
+        var seconds = (int) Math.Ceiling(lead);
+        var message = Loc.GetString("sw-strike-radio-warning", ("x", (int) MathF.Floor(position.X)),
+            ("y", (int) MathF.Floor(position.Y)), ("seconds", seconds));
+        if (_strikeRadio.Announce(ent, state.Map, warning.Channels, message,
+                Loc.GetString("artillery-console-announcement-sent-by"), warning.Color, warning.Sound) && warning.Cooldown > 0)
         {
-            var position = _transform.ToMapCoordinates(new EntityCoordinates(state.Grid, state.Center)).Position;
-            var seconds = (int) Math.Ceiling(lead);
-            var message = Loc.GetString("sw-strike-radio-warning", ("x", (int) MathF.Floor(position.X)),
-                ("y", (int) MathF.Floor(position.Y)), ("seconds", seconds));
-            if (_strikeRadio.Announce(ent, state.Map, warning.Channels, message,
-                    Loc.GetString("artillery-console-announcement-sent-by"), warning.Color, warning.Sound))
-            {
-                cooldown = EnsureComp<SWStrikeWarningCooldownComponent>(mapEntity);
-                cooldown.NextWarning = _timing.CurTime + TimeSpan.FromSeconds(Math.Max(0f, warning.Cooldown));
-            }
+            var mapCooldown = EnsureComp<SWStrikeWarningCooldownComponent>(mapEntity);
+            mapCooldown.NextWarning = _timing.CurTime + TimeSpan.FromSeconds(warning.Cooldown);
         }
     }
 

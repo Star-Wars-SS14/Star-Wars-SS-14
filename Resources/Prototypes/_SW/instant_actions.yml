@@ -97,6 +97,8 @@
   suffix: Precision
   parent: SWOrbitalWarningBase
   components:
+  - type: SWStrikeWarning
+    cooldown: 0
   - type: SWOrbitalStrike
     precision: true
     finalIntensity: 680

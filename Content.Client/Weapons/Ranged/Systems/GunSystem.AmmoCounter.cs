@@ -121,7 +121,9 @@ public sealed partial class GunSystem
         private readonly BatteryBulletRenderer _bullets;
         private readonly Label _ammoCount;
 
-        public BoxesStatusControl()
+        // SW start: pass the ammo color through; null keeps the vanilla renderer color.
+        public BoxesStatusControl(Color? color = null)
+        // SW end
         {
             MinHeight = 15;
             HorizontalExpand = true;
@@ -132,7 +134,9 @@ public sealed partial class GunSystem
                 Orientation = BoxContainer.LayoutOrientation.Horizontal,
                 Children =
                 {
-                    (_bullets = new BatteryBulletRenderer
+                    // SW start: draw the indicator cells with the ammo color.
+                    (_bullets = new BatteryBulletRenderer(color)
+                    // SW end
                     {
                         Margin = new Thickness(0, 0, 5, 0),
                         HorizontalExpand = true

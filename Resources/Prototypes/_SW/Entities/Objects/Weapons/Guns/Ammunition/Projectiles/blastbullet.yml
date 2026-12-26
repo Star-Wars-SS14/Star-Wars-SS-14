@@ -62,7 +62,7 @@
   - type: Ammo
     color: "#49C728"
     muzzleFlash: SWMuzzleFlashEffect
-  
+
 - type: entity
   id: SWJ111Bullet
   categories: [ HideSpawnMenu ]
@@ -104,7 +104,7 @@
   - type: Ammo
     color: "#F14A4A"
     muzzleFlash: SWMuzzleFlashEffect
-  
+
 
 #Machine guns
 

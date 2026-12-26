@@ -1,6 +1,7 @@
 using Content.Client.DisplacementMap;
 using Content.Client.Toggleable;
 using Content.Shared._SW.ForceAbilities;
+using Content.Client._SW.SaberEffects;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -32,6 +33,9 @@ public sealed partial class SWWeaponBlockVisualsSystem : EntitySystem
 
     private void OnGetInhandVisuals(EntityUid uid, SWWeaponBlockComponent component, GetInhandVisualsEvent args)
     {
+        if (EntityManager.System<SWSaberMotionSystem>().TryApplyHeldSaberVisuals(uid, args))
+            return;
+
         if (component.BlockInhand == null ||
             !TryComp(uid, out AppearanceComponent? appearance) ||
             !_appearance.TryGetData<bool>(uid, SWWeaponBlockVisuals.Blocking, out var blocking, appearance) || !blocking ||

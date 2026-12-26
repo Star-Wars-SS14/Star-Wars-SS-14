@@ -56,12 +56,15 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
                 continue;
             }
 
+            OnSuccessfulMeleeBlock(blockWeapon.Owner, entity, ent.Owner, args.User);
             args.Handled = true;
             PopupSystem.PopupPredicted(Loc.GetString(HitBlockedPopup), ent.Owner, null, PopupType.Medium);
             DisableBlock(blockWeapon);
             break;
         }
     }
+
+    protected virtual void OnSuccessfulMeleeBlock(EntityUid weapon, EntityUid defender, EntityUid attackingWeapon, EntityUid attacker) { }
 
     private void OnDeselectInHand(Entity<SWWeaponBlockComponent> ent, ref HandDeselectedEvent args)
     {

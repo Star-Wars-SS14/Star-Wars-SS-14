@@ -11,5 +11,9 @@ namespace Content.Server._SW.Force.Systems;
 
 public sealed partial class SWMeleeWeaponSystem : SWSharedMeleeWeaponSystem
 {
-
+    public override void Initialize()
+    {
+        base.Initialize();
+        InitializeSaberEffects();
+    }
 }

@@ -8,12 +8,15 @@ using System.Numerics;
 using Robust.Shared.Containers;
 using Content.Shared.Verbs;
 using Robust.Shared.Utility;
+using Robust.Shared.Player;
 using Content.Shared.Stunnable;
 using Content.Server.Actions;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Server._SW.Unpickuppable;
 using Content.Shared._SW.ForceAbilities;
+using Content.Shared._SW.SaberEffects;
+using Content.Shared.Throwing;
 
 namespace Content.Server._SW;
 public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
@@ -23,10 +26,13 @@ public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physicsSystem = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private ActionsSystem _actionsSystem = default!;
+    [Dependency] private ThrownItemSystem _thrownItemSystem = default!;
     public override void Initialize()
     {
         SubscribeLocalEvent<ForceAbilityDistanceInteractComponent, ComponentInit>(OnCompInit);
+        SubscribeLocalEvent<ForceAbilityDistanceInteractComponent, ComponentShutdown>(OnCompShutdown);
         SubscribeLocalEvent<BeingAttractedByForceComponent, EntGotInsertedIntoContainerMessage>(OnAttractedObjectGetInserted);
+        SubscribeLocalEvent<BeingAttractedByForceComponent, ComponentShutdown>(OnAttractionShutdown);
         SubscribeLocalEvent<BeingMovedByForceComponent, EntGotInsertedIntoContainerMessage>(OnMovedObjectGetInserted);
         SubscribeLocalEvent<ForceAbilityDistanceInteractComponent, AttractByForceRequestedEvent>(OnAttractRequested);
     }
@@ -35,6 +41,11 @@ public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
     {
         if (ent.Comp.GrantAttractAction)
             _actionsSystem.AddAction(ent.Owner, ent.Comp.ActionAttractPrototype);
+    }
+
+    private void OnCompShutdown(Entity<ForceAbilityDistanceInteractComponent> ent, ref ComponentShutdown args)
+    {
+        StopAttractingByForce(ent.Owner, ent.Comp);
     }
 
     private void OnAttractRequested(Entity<ForceAbilityDistanceInteractComponent> ent, ref AttractByForceRequestedEvent args)
@@ -62,7 +73,19 @@ public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
         {
             return;
         }
-        StopAttractingByForce(ent.Comp.User.Value);
+        if (TryComp<ForceAbilityDistanceInteractComponent>(ent.Comp.User.Value, out var userComp) &&
+            userComp.CurrentAttractingItem == ent.Owner)
+            StopAttractingByForce(ent.Comp.User.Value, userComp);
+    }
+
+    private void OnAttractionShutdown(Entity<BeingAttractedByForceComponent> ent, ref ComponentShutdown args)
+    {
+        if (ent.Comp.User is not { } user ||
+            !TryComp<ForceAbilityDistanceInteractComponent>(user, out var userComp) ||
+            userComp.CurrentAttractingItem != ent.Owner)
+            return;
+
+        StopAttractingByForce(user, userComp, ent.Comp, attractionShuttingDown: true);
     }
 
     public override void Update(float frameTime)
@@ -85,6 +108,13 @@ public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
                     continue;
                 }
 
+                if (!TryComp<BeingAttractedByForceComponent>(comp.CurrentAttractingItem.Value, out var attracted) ||
+                    attracted.User != uid)
+                {
+                    StopAttractingByForce(uid, comp);
+                    continue;
+                }
+
                 MapCoordinates usercords = _transformSystem.GetMapCoordinates(uid);
                 MapCoordinates targetcords = _transformSystem.GetMapCoordinates(comp.CurrentAttractingItem.Value);
                 if (_interactionSystem.InRangeUnobstructed(usercords, comp.CurrentAttractingItem.Value, range: 100f) &&
@@ -96,14 +126,26 @@ public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
                 {
                     var item = comp.CurrentAttractingItem.Value;
                     var returnToAnyHand = comp.ReturnToAnyHand;
+                    var flightId = TryComp<SWSaberFlightComponent>(item, out var flight) && flight.Returning
+                        ? flight.FlightId
+                        : 0;
+                    if ((usercords.Position - targetcords.Position).Length() < SharedInteractionSystem.InteractionRange &&
+                        TryComp<SWSwordThrowableComponent>(item, out var sword) && sword.OwnsThrowPickupBlock &&
+                        TryComp<ThrownItemComponent>(item, out var thrown))
+                    {
+                        // Transfer the throw-owned pickup block to the attraction before its cleanup.
+                        _thrownItemSystem.StopThrow(item, thrown);
+                    }
                     StopAttractingByForce(uid, comp);
                     if ((usercords.Position - targetcords.Position).Length() >= SharedInteractionSystem.InteractionRange)
                         continue;
 
-                    if (returnToAnyHand)
-                        _handsSystem.TryPickupAnyHand(uid, item);
-                    else
-                        _handsSystem.TryPickup(uid, item);
+                    var pickedUp = returnToAnyHand
+                        ? _handsSystem.TryPickupAnyHand(uid, item)
+                        : _handsSystem.TryPickup(uid, item);
+                    if (pickedUp && flightId != 0)
+                        RaiseNetworkEvent(new SWSaberCaughtEvent(GetNetEntity(item), GetNetEntity(uid), flightId),
+                            Filter.Pvs(uid, entityManager: EntityManager));
                 }
             }
         }
@@ -129,20 +171,42 @@ public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
             return;
         }
 
-        if (comp.IsAttracting && comp.CurrentAttractingItem == target)
+        if (comp.IsAttracting && comp.CurrentAttractingItem == target &&
+            TryComp<BeingAttractedByForceComponent>(target, out var currentAttraction) && currentAttraction.User == forceUser)
         {
             comp.ReturnToAnyHand |= returnToAnyHand;
+            MarkSaberFlightReturning(target);
             return;
         }
 
         if (comp.CurrentAttractingItem != null)
             StopAttractingByForce(forceUser, comp);
 
+        if (TryComp<BeingAttractedByForceComponent>(target, out var existing) && existing.User != forceUser)
+        {
+            if (existing.User is { } previousUser &&
+                TryComp<ForceAbilityDistanceInteractComponent>(previousUser, out var previousComp) &&
+                previousComp.CurrentAttractingItem == target)
+                StopAttractingByForce(previousUser, previousComp, existing, preserveSaberFlight: true);
+        }
+
         comp.IsAttracting = true;
         comp.CurrentAttractingItem = target;
         comp.ReturnToAnyHand = returnToAnyHand;
-        EnsureComp<BeingAttractedByForceComponent>(target).User = forceUser;
+        var attraction = EnsureComp<BeingAttractedByForceComponent>(target);
+        attraction.User = forceUser;
+        attraction.OwnsPickupBlock |= !HasComp<SWUnpickuppableComponent>(target);
         EnsureComp<SWUnpickuppableComponent>(target);
+        MarkSaberFlightReturning(target);
+    }
+
+    private void MarkSaberFlightReturning(EntityUid target)
+    {
+        if (!TryComp<SWSaberFlightComponent>(target, out var flight) || flight.Returning)
+            return;
+
+        flight.Returning = true;
+        Dirty(target, flight);
     }
 
     public void StopAttractingByForce(EntityUid user, ForceAbilityDistanceInteractComponent? comp = null)
@@ -161,15 +225,26 @@ public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
             return;
         }
 
-        var item = comp.CurrentAttractingItem.Value;
+        StopAttractingByForce(user, comp, CompOrNull<BeingAttractedByForceComponent>(comp.CurrentAttractingItem.Value));
+    }
+
+    private void StopAttractingByForce(EntityUid user, ForceAbilityDistanceInteractComponent comp,
+        BeingAttractedByForceComponent? attracted, bool attractionShuttingDown = false, bool preserveSaberFlight = false)
+    {
+        var item = comp.CurrentAttractingItem!.Value;
         comp.IsAttracting = false;
         comp.CurrentAttractingItem = null;
         comp.ReturnToAnyHand = false;
-        if (TerminatingOrDeleted(item))
+        if (TerminatingOrDeleted(item) ||
+            attracted == null || attracted.User != user)
             return;
 
         _physicsSystem.SetLinearVelocity(item, Vector2.Zero);
-        RemComp<BeingAttractedByForceComponent>(item);
-        RemComp<SWUnpickuppableComponent>(item);
+        if (!preserveSaberFlight)
+            RemComp<SWSaberFlightComponent>(item);
+        if (!attractionShuttingDown)
+            RemComp<BeingAttractedByForceComponent>(item);
+        if (attracted.OwnsPickupBlock)
+            RemComp<SWUnpickuppableComponent>(item);
     }
 }

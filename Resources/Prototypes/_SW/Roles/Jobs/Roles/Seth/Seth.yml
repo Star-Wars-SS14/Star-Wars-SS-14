@@ -499,13 +499,13 @@
 - type: startingGear
   id: ExchangeCaptainGear
   equipment:
-    outerClothing: SWExchangeSuit
-    jumpsuit: SWClothingUniformJumpsuitFleece
-    belt: ClothingBeltAssault
+    outerClothing: SWExchangeCaptainVest
+    jumpsuit: SWExchangeCaptainJumpsuit
+    belt: SWExchangeCaptainBelt
     back: ClothingBackpackMilitarySatchel
-    shoes: SWClothingShoesBootsExchange
-    gloves: ClothingHandsGlovesCombat
-    head: SW_ClothingHeadExchangeHelmet
+    shoes: SWExchangeCaptainBoots
+    gloves: SWExchangeCaptainGloves
+    head: SWExchangeCaptainHelmet
     id: SWIDCardExchangeCaptain
     ears: SWClothingHeadsetExchange
     suitstorage: SWMK3BlasterRifle
@@ -513,14 +513,14 @@
 - type: startingGear
   id: ExchangeOperativeGear
   equipment:
-    outerClothing: SWExchangeSuit
-    jumpsuit: SWClothingUniformJumpsuitFleece
-    belt: ClothingBeltSalvageWebbing
+    outerClothing: SWExchangeGangsterVest
+    jumpsuit: SWExchangeGangsterJumpsuit
+    belt: SWExchangeGangsterBelt
     back: ClothingBackpackMilitarySatchel
-    gloves: ClothingHandsGlovesColorBlack
+    gloves: SWExchangeGangsterGloves
     eyes: ClothingEyesGlassesSunglasses
-    shoes: SWClothingShoesBootsExchange
-    head: SW_ClothingHeadExchangeHelmet
+    shoes: SWExchangeGangsterBoots
+    head: SWExchangeGangsterHelmet
     id: SWIDCardExchangeOperative
     ears: SWClothingHeadsetExchange
     suitstorage: SWMK3BlasterRifle

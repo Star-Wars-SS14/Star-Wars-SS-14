@@ -84,11 +84,6 @@ public sealed partial class SWStrikeRadioSystem : EntitySystem
             {
                 if ((!radio.ReceiveAllChannels && !radio.Channels.Contains(id)) || !ProtoMan.TryIndex(id, out RadioChannelPrototype? channel))
                     continue;
-                var send = new RadioSendAttemptEvent(channel, source);
-                RaiseLocalEvent(ref send);
-                RaiseLocalEvent(source, ref send);
-                if (send.Cancelled)
-                    continue;
                 var receive = new RadioReceiveAttemptEvent(channel, source, uid);
                 RaiseLocalEvent(ref receive);
                 RaiseLocalEvent(uid, ref receive);

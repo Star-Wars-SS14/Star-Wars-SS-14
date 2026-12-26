@@ -34,11 +34,29 @@
     canCreateVacuum: false
 
 - type: entity
+  id: SWOrbitalWarningBase
+  abstract: true
+  parent: SWAdminInstantEffectBase
+  components:
+  - type: SWStrikeWarning
+    lead: 15
+    cooldown: 30
+    color: "#d24a4a"
+    sound:
+      path: /Audio/_SW/Effects/imperial_strike_warning.ogg
+    channels:
+    - SWEmpireGarnison
+    - SWEmpireRegular
+    - SWEmpireIntelligence
+    - SWEmpireCommander
+    - SWEmpirePilots
+
+- type: entity
   id: SWOrbitalBombardmentInstantEffect
   name: orbital bombardment
   description: A series of high-explosive blasts over an area, ending with a central strike. Walls and trees remain intact.
   suffix: Area 10 s
-  parent: SWAdminInstantEffectBase
+  parent: SWOrbitalWarningBase
   components:
   - type: SWOrbitalStrike
     sound:
@@ -77,7 +95,7 @@
   name: orbital strike
   description: One powerful high-explosive blast at the target. Walls and trees remain intact.
   suffix: Precision
-  parent: SWAdminInstantEffectBase
+  parent: SWOrbitalWarningBase
   components:
   - type: SWOrbitalStrike
     precision: true

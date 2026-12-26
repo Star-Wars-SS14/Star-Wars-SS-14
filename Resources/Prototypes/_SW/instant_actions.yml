@@ -89,3 +89,65 @@
         volume: 3
         referenceDistance: 4
         rolloffFactor: 0.6
+
+- type: entity
+  id: SWAirstrikeInstantEffect
+  name: Imperial airstrike
+  parent: SWAdminInstantEffectBase
+  placement:
+    mode: SWAirstrikePlacement
+  components:
+  - type: SWAirstrike
+  - type: SWAirstrikeRuntime
+    impactTotalIntensity: 620
+    impactIntensitySlope: 7.5
+    impactMaxTileIntensity: 34.5
+    reportDelay: 6
+    warningLead: 2
+    reportColor: "#d24a4a"
+    flybySound: /Audio/_SW/Effects/airstrike_flyby.ogg
+    fallSound: /Audio/_SW/Effects/airstrike_fall.ogg
+    warningSound: /Audio/_SW/Effects/airstrike_warning.ogg
+    channels:
+    - SWEmpireGarnison
+    - SWEmpireRegular
+    - SWEmpireIntelligence
+    - SWEmpireCommander
+    - SWEmpirePilots
+    reports:
+      North:
+        direction: sw-airstrike-direction-n
+        sound: /Audio/_SW/Effects/airstrike_radio_n.ogg
+      NorthEast:
+        direction: sw-airstrike-direction-ne
+        sound: /Audio/_SW/Effects/airstrike_radio_ne.ogg
+      East:
+        direction: sw-airstrike-direction-e
+        sound: /Audio/_SW/Effects/airstrike_radio_e.ogg
+      SouthEast:
+        direction: sw-airstrike-direction-se
+        sound: /Audio/_SW/Effects/airstrike_radio_se.ogg
+      South:
+        direction: sw-airstrike-direction-s
+        sound: /Audio/_SW/Effects/airstrike_radio_s.ogg
+      SouthWest:
+        direction: sw-airstrike-direction-sw
+        sound: /Audio/_SW/Effects/airstrike_radio_sw.ogg
+      West:
+        direction: sw-airstrike-direction-w
+        sound: /Audio/_SW/Effects/airstrike_radio_w.ogg
+      NorthWest:
+        direction: sw-airstrike-direction-nw
+        sound: /Audio/_SW/Effects/airstrike_radio_nw.ogg
+
+- type: entity
+  id: SWAirstrikeFlareInstantEffect
+  name: Signal drop
+  parent: SWAdminInstantEffectBase
+  placement:
+    mode: SWAirstrikePlacement
+  components:
+  - type: SWAirstrike
+    signalFlare: true
+  - type: SWAirstrikeRuntime
+    flybySound: /Audio/_SW/Effects/airstrike_flyby.ogg

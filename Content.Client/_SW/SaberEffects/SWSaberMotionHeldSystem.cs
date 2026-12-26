@@ -184,6 +184,8 @@ public sealed partial class SWSaberMotionSystem
                 _overlay.ClearHeld(weapon);
                 continue;
             }
+            if (!sprite.Visible)
+                _overlay.ClearHeld(weapon);
             if (!_appearance.TryGetData<Color>(weapon, ToggleableVisuals.Color, out var color))
             {
                 _overlay.ClearHeld(weapon);
@@ -221,7 +223,8 @@ public sealed partial class SWSaberMotionSystem
             _sprites.LayerSetOffset(blade, offset);
             _sprites.LayerSetColor(blade, color);
             var center = _transform.GetWorldPosition(xform) + baseRotation.RotateVec(sprite.Offset);
-            _overlay.SampleHeld(weapon, xform.MapID, center, pose, motion.BladeLength * lengthScale, motion.DoubleBlade, color, now, behind);
+            if (sprite.Visible)
+                _overlay.SampleHeld(weapon, xform.MapID, center, pose, motion.BladeLength * lengthScale, motion.DoubleBlade, color, now, behind);
         }
         foreach (var weapon in _expiredHeld)
             _held.Remove(weapon);

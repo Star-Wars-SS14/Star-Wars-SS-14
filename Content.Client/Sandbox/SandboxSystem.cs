@@ -1,5 +1,7 @@
+using Content.Client._SW.Sandbox;
 using Content.Client.Administration.Managers;
 using Content.Client.Movement.Systems;
+using Robust.Client.Graphics;
 using Content.Client.Sandbox.Components;
 using Content.Shared.Sandbox;
 using Robust.Client.Console;
@@ -20,6 +22,23 @@ namespace Content.Client.Sandbox
         [Dependency] private SharedMapSystem _mapSystem = default!;
 
         [Dependency] private EntityQuery<SandboxCopyableComponent> _sandboxCopyableQuery;
+
+        // SW start: local roof visibility in the sandbox
+        [Dependency] private IOverlayManager _overlayManager = default!;
+        public bool RoofsVisible { get; private set; }
+
+        public void SetRoofsVisible(bool visible)
+        {
+            visible &= SandboxAllowed;
+            if (RoofsVisible == visible)
+                return;
+            RoofsVisible = visible;
+            if (visible)
+                _overlayManager.AddOverlay(new SWSandboxRoofOverlay(EntityManager));
+            else
+                _overlayManager.RemoveOverlay<SWSandboxRoofOverlay>();
+        }
+        // SW end
 
         private bool _sandboxEnabled;
         public bool SandboxAllowed { get; private set; }
@@ -44,12 +63,14 @@ namespace Content.Client.Sandbox
             }
             else
             {
+                SetRoofsVisible(false); // SW: revoke local roof visibility
                 SandboxDisabled?.Invoke();
             }
         }
 
         public override void Shutdown()
         {
+            SetRoofsVisible(false); // SW: remove the local overlay
             _adminManager.AdminStatusUpdated -= CheckStatus;
             base.Shutdown();
         }

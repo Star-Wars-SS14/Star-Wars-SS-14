@@ -16,7 +16,7 @@ public sealed partial class SWQuestBoardSystem
     public bool TryFindNearbyBoard(EntityUid actor, out Entity<SWQuestBoardComponent> board)
     {
         board = default;
-        if (TerminatingOrDeleted(actor) || !TryComp<TransformComponent>(actor, out var actorTransform))
+        if (TerminatingOrDeleted(actor) || !TryComp(actor, out TransformComponent? actorTransform))
             return false;
 
         var actorPosition = _transform.GetWorldPosition(actorTransform);
@@ -26,7 +26,7 @@ public sealed partial class SWQuestBoardSystem
         var boards = EntityQueryEnumerator<SWQuestBoardComponent>();
         while (boards.MoveNext(out var uid, out var component))
         {
-            if (TerminatingOrDeleted(uid) || !TryComp<TransformComponent>(uid, out var boardTransform))
+            if (TerminatingOrDeleted(uid) || !TryComp(uid, out TransformComponent? boardTransform))
                 continue;
             if (actorTransform.MapID != boardTransform.MapID)
                 continue;

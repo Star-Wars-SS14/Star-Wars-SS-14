@@ -1,3 +1,4 @@
+using Content.Shared._SW.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Prototypes;
 
@@ -21,17 +22,21 @@ public sealed partial class GunSystem
         boxes.Update(ent.Comp.Shots, ent.Comp.Capacity);
     }
 
+    // SW start: read the muzzle flash color from the projectile's ammo prototype.
     private void OnControl(Entity<BatteryAmmoProviderComponent> ent, ref AmmoCounterControlEvent args)
     {
-        // SW: Read the projectile prototype's ammo color for the battery ammo counter.
         Color? color = null;
 
         if (ProtoMan.TryIndex<EntityPrototype>(ent.Comp.Prototype, out var projectileProto) &&
-            projectileProto.TryComp<AmmoComponent>(out var ammo, Factory))
+            projectileProto.TryComp<AmmoComponent>(out var ammo, Factory) &&
+            ammo.MuzzleFlash is { } muzzleFlash &&
+            ProtoMan.TryIndex<EntityPrototype>(muzzleFlash, out var effectProto) &&
+            effectProto.TryComp<SWMuzzleFlashComponent>(out var swFlash, Factory))
         {
-            color = ammo.Color;
+            color = swFlash.Color;
         }
 
         args.Control = new BoxesStatusControl(color);
     }
+    // SW end
 }

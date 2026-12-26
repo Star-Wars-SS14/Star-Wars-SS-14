@@ -18,8 +18,7 @@
   - type: PointLight
     color: Red
   - type: Ammo
-    color: "#F14A4A"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectRed
 
 - type: entity
   id: SWZ1Bullet
@@ -39,8 +38,7 @@
   - type: PointLight
     color: Yellow
   - type: Ammo
-    color: "#FCD754"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWH206Bullet
@@ -60,8 +58,7 @@
   - type: PointLight
     color: Green
   - type: Ammo
-    color: "#49C728"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectGreen
 
 - type: entity
   id: SWJ111Bullet
@@ -81,8 +78,7 @@
   - type: PointLight
     color: Yellow
   - type: Ammo
-    color: "#FCD754"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWE-1Bullet
@@ -102,8 +98,7 @@
   - type: PointLight
     color: Red
   - type: Ammo
-    color: "#F14A4A"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectRed
 
 
 #Machine guns
@@ -126,8 +121,7 @@
   - type: PointLight
     color: Blue
   - type: Ammo
-    color: "#49B7FD"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectBlue
 
 - type: entity
   id: SWEL34Bullet
@@ -147,8 +141,7 @@
   - type: PointLight
     color: Yellow
   - type: Ammo
-    color: "#FCD754"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWGT13Bullet
@@ -168,8 +161,7 @@
   - type: PointLight
     color: Yellow
   - type: Ammo
-    color: "#FCD754"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWGallantryBullet
@@ -189,8 +181,7 @@
   - type: PointLight
     color: Yellow
   - type: Ammo
-    color: "#FCD754"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWMK1Bullet
@@ -210,8 +201,7 @@
   - type: PointLight
     color: Yellow
   - type: Ammo
-    color: "#FCD754"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 
 #Sniper rifles
@@ -234,8 +224,7 @@
   - type: PointLight
     color: Blue
   - type: Ammo
-    color: "#49B7FD"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectBlue
 
 - type: entity
   id: SWBeryarMK3Bullet
@@ -255,8 +244,7 @@
   - type: PointLight
     color: Yellow
   - type: Ammo
-    color: "#FCD754"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWK406RipperBullet
@@ -276,8 +264,7 @@
   - type: PointLight
     color: Yellow
   - type: Ammo
-    color: "#FCD754"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWScoutBlasterBullet
@@ -297,8 +284,7 @@
   - type: PointLight
     color: Yellow
   - type: Ammo
-    color: "#FCD754"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWBalmorraHandGunBullet
@@ -318,8 +304,7 @@
   - type: PointLight
     color: Yellow
   - type: Ammo
-    color: "#FCD754"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWMK3Bullet
@@ -339,8 +324,7 @@
   - type: PointLight
     color: Yellow
   - type: Ammo
-    color: "#FCD754"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWAnarchyBullet
@@ -360,8 +344,7 @@
   - type: PointLight
     color: Blue
   - type: Ammo
-    color: "#49B7FD"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectBlue
 
 - type: entity
   id: SWM44Bullet
@@ -381,8 +364,7 @@
   - type: PointLight
     color: Red
   - type: Ammo
-    color: "#F14A4A"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectRed
 
 - type: entity
   id: SWUIHBPBullet
@@ -402,5 +384,4 @@
   - type: PointLight
     color: Yellow
   - type: Ammo
-    color: "#FCD754"
-    muzzleFlash: SWMuzzleFlashEffect
+    muzzleFlash: SWMuzzleFlashEffectYellow

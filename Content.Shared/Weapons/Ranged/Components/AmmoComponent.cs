@@ -14,14 +14,6 @@ public partial class AmmoComponent : Component, IShootable
 
     [DataField]
     public EntProtoId? MuzzleFlash = "MuzzleFlashEffect";
-
-    /// <summary>
-    /// Color of the ammo's plasma visuals, used for the ammo counter and muzzle flash.
-    /// Null keeps the default ammo counter and muzzle flash visuals.
-    /// </summary>
-    // SW: Per-ammo visual color shared by the ammo counter and muzzle flash.
-    [DataField]
-    public Color? Color;
 }
 
 /// <summary>

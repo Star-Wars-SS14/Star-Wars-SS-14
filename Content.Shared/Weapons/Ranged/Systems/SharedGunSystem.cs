@@ -577,8 +577,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (sprite == null)
             return;
 
-        // SW: Forward the ammo color so colored ammo tints its muzzle flash.
-        var ev = new MuzzleFlashEvent(GetNetEntity(gun), sprite, worldAngle, component.Color);
+        var ev = new MuzzleFlashEvent(GetNetEntity(gun), sprite, worldAngle);
         CreateEffect(gun, ev, user);
     }
 

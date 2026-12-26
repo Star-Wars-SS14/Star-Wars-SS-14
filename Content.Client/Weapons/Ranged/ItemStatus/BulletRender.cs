@@ -236,19 +236,21 @@ public sealed class BulletRender : BaseBulletRenderer
 
 public sealed class BatteryBulletRenderer : BaseBulletRenderer
 {
-    private static readonly Color DefaultItemColor = Color.FromHex("#E00000");
+    private static readonly Color ItemColor = Color.FromHex("#E00000");
     private static readonly Color ItemColorGone = Color.Black;
 
+    // SW start: loaded cells use the ammo counter color, defaulting to vanilla red.
     private readonly Color _itemColor;
+    // SW end
 
     private const int SizeH = 10;
     private const int SizeV = 10;
     private const int Separation = 4;
 
-    // SW: Allow per-ammo colors; null keeps the vanilla red.
+    // SW start: allow the ammo counter to pass its color while keeping vanilla red by default.
     public BatteryBulletRenderer(Color? itemColor = null)
     {
-        _itemColor = itemColor ?? DefaultItemColor;
+        _itemColor = itemColor ?? ItemColor;
 
         Parameters = new LayoutParameters
         {
@@ -259,10 +261,13 @@ public sealed class BatteryBulletRenderer : BaseBulletRenderer
             VerticalSeparation = Separation
         };
     }
+    // SW end
 
     protected override void DrawItem(DrawingHandleScreen handle, Vector2 renderPos, bool spent, bool altColor)
     {
+        // SW start: draw loaded cells with the ammo color.
         var color = spent ? ItemColorGone : _itemColor;
+        // SW end
         handle.DrawRect(UIBox2.FromDimensions(renderPos, new Vector2(SizeH, SizeV)), color);
     }
 }

@@ -5,6 +5,7 @@ using Content.Shared._SW.ForceAbilities;
 using Content.Shared._SW.ForceAbilities.SWMeleeWeaponSystem;
 using Content.Shared.Effects;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Item.ItemToggle.Components;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Components;
 using Content.Shared.Weapons.Melee.Events;
@@ -269,10 +270,22 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         RaisePredictiveEvent(new LightAttackEvent(GetNetEntity(target), GetNetEntity(weaponUid), GetNetCoordinates(coordinates)));
     }
 
-    private bool CanUseSWWeaponBlock(EntityUid user, EntityUid weapon)
+    internal bool CanUseSWWeaponBlock(EntityUid user, EntityUid weapon)
     {
-        return TryComp<SWWeaponBlockComponent>(weapon, out var block) &&
-               (!block.RequiresForceUser || HasComp<SWForceUserBlockComponent>(user));
+        if (!TryComp<SWWeaponBlockComponent>(weapon, out var block) ||
+            (block.RequiresForceUser && !HasComp<SWForceUserBlockComponent>(user)))
+        {
+            return false;
+        }
+
+        if (block.RequiresActivation &&
+            TryComp<ItemToggleComponent>(weapon, out var toggle) &&
+            !toggle.Activated)
+        {
+            return false;
+        }
+
+        return true;
     }
 
     private void OnMeleeLunge(MeleeLungeEvent ev)

@@ -1,24 +1,16 @@
-using Content.Shared._SW.Vehicle;
 using Content.Shared.Actions;
-using Content.Shared.Damage.Components;
-using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
-using Content.Shared.Popups;
-using Content.Shared.Sprite;
+using Robust.Shared.Network;
 using Robust.Shared.Timing;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Content.Shared._SW.ForceAbilities;
 
 public sealed partial class SWDashAbilitySystem : EntitySystem
 {
-    [Dependency] SharedActionsSystem _actions = default!;
-    [Dependency] IGameTiming _gameTiming = default!;
-    [Dependency] MovementSpeedModifierSystem _movementSpeedModifierSystem = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private MovementSpeedModifierSystem _movementSpeedModifierSystem = default!;
 
     public override void Initialize()
     {
@@ -26,6 +18,7 @@ public sealed partial class SWDashAbilitySystem : EntitySystem
         SubscribeLocalEvent<SWDashAbilityComponent, ComponentInit>(OnCompInit);
         SubscribeLocalEvent<SWDashAbilityComponent, DashRequestedEvent>(OnTryDash);
         SubscribeLocalEvent<SWDashAbilityComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshMovement);
+        SubscribeLocalEvent<SWDashAbilityComponent, AfterAutoHandleStateEvent>(OnAfterAutoHandleState);
     }
 
     private void OnRefreshMovement(Entity<SWDashAbilityComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
@@ -36,12 +29,18 @@ public sealed partial class SWDashAbilitySystem : EntitySystem
         }
     }
 
+    private void OnAfterAutoHandleState(Entity<SWDashAbilityComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        _movementSpeedModifierSystem.RefreshMovementSpeedModifiers(ent.Owner);
+    }
+
     private void OnTryDash(Entity<SWDashAbilityComponent> ent, ref DashRequestedEvent args)
     {
-        if (args.Handled)
+        if (args.Handled || !_net.IsServer)
         {
             return;
         }
+
         StartDash(ent);
         args.Handled = true;
     }
@@ -49,27 +48,32 @@ public sealed partial class SWDashAbilitySystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        if (!_net.IsServer)
+            return;
+
         var query = EntityQueryEnumerator<SWDashAbilityComponent>();
-        while (query.MoveNext(out var ent, out var comp))
+        while (query.MoveNext(out var uid, out var comp))
         {
             if (comp.IsDashing && _gameTiming.CurTime >= comp.DashEndTime)
             {
-                StopDashing(ent, comp);
+                StopDashing((uid, comp));
             }
         }
     }
 
-        private void StopDashing(EntityUid uid, SWDashAbilityComponent comp)
+    private void StopDashing(Entity<SWDashAbilityComponent> ent)
     {
-        comp.IsDashing = false;
-        _movementSpeedModifierSystem.RefreshMovementSpeedModifiers(uid);
-        comp.SwayTime = 0f;
+        ent.Comp.IsDashing = false;
+        Dirty(ent);
+        _movementSpeedModifierSystem.RefreshMovementSpeedModifiers(ent.Owner);
     }
 
     private void StartDash(Entity<SWDashAbilityComponent> ent)
     {
         ent.Comp.IsDashing = true;
         ent.Comp.DashEndTime = _gameTiming.CurTime + TimeSpan.FromSeconds(ent.Comp.DashDuration);
+        Dirty(ent);
         _movementSpeedModifierSystem.RefreshMovementSpeedModifiers(ent.Owner);
     }
 

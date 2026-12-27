@@ -1,79 +1,99 @@
 using Content.Shared._SW.ForceAbilities;
-
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Standing;
 using Robust.Client.GameObjects;
 using Robust.Shared.Physics.Components;
-using Robust.Shared.Timing;
 
 namespace Content.Client._SW.ForceAbilities;
 
 public sealed partial class SWDashAbilityVisualsSystem : EntitySystem
 {
-    [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private AnimationPlayerSystem _animationPlayer = default!;
 
     // A speed threshold below which we consider the character to be standing still
     private const float StandingThreshold = 0.1f;
 
+    // Animation key used by RotationVisualizerSystem for knockdown/stand-up rotations
+    private const string RotationAnimationKey = "rotate";
+
+    // Accumulated sway time per entity, kept while the dash is active so pauses do not reset the phase
+    private readonly Dictionary<EntityUid, float> _swayTimes = new();
+
+    // Entities whose sprite rotation is currently controlled by dash sway
+    private readonly HashSet<EntityUid> _appliedSway = new();
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<SWDashAbilityComponent, ComponentShutdown>(OnDashShutdown);
+    }
+
+    private void OnDashShutdown(Entity<SWDashAbilityComponent> ent, ref ComponentShutdown args)
+    {
+        ResetSway(ent, resetTime: true);
+    }
+
     public override void Update(float frameTime)
     {
+        base.Update(frameTime);
+
         var query = EntityQueryEnumerator<SWDashAbilityComponent, MobStateComponent>();
         while (query.MoveNext(out var ent, out var comp, out var mobState))
         {
-            // 1. If a character is in a critical state or dead, we stop controlling the sprite entirely.
-            if (_mobState.IsDead(ent, mobState) || _mobState.IsCritical(ent, mobState))
+            if (!comp.IsDashing ||
+                _mobState.IsDead(ent, mobState) ||
+                _mobState.IsCritical(ent, mobState))
             {
-                if (comp.IsDashing)
-                {
-                    comp.IsDashing = false;
-                    comp.SwayTime = 0f;
-                }
+                ResetSway(ent, resetTime: true);
                 continue;
             }
 
-            // 2. Check whether the character is moving
-            bool isMoving = false;
-            if (TryComp<PhysicsComponent>(ent, out var physics))
+            if (_standing.IsDown(ent) ||
+                _animationPlayer.HasRunningAnimation(ent, RotationAnimationKey) ||
+                !TryComp<SpriteComponent>(ent, out _))
             {
-
-                isMoving = physics.LinearVelocity.LengthSquared() > StandingThreshold * StandingThreshold;
+                ResetSway(ent, resetTime: false);
+                continue;
             }
 
-            // 3. Sprint logic
-            if (comp.IsDashing)
+            if (!TryComp<PhysicsComponent>(ent, out var physics) ||
+                physics.LinearVelocity.LengthSquared() <= StandingThreshold * StandingThreshold)
             {
-                if (_gameTiming.CurTime >= comp.DashEndTime)
-                {
-                    // The sprint ended when the timer ran out.
-                    comp.IsDashing = false;
-                    comp.SwayTime = 0f;
-                    _sprite.SetRotation(ent, Angle.Zero);
-                }
-                else if (isMoving)
-                {
-                    // Apply swaying ONLY if the character is moving
-                    comp.SwayTime += frameTime;
-                    float swayAngle = MathF.Sin(comp.SwayTime * comp.SwayFrequency) * comp.SwayAmplitude;
-                    _sprite.SetRotation(ent, new Angle(swayAngle));
-                }
-                else
-                {
-                    // The character is standing still — reset the sprite to a vertical position
-                    _sprite.SetRotation(ent, Angle.Zero);
-                    // Do NOT reset SwayTime, so that there is no sudden jump when movement resumes.
-                }
+                ResetSway(ent, resetTime: false);
+                continue;
             }
-            else
-            {
-                // Sprint is not active — reset the sprite
-                if (TryComp<SpriteComponent>(ent, out var sprite) && sprite.Rotation.Theta != 0)
-                {
-                    _sprite.SetRotation(ent, Angle.Zero);
-                }
-                comp.SwayTime = 0f;
-            }
+
+            var swayTime = _swayTimes.GetValueOrDefault(ent) + frameTime;
+            _swayTimes[ent] = swayTime;
+
+            var swayAngle = MathF.Sin(swayTime * comp.SwayFrequency) * comp.SwayAmplitude;
+            _sprite.SetRotation(ent, new Angle(swayAngle));
+            _appliedSway.Add(ent);
         }
+    }
+
+    private void ResetSway(EntityUid ent, bool resetTime)
+    {
+        if (resetTime)
+            _swayTimes.Remove(ent);
+
+        if (!_appliedSway.Remove(ent))
+            return;
+
+        if (Deleted(ent) ||
+            !TryComp<SpriteComponent>(ent, out _) ||
+            _standing.IsDown(ent) ||
+            _animationPlayer.HasRunningAnimation(ent, RotationAnimationKey) ||
+            TryComp<MobStateComponent>(ent, out var mobState) &&
+            (_mobState.IsDead(ent, mobState) || _mobState.IsCritical(ent, mobState)))
+        {
+            return;
+        }
+
+        _sprite.SetRotation(ent, Angle.Zero);
     }
 }

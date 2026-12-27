@@ -10,6 +10,7 @@ using Robust.Client.UserInterface;
 using Robust.Shared.Collections;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Player;
 using Robust.Shared.Replays;
 
@@ -80,7 +81,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
     /// <summary>
     /// Interal implementation for both coordinates and entity popups.
     /// </summary>
-    private void PopupInternal(string? message, PopupType type, EntityCoordinates coordinates, EntityUid? entity, bool recordReplay)
+    private void PopupInternal(string? message, PopupType type, EntityCoordinates coordinates, EntityUid? entity, bool recordReplay, Color? color = null)
     {
         if (string.IsNullOrWhiteSpace(message))
             return;
@@ -88,12 +89,12 @@ public sealed partial class PopupSystem : SharedPopupSystem
         if (recordReplay && _replayRecording.IsRecording)
         {
             if (entity != null)
-                _replayRecording.RecordClientMessage(new PopupEntityEvent(message, type, Timing.CurTick, GetNetEntity(entity.Value)));
+                _replayRecording.RecordClientMessage(new PopupEntityEvent(message, type, Timing.CurTick, GetNetEntity(entity.Value), color));
             else
-                _replayRecording.RecordClientMessage(new PopupCoordinatesEvent(message, type, Timing.CurTick, GetNetCoordinates(coordinates), 0));
+                _replayRecording.RecordClientMessage(new PopupCoordinatesEvent(message, type, Timing.CurTick, GetNetCoordinates(coordinates), 0, color));
         }
 
-        var popupData = new WorldPopupData(message, type, coordinates, entity);
+        var popupData = new WorldPopupData(message, type, coordinates, entity, color);
         if (_aliveWorldLabels.TryGetValue(popupData, out var existingLabel))
         {
             WrapAndRepeatPopup(existingLabel, popupData.Message);
@@ -104,6 +105,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
         {
             Text = message,
             Type = type,
+            ColorOverride = color,
         };
 
         _aliveWorldLabels.Add(popupData, label);
@@ -112,15 +114,15 @@ public sealed partial class PopupSystem : SharedPopupSystem
     /// <summary>
     /// Internal implementation for cursor popups.
     /// </summary>
-    private void PopupCursorInternal(string? message, PopupType type, bool recordReplay)
+    private void PopupCursorInternal(string? message, PopupType type, bool recordReplay, Color? color = null)
     {
         if (string.IsNullOrWhiteSpace(message))
             return;
 
         if (recordReplay && _replayRecording.IsRecording)
-            _replayRecording.RecordClientMessage(new PopupCursorEvent(message, type, Timing.CurTick));
+            _replayRecording.RecordClientMessage(new PopupCursorEvent(message, type, Timing.CurTick, color));
 
-        var popupData = new CursorPopupData(message, type);
+        var popupData = new CursorPopupData(message, type, color);
         if (_aliveCursorLabels.TryGetValue(popupData, out var existingLabel))
         {
             WrapAndRepeatPopup(existingLabel, popupData.Message);
@@ -131,6 +133,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
         {
             Text = message,
             Type = type,
+            ColorOverride = color,
         };
 
         _aliveCursorLabels.Add(popupData, label);
@@ -147,61 +150,61 @@ public sealed partial class PopupSystem : SharedPopupSystem
     /// </remarks>
     /// <param name="message">The message to display.</param>
     /// <param name="type">Used to customize how this popup should appear visually.</param>
-    public void PopupCursor(string? message, PopupType type = PopupType.Small)
+    public void PopupCursor(string? message, PopupType type = PopupType.Small, Color? color = null)
     {
         if (!Timing.IsFirstTimePredicted || string.IsNullOrWhiteSpace(message))
             return;
 
-        _predictionInstances.Add(new PopupCursorEvent.PredictionInstance(message, type, Timing.CurTick));
-        PopupCursorInternal(message, type, true);
+        _predictionInstances.Add(new PopupCursorEvent.PredictionInstance(message, type, Timing.CurTick, color));
+        PopupCursorInternal(message, type, true, color);
     }
 
-    public override void PopupCursor(string? message, EntityUid? recipient, PopupType type = PopupType.Small)
+    public override void PopupCursor(string? message, EntityUid? recipient, PopupType type = PopupType.Small, Color? color = null)
     {
         if (_playerManager.LocalEntity == recipient)
-            PopupCursor(message, type);
+            PopupCursor(message, type, color);
     }
 
-    public override void PopupCursor(string? message, ICommonSession recipient, PopupType type = PopupType.Small)
+    public override void PopupCursor(string? message, ICommonSession recipient, PopupType type = PopupType.Small, Color? color = null)
     {
         if (_playerManager.LocalSession == recipient)
-            PopupCursor(message, type);
+            PopupCursor(message, type, color);
     }
 
-    public override void PopupCursor(string? message, Filter filter, bool recordReplay, PopupType type = PopupType.Small)
+    public override void PopupCursor(string? message, Filter filter, bool recordReplay, PopupType type = PopupType.Small, Color? color = null)
     {
         if (filter.Recipients.Contains(_playerManager.LocalSession))
-            PopupCursor(message, type);
+            PopupCursor(message, type, color);
     }
 
-    public override void PopupCoordinates(string? message, EntityCoordinates coordinates, PopupType type = PopupType.Small, int predictionKey = 0)
+    public override void PopupCoordinates(string? message, EntityCoordinates coordinates, PopupType type = PopupType.Small, int predictionKey = 0, Color? color = null)
     {
         if (!Timing.IsFirstTimePredicted || string.IsNullOrWhiteSpace(message))
             return;
 
-        _predictionInstances.Add(new PopupCoordinatesEvent.PredictionInstance(message, type, Timing.CurTick, predictionKey));
-        PopupInternal(message, type, coordinates, null, true);
+        _predictionInstances.Add(new PopupCoordinatesEvent.PredictionInstance(message, type, Timing.CurTick, predictionKey, color));
+        PopupInternal(message, type, coordinates, null, true, color);
     }
 
-    public override void PopupCoordinates(string? message, EntityCoordinates coordinates, ICommonSession recipient, PopupType type = PopupType.Small, int predictionKey = 0)
+    public override void PopupCoordinates(string? message, EntityCoordinates coordinates, ICommonSession recipient, PopupType type = PopupType.Small, int predictionKey = 0, Color? color = null)
     {
         if (_playerManager.LocalSession == recipient)
-            PopupCoordinates(message, coordinates, type, predictionKey);
+            PopupCoordinates(message, coordinates, type, predictionKey, color);
     }
 
-    public override void PopupCoordinates(string? message, EntityCoordinates coordinates, EntityUid? recipient, PopupType type = PopupType.Small, int predictionKey = 0)
+    public override void PopupCoordinates(string? message, EntityCoordinates coordinates, EntityUid? recipient, PopupType type = PopupType.Small, int predictionKey = 0, Color? color = null)
     {
         if (_playerManager.LocalEntity == recipient)
-            PopupCoordinates(message, coordinates, type, predictionKey);
+            PopupCoordinates(message, coordinates, type, predictionKey, color);
     }
 
-    public override void PopupCoordinates(string? message, EntityCoordinates coordinates, Filter filter, bool replayRecord, PopupType type = PopupType.Small, int predictionKey = 0)
+    public override void PopupCoordinates(string? message, EntityCoordinates coordinates, Filter filter, bool replayRecord, PopupType type = PopupType.Small, int predictionKey = 0, Color? color = null)
     {
         if (filter.Recipients.Contains(_playerManager.LocalSession))
-            PopupCoordinates(message, coordinates, type, predictionKey);
+            PopupCoordinates(message, coordinates, type, predictionKey, color);
     }
 
-    public override void PopupEntity(string? message, EntityUid uid, PopupType type = PopupType.Small)
+    public override void PopupEntity(string? message, EntityUid uid, PopupType type = PopupType.Small, Color? color = null)
     {
         if (!Timing.IsFirstTimePredicted || string.IsNullOrWhiteSpace(message))
             return;
@@ -209,26 +212,26 @@ public sealed partial class PopupSystem : SharedPopupSystem
         if (!TryComp(uid, out TransformComponent? transform))
             return;
 
-        _predictionInstances.Add(new PopupEntityEvent.PredictionInstance(message, type, Timing.CurTick, GetNetEntity(uid)));
-        PopupInternal(message, type, transform.Coordinates, uid, true);
+        _predictionInstances.Add(new PopupEntityEvent.PredictionInstance(message, type, Timing.CurTick, GetNetEntity(uid), color));
+        PopupInternal(message, type, transform.Coordinates, uid, true, color);
     }
 
-    public override void PopupEntity(string? message, EntityUid uid, EntityUid? recipient, PopupType type = PopupType.Small)
+    public override void PopupEntity(string? message, EntityUid uid, EntityUid? recipient, PopupType type = PopupType.Small, Color? color = null)
     {
         if (_playerManager.LocalEntity == recipient)
-            PopupEntity(message, uid, type);
+            PopupEntity(message, uid, type, color);
     }
 
-    public override void PopupEntity(string? message, EntityUid uid, ICommonSession recipient, PopupType type = PopupType.Small)
+    public override void PopupEntity(string? message, EntityUid uid, ICommonSession recipient, PopupType type = PopupType.Small, Color? color = null)
     {
         if (_playerManager.LocalSession == recipient)
-            PopupEntity(message, uid, type);
+            PopupEntity(message, uid, type, color);
     }
 
-    public override void PopupEntity(string? message, EntityUid uid, Filter filter, bool recordReplay, PopupType type = PopupType.Small)
+    public override void PopupEntity(string? message, EntityUid uid, Filter filter, bool recordReplay, PopupType type = PopupType.Small, Color? color = null)
     {
         if (filter.Recipients.Contains(_playerManager.LocalSession))
-            PopupEntity(message, uid, type);
+            PopupEntity(message, uid, type, color);
     }
 
     #endregion
@@ -238,34 +241,34 @@ public sealed partial class PopupSystem : SharedPopupSystem
     [SubscribeNetworkEvent]
     private void OnPopupCursorEvent(PopupCursorEvent ev)
     {
-        var instance = new PopupCursorEvent.PredictionInstance(ev.Message, ev.Type, ev.Tick);
+        var instance = new PopupCursorEvent.PredictionInstance(ev.Message, ev.Type, ev.Tick, ev.Color);
         if (_predictionInstances.Remove(instance))
             return;
 
-        PopupCursorInternal(ev.Message, ev.Type, false);
+        PopupCursorInternal(ev.Message, ev.Type, false, ev.Color);
     }
 
     [SubscribeNetworkEvent]
     private void OnPopupCoordinatesEvent(PopupCoordinatesEvent ev)
     {
-        var instance = new PopupCoordinatesEvent.PredictionInstance(ev.Message, ev.Type, ev.Tick, ev.PredictionKey);
+        var instance = new PopupCoordinatesEvent.PredictionInstance(ev.Message, ev.Type, ev.Tick, ev.PredictionKey, ev.Color);
         if (_predictionInstances.Remove(instance))
             return;
 
-        PopupInternal(ev.Message, ev.Type, GetCoordinates(ev.Coordinates), null, false);
+        PopupInternal(ev.Message, ev.Type, GetCoordinates(ev.Coordinates), null, false, ev.Color);
     }
 
     [SubscribeNetworkEvent]
     private void OnPopupEntityEvent(PopupEntityEvent ev)
     {
-        var instance = new PopupEntityEvent.PredictionInstance(ev.Message, ev.Type, ev.Tick, ev.Uid);
+        var instance = new PopupEntityEvent.PredictionInstance(ev.Message, ev.Type, ev.Tick, ev.Uid, ev.Color);
         if (_predictionInstances.Remove(instance))
             return;
 
         var entity = GetEntity(ev.Uid);
 
         if (TryComp(entity, out TransformComponent? transform))
-            PopupInternal(ev.Message, ev.Type, transform.Coordinates, entity, false);
+            PopupInternal(ev.Message, ev.Type, transform.Coordinates, entity, false, ev.Color);
     }
 
     [SubscribeNetworkEvent]
@@ -351,6 +354,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
         public string Text { get; set; } = string.Empty;
         public float TotalTime { get; set; }
         public int Repeats = 1;
+        public Color? ColorOverride;
     }
 
     public sealed class WorldPopupLabel(EntityCoordinates coordinates) : PopupLabel
@@ -371,10 +375,12 @@ public sealed partial class PopupSystem : SharedPopupSystem
         string Message,
         PopupType Type,
         EntityCoordinates Coordinates,
-        EntityUid? Entity);
+        EntityUid? Entity,
+        Color? Color);
 
     [UsedImplicitly]
     private record struct CursorPopupData(
         string Message,
-        PopupType Type);
+        PopupType Type,
+        Color? Color);
 }

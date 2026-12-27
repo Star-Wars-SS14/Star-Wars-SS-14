@@ -81,6 +81,9 @@ public sealed class PopupUIController : UIController, IOnStateEntered<GameplaySt
                 break;
         }
 
+        if (popup.ColorOverride is { } colorOverride)
+            color = colorOverride;
+
         var dimensions = handle.GetDimensions(font, popup.Text, scale);
         var drawPosition = (updatedPosition - dimensions / 2f).Rounded();
         var outline = TextOutline.Default with { Color = TextOutline.Default.Color.WithAlpha(alpha) };

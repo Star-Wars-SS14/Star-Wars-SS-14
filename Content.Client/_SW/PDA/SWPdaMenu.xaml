@@ -1,6 +1,7 @@
 <ui:SWTerminalWindow xmlns="https://spacestation14.io"
                      xmlns:ui="clr-namespace:Content.Client._SW.UserInterface"
-                     MinSize="900 540" SetSize="900 540">
+                     xmlns:pda="clr-namespace:Content.Client._SW.PDA"
+                     MinSize="980 540" SetSize="980 540">
     <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True">
 
         <PanelContainer Name="ChassisPanel" HorizontalExpand="True" VerticalExpand="True" Margin="10">
@@ -139,12 +140,14 @@
                                 <PanelContainer Name="VoiceCellPanel" VerticalExpand="True">
                                     <Label Name="VoiceLabel" StyleClasses="SWTermHeading" VerticalAlignment="Center" Margin="8 0"/>
                                 </PanelContainer>
-                                <PanelContainer Name="TickerClipPanel" RectClipContent="True" HorizontalExpand="True" VerticalExpand="True" Margin="4 0 0 0">
-                                    <BoxContainer Name="TickerBox" Orientation="Horizontal" HorizontalAlignment="Left">
-                                        <Label Name="TickerTextA" StyleClasses="SWTermText" VerticalAlignment="Center"/>
-                                        <!-- Left margin equals TickerGap in SWPdaMenu.xaml.cs so the loop step stays seamless. -->
-                                        <Label Name="TickerTextB" StyleClasses="SWTermText" VerticalAlignment="Center" Margin="48 0 0 0"/>
-                                    </BoxContainer>
+                                <PanelContainer Name="TickerClipPanel" HorizontalExpand="True" VerticalExpand="True" Margin="4 0 0 0">
+                                    <pda:SWPdaTickerClip Name="TickerClip" RectClipContent="True" HorizontalExpand="True" VerticalExpand="True">
+                                        <BoxContainer Name="TickerBox" Orientation="Horizontal" HorizontalAlignment="Left">
+                                            <Label Name="TickerTextA" StyleClasses="SWTermText" VerticalAlignment="Center"/>
+                                            <!-- Left margin equals TickerGap in SWPdaMenu.xaml.cs so the loop step stays seamless. -->
+                                            <Label Name="TickerTextB" StyleClasses="SWTermText" VerticalAlignment="Center" Margin="48 0 0 0"/>
+                                        </BoxContainer>
+                                    </pda:SWPdaTickerClip>
                                 </PanelContainer>
                             </BoxContainer>
                         </BoxContainer>

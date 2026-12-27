@@ -115,7 +115,10 @@ public sealed class SWPdaTerminalTest
 
             Assert.That(ui.TryGetUiState<SWPdaBoundUserInterfaceState>(pda, SWPdaUiKey.Key, out var initial), Is.True);
             Assert.That(initial!.HasBankCard, Is.False);
-            Assert.That(initial.Balance, Is.EqualTo(0));
+
+            // Balance is sent as a targeted BUI message and must never live in the replicated UI state.
+            Assert.That(typeof(SWPdaBoundUserInterfaceState).GetField("Balance"), Is.Null);
+            Assert.That(typeof(SWPdaBoundUserInterfaceState).GetField("CurrencyShortName"), Is.Null);
 
             var card = entMan.SpawnEntity("SWPersonalBankCard", coords);
             var accountHolder = entMan.SpawnEntity("MobHuman", coords);
@@ -128,14 +131,11 @@ public sealed class SWPdaTerminalTest
             Assert.That(itemSlots.TryInsert(pda, PdaComponent.PdaBankSlotId, card, null), Is.True);
             Assert.That(ui.TryGetUiState<SWPdaBoundUserInterfaceState>(pda, SWPdaUiKey.Key, out var withCard), Is.True);
             Assert.That(withCard!.HasBankCard, Is.True);
-            Assert.That(withCard.Balance, Is.EqualTo(4321));
-            Assert.That(withCard.CurrencyShortName, Is.Not.Empty);
 
             Assert.That(itemSlots.TryEject(pda, PdaComponent.PdaBankSlotId, null, out var ejected), Is.True);
             Assert.That(ejected, Is.EqualTo(card));
             Assert.That(ui.TryGetUiState<SWPdaBoundUserInterfaceState>(pda, SWPdaUiKey.Key, out var afterEject), Is.True);
             Assert.That(afterEject!.HasBankCard, Is.False);
-            Assert.That(afterEject.Balance, Is.EqualTo(0));
 
             // A card whose linked account points at another card must not show its balance.
             var unlinkedCard = entMan.SpawnEntity("SWPersonalBankCard", coords);
@@ -147,7 +147,6 @@ public sealed class SWPdaTerminalTest
             Assert.That(itemSlots.TryInsert(pda, PdaComponent.PdaBankSlotId, unlinkedCard, null), Is.True);
             Assert.That(ui.TryGetUiState<SWPdaBoundUserInterfaceState>(pda, SWPdaUiKey.Key, out var afterInvalid), Is.True);
             Assert.That(afterInvalid!.HasBankCard, Is.False);
-            Assert.That(afterInvalid.Balance, Is.EqualTo(0));
         });
 
         await pair.CleanReturnAsync();
@@ -335,6 +334,149 @@ public sealed class SWPdaTerminalTest
             }
 
             Assert.That(stacksAfter, Has.Count.EqualTo(1), "A closed quest cannot pay twice.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task BoardProgressIsPerBoardAndTurnInPaysOnce()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var ui = server.System<UserInterfaceSystem>();
+        var boardSystem = server.System<SWQuestBoardSystem>();
+        var transform = server.System<SharedTransformSystem>();
+        var interaction = server.System<SharedInteractionSystem>();
+        var inventory = server.System<InventorySystem>();
+        var itemSlots = server.System<ItemSlotsSystem>();
+
+        EntityUid boardA = default;
+        EntityUid boardB = default;
+        EntityUid palletA = default;
+        EntityUid palletB = default;
+        EntityUid actor = default;
+        EntityUid pda = default;
+        var questId = 0;
+
+        void StandBeside(EntityUid body, EntityUid target)
+        {
+            var center = entMan.GetComponent<TransformComponent>(target).Coordinates;
+            foreach (var offset in new[] { new Vector2(0, -1), new Vector2(0, 1), new Vector2(-1, 0), new Vector2(1, 0) })
+            {
+                transform.SetCoordinates(body, center.Offset(offset));
+                if (interaction.InRangeUnobstructed(body, target, range: SharedInteractionSystem.InteractionRange))
+                    return;
+            }
+
+            Assert.Fail($"No reachable floor beside {entMan.ToPrettyString(target)}");
+        }
+
+        HashSet<EntityUid> RewardStacks()
+        {
+            var result = new HashSet<EntityUid>();
+            var stacks = entMan.EntityQueryEnumerator<StackComponent>();
+            while (stacks.MoveNext(out var stackUid, out _))
+                result.Add(stackUid);
+            return result;
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            var coordsA = map.GridCoords;
+            var coordsB = map.GridCoords.Offset(new Vector2(12, 0));
+            boardA = entMan.SpawnEntity("SWQuestBoard", coordsA);
+            boardB = entMan.SpawnEntity("SWQuestBoard", coordsB);
+            entMan.GetComponent<SWQuestBoardComponent>(boardA).BoardPalletFaction = "EmpireFaction";
+            entMan.GetComponent<SWQuestBoardComponent>(boardB).BoardPalletFaction = "RepublicFaction";
+            palletA = entMan.SpawnEntity("SWCargoPalletEmpire", coordsA.Offset(new Vector2(3, 0)));
+            palletB = entMan.SpawnEntity("SWCargoPalletRepublic", coordsB.Offset(new Vector2(3, 0)));
+
+            actor = entMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(40, 0)));
+            pda = entMan.SpawnEntity("SWPDAFactionRepublic", map.GridCoords.Offset(new Vector2(40, 0)));
+            var card = entMan.SpawnEntity("SWIDCardRepublicSoldier", map.GridCoords.Offset(new Vector2(40, 0)));
+            Assert.That(itemSlots.TryInsert(pda, PdaComponent.PdaIdSlotId, card, null), Is.True);
+            Assert.That(inventory.TryEquip(actor, pda, "id", silent: true, force: true), Is.True);
+        });
+        await pair.RunTicksSync(2);
+
+        await server.WaitAssertion(() =>
+        {
+            var boardComp = entMan.GetComponent<SWQuestBoardComponent>(boardA);
+            var quest = boardComp.Quests.First(record => record.ItemProto == "SWFarnelDatapad");
+            questId = quest.Id;
+            Assert.That(quest.Needed, Is.EqualTo(3));
+
+            StandBeside(actor, boardA);
+            boardSystem.TakeQuestFromTerminal(actor, questId);
+            Assert.That(quest.TakersNetEntities, Contains.Item(entMan.GetNetEntity(actor)));
+        });
+
+        EntityUid movedItem = default;
+        await server.WaitAssertion(() =>
+        {
+            // 2+1 split across the two boards must not count as 3/3 on either board.
+            var palletACoords = entMan.GetComponent<TransformComponent>(palletA).Coordinates;
+            var palletBCoords = entMan.GetComponent<TransformComponent>(palletB).Coordinates;
+            entMan.SpawnEntity("SWFarnelDatapad", palletACoords);
+            entMan.SpawnEntity("SWFarnelDatapad", palletACoords);
+            movedItem = entMan.SpawnEntity("SWFarnelDatapad", palletBCoords);
+
+            ui.OpenUi(pda, SWPdaUiKey.Key, actor);
+            Assert.That(ui.TryGetUiState<SWPdaBoundUserInterfaceState>(pda, SWPdaUiKey.Key, out var pdaState), Is.True);
+            Assert.That(pdaState!.Quests.First(q => q.Id == questId).Collected, Is.EqualTo(2),
+                "The terminal must only count items on the nearest board's pallet.");
+            ui.CloseUi(pda, SWPdaUiKey.Key, actor);
+
+            ui.OpenUi(boardA, SWQuestBoardUiKey.Key, actor);
+            Assert.That(ui.TryGetUiState<SWQuestBoardState>(boardA, SWQuestBoardUiKey.Key, out var stateA), Is.True);
+            Assert.That(stateA!.Quests.First(q => q.Id == questId).Collected, Is.EqualTo(2));
+            ui.CloseUi(boardA, SWQuestBoardUiKey.Key, actor);
+
+            StandBeside(actor, boardB);
+            ui.OpenUi(boardB, SWQuestBoardUiKey.Key, actor);
+            Assert.That(ui.TryGetUiState<SWQuestBoardState>(boardB, SWQuestBoardUiKey.Key, out var stateB), Is.True);
+            Assert.That(stateB!.Quests.First(q => q.Id == questId).Collected, Is.EqualTo(1));
+            ui.CloseUi(boardB, SWQuestBoardUiKey.Key, actor);
+
+            var rewardsBefore = RewardStacks();
+            var quest = entMan.GetComponent<SWQuestBoardComponent>(boardA).Quests.First(q => q.Id == questId);
+
+            StandBeside(actor, boardA);
+            boardSystem.CompleteQuestFromTerminal(actor, questId);
+            Assert.That(quest.Closed, Is.False, "A board with only 2 of 3 items must not accept turn-in.");
+
+            StandBeside(actor, boardB);
+            boardSystem.CompleteQuestFromTerminal(actor, questId);
+            Assert.That(quest.Closed, Is.False, "The other board must not accept the split items either.");
+            Assert.That(RewardStacks().Except(rewardsBefore), Is.Empty, "No reward before a valid turn-in.");
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            // Move all three items onto one board; only that board can complete the quest.
+            transform.SetCoordinates(movedItem, entMan.GetComponent<TransformComponent>(palletA).Coordinates);
+            StandBeside(actor, boardA);
+
+            ui.OpenUi(pda, SWPdaUiKey.Key, actor);
+            Assert.That(ui.TryGetUiState<SWPdaBoundUserInterfaceState>(pda, SWPdaUiKey.Key, out var pdaState), Is.True);
+            Assert.That(pdaState!.Quests.First(q => q.Id == questId).Collected, Is.EqualTo(3));
+            ui.CloseUi(pda, SWPdaUiKey.Key, actor);
+
+            var rewardsBefore = RewardStacks();
+            var quest = entMan.GetComponent<SWQuestBoardComponent>(boardA).Quests.First(q => q.Id == questId);
+            boardSystem.CompleteQuestFromTerminal(actor, questId);
+            Assert.That(quest.Closed, Is.True, "The board with all three items accepts the turn-in.");
+
+            var spawned = RewardStacks().Except(rewardsBefore).ToList();
+            Assert.That(spawned, Has.Count.EqualTo(1), "Exactly one reward stack must spawn.");
+            Assert.That(entMan.GetComponent<StackComponent>(spawned[0]).Count, Is.EqualTo(quest.CashReward));
+
+            boardSystem.CompleteQuestFromTerminal(actor, questId);
+            Assert.That(RewardStacks().Except(rewardsBefore).Count(), Is.EqualTo(1),
+                "Repeated turn-in must not mint a second reward.");
         });
 
         await pair.CleanReturnAsync();

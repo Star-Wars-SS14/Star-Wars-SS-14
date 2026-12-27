@@ -11,6 +11,24 @@ public sealed class SWPdaEjectBankCardMessage : BoundUserInterfaceMessage { }
 [Serializable, NetSerializable]
 public sealed class SWPdaEjectIdCardMessage : BoundUserInterfaceMessage { }
 
+/// <summary>
+/// Sent only to actors with the PDA UI open so the bank balance is never part of the replicated UI state.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class SWPdaBankBalanceMessage : BoundUserInterfaceMessage
+{
+    public bool HasBankCard;
+    public int Balance;
+    public string CurrencyShortName;
+
+    public SWPdaBankBalanceMessage(bool hasBankCard, int balance, string currencyShortName)
+    {
+        HasBankCard = hasBankCard;
+        Balance = balance;
+        CurrencyShortName = currencyShortName;
+    }
+}
+
 [Serializable, NetSerializable]
 public sealed class SWPdaUiBeepMessage : BoundUserInterfaceMessage { }
 

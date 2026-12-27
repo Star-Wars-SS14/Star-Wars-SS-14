@@ -31,7 +31,7 @@ public sealed class SWPdaScreenStyleBox : StyleBoxTexture
         SetPatchMargin(Margin.All, 12);
 
         var prototypes = IoCManager.Resolve<IPrototypeManager>();
-        if (prototypes.TryIndex<ShaderPrototype>(ShaderId, out var prototype) && prototype != null)
+        if (prototypes.TryIndex<ShaderPrototype>(ShaderId, out var prototype))
             _shader = prototype.InstanceUnique();
     }
 

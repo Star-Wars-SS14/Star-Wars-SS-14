@@ -30,8 +30,8 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
 
     private const float TickerSpeed = 55f;
     private const float TickerGap = 48f;
-    private const float TickerClipLeftMargin = 4f;
     private const string TickerSeparator = "   |   ";
+    private const string DefaultCurrencyShortName = "₡";
     private const string RowDash = " - ";
     private const string SelectedMark = "> ";
 
@@ -61,7 +61,6 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
 
     private Color _factionColor = Color.White;
     private int _currentTab;
-    private float _lastClipWidth = -1f;
 
     private TimeSpan _roundElapsedAtLastState;
     private TimeSpan _stateReceivedAt;
@@ -73,6 +72,8 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
     private float _tickerOffset;
     private string _tickerText = string.Empty;
     private string _lastJobIcon = string.Empty;
+    private int _bankBalance;
+    private string _bankCurrencyShortName = DefaultCurrencyShortName;
 
     public event Action? OnFlashlightToggle;
     public event Action? OnEjectBankCard;
@@ -252,35 +253,63 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
         FactionLabel.Text = state.FactionName.ToUpperInvariant();
         VoiceLabel.Text = Loc.GetString("sw-pda-voice-line", ("faction", state.FactionName.ToUpperInvariant()));
         ModelLabel.Text = Loc.GetString("sw-pda-model-line", ("faction", state.FactionName));
-        BalanceLabel.Text = state.HasBankCard
-            ? $"{state.Balance} {state.CurrencyShortName}"
-            : Loc.GetString("sw-pda-no-bank-card");
+
+        if (!state.HasBankCard)
+        {
+            _bankBalance = 0;
+            _bankCurrencyShortName = DefaultCurrencyShortName;
+        }
 
         _flashLedBox.BackgroundColor = state.FlashlightEnabled ? FlashOn : LedOff;
-        _idLedBox.BackgroundColor = state.IdInfo.JobTitle != null ? LedOn : LedOff;
-        _bankLedBox.BackgroundColor = state.HasBankCard ? LedOn : LedOff;
+        _idLedBox.BackgroundColor = state.IdInfo.HasIdCard ? LedOn : LedOff;
         MainFlashlightButton.Pressed = state.FlashlightEnabled;
-        MainEjectBankButton.Disabled = !state.HasBankCard;
-        EjectBankRailButton.Disabled = !state.HasBankCard;
 
         UpdateMain(state);
+        ApplyBankState();
         UpdateSpires(state);
         UpdateQuests(state);
         SetTicker(state.PropagandaLines);
+    }
+
+    public void UpdateBankBalance(SWPdaBankBalanceMessage message)
+    {
+        _bankBalance = message.HasBankCard ? message.Balance : 0;
+        _bankCurrencyShortName = message.HasBankCard ? message.CurrencyShortName : DefaultCurrencyShortName;
+        if (_state == null)
+            return;
+
+        _state.HasBankCard = message.HasBankCard;
+        ApplyBankState();
+    }
+
+    private void ApplyBankState()
+    {
+        if (_state == null)
+            return;
+
+        var hasBankCard = _state.HasBankCard;
+        BalanceLabel.Text = hasBankCard
+            ? $"{_bankBalance} {_bankCurrencyShortName}"
+            : Loc.GetString("sw-pda-no-bank-card");
+        BankLabel.Text = hasBankCard
+            ? Loc.GetString("sw-pda-bank-line", ("balance", _bankBalance), ("currency", _bankCurrencyShortName))
+            : Loc.GetString("sw-pda-bank-empty");
+        _bankLedBox.BackgroundColor = hasBankCard ? LedOn : LedOff;
+        MainEjectBankButton.Disabled = !hasBankCard;
+        EjectBankRailButton.Disabled = !hasBankCard;
     }
 
     private void UpdateMain(SWPdaBoundUserInterfaceState state)
     {
         var info = state.IdInfo;
         OwnerLabel.Text = info.IdOwner ?? Loc.GetString("sw-pda-unknown");
-        JobLabel.Text = info.JobTitle ?? Loc.GetString("sw-pda-unassigned");
+        JobLabel.Text = string.IsNullOrWhiteSpace(info.JobTitle)
+            ? Loc.GetString("sw-pda-unassigned")
+            : info.JobTitle;
         LocationLabel.Text = Loc.GetString("sw-pda-location-line",
             ("location", state.StationName ?? Loc.GetString("sw-pda-unknown")));
         AlertLabel.Text = Loc.GetString("sw-pda-alert-line",
             ("alert", info.StationAlertLevel ?? Loc.GetString("sw-pda-unknown")));
-        BankLabel.Text = state.HasBankCard
-            ? Loc.GetString("sw-pda-bank-line", ("balance", state.Balance), ("currency", state.CurrencyShortName))
-            : Loc.GetString("sw-pda-bank-empty");
 
         var cardName = info.CardFactionName;
         var cardColor = Color.FromHex(info.CardFactionColor);
@@ -314,7 +343,7 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
         JobIconRect.Texture = null;
         if (iconId.Length == 0)
             return;
-        if (_proto.TryIndex<JobIconPrototype>(iconId, out var icon) && icon != null)
+        if (_proto.TryIndex<JobIconPrototype>(iconId, out var icon))
             JobIconRect.Texture = _sprite.GetFrame(icon.Icon, TimeSpan.Zero);
     }
 
@@ -483,15 +512,6 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
         else
         {
             ClockLabel.Text = "--:--";
-        }
-
-        // Measure in virtual units: SetWidth and label sizes share the same layout space,
-        // so UI scaling no longer shrinks or stretches the clipped track.
-        var available = TickerRow.Size.X - VoiceCellPanel.Size.X - TickerClipLeftMargin;
-        if (available > 0 && available != _lastClipWidth)
-        {
-            _lastClipWidth = available;
-            TickerClipPanel.SetWidth = available;
         }
 
         if (_tickerText.Length == 0)

@@ -17,8 +17,6 @@ public sealed class SWPdaBoundUserInterfaceState : BoundUserInterfaceState
     public string FactionColor = "#ffffff";
     public string FactionSilkColor = "#ffffff";
     public string ChassisColor = "#2b3138";
-    public int Balance;
-    public string CurrencyShortName = "₡";
     public List<SWSpireMonitorRowData> SpireRows = new();
     public List<SWQuestRecord> Quests = new();
     public List<string> PropagandaLines = new();
@@ -32,6 +30,7 @@ public sealed class SWPdaBoundUserInterfaceState : BoundUserInterfaceState
 [Serializable, NetSerializable]
 public sealed class SWPdaIdInfoText
 {
+    public bool HasIdCard;
     public string? ActualOwnerName;
     public string? IdOwner;
     public string? JobTitle;

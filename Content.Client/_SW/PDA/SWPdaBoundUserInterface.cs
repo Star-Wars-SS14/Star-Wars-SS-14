@@ -10,6 +10,8 @@ public sealed class SWPdaBoundUserInterface : BoundUserInterface
     [ViewVariables]
     private SWPdaMenu? _menu;
 
+    private SWPdaBankBalanceMessage? _pendingBankBalance;
+
     public SWPdaBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
     }
@@ -33,6 +35,9 @@ public sealed class SWPdaBoundUserInterface : BoundUserInterface
         _menu.OnTakeQuest += id => SendMessage(new SWPdaTakeQuestMessage { QuestId = id });
         _menu.OnLeaveQuest += id => SendMessage(new SWPdaLeaveQuestMessage { QuestId = id });
         _menu.OnCompleteQuest += id => SendMessage(new SWPdaCompleteQuestMessage { QuestId = id });
+
+        if (_pendingBankBalance != null)
+            _menu.UpdateBankBalance(_pendingBankBalance);
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)
@@ -45,13 +50,28 @@ public sealed class SWPdaBoundUserInterface : BoundUserInterface
         _menu.UpdateState(swState);
     }
 
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+
+        if (message is not SWPdaBankBalanceMessage bankBalance)
+            return;
+
+        _pendingBankBalance = bankBalance;
+        _menu?.UpdateBankBalance(bankBalance);
+    }
+
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
 
         // SW: window may already be disposed when the UI tears down; Orphan()
         // on a disposed control throws DebugAssertException.
-        if (!disposing || _menu == null || _menu.Disposed)
+        if (!disposing)
+            return;
+
+        _pendingBankBalance = null;
+        if (_menu == null || _menu.Disposed)
             return;
 
         _menu.Close();

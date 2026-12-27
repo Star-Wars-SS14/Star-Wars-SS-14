@@ -48,7 +48,10 @@ public sealed partial class SWQuestBoardSystem
     public void TakeQuestFromTerminal(EntityUid actor, int questId)
     {
         if (!TryFindNearbyBoard(actor, out var board))
+        {
+            _popup.PopupEntity(Loc.GetString("sw-board-too-far"), actor, actor);
             return;
+        }
 
         var message = new SWQuestTakeMessage { Id = questId, Actor = actor };
         OnTake(board, ref message);
@@ -57,7 +60,10 @@ public sealed partial class SWQuestBoardSystem
     public void LeaveQuestFromTerminal(EntityUid actor, int questId)
     {
         if (!TryFindNearbyBoard(actor, out var board))
+        {
+            _popup.PopupEntity(Loc.GetString("sw-board-too-far"), actor, actor);
             return;
+        }
 
         var message = new SWQuestLeaveMessage { Id = questId, Actor = actor };
         OnLeave(board, ref message);
@@ -66,7 +72,10 @@ public sealed partial class SWQuestBoardSystem
     public void CompleteQuestFromTerminal(EntityUid actor, int questId)
     {
         if (!TryFindNearbyBoard(actor, out var board))
+        {
+            _popup.PopupEntity(Loc.GetString("sw-board-too-far"), actor, actor);
             return;
+        }
 
         var message = new SWQuestCompleteMessage { Id = questId, Actor = actor };
         OnComplete(board, ref message);
@@ -74,9 +83,10 @@ public sealed partial class SWQuestBoardSystem
 
     /// <summary>
     /// Copies the shared quest pool into a PDA state once. Every board exposes the same
-    /// global pool, so iterating boards would duplicate each quest.
+    /// global pool, so iterating boards would duplicate each quest. Progress is computed
+    /// for the pallet marker of the board the actor is currently next to.
     /// </summary>
-    public void AppendQuestsTo(List<SWQuestRecord> destination)
+    public void AppendQuestsTo(List<SWQuestRecord> destination, string? boardMarker)
     {
         if (_quests.Count == 0)
             return;
@@ -85,6 +95,6 @@ public sealed partial class SWQuestBoardSystem
         if (!boards.MoveNext(out _, out _))
             return;
 
-        destination.AddRange(_quests);
+        destination.AddRange(BuildQuestSnapshots(boardMarker));
     }
 }

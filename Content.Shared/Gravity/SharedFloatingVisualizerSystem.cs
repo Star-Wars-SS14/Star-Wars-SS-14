@@ -16,6 +16,8 @@ public abstract partial class SharedFloatingVisualizerSystem : EntitySystem
 
         SubscribeLocalEvent<FloatingVisualsComponent, ComponentStartup>(OnComponentStartup);
         SubscribeLocalEvent<FloatingVisualsComponent, WeightlessnessChangedEvent>(OnWeightlessnessChanged);
+        SubscribeLocalEvent<ForcedFloatingComponent, ComponentStartup>(OnForcedFloatingStartup);
+        SubscribeLocalEvent<ForcedFloatingComponent, ComponentShutdown>(OnForcedFloatingShutdown);
     }
 
     /// <summary>
@@ -25,9 +27,28 @@ public abstract partial class SharedFloatingVisualizerSystem : EntitySystem
 
     protected bool CanFloat(Entity<FloatingVisualsComponent> entity)
     {
-        entity.Comp.CanFloat = _gravity.IsWeightless(entity.Owner);
+        entity.Comp.CanFloat = HasComp<ForcedFloatingComponent>(entity.Owner) || _gravity.IsWeightless(entity.Owner);
         Dirty(entity);
         return entity.Comp.CanFloat;
+    }
+
+    private void OnForcedFloatingStartup(Entity<ForcedFloatingComponent> entity, ref ComponentStartup args)
+    {
+        if (!TryComp<FloatingVisualsComponent>(entity.Owner, out var visuals) ||
+            !CanFloat((entity.Owner, visuals)))
+        {
+            return;
+        }
+
+        FloatAnimation(entity.Owner, visuals.Offset, visuals.AnimationKey, visuals.AnimationTime);
+    }
+
+    private void OnForcedFloatingShutdown(Entity<ForcedFloatingComponent> entity, ref ComponentShutdown args)
+    {
+        if (!TryComp<FloatingVisualsComponent>(entity.Owner, out var visuals))
+            return;
+
+        CanFloat((entity.Owner, visuals));
     }
 
     private void OnComponentStartup(Entity<FloatingVisualsComponent> entity, ref ComponentStartup args)

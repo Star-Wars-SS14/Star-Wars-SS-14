@@ -10,6 +10,7 @@ using Content.Server._SW.SWDottyAccent;
 using Content.Server.Examine;
 using Content.Shared.Tag;
 using Content.Shared.Trigger.Components.Effects;
+using Content.Shared.Gravity;
 using Content.Shared._SW.ForceAbilities.SWStrangulatуAbility;
 using Content.Shared._SW.ForceAbilities.SWStrangulateAbility;
 
@@ -74,6 +75,7 @@ public sealed partial class SWStrangulateAbilitySystem : EntitySystem
 
         ent.Comp.CurrentTarget = target;
         AddComp<SWBeingStrangulatedComponent>(target);
+        EnsureComp<ForcedFloatingComponent>(target);
         if (TryComp<PhysicsComponent>(target, out var physComp))
         {
             _physicsSystem.SetBodyStatus(target, physComp, BodyStatus.InAir);
@@ -97,6 +99,7 @@ public sealed partial class SWStrangulateAbilitySystem : EntitySystem
         }
         ent.Comp.CurrentTarget = null;
         RemComp<SWBeingStrangulatedComponent>(target);
+        RemComp<ForcedFloatingComponent>(target);
         if (TryComp<PhysicsComponent>(target, out var physComp))
         {
             _physicsSystem.SetBodyStatus(target, physComp, BodyStatus.OnGround);

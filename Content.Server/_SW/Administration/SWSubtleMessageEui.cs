@@ -7,7 +7,7 @@ using Robust.Shared.Player;
 
 namespace Content.Server._SW.Administration;
 
-public sealed class SWSubtleMessageEui : BaseEui
+public sealed partial class SWSubtleMessageEui : BaseEui
 {
     [Dependency] private IAdminManager _adminManager = default!;
     [Dependency] private IEntityManager _entityManager = default!;

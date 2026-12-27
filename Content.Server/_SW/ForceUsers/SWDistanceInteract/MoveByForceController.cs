@@ -29,6 +29,8 @@ using Content.Shared.Mobs;
 using Content.Server.Examine;
 using Content.Server._SW.Force.Components;
 using Content.Shared._SW.ForceAbilities;
+using Content.Shared._SW.Vehicle;
+using Content.Shared.Mech.Components;
 
 namespace Content.Server._SW.Force;
 
@@ -205,10 +207,16 @@ public sealed partial class MoveByForceController : VirtualController
     }
 
 
+    private bool IsVehicleOrMech(EntityUid uid)
+    {
+        return HasComp<SWVehicleComponent>(uid) ||
+               HasComp<MechComponent>(uid);
+    }
+
     private bool CanBeMoved(EntityUid obj, EntityUid mover)
     {
         if (HasComp<SWForceMoveImmuneComponent>(obj) ||
-            SWForceMoveHelper.IsVehicleOrMech(EntityManager, obj))
+            IsVehicleOrMech(obj))
         {
             return false;
         }

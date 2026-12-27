@@ -1,7 +1,7 @@
 ###Havok
 - type: job
   id: SWRepublicCommanderSniper
-  name: Снайпер-Коммандос
+  name: job-name-Job_Republic_Commander_Sniper
   description: job-description-sw-havok-sniper
   playTimeTracker: Job_Republic_Commander_Sniper
   requirements:

@@ -416,6 +416,9 @@ public sealed partial class SWBattlePassSystem : EntitySystem
     /// </summary>
     private bool IsButtonUnlocked(ICommonSession session, SWBattlePassData data)
     {
+        if (!SWTutorialAvailability.PlayerAccessEnabled)
+            return true;
+
         if (data.Xp > 0 || data.State.RoundsPlayed > 0)
             return true;
 

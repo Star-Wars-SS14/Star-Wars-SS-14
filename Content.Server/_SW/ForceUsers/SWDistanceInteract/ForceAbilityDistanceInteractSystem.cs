@@ -19,6 +19,8 @@ using Content.Shared._SW.SaberEffects;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee;
 using Robust.Shared.Audio.Systems;
+using Content.Shared._SW.Vehicle;
+using Content.Shared.Mech.Components;
 
 namespace Content.Server._SW;
 public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
@@ -133,11 +135,16 @@ public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
                         ? flight.FlightId
                         : 0;
                     if ((usercords.Position - targetcords.Position).Length() < SharedInteractionSystem.InteractionRange &&
-                        TryComp<SWSwordThrowableComponent>(item, out var sword) && sword.OwnsThrowPickupBlock &&
+                        TryComp<SWSwordThrowableComponent>(item, out var sword) &&
                         TryComp<ThrownItemComponent>(item, out var thrown))
                     {
-                        // Transfer the throw-owned pickup block to the attraction before its cleanup.
-                        _thrownItemSystem.StopThrow(item, thrown);
+                        returnToAnyHand |= sword.ReturnToAnyHand;
+
+                        if (sword.OwnsThrowPickupBlock)
+                        {
+                            // Transfer the throw-owned pickup block to the attraction before its cleanup.
+                            _thrownItemSystem.StopThrow(item, thrown);
+                        }
                     }
                     StopAttractingByForce(uid, comp);
                     if ((usercords.Position - targetcords.Position).Length() >= SharedInteractionSystem.InteractionRange)
@@ -169,7 +176,9 @@ public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
             return;
         }
 
-        if (!HasComp<ItemComponent>(target))
+        if (!HasComp<ItemComponent>(target) ||
+            HasComp<SWVehicleComponent>(target) ||
+            HasComp<MechComponent>(target))
         {
             return;
         }

@@ -1,0 +1,12 @@
+- type: species
+  id: Mirialan
+  name: species-name-mirialan
+  roundStart: true
+  prototype: MobMirialan
+  dollPrototype: AppearanceMirialan
+  skinColoration: MirialanColorLimits
+  defaultSkinTone: "#879e5b"
+  maleFirstNames: SWNameMirialanMale
+  femaleFirstNames: SWNameMirialanFemale
+  maleLastNames: SWNameMirialanFamily
+  femaleLastNames: SWNameMirialanFamily

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "states": [
+    {
+      "name": "chevrons",
+      "directions": 4
+    },
+    {
+      "name": "diamonds",
+      "directions": 4
+    },
+    {
+      "name": "brow",
+      "directions": 4
+    },
+    {
+      "name": "chin",
+      "directions": 4
+    },
+    {
+      "name": "steps",
+      "directions": 4
+    }
+  ],
+  "license": "CC-BY-SA-3.0",
+  "copyright": "nioan7 (Discord)",
+  "size": {
+    "x": 32,
+    "y": 32
+  }
+}

@@ -1,0 +1,46 @@
+- type: markingsGroup
+  parent: Human
+  id: Mirialan
+  limits:
+    enum.HumanoidVisualLayers.Head:
+      limit: 1
+      required: false
+      onlyGroupWhitelisted: true
+
+- type: entity
+  parent: AppearanceHuman
+  id: AppearanceMirialan
+  name: mirialan appearance
+  components:
+  - type: InitialBody
+    organs:
+      Torso: OrganHumanTorso
+      Head: OrganMirialanHead
+      ArmLeft: OrganHumanArmLeft
+      ArmRight: OrganHumanArmRight
+      HandRight: OrganHumanHandRight
+      HandLeft: OrganHumanHandLeft
+      LegLeft: OrganHumanLegLeft
+      LegRight: OrganHumanLegRight
+      FootLeft: OrganHumanFootLeft
+      FootRight: OrganHumanFootRight
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganHumanHeart
+      Stomach: OrganHumanStomach
+      Liver: OrganHumanLiver
+      Kidneys: OrganHumanKidneys
+  - type: HumanoidProfile
+    species: Mirialan
+
+- type: entity
+  parent: OrganHumanHead
+  id: OrganMirialanHead
+  components:
+  - type: VisualOrganMarkings
+    markingData:
+      group: Mirialan

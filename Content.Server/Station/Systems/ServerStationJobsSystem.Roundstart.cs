@@ -370,9 +370,8 @@ public sealed partial class ServerStationJobsSystem
                 //SW start: an overflow job must satisfy the restricted species' explicit requirement.
                 var overflows = GetOverflowJobs(station).Where(job =>
                     (bannedRoles == null || !bannedRoles.Contains(job.Id)) &&
-                    (profile.Species != Content.Shared._SW.Species.SWSithPurebloodAccess.Species ||
-                     ProtoMan.TryIndex(job, out var jobPrototype) &&
-                     Content.Shared._SW.SWSpeciesJobRequirement.IsSithPurebloodAllowed(EntityManager, ProtoMan, jobPrototype, profile))).ToList();
+                    (!Content.Shared._SW.Species.SWSpeciesAccess.RequiresExplicitJobs(ProtoMan, profile.Species) || ProtoMan.TryIndex(job, out var jobPrototype) &&
+                     Content.Shared._SW.SWSpeciesJobRequirement.IsJobAllowed(EntityManager, ProtoMan, jobPrototype, profile))).ToList();
                 //SW end
                 _random.Shuffle(overflows);
 

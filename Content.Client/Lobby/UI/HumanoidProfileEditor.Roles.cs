@@ -190,8 +190,8 @@ public sealed partial class HumanoidProfileEditor
 
                 //SW: show the restriction for the profile currently being edited.
                 var selectedProfile = (HumanoidCharacterProfile?)_preferencesManager.Preferences?.SelectedCharacter;
-                var requirementProfile = Profile?.Species == Content.Shared._SW.Species.SWSithPurebloodAccess.Species ||
-                    selectedProfile?.Species == Content.Shared._SW.Species.SWSithPurebloodAccess.Species
+                var requirementProfile = Profile != null && Content.Shared._SW.Species.SWSpeciesAccess.RequiresExplicitJobs(_prototypeManager, Profile.Species) ||
+                    selectedProfile != null && Content.Shared._SW.Species.SWSpeciesAccess.RequiresExplicitJobs(_prototypeManager, selectedProfile.Species)
                     ? Profile : selectedProfile;
                 if (!_requirements.IsAllowed(job, requirementProfile, out var reason))
                 {

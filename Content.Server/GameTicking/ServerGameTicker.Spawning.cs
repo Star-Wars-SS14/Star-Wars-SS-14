@@ -93,7 +93,7 @@ namespace Content.Server.GameTicking
             for (var i = readyPlayers.Count - 1; i >= 0; i--)
             {
                 var player = readyPlayers[i];
-                if (CanSpawnSpeciesForPreset(player, profiles[player.UserId].Species) && CanSpawnSith(player, profiles[player.UserId]))
+                if (CanSpawnSpeciesForPreset(player, profiles[player.UserId].Species) && CanSpawnSWSpecies(player, profiles[player.UserId]))
                     continue;
 
                 profiles.Remove(player.UserId);
@@ -220,7 +220,7 @@ namespace Content.Server.GameTicking
             if (DummyTicker)
                 return false; //SW
 
-            if (!CanSpawnSpeciesForPreset(player, character.Species) || !CanSpawnSith(player, character))
+            if (!CanSpawnSpeciesForPreset(player, character.Species) || !CanSpawnSWSpecies(player, character))
                 return false;
 
             // Corvax-GoLobby-start
@@ -262,7 +262,7 @@ namespace Content.Server.GameTicking
                     var speciesPrototypes = ProtoMan.EnumeratePrototypes<SpeciesPrototype>();
                     foreach (var proto in speciesPrototypes)
                     {
-                        if (proto.RoundStart && proto.ID != Content.Shared._SW.Species.SWSithPurebloodAccess.Species && IsSpeciesAllowedForPreset(proto.ID))
+                        if (proto.RoundStart && IsSWRandomSpeciesAllowed(proto.ID) && IsSpeciesAllowedForPreset(proto.ID))
                             roundStart.Add(proto.ID);
                     }
 
@@ -275,7 +275,7 @@ namespace Content.Server.GameTicking
                     var weights = ProtoMan.Index<WeightedRandomSpeciesPrototype>(weightId);
                     speciesId = weights.Pick(Random);
                     //SW: weighted random profiles must not grant restricted species.
-                    if (speciesId == Content.Shared._SW.Species.SWSithPurebloodAccess.Species)
+                    if (!IsSWRandomSpeciesAllowed(speciesId))
                         speciesId = HumanoidCharacterProfile.DefaultSpecies;
                 }
 
@@ -289,26 +289,9 @@ namespace Content.Server.GameTicking
                 }
             }
 
-            //SW start: resolve and validate the job before any special spawn handler can consume the player.
-            var isSith = character.Species == Content.Shared._SW.Species.SWSithPurebloodAccess.Species;
-            if (isSith && jobId == null)
-            {
-                var disallowed = new HashSet<ProtoId<JobPrototype>>();
-                var disallowedEvent = new GetDisallowedJobsEvent(player, disallowed);
-                RaiseLocalEvent(ref disallowedEvent);
-                var bans = _banManager.GetJobBans(player.UserId);
-                if (bans != null)
-                    disallowed.UnionWith(bans);
-                foreach (var job in ProtoMan.EnumeratePrototypes<JobPrototype>())
-                    if (!CanSithTakeJob(character, job.ID))
-                        disallowed.Add(job.ID);
-                jobId = _stationJobs.PickBestAvailableJobWithPriority(station, character.JobPriorities, true, disallowed);
-            }
-            if (isSith && (jobId == null || !CanSithTakeJob(character, jobId)))
-            {
-                _chatManager.DispatchServerMessage(player, Loc.GetString("sw-sith-job-denied"));
+            //SW: validate restricted species before special spawn handlers.
+            if (!PrepareSWSpeciesJob(player, character, station, ref jobId))
                 return false;
-            }
             var bev = new PlayerBeforeSpawnEvent(player, character, jobId, lateJoin, station);
             RaiseLocalEvent(bev);
             //SW end
@@ -352,11 +335,7 @@ namespace Content.Server.GameTicking
             }
 
             //SW start
-            if (!CanSithTakeJob(character, jobId))
-            {
-                _chatManager.DispatchServerMessage(player, Loc.GetString("sw-sith-job-denied"));
-                return false;
-            }
+
             var preparation = new SWGlobalWarBeforeSpawnEvent(player, character, jobId, lateJoin, station);
             try
             {

@@ -5,35 +5,38 @@ using Robust.Client;
 
 namespace Content.Client._SW.Species;
 
-public sealed partial class SWSithPurebloodAccessSystem : EntitySystem
+public sealed partial class SWSpeciesAccessSystem : EntitySystem
 {
     [Dependency] private IUserInterfaceManager _ui = default!;
     [Dependency] private IBaseClient _client = default!;
-    public bool Allowed { get; private set; }
+    private readonly HashSet<string> _allowed = new();
+
+    public bool IsAllowed(string species) => _allowed.Contains(species);
 
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeNetworkEvent<SWSithPurebloodAccessEvent>(OnAccess);
+        SubscribeNetworkEvent<SWSpeciesAccessEvent>(OnAccess);
         _client.RunLevelChanged += OnRunLevelChanged;
     }
 
     public override void Shutdown()
     {
         _client.RunLevelChanged -= OnRunLevelChanged;
-        Allowed = false;
+        _allowed.Clear();
         base.Shutdown();
     }
 
     private void OnRunLevelChanged(object? sender, RunLevelChangedEventArgs ev)
     {
         if (ev.NewLevel == ClientRunLevel.Initialize)
-            Allowed = false;
+            _allowed.Clear();
     }
 
-    private void OnAccess(SWSithPurebloodAccessEvent ev)
+    private void OnAccess(SWSpeciesAccessEvent ev)
     {
-        Allowed = ev.Allowed;
-        _ui.GetUIController<LobbyUIController>().RefreshSithSpeciesAccess();
+        _allowed.Clear();
+        _allowed.UnionWith(ev.Allowed);
+        _ui.GetUIController<LobbyUIController>().RefreshSpeciesAccess();
     }
 }

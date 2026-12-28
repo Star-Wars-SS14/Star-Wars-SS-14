@@ -148,7 +148,7 @@ public abstract partial class AntagSelectionSystem : GameRuleSystem<AntagSelecti
         {
             //SW start: the restricted species must not be spawned as an antag before job assignment.
             if (args.Profiles.TryGetValue(session.UserId, out var profile) &&
-                profile.Species == Content.Shared._SW.Species.SWSithPurebloodAccess.Species)
+                Content.Shared._SW.Species.SWSpeciesAccess.RequiresExplicitJobs(ProtoMan, profile.Species))
                 continue;
             //SW end
             // Antag distributed so we remove the session.

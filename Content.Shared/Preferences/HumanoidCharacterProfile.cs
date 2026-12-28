@@ -273,7 +273,7 @@ namespace Content.Shared.Preferences
             var random = IoCManager.Resolve<IRobustRandom>();
 
             var pool = prototypeManager.EnumeratePrototypes<SpeciesPrototype>()
-                .Where(x => x.RoundStart && x.ID != Content.Shared._SW.Species.SWSithPurebloodAccess.Species && (ignoredSpecies == null || !ignoredSpecies.Contains(x.ID))) //SW: restricted species are never random.
+                .Where(x => x.RoundStart && !Content.Shared._SW.Species.SWSpeciesAccess.RequiresWhitelist(prototypeManager, x.ID) && (ignoredSpecies == null || !ignoredSpecies.Contains(x.ID))) //SW: restricted species are never random.
                 .ToArray();
             var species = random.Pick(pool);
             return species;

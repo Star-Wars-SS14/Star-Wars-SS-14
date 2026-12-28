@@ -25,10 +25,10 @@ public sealed partial class SWSpeciesJobRequirement : JobRequirement
 
     private static readonly IReadOnlyDictionary<string, TimeSpan> EmptyPlayTimes = new Dictionary<string, TimeSpan>();
 
-    public static bool IsSithPurebloodAllowed(IEntityManager entities, IPrototypeManager prototypes,
+    public static bool IsJobAllowed(IEntityManager entities, IPrototypeManager prototypes,
         JobPrototype job, HumanoidCharacterProfile? profile)
     {
-        if (profile?.Species != Content.Shared._SW.Species.SWSithPurebloodAccess.Species)
+        if (profile == null || !Content.Shared._SW.Species.SWSpeciesAccess.RequiresExplicitJobs(prototypes, profile.Species))
             return true;
 
         var requirements = entities.System<SharedRoleSystem>().GetRoleRequirements(job);

@@ -4,6 +4,8 @@
   name: мешки с песком
   description: Самодельная баррикада, сделанная из песка на земле. Ее легко пробить.
   components:
+  - type: SWVehicleRamTarget
+    debris: SWVehicleRamSandDebris
   - type: Climbable
   - type: MeleeSound
     soundGroups:

@@ -1,0 +1,60 @@
+- type: construction
+  parent: BaseStructureFullTile
+  id: SWAntiTankHedgehog
+  graph: SWAntiTankHedgehog
+  targetNode: hedgehog
+
+- type: constructionGraph
+  id: SWAntiTankHedgehog
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: frame
+      steps:
+      - material: Steel
+        amount: 4
+        doAfter: 3
+      - material: MetalRod
+        amount: 2
+        doAfter: 2
+  - node: frame
+    entity: SWAntiTankHedgehogFrame
+    actions:
+    - !type:SnapToGrid {}
+    - !type:SetAnchor {}
+    edges:
+    - to: hedgehog
+      steps:
+      - tool: Welding
+        doAfter: 5
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 4
+      - !type:SpawnPrototype
+        prototype: PartRodMetal1
+        amount: 2
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Prying
+        doAfter: 3
+  - node: hedgehog
+    entity: SWAntiTankHedgehog
+    actions:
+    - !type:SnapToGrid {}
+    - !type:SetAnchor {}
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 3
+      - !type:SpawnPrototype
+        prototype: PartRodMetal1
+        amount: 2
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Welding
+        doAfter: 5

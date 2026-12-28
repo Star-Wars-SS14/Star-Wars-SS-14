@@ -15,7 +15,7 @@ public sealed partial class SWPurebloodComponent : Component
     [DataField] public float RageDuration = 10f;
     [DataField] public float ExhaustionDuration = 20f;
     [DataField, AutoNetworkedField] public float InjuryCompensation = 0.4f;
-    [DataField] public float StaminaDamageMultiplier = 0.8f;
+    [DataField, AutoNetworkedField] public float StaminaDamageMultiplier = 0.8f;
     [DataField, AutoNetworkedField] public float ExhaustionSpeed = 0.9f;
     public EntityUid? ActionEntity;
     public TimeSpan EchoReady;

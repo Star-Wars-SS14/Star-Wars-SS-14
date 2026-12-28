@@ -1,6 +1,5 @@
 using Content.Shared._SW.Pureblood;
 using Content.Shared.Actions;
-using Content.Shared.Damage.Events;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Systems;
@@ -24,7 +23,6 @@ public sealed partial class SWPurebloodSystem : EntitySystem
         SubscribeLocalEvent<SWPurebloodComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<SWPurebloodComponent, MobStateChangedEvent>(OnMobState);
         SubscribeLocalEvent<SWPurebloodComponent, SWPurebloodRageActionEvent>(OnRage);
-        SubscribeLocalEvent<SWPurebloodComponent, BeforeStaminaDamageEvent>(OnStaminaDamage);
     }
 
     private void OnInit(Entity<SWPurebloodComponent> ent, ref ComponentInit args)
@@ -60,12 +58,6 @@ public sealed partial class SWPurebloodSystem : EntitySystem
         _audio.PlayPvs(ent.Comp.RageSound, ent.Owner);
         _popup.PopupEntity(Loc.GetString("sw-pureblood-rage-start"), ent.Owner, ent.Owner, PopupType.MediumCaution);
         args.Handled = true;
-    }
-
-    private void OnStaminaDamage(Entity<SWPurebloodComponent> ent, ref BeforeStaminaDamageEvent args)
-    {
-        if (ent.Comp.Phase == SWPurebloodPhase.Rage && args.Value > 0f)
-            args.Value *= Math.Clamp(ent.Comp.StaminaDamageMultiplier, 0f, 1f);
     }
 
     private bool IsAlive(EntityUid uid) => TryComp<MobStateComponent>(uid, out var mob) && mob.CurrentState == MobState.Alive;

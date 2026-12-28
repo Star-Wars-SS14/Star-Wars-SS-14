@@ -1,5 +1,7 @@
 using System.Numerics;
 using Content.Server.Destructible;
+using Content.Server._SW.GlobalWar;
+using Content.Server._SW.GlobalWar.Politics;
 using Content.Shared._SW.Vehicle;
 using Content.Shared.Camera;
 using Content.Shared.Damage.Components;
@@ -31,9 +33,11 @@ public sealed partial class SWVehicleRamSystem : EntitySystem
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SWGlobalWarCampaignSystem _campaign = default!;
+    [Dependency] private SWGlobalWarPlanetSystem _planets = default!;
 
-    private readonly List<(EntityUid Vehicle, EntityUid Target, Vector2 Direction)> _pending = new();
-    private readonly List<(EntityUid Vehicle, EntityUid Target, Vector2 Direction)> _collisions = new();
+    private readonly List<(EntityUid Vehicle, EntityUid Target, Vector2 Direction, EntityUid? Driver)> _pending = new();
+    private readonly List<(EntityUid Vehicle, EntityUid Target, Vector2 Direction, EntityUid? Driver)> _collisions = new();
 
     public override void Initialize()
     {
@@ -85,18 +89,23 @@ public sealed partial class SWVehicleRamSystem : EntitySystem
                 if (!movingIntoContact && !startingIntoContact)
                     continue;
 
-                _pending.Add((uid, other, forward * MathF.Sign(toward)));
+                _pending.Add((uid, other, forward * MathF.Sign(toward), GetDriver(uid)));
             }
         }
 
         // Damage can delete fixtures and mutate the contact collections.
-        foreach (var (uid, other, direction) in _pending)
+        foreach (var (uid, other, direction, driver) in _pending)
         {
             if (!TryComp<SWVehicleRamComponent>(uid, out var ram) ||
                 !TryComp<SWVehicleRamTargetComponent>(other, out var target) ||
                 TerminatingOrDeleted(other) || EntityManager.IsQueuedForDeletion(other))
                 continue;
-            Ram((uid, ram), other, target, direction);
+            // In a campaign a driverless vehicle cannot bypass the hostility check.
+            // Revalidate the captured driver so exit or replacement cannot change attribution.
+            if (_campaign.TryGetCampaign(out _) && _planets.TryGetPhysicalLocation(other, out _, out _) &&
+                (driver == null || GetDriver(uid) != driver))
+                continue;
+            Ram((uid, ram), other, target, direction, driver);
         }
     }
 
@@ -118,7 +127,7 @@ public sealed partial class SWVehicleRamSystem : EntitySystem
         // Preserve the pre-solve impact until Update; never destroy fixtures during contact enumeration.
         if (HasComp<SWVehicleRamTargetComponent>(args.OtherEntity))
         {
-            _collisions.Add((ent.Owner, args.OtherEntity, forward * MathF.Sign(toward)));
+            _collisions.Add((ent.Owner, args.OtherEntity, forward * MathF.Sign(toward), GetDriver(ent.Owner)));
             return;
         }
 
@@ -130,7 +139,27 @@ public sealed partial class SWVehicleRamSystem : EntitySystem
         Impact(ent, args.OtherEntity, velocity);
     }
 
-    private void Ram(Entity<SWVehicleRamComponent> ent, EntityUid other, SWVehicleRamTargetComponent target, Vector2 direction)
+    private EntityUid? GetDriver(EntityUid vehicle)
+    {
+        if (!TryComp<SWVehicleComponent>(vehicle, out var component))
+            return null;
+
+        foreach (var (role, info) in component.RolesInfo)
+        {
+            if (info.Occupant is not { } netOccupant ||
+                !TryGetEntity(netOccupant, out var occupant) ||
+                TerminatingOrDeleted(occupant.Value) ||
+                !HasComp<SWRedirectMovementComponent>(occupant.Value) ||
+                !TryComp<SWInVehicleComponent>(occupant.Value, out var inVehicle) ||
+                inVehicle.Vehicle != vehicle || inVehicle.OccupiedRole != role)
+                continue;
+            return occupant.Value;
+        }
+
+        return null;
+    }
+
+    private void Ram(Entity<SWVehicleRamComponent> ent, EntityUid other, SWVehicleRamTargetComponent target, Vector2 direction, EntityUid? driver)
     {
         if (!TryComp<DamageableComponent>(other, out var damageable))
             return;
@@ -145,7 +174,7 @@ public sealed partial class SWVehicleRamSystem : EntitySystem
         var coords = Transform(other).Coordinates;
         // The ordinary threshold preserves the structure's normal drops.
         if (!_damage.TryChangeDamage((other, damageable), ent.Comp.Damage * remaining,
-                ignoreResistances: true, origin: ent, ignoreGlobalModifiers: true))
+                ignoreResistances: true, origin: driver ?? ent.Owner, ignoreGlobalModifiers: true))
             return;
 
         if (target.Debris is { } debris)

@@ -51,6 +51,26 @@
   - type: Tag
     tags:
     - SWEnergySwordTag
+  - type: SWSaberUnwelding
+    doorDuration: 15
+    sound:
+      path: /Audio/Items/welder.ogg
+    wallSteps:
+    - graph: Girder
+      node: wall
+      target: girder
+      step: 0
+      duration: 30
+    - graph: Girder
+      node: reinforcedWall
+      target: reinforcedGirder
+      step: 2
+      duration: 15
+    - graph: Girder
+      node: reinforcedWall
+      target: reinforcedGirder
+      step: 5
+      duration: 30
   - type: SWDisableRGBEnergySword
 
 - type: entity

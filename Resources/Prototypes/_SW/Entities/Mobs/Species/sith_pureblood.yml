@@ -1,0 +1,20 @@
+- type: entity
+  parent: [ AppearanceSithPureblood, BaseSpeciesMobOrganic ]
+  id: MobSithPureblood
+  name: Urist McSithPureblood
+  components:
+  - type: SWPureblood
+    echoRadius: 12
+    echoDelay: 12
+    rageDuration: 10
+    exhaustionDuration: 20
+    injuryCompensation: 0.4
+    staminaDamageMultiplier: 0.8
+    exhaustionSpeed: 0.9
+    rageAction: SWPurebloodRageAction
+    rageEffect: SWPurebloodRageEffect
+    rageSound: /Audio/Effects/soft_thump.ogg
+  - type: Butcherable
+    spawned:
+    - id: FoodMeatHuman
+      amount: 5

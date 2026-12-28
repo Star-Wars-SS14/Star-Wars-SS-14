@@ -1,0 +1,12 @@
+- type: species
+  id: SithPureblood
+  name: species-name-sith-pureblood
+  roundStart: true
+  prototype: MobSithPureblood
+  dollPrototype: AppearanceSithPureblood
+  skinColoration: SithPurebloodColorLimits
+  defaultSkinTone: "#9e393b"
+  maleFirstNames: SWNameSithPurebloodMale
+  femaleFirstNames: SWNameSithPurebloodFemale
+  maleLastNames: SWNameSithPurebloodFamily
+  femaleLastNames: SWNameSithPurebloodFamily

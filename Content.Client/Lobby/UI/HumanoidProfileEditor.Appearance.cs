@@ -197,7 +197,14 @@ public sealed partial class HumanoidProfileEditor
                 name += GetSponsorOnlySuffix(_species[i].ID);
             // Corvax-Sponsors-end
 
+            //SW start: keep a revoked profile intact, but prevent selecting the restricted species.
+            var restricted = _species[i].ID == Content.Shared._SW.Species.SWSithPurebloodAccess.Species &&
+                !_entManager.System<Content.Client._SW.Species.SWSithPurebloodAccessSystem>().Allowed;
+            if (restricted)
+                name += " " + Loc.GetString("sw-sith-wl-suffix");
             SpeciesButton.AddItem(name, i);
+            SpeciesButton.SetItemDisabled(i, restricted);
+            //SW end
 
             if (Profile?.Species.Equals(_species[i].ID) == true)
             {

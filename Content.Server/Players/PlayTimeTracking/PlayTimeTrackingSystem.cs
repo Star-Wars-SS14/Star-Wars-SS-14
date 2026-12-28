@@ -195,7 +195,13 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
     /// <summary>Checks an already-created character without substituting editable lobby preferences.</summary>
     public bool IsAllowed(ICommonSession player, List<ProtoId<JobPrototype>>? jobs, HumanoidCharacterProfile character)
     {
-        if (!_cfg.GetCVar(CCVars.GameRoleTimers) || jobs == null)
+        if (jobs == null)
+            return true;
+        if (character.Species == Content.Shared._SW.Species.SWSithPurebloodAccess.Species &&
+            jobs.Any(job => !ProtoMan.TryIndex(job, out var prototype) ||
+                !Content.Shared._SW.SWSpeciesJobRequirement.IsSithPurebloodAllowed(EntityManager, ProtoMan, prototype, character)))
+            return false;
+        if (!_cfg.GetCVar(CCVars.GameRoleTimers))
             return true;
         if (!_tracking.TryGetTrackerTimes(player, out var playTimes))
             return false;
@@ -257,6 +263,13 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
     /// <returns>Returns true if all requirements were met or there were no requirements.</returns>
     public bool IsAllowed(ICommonSession player, ProtoId<JobPrototype> job)
     {
+        //SW start: restricted species are checked independently of role timers.
+        var character = (HumanoidCharacterProfile?) _preferencesManager.GetPreferences(player.UserId).SelectedCharacter;
+        if (character?.Species == Content.Shared._SW.Species.SWSithPurebloodAccess.Species &&
+            (!ProtoMan.TryIndex(job, out var jobPrototype) ||
+            !Content.Shared._SW.SWSpeciesJobRequirement.IsSithPurebloodAllowed(EntityManager, ProtoMan, jobPrototype, character)))
+            return false;
+        //SW end
         if (!_cfg.GetCVar(CCVars.GameRoleTimers))
             return true;
 
@@ -308,8 +321,17 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
     public HashSet<ProtoId<JobPrototype>> GetDisallowedJobs(ICommonSession player)
     {
         var roles = new HashSet<ProtoId<JobPrototype>>();
+        //SW start: still filter restricted species with role timers disabled.
+        var character = (HumanoidCharacterProfile?) _preferencesManager.GetPreferences(player.UserId).SelectedCharacter;
         if (!_cfg.GetCVar(CCVars.GameRoleTimers))
+        {
+            if (character?.Species == Content.Shared._SW.Species.SWSithPurebloodAccess.Species)
+                foreach (var job in ProtoMan.EnumeratePrototypes<JobPrototype>())
+                    if (!Content.Shared._SW.SWSpeciesJobRequirement.IsSithPurebloodAllowed(EntityManager, ProtoMan, job, character))
+                        roles.Add(job.ID);
             return roles;
+        }
+        //SW end
 
         if (!_tracking.TryGetTrackerTimes(player, out var playTimes))
         {
@@ -319,7 +341,8 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
 
         foreach (var job in ProtoMan.EnumeratePrototypes<JobPrototype>())
         {
-            if (!JobRequirements.TryRequirementsMet(job, playTimes, out _, EntityManager, ProtoMan, (HumanoidCharacterProfile?) _preferencesManager.GetPreferences(player.UserId).SelectedCharacter))
+            if (!Content.Shared._SW.SWSpeciesJobRequirement.IsSithPurebloodAllowed(EntityManager, ProtoMan, job, character) ||
+                !JobRequirements.TryRequirementsMet(job, playTimes, out _, EntityManager, ProtoMan, character))
                 roles.Add(job.ID);
         }
 
@@ -328,6 +351,12 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
 
     public void RemoveDisallowedJobs(NetUserId userId, List<ProtoId<JobPrototype>> jobs)
     {
+        //SW start: always apply restricted species requirements.
+        var character = (HumanoidCharacterProfile?) _preferencesManager.GetPreferences(userId).SelectedCharacter;
+        if (character?.Species == Content.Shared._SW.Species.SWSithPurebloodAccess.Species)
+            jobs.RemoveAll(id => !ProtoMan.TryIndex(id, out var job) ||
+                !Content.Shared._SW.SWSpeciesJobRequirement.IsSithPurebloodAllowed(EntityManager, ProtoMan, job, character));
+        //SW end
         if (!_cfg.GetCVar(CCVars.GameRoleTimers))
             return;
 

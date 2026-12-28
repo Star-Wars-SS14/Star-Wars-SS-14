@@ -1,3 +1,4 @@
+using Content.Server._SW.Pureblood;
 using Content.Shared._SW.Vehicle;
 using Content.Shared.Actions;
 using Content.Shared.Damage.Components;
@@ -23,6 +24,7 @@ namespace Content.Server._SW;
 
 public sealed partial class SWLightningAbilitySystem : EntitySystem
 {
+    [Dependency] private SWPurebloodSystem _pureblood = default!;
     [Dependency] private BeamSystem _beam = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private StunSystem _stunSystem = default!;
@@ -49,6 +51,7 @@ public sealed partial class SWLightningAbilitySystem : EntitySystem
         var user = args.Performer;
         var lightningAbility = ent.Comp;
 
+        var hit = false;
         for (var i = 0; i < lightningAbility.BoltCount; i++)
         {
             _beam.TryCreateBeam(user,
@@ -63,6 +66,7 @@ public sealed partial class SWLightningAbilitySystem : EntitySystem
             RaiseLocalEvent(args.Target, ev);
             if (!ev.Cancelled)
             {
+                hit = true;
                 _damageable.TryChangeDamage(args.Target, ent.Comp.Damage, true);
                 _stunSystem.TryAddStunDuration(args.Target, TimeSpan.FromSeconds(ent.Comp.StunTimeInSeconds), dropHeldItems: false);
 
@@ -74,6 +78,8 @@ public sealed partial class SWLightningAbilitySystem : EntitySystem
             }
         }
 
+        if (hit)
+            _pureblood.NotifyDarkSideUse(user);
         args.Handled = true;
     }
 }

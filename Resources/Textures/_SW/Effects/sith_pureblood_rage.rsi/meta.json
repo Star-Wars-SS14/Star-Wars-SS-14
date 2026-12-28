@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "copyright": "nioan7 (Discord)",
+  "states": [
+    {
+      "name": "arc",
+      "delays": [
+        [
+          0.075,
+          0.075,
+          0.075,
+          0.075,
+          0.075,
+          0.075,
+          0.075,
+          0.075
+        ]
+      ]
+    }
+  ],
+  "license": "CC-BY-SA-3.0",
+  "size": {
+    "x": 32,
+    "y": 32
+  }
+}

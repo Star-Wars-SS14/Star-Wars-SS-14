@@ -146,6 +146,11 @@ public abstract partial class AntagSelectionSystem : GameRuleSystem<AntagSelecti
         var weightedPool = GetWeightedPlayerPool(pool);
         while (RobustRandom.TryPickAndTake(weightedPool, out var session))
         {
+            //SW start: the restricted species must not be spawned as an antag before job assignment.
+            if (args.Profiles.TryGetValue(session.UserId, out var profile) &&
+                profile.Species == Content.Shared._SW.Species.SWSithPurebloodAccess.Species)
+                continue;
+            //SW end
             // Antag distributed so we remove the session.
             if (!PreAssignAntag(session, ref _preSpawnRules))
                 continue;

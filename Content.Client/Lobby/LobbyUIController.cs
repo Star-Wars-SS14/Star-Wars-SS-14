@@ -80,6 +80,10 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         return null;
     }
 
+    //SW start: refresh the selector after an access grant or revocation.
+    public void RefreshSithSpeciesAccess() => _profileEditor?.RefreshSpecies();
+    //SW end
+
     private void OnRequirementsUpdated()
     {
         if (_profileEditor != null)

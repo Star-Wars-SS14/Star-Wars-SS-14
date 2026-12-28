@@ -19,6 +19,36 @@ public sealed partial class SWSpeciesJobRequirement : JobRequirement
     [DataField]
     public List<ProtoId<SpeciesPrototype>>? DisallowedSpecies = null;
 
+    // Explicitly permits restricted species without limiting ordinary species.
+    [DataField]
+    public List<ProtoId<SpeciesPrototype>>? ExplicitlyAllowedSpecies;
+
+    private static readonly IReadOnlyDictionary<string, TimeSpan> EmptyPlayTimes = new Dictionary<string, TimeSpan>();
+
+    public static bool IsSithPurebloodAllowed(IEntityManager entities, IPrototypeManager prototypes,
+        JobPrototype job, HumanoidCharacterProfile? profile)
+    {
+        if (profile?.Species != Content.Shared._SW.Species.SWSithPurebloodAccess.Species)
+            return true;
+
+        var requirements = entities.System<SharedRoleSystem>().GetRoleRequirements(job);
+        if (requirements == null)
+            return false;
+
+        var explicitlyAllowed = false;
+        foreach (var requirement in requirements)
+        {
+            if (requirement is not SWSpeciesJobRequirement speciesRequirement)
+                continue;
+            if (!speciesRequirement.Check(entities, prototypes, profile, EmptyPlayTimes, out _))
+                return false;
+            if ((speciesRequirement.AllowedSpecies?.Contains(profile.Species) ?? false) ||
+                (speciesRequirement.ExplicitlyAllowedSpecies?.Contains(profile.Species) ?? false))
+                explicitlyAllowed = true;
+        }
+        return explicitlyAllowed;
+    }
+
     public override bool Check(IEntityManager entManager,
        IPrototypeManager protoManager,
        HumanoidCharacterProfile? profile,

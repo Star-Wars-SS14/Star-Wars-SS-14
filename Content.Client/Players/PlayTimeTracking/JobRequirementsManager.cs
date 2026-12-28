@@ -136,6 +136,13 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
         HumanoidCharacterProfile? profile,
         [NotNullWhen(false)] out FormattedMessage? reason)
     {
+        //SW start: the species restriction remains active when role timers are disabled.
+        if (!Content.Shared._SW.SWSpeciesJobRequirement.IsSithPurebloodAllowed(_entManager, _prototypes, job, profile))
+        {
+            reason = FormattedMessage.FromUnformatted(Loc.GetString("sw-sith-job-denied"));
+            return false;
+        }
+        //SW end
         // Check the player's bans
         if (_jobBans.Contains(job.ID))
         {

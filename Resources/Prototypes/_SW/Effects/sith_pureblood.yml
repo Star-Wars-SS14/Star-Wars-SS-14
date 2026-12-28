@@ -1,0 +1,25 @@
+- type: entity
+  id: SWPurebloodRageEffect
+  name: crimson surge
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Transform
+    noRot: true
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    layers:
+    - sprite: _SW/Effects/sith_pureblood_rage.rsi
+      state: arc
+      shader: unshaded
+  - type: PointLight
+    radius: 2
+    energy: 0.8
+    softness: 2
+    color: "#d83d2d"
+  - type: TimedDespawn
+    lifetime: 0.6
+  - type: Tag
+    tags:
+    - HideContextMenu

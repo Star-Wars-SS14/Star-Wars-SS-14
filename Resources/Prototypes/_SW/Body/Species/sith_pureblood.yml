@@ -1,0 +1,62 @@
+- type: markingsGroup
+  parent: Human
+  id: SithPureblood
+  limits:
+    enum.HumanoidVisualLayers.Head:
+      limit: 1
+      required: true
+      default: [ SWSithPurebloodRidges1 ]
+      onlyGroupWhitelisted: true
+    enum.HumanoidVisualLayers.Hair:
+      limit: 1
+      required: false
+      onlyGroupWhitelisted: true
+    enum.HumanoidVisualLayers.HeadSide:
+      limit: 1
+      required: false
+      onlyGroupWhitelisted: true
+    enum.HumanoidVisualLayers.HeadTop:
+      limit: 1
+      required: false
+      onlyGroupWhitelisted: true
+    enum.HumanoidVisualLayers.FacialHair:
+      limit: 0
+      required: false
+
+- type: entity
+  parent: AppearanceHuman
+  id: AppearanceSithPureblood
+  name: sith pureblood appearance
+  components:
+  - type: InitialBody
+    organs:
+      Torso: OrganHumanTorso
+      Head: OrganSithPurebloodHead
+      ArmLeft: OrganHumanArmLeft
+      ArmRight: OrganHumanArmRight
+      HandRight: OrganHumanHandRight
+      HandLeft: OrganHumanHandLeft
+      LegLeft: OrganHumanLegLeft
+      LegRight: OrganHumanLegRight
+      FootLeft: OrganHumanFootLeft
+      FootRight: OrganHumanFootRight
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganHumanHeart
+      Stomach: OrganHumanStomach
+      Liver: OrganHumanLiver
+      Kidneys: OrganHumanKidneys
+  - type: HumanoidProfile
+    species: SithPureblood
+
+- type: entity
+  parent: OrganHumanHead
+  id: OrganSithPurebloodHead
+  components:
+  - type: VisualOrganMarkings
+    markingData:
+      group: SithPureblood

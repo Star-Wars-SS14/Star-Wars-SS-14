@@ -39,6 +39,7 @@ namespace Content.Server.GameTicking
         [Dependency] private SharedJobSystem _jobs = default!;
         [Dependency] private AdminSystem _admin = default!;
 
+
         public static readonly EntProtoId ObserverPrototypeName = "MobObserver";
         public static readonly EntProtoId AdminObserverPrototypeName = "AdminObserver";
 
@@ -92,7 +93,7 @@ namespace Content.Server.GameTicking
             for (var i = readyPlayers.Count - 1; i >= 0; i--)
             {
                 var player = readyPlayers[i];
-                if (CanSpawnSpeciesForPreset(player, profiles[player.UserId].Species))
+                if (CanSpawnSpeciesForPreset(player, profiles[player.UserId].Species) && CanSpawnSith(player, profiles[player.UserId]))
                     continue;
 
                 profiles.Remove(player.UserId);
@@ -219,7 +220,7 @@ namespace Content.Server.GameTicking
             if (DummyTicker)
                 return false; //SW
 
-            if (!CanSpawnSpeciesForPreset(player, character.Species))
+            if (!CanSpawnSpeciesForPreset(player, character.Species) || !CanSpawnSith(player, character))
                 return false;
 
             // Corvax-GoLobby-start
@@ -261,7 +262,7 @@ namespace Content.Server.GameTicking
                     var speciesPrototypes = ProtoMan.EnumeratePrototypes<SpeciesPrototype>();
                     foreach (var proto in speciesPrototypes)
                     {
-                        if (proto.RoundStart && IsSpeciesAllowedForPreset(proto.ID))
+                        if (proto.RoundStart && proto.ID != Content.Shared._SW.Species.SWSithPurebloodAccess.Species && IsSpeciesAllowedForPreset(proto.ID))
                             roundStart.Add(proto.ID);
                     }
 
@@ -273,6 +274,9 @@ namespace Content.Server.GameTicking
                 {
                     var weights = ProtoMan.Index<WeightedRandomSpeciesPrototype>(weightId);
                     speciesId = weights.Pick(Random);
+                    //SW: weighted random profiles must not grant restricted species.
+                    if (speciesId == Content.Shared._SW.Species.SWSithPurebloodAccess.Species)
+                        speciesId = HumanoidCharacterProfile.DefaultSpecies;
                 }
 
                 // Keep job priorities and sponsor appearance validation when randomizing.
@@ -285,9 +289,29 @@ namespace Content.Server.GameTicking
                 }
             }
 
-            // We raise this event to allow other systems to handle spawning this player themselves. (e.g. late-join wizard, etc)
+            //SW start: resolve and validate the job before any special spawn handler can consume the player.
+            var isSith = character.Species == Content.Shared._SW.Species.SWSithPurebloodAccess.Species;
+            if (isSith && jobId == null)
+            {
+                var disallowed = new HashSet<ProtoId<JobPrototype>>();
+                var disallowedEvent = new GetDisallowedJobsEvent(player, disallowed);
+                RaiseLocalEvent(ref disallowedEvent);
+                var bans = _banManager.GetJobBans(player.UserId);
+                if (bans != null)
+                    disallowed.UnionWith(bans);
+                foreach (var job in ProtoMan.EnumeratePrototypes<JobPrototype>())
+                    if (!CanSithTakeJob(character, job.ID))
+                        disallowed.Add(job.ID);
+                jobId = _stationJobs.PickBestAvailableJobWithPriority(station, character.JobPriorities, true, disallowed);
+            }
+            if (isSith && (jobId == null || !CanSithTakeJob(character, jobId)))
+            {
+                _chatManager.DispatchServerMessage(player, Loc.GetString("sw-sith-job-denied"));
+                return false;
+            }
             var bev = new PlayerBeforeSpawnEvent(player, character, jobId, lateJoin, station);
             RaiseLocalEvent(bev);
+            //SW end
 
             // Do nothing, something else has handled spawning this player for us!
             if (bev.Handled)
@@ -328,6 +352,11 @@ namespace Content.Server.GameTicking
             }
 
             //SW start
+            if (!CanSithTakeJob(character, jobId))
+            {
+                _chatManager.DispatchServerMessage(player, Loc.GetString("sw-sith-job-denied"));
+                return false;
+            }
             var preparation = new SWGlobalWarBeforeSpawnEvent(player, character, jobId, lateJoin, station);
             try
             {

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._SW.ForceAbilities.SWMeleeWeaponSystem;
+using Content.Shared.Projectiles;
 
 namespace Content.Shared.Weapons.Reflect;
 
@@ -17,12 +18,12 @@ public sealed partial class ReflectSystem
         return true;
     }
 
-    private bool TrySWSetProjectileRotation(EntityUid projectile, Vector2 oldVelocity, Vector2 newVelocity)
+    private bool TrySWSetProjectileRotation(EntityUid projectile, Vector2 newVelocity)
     {
-        if (oldVelocity.LengthSquared() <= 0.0001f)
+        if (newVelocity.LengthSquared() <= 0.0001f || !TryComp<ProjectileComponent>(projectile, out var component))
             return false;
 
-        _transform.SetWorldRotation(projectile, _transform.GetWorldRotation(projectile) + newVelocity.ToAngle() - oldVelocity.ToAngle());
+        _transform.SetWorldRotation(projectile, newVelocity.ToWorldAngle() + component.Angle);
         return true;
     }
 }

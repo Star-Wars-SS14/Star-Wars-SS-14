@@ -127,7 +127,7 @@ public sealed partial class ReflectSystem : EntitySystem
         var locRot = Transform(projectile).LocalRotation;
         var newRot = rotation.RotateVec(locRot.ToVec());
         // SW start: preserve sprite offset while applying a world-space direction
-        if (!directed || !TrySWSetProjectileRotation(projectile, existingVelocity, newVelocity))
+        if (!directed || !TrySWSetProjectileRotation(projectile, newVelocity))
             _transform.SetLocalRotation(projectile, newRot.ToAngle());
         // SW end
 

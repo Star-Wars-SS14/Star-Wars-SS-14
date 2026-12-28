@@ -9,7 +9,7 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Timing;
 namespace Content.Server._SW.Pureblood;
 
-public sealed class SWPurebloodSystem : EntitySystem
+public sealed partial class SWPurebloodSystem : EntitySystem
 {
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private MovementSpeedModifierSystem _movement = default!;
@@ -71,7 +71,7 @@ public sealed class SWPurebloodSystem : EntitySystem
     private bool IsAlive(EntityUid uid) => TryComp<MobStateComponent>(uid, out var mob) && mob.CurrentState == MobState.Alive;
     public void NotifyDarkSideUse(EntityUid source)
     {
-        if (!TryComp<TransformComponent>(source, out var transform) ||
+        if (!TryComp(source, out TransformComponent? transform) ||
             transform.MapID == Robust.Shared.Map.MapId.Nullspace)
             return;
 

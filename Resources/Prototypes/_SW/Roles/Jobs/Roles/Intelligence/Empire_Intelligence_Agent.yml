@@ -13,7 +13,7 @@
   icon: "JobIconImperialIntelligenceAgent"
   supervisors: job-supervisors-watcher-intelligence
   access:
-  - SWEmpireIntelligence  
+  - SWEmpireIntelligence
   - SWEmpireBase
   special:
   - !type:AddComponentSpecial

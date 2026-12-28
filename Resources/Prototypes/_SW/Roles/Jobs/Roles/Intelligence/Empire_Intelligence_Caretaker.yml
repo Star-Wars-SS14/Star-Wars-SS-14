@@ -13,7 +13,7 @@
   icon: "JobIconImperialIntelligenceCaretaker"
   supervisors: job-supervisors-keeper
   access:
-  - SWEmpireIntelligence  
+  - SWEmpireIntelligence
   - SWEmpireBase
   - SWEmpireIntelligenceCareTaker
   - SWEmpireCommander

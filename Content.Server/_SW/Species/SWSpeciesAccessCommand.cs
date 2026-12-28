@@ -11,7 +11,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._SW.Species;
 
 [AdminCommand(AdminFlags.Ban)]
-public sealed class SWSpeciesAccessCommand : LocalizedCommands
+public sealed partial class SWSpeciesAccessCommand : LocalizedCommands
 {
     [Dependency] private IPlayerLocator _locator = default!;
     [Dependency] private IEntityManager _entities = default!;

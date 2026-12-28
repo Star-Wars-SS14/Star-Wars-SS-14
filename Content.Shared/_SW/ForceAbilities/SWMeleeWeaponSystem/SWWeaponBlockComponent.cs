@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
@@ -39,6 +40,12 @@ public sealed partial class SWWeaponBlockComponent : Component
 
     [ViewVariables]
     public bool IsBlocking = false;
+
+    [DataField]
+    public Angle? DirectedReflectSpread;
+
+    public Vector2? ReflectAim;
+    public TimeSpan ReflectAimTime;
 }
 
 [Serializable, NetSerializable]

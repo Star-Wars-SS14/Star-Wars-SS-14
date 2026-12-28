@@ -75,6 +75,10 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             return;
         }
 
+        // SW start: update saber aim during a block
+        UpdateSWReflectAim(entity, weaponUid);
+        // SW end
+
         var useDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.Use);
         var altDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.UseSecondary);
 
@@ -145,7 +149,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
                 //проверяем, была ли отжата клаваиша в предыдущий тик или нет.
                 if (altDown == BoundKeyState.Down && _altStatePrev == BoundKeyState.Up)
                 {
-                    RaisePredictiveEvent(new SWTryReflectEvent(GetNetEntity(weaponUid)));
+                    RaisePredictiveEvent(new SWTryReflectEvent(GetNetEntity(weaponUid), GetSWReflectAim(entity, mousePos)));
                     _altStatePrev = altDown;
                 }
                 return;

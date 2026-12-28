@@ -113,6 +113,11 @@ public sealed partial class ReflectSystem : EntitySystem
         var existingVelocity = _physics.GetMapLinearVelocity(projectile, component: physics);
         var relativeVelocity = existingVelocity - _physics.GetMapLinearVelocity(user);
         var newVelocity = rotation.RotateVec(relativeVelocity);
+        // SW start: direct reflected shots toward the current saber aim
+        var directed = TrySWDirectedReflection(reflector.Owner, relativeVelocity.Length(), out var directedVelocity);
+        if (directed)
+            newVelocity = directedVelocity;
+        // SW end
 
         // Have the velocity in world terms above so need to convert it back to local.
         var difference = newVelocity - existingVelocity;
@@ -121,7 +126,10 @@ public sealed partial class ReflectSystem : EntitySystem
 
         var locRot = Transform(projectile).LocalRotation;
         var newRot = rotation.RotateVec(locRot.ToVec());
-        _transform.SetLocalRotation(projectile, newRot.ToAngle());
+        // SW start: preserve sprite offset while applying a world-space direction
+        if (!directed || !TrySWSetProjectileRotation(projectile, existingVelocity, newVelocity))
+            _transform.SetLocalRotation(projectile, newRot.ToAngle());
+        // SW end
 
         PlayAudioAndPopup(reflector.Comp, user);
 
@@ -161,6 +169,10 @@ public sealed partial class ReflectSystem : EntitySystem
 
         var spread = _random.NextAngle(-reflector.Comp.Spread / 2, reflector.Comp.Spread / 2);
         newDirection = -spread.RotateVec(direction);
+        // SW start: direct hitscan toward the current saber aim
+        if (TrySWDirectedReflection(reflector.Owner, direction.Length(), out var directedDirection))
+            newDirection = directedDirection;
+        // SW end
 
         if (shooter != null)
             _adminLogger.Add(LogType.HitScanHit, LogImpact.Medium, $"{ToPrettyString(user)} reflected hitscan from {ToPrettyString(shotSource)} shot by {ToPrettyString(shooter.Value)}");

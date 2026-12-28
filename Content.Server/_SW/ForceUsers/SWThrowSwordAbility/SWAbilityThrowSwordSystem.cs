@@ -11,6 +11,8 @@ using Content.Shared.Item.ItemToggle;
 using Content.Shared.Item.ItemToggle.Components;
 using Content.Shared.Tag;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Audio.Systems;
+using Content.Shared.Weapons.Melee;
 
 namespace Content.Server._SW;
 
@@ -20,6 +22,7 @@ public sealed partial class SWAbilityThrowSwordSystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physicsSystem = default!;
     [Dependency] private ItemToggleSystem _toggle = default!;
     [Dependency] private TagSystem _tag = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
     private uint _nextFlightId;
     private static readonly ProtoId<TagPrototype> SaberTag = "SWEnergySwordTag";
 
@@ -50,6 +53,8 @@ public sealed partial class SWAbilityThrowSwordSystem : EntitySystem
             _nextFlightId = 1;
         flight.FlightId = _nextFlightId;
         Dirty(ent.Owner, flight);
+        if (TryComp<MeleeWeaponComponent>(ent.Owner, out var melee))
+            _audio.PlayPvs(melee.SwingSound, ent.Owner);
     }
 
     private void OnStopThrow(Entity<SWSwordThrowableComponent> ent, ref StopThrowEvent args)
@@ -74,16 +79,9 @@ public sealed partial class SWAbilityThrowSwordSystem : EntitySystem
             return;
         }
         _force.StartAttractingByForce(args.User.Value, ent.Owner, returnToAnyHand: ent.Comp.ReturnToAnyHand);
-        if (TryComp<SWSaberFlightComponent>(ent.Owner, out var flight))
-        {
-            if (TryComp<BeingAttractedByForceComponent>(ent.Owner, out var attracted) && attracted.User == args.User)
-            {
-                flight.Returning = true;
-                Dirty(ent.Owner, flight);
-            }
-            else
-                RemComp<SWSaberFlightComponent>(ent.Owner);
-        }
+        if (HasComp<SWSaberFlightComponent>(ent.Owner) &&
+            (!TryComp<BeingAttractedByForceComponent>(ent.Owner, out var attracted) || attracted.User != args.User))
+            RemComp<SWSaberFlightComponent>(ent.Owner);
         _physicsSystem.ApplyAngularImpulse(ent.Owner, 2f);
     }
     private void ReleaseThrowPickupBlock(Entity<SWSwordThrowableComponent> ent)

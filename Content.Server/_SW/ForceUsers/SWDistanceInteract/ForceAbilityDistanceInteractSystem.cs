@@ -17,6 +17,8 @@ using Content.Server._SW.Unpickuppable;
 using Content.Shared._SW.ForceAbilities;
 using Content.Shared._SW.SaberEffects;
 using Content.Shared.Throwing;
+using Content.Shared.Weapons.Melee;
+using Robust.Shared.Audio.Systems;
 
 namespace Content.Server._SW;
 public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
@@ -27,6 +29,7 @@ public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private ActionsSystem _actionsSystem = default!;
     [Dependency] private ThrownItemSystem _thrownItemSystem = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
     public override void Initialize()
     {
         SubscribeLocalEvent<ForceAbilityDistanceInteractComponent, ComponentInit>(OnCompInit);
@@ -207,6 +210,8 @@ public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
 
         flight.Returning = true;
         Dirty(target, flight);
+        if (TryComp<MeleeWeaponComponent>(target, out var melee))
+            _audio.PlayPvs(melee.SwingSound, target);
     }
 
     public void StopAttractingByForce(EntityUid user, ForceAbilityDistanceInteractComponent? comp = null)

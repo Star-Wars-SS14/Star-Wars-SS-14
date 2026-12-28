@@ -128,7 +128,7 @@ public sealed partial class SWSaberUnweldingSystem : EntitySystem
     private bool ValidDoor(EntityUid target, EntityUid user, EntityUid sword)
     {
         if (!HasComp<AirlockComponent>(target) || !TryComp<DoorComponent>(target, out var door) ||
-            door.State != DoorState.Closed || !TryComp<WeldableComponent>(target, out var weld) || !weld.IsWelded)
+            door.State is not (DoorState.Closed or DoorState.Denying) || !TryComp<WeldableComponent>(target, out var weld) || !weld.IsWelded)
             return false;
         var attempt = new WeldableAttemptEvent(user, sword);
         RaiseLocalEvent(target, attempt);

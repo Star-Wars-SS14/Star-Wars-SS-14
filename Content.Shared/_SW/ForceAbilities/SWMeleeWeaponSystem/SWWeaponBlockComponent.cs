@@ -14,6 +14,12 @@ public sealed partial class SWWeaponBlockComponent : Component
     [DataField]
     public bool RequiresForceUser = true;
 
+    /// <summary>
+    /// Whether the block inputs require the weapon to be active via ItemToggle.
+    /// </summary>
+    [DataField]
+    public bool RequiresActivation = false;
+
     [DataField]
     public bool BlocksMelee = true;
 

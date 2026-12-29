@@ -1,4 +1,3 @@
-using Content.Server.Administration.Managers;
 using Content.Server.EUI;
 using Content.Shared._SW.Administration;
 using Content.Shared.Eui;
@@ -9,15 +8,18 @@ namespace Content.Server._SW.Administration;
 
 public sealed partial class SWSubtleMessageEui : BaseEui
 {
-    [Dependency] private IAdminManager _adminManager = default!;
     [Dependency] private IEntityManager _entityManager = default!;
 
     private readonly SWSubtleMessageSystem _subtle;
+    private readonly EntityUid _sourceEntity;
 
-    public SWSubtleMessageEui(SWSubtleMessageSystem subtle)
+    public EntityUid SourceEntity => _sourceEntity;
+
+    public SWSubtleMessageEui(SWSubtleMessageSystem subtle, EntityUid sourceEntity)
     {
         IoCManager.InjectDependencies(this);
         _subtle = subtle;
+        _sourceEntity = sourceEntity;
     }
 
     public override void Opened()
@@ -45,7 +47,7 @@ public sealed partial class SWSubtleMessageEui : BaseEui
             return;
         }
 
-        if (!_adminManager.IsAdmin(Player))
+        if (!_subtle.IsValidSource(Player, _sourceEntity))
         {
             Close();
             return;
@@ -70,7 +72,7 @@ public sealed partial class SWSubtleMessageEui : BaseEui
             return;
         }
 
-        var count = _subtle.SendToRadius(Player, chat, popup, send.SpeakerName, send.Color, send.Radius);
+        var count = _subtle.SendToRadius(Player, _sourceEntity, chat, popup, send.SpeakerName, send.Color, send.Radius);
         if (count == 0)
         {
             SendMessage(new SWSubtleMessageEuiMsg.Feedback(Loc.GetString("sw-subtle-message-ui-no-recipients"), false));
@@ -95,7 +97,7 @@ public sealed partial class SWSubtleMessageEui : BaseEui
             return;
         }
 
-        if (!_subtle.SendToPlayer(Player, targetEntity.Value, chat, popup, send.SpeakerName, send.Color))
+        if (!_subtle.SendToPlayer(Player, _sourceEntity, targetEntity.Value, chat, popup, send.SpeakerName, send.Color))
         {
             SendMessage(new SWSubtleMessageEuiMsg.Feedback(Loc.GetString("sw-subtle-message-ui-player-unavailable"), false));
             return;

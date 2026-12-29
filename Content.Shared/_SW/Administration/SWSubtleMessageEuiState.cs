@@ -23,13 +23,17 @@ public static class SWSubtleMessageHelper
         chat = chatMessage?.Trim() ?? string.Empty;
         popup = popupMessage?.Trim() ?? string.Empty;
 
-        if (chat.Length == 0 && popup.Length == 0)
-            return false;
-
         if (chat.Length == 0)
+        {
+            if (popup.Length == 0)
+                return false;
+
             chat = popup;
+        }
         else if (popup.Length == 0)
+        {
             popup = chat;
+        }
 
         return true;
     }

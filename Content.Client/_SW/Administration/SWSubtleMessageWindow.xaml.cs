@@ -22,6 +22,10 @@ public sealed partial class SWSubtleMessageWindow : DefaultWindow
         if (!Radius.IsValid(Radius.Value))
             Radius.Value = SWSubtleMessageDefaults.DefaultRadius;
 
+        // Clearing the field makes FloatSpinBox try to apply 0, which the validator rejects
+        // without restoring the text. Re-apply the accepted value to keep the displayed radius in sync.
+        Radius.OnValueChanged += args => Radius.Value = args.Value;
+
         ChatMessage.OnTextChanged += _ => UpdateButtonStates();
         PopupMessage.OnTextChanged += _ => UpdateButtonStates();
         SendRadiusButton.OnPressed += _ => SendInRadius();

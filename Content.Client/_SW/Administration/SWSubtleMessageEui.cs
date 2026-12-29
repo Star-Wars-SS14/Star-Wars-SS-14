@@ -25,7 +25,7 @@ public sealed partial class SWSubtleMessageEui : BaseEui
     {
         _window = new SWSubtleMessageWindow();
         _window.OnClose += SendClosedMessage;
-        _window.OnSendInRadius += message => SendMessage(message);
+        _window.OnSendInRadius += OnSendInRadius;
         _window.OnRequestTargetSelection += ToggleTargetSelection;
 
         CommandBinds.Builder
@@ -64,11 +64,18 @@ public sealed partial class SWSubtleMessageEui : BaseEui
         if (_selectingTarget)
         {
             StopTargetSelection();
+            _window.ShowFeedback(Loc.GetString("sw-subtle-message-ui-target-cancelled"), false);
             return;
         }
 
         _selectingTarget = true;
         _window.ShowFeedback(Loc.GetString("sw-subtle-message-ui-targeting"), true);
+    }
+
+    private void OnSendInRadius(SWSubtleMessageEuiMsg.SendInRadius message)
+    {
+        StopTargetSelection();
+        SendMessage(message);
     }
 
     private void StopTargetSelection()

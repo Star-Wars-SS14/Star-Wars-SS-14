@@ -5,6 +5,7 @@ using Content.Server.Afk;
 using Content.Server.EUI;
 using Content.Server.Ghost.Roles;
 using Content.Server.Mind;
+using Content.Server.Prayer;
 using Content.Server.Silicons.Laws;
 using Content.Shared.Administration;
 using Content.Shared.Administration.Systems;
@@ -53,6 +54,7 @@ namespace Content.Server.Administration.Systems
         [Dependency] private EuiManager _euiManager = default!;
         [Dependency] private GhostRoleSystem _ghostRoleSystem = default!;
         [Dependency] private UserInterfaceSystem _uiSystem = default!;
+        [Dependency] private ServerPrayerSystem _prayerSystem = default!;
         [Dependency] private MindSystem _mindSystem = default!;
         [Dependency] private ToolshedManager _toolshed = default!;
         [Dependency] private RejuvenateSystem _rejuvenate = default!;
@@ -115,6 +117,21 @@ namespace Content.Server.Administration.Systems
                         _console.RemoteExecuteCommand(player, $"openahelp \"{targetActor.PlayerSession.UserId}\"");
                     verb.Impact = LogImpact.Low;
                     args.Verbs.Add(verb);
+
+                    // Subtle Messages
+                    Verb prayerVerb = new();
+                    prayerVerb.Text = Loc.GetString("prayer-verbs-subtle-message");
+                    prayerVerb.Category = VerbCategory.Admin;
+                    prayerVerb.Icon = new SpriteSpecifier.Texture(new("/Textures/Interface/pray.svg.png"));
+                    prayerVerb.Act = () =>
+                    {
+                        _quickDialog.OpenDialog(player, "Subtle Message", "Message", "Popup Message", (string message, string popupMessage) =>
+                        {
+                            _prayerSystem.SendSubtleMessage(targetActor.PlayerSession, player, message, popupMessage == "" ? Loc.GetString("prayer-popup-subtle-default") : popupMessage);
+                        });
+                    };
+                    prayerVerb.Impact = LogImpact.Low;
+                    args.Verbs.Add(prayerVerb);
 
                     // Spawn - Like respawn but on the spot.
                     args.Verbs.Add(new Verb()

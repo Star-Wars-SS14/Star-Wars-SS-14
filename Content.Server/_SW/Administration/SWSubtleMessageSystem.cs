@@ -36,6 +36,7 @@ public sealed partial class SWSubtleMessageSystem : EntitySystem
         SubscribeLocalEvent<SWAdminSubtleMessageComponent, ComponentInit>(OnComponentInit);
         SubscribeLocalEvent<SWAdminSubtleMessageComponent, ComponentShutdown>(OnComponentShutdown);
         SubscribeLocalEvent<SWAdminSubtleMessageComponent, SWSubtleMessageActionEvent>(OnSubtleMessageAction);
+        SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
     }
 
     private void OnComponentInit(Entity<SWAdminSubtleMessageComponent> ent, ref ComponentInit args)
@@ -46,6 +47,18 @@ public sealed partial class SWSubtleMessageSystem : EntitySystem
     private void OnComponentShutdown(Entity<SWAdminSubtleMessageComponent> ent, ref ComponentShutdown args)
     {
         _actions.RemoveAction(ent.Owner, ent.Comp.ActionEntity);
+
+        foreach (var (_, eui) in _openEuis.ToArray())
+        {
+            if (eui.SourceEntity == ent.Owner)
+                eui.Close();
+        }
+    }
+
+    private void OnPlayerDetached(PlayerDetachedEvent args)
+    {
+        if (_openEuis.TryGetValue(args.Player, out var eui))
+            eui.Close();
     }
 
     private void OnSubtleMessageAction(Entity<SWAdminSubtleMessageComponent> ent, ref SWSubtleMessageActionEvent args)
@@ -59,10 +72,10 @@ public sealed partial class SWSubtleMessageSystem : EntitySystem
         if (!_adminManager.IsAdmin(session))
             return;
 
-        if (_openEuis.TryGetValue(session, out var existing) && !existing.IsShutDown)
+        if (_openEuis.TryGetValue(session, out var existing))
             existing.Close();
 
-        var eui = new SWSubtleMessageEui(this);
+        var eui = new SWSubtleMessageEui(this, args.Performer);
         _openEuis[session] = eui;
         _euiManager.OpenEui(eui, session);
     }
@@ -73,18 +86,29 @@ public sealed partial class SWSubtleMessageSystem : EntitySystem
     }
 
     /// <summary>
+    /// Checks that the session is still an admin attached to the admin ghost that opened the menu.
+    /// </summary>
+    internal bool IsValidSource(ICommonSession source, EntityUid sourceEntity)
+    {
+        return _adminManager.IsAdmin(source) &&
+               source.AttachedEntity == sourceEntity &&
+               EntityManager.EntityExists(sourceEntity) &&
+               HasComp<SWAdminSubtleMessageComponent>(sourceEntity);
+    }
+
+    /// <summary>
     /// Sends a subtle message to all players in the radius around the sender's entity.
     /// </summary>
     /// <returns>The number of players that received the message.</returns>
-    public int SendToRadius(ICommonSession source, string chatMessage, string popupMessage, string speakerName, Color color, float radius)
+    public int SendToRadius(ICommonSession source, EntityUid sourceEntity, string chatMessage, string popupMessage, string speakerName, Color color, float radius)
     {
-        if (!_adminManager.IsAdmin(source))
-            return 0;
-
-        if (source.AttachedEntity is not { Valid: true } sourceEntity)
+        if (!IsValidSource(source, sourceEntity))
             return 0;
 
         if (!SWSubtleMessageHelper.TryNormalizeMessages(chatMessage, popupMessage, out var chat, out var popup))
+            return 0;
+
+        if (!float.IsFinite(radius))
             return 0;
 
         radius = Math.Clamp(radius, SWSubtleMessageDefaults.MinRadius, SWSubtleMessageDefaults.MaxRadius);
@@ -113,12 +137,12 @@ public sealed partial class SWSubtleMessageSystem : EntitySystem
     /// <summary>
     /// Sends a subtle message to the player controlling the specified entity.
     /// </summary>
-    public bool SendToPlayer(ICommonSession source, EntityUid targetEntity, string chatMessage, string popupMessage, string speakerName, Color color)
+    public bool SendToPlayer(ICommonSession source, EntityUid sourceEntity, EntityUid targetEntity, string chatMessage, string popupMessage, string speakerName, Color color)
     {
-        if (!_adminManager.IsAdmin(source))
+        if (!IsValidSource(source, sourceEntity))
             return false;
 
-        if (source.AttachedEntity is not { Valid: true } sourceEntity || targetEntity == sourceEntity)
+        if (targetEntity == sourceEntity)
             return false;
 
         if (!TryComp<ActorComponent>(targetEntity, out var targetActor))

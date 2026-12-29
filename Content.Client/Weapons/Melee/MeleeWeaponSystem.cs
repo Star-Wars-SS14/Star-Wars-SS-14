@@ -270,7 +270,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         RaisePredictiveEvent(new LightAttackEvent(GetNetEntity(target), GetNetEntity(weaponUid), GetNetCoordinates(coordinates)));
     }
 
-    internal bool CanUseSWWeaponBlock(EntityUid user, EntityUid weapon)
+    private bool CanUseSWWeaponBlock(EntityUid user, EntityUid weapon)
     {
         if (!TryComp<SWWeaponBlockComponent>(weapon, out var block) ||
             (block.RequiresForceUser && !HasComp<SWForceUserBlockComponent>(user)))

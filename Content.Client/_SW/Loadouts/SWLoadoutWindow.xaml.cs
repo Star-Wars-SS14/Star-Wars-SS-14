@@ -1,10 +1,13 @@
 using System.Linq;
+using Content.Client._SW.DarkSide;
 using Content.Client._SW.UserInterface;
+using Content.Shared._SW.DarkSide;
 using Content.Client.Lobby;
 using Content.Shared._SW.Loadouts;
 using Content.Shared._SW.ModularSaber;
 using Content.Shared.CCVar;
 using Content.Shared.Clothing;
+using Content.Shared.Inventory;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Preferences.Loadouts.Effects;
@@ -105,7 +108,10 @@ public sealed partial class SWLoadoutWindow : SWTerminalWindow
 
             _groups.Add(groupProto);
 
-            var tab = _tabs.Find(t => Loc.GetString(t[0].Name) == Loc.GetString(groupProto.Name));
+            var tab = groupProto.ID == SWDarkSideCorruption.Group.Id
+                ? null
+                : _tabs.Find(t => t[0].ID != SWDarkSideCorruption.Group.Id
+                    && Loc.GetString(t[0].Name) == Loc.GetString(groupProto.Name));
             if (tab != null)
                 tab.Add(groupProto);
             else
@@ -121,6 +127,8 @@ public sealed partial class SWLoadoutWindow : SWTerminalWindow
 
         NoteWhatStoppedWorking();
         _loadout.EnsureValid(_profile, _session, _collection);
+        if (_role.Groups.Contains(SWDarkSideCorruption.Group))
+            _profile = _profile.WithLoadout(_loadout);
         Rebuild();
         UpdatePreview(_profile);
     }
@@ -172,10 +180,11 @@ public sealed partial class SWLoadoutWindow : SWTerminalWindow
         }
     }
 
-    private void Rebuild()
+    private void Rebuild(bool rebuildRows = true)
     {
         BuildTabs();
-        BuildRows();
+        if (rebuildRows)
+            BuildRows();
         ShowSelectedDetail();
 
         var hasBudget = _role.Points != null;
@@ -204,8 +213,11 @@ public sealed partial class SWLoadoutWindow : SWTerminalWindow
             };
             button.OnPressed += _ =>
             {
+                var wasCorruption = IsCorruptionTab();
                 _activeTab = tab;
                 Rebuild();
+                if (wasCorruption != IsCorruptionTab())
+                    UpdatePreview(_profile);
             };
             Tabs.AddChild(button);
         }
@@ -234,6 +246,12 @@ public sealed partial class SWLoadoutWindow : SWTerminalWindow
             var line = new RichTextLabel { StyleClasses = { SWTerminalStyle.Text } };
             line.SetMessage(FormattedMessage.FromUnformatted(Loc.GetString("sw-loadout-not-applied", ("reason", stopped))));
             Rows.AddChild(line);
+        }
+
+        if (tab.Count == 1 && tab[0].ID == SWDarkSideCorruption.Group.Id)
+        {
+            BuildCorruptionControls(tab[0]);
+            return;
         }
 
         AddStandardRow(tab);
@@ -389,6 +407,12 @@ public sealed partial class SWLoadoutWindow : SWTerminalWindow
     private void ShowSelectedDetail()
     {
         var text = string.Empty;
+        if (IsCorruptionTab())
+        {
+            DetailLabel.SetMessage(FormattedMessage.FromUnformatted(text));
+            return;
+        }
+
         foreach (var group in _activeTab ?? new List<LoadoutGroupPrototype>())
         {
             if (_loadout.SelectedLoadouts.TryGetValue(group.ID, out var selected)
@@ -408,7 +432,7 @@ public sealed partial class SWLoadoutWindow : SWTerminalWindow
         var tried = _loadout.Clone();
         RemoveSlotRivals(tried, group, item);
         tried.SelectedLoadouts[group.ID] = new List<Loadout> { new() { Prototype = item.ID } };
-        UpdatePreview(_profile.WithLoadout(tried), tryOn: true);
+        UpdatePreview(_profile.WithLoadout(tried), tryOn: true, displayedLoadout: tried);
     }
 
     /// <summary>
@@ -523,19 +547,34 @@ public sealed partial class SWLoadoutWindow : SWTerminalWindow
         Changed();
     }
 
-    private void Changed()
+    private void Changed(bool rebuildRows = true)
     {
         _loadout.EnsureValid(_profile, _session, _collection);
         _profile = _profile.WithLoadout(_loadout);
         OnLoadoutChanged?.Invoke(_loadout);
-        Rebuild();
+        Rebuild(rebuildRows);
         UpdatePreview(_profile);
     }
 
-    private void UpdatePreview(HumanoidCharacterProfile profile, bool tryOn = false)
+    private void UpdatePreview(HumanoidCharacterProfile profile, bool tryOn = false, RoleLoadout? displayedLoadout = null)
     {
         TryOnLabel.Visible = tryOn;
         Preview.LoadPreview(profile, _job);
+        if (IsCorruptionTab())
+        {
+            var inventory = _entMan.System<InventorySystem>();
+            foreach (var slot in new[] { "head", "eyes", "mask" })
+            {
+                if (inventory.TryUnequip(Preview.PreviewDummy, slot, out var item, silent: true, force: true))
+                    _entMan.DeleteEntity(item);
+            }
+        }
+
+        if (_job != null && _role.Groups.Contains(SWDarkSideCorruption.Group))
+        {
+            var style = SWDarkSideCorruption.Resolve(_proto, _job, displayedLoadout ?? _loadout);
+            _entMan.System<SWDarkSideVisualSystem>().ApplyPreview(Preview.PreviewDummy, style);
+        }
     }
 
     private void Turn(int steps)

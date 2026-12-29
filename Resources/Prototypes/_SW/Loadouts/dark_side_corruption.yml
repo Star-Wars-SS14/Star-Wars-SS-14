@@ -1,0 +1,53 @@
+- type: loadoutGroup
+  id: SWDarkSideCorruption
+  name: sw-dark-side-group
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - SWDarkSideNone
+  - SWDarkSideTrace
+  - SWDarkSideInfluence
+  - SWDarkSideCorruptionStyle
+  - SWDarkSideRavaged
+
+- type: loadout
+  id: SWDarkSideNone
+  name: sw-dark-side-none
+
+- type: loadout
+  id: SWDarkSideTrace
+  name: sw-dark-side-trace
+  swDarkSide:
+    skinTint: "#D9CBBF"
+    skinBlend: 0.18
+    eyeColor: "#D99A36"
+
+- type: loadout
+  id: SWDarkSideInfluence
+  name: sw-dark-side-influence
+  swDarkSide:
+    skinTint: "#E0DBD7"
+    skinBlend: 0.40
+    eyeColor: "#E6B629"
+    glowingEyes: true
+    faceState: shadows
+
+- type: loadout
+  id: SWDarkSideCorruptionStyle
+  name: sw-dark-side-corruption
+  swDarkSide:
+    skinTint: "#E0DFE2"
+    skinBlend: 0.68
+    eyeColor: "#FF8A12"
+    glowingEyes: true
+    faceState: veins
+
+- type: loadout
+  id: SWDarkSideRavaged
+  name: sw-dark-side-ravaged
+  swDarkSide:
+    skinTint: "#EEF1F2"
+    skinBlend: 0.90
+    eyeColor: "#FF640D"
+    glowingEyes: true
+    faceState: ravaged

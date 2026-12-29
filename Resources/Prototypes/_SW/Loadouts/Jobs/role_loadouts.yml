@@ -433,6 +433,7 @@
 - type: roleLoadout
   id: JobSWSith
   groups:
+  - SWDarkSideCorruption
   - SWSithloadout
   - SWEmpireTacticalVisor
   - SWSaberHiltChoice
@@ -470,6 +471,7 @@
 - type: roleLoadout
   id: JobSWGlobalWarEmpireForceUser
   groups:
+  - SWDarkSideCorruption
   - SWSaberHiltChoice
   - SWSaberEmitterChoice
   - SWSaberFocusChoice

@@ -2,6 +2,7 @@
   id: SWTwilekHair1
   bodyPart: Hair
   groupWhitelist: [Twilek]
+  swDarkSideTint: true
   sprites:
   - sprite: _SW/Mobs/Markings/twilek_hair.rsi
     state: hair_m
@@ -10,6 +11,7 @@
   id: SWTwilekHair2
   bodyPart: Hair
   groupWhitelist: [Twilek]
+  swDarkSideTint: true
   sprites:
   - sprite: _SW/Mobs/Markings/twilek_hair.rsi
     state: hair_f

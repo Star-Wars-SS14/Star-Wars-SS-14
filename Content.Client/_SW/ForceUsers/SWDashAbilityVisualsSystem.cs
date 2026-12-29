@@ -37,9 +37,9 @@ public sealed partial class SWDashAbilityVisualsSystem : EntitySystem
         ResetSway(ent, resetTime: true);
     }
 
-    public override void Update(float frameTime)
+    public override void FrameUpdate(float frameTime)
     {
-        base.Update(frameTime);
+        base.FrameUpdate(frameTime);
 
         var query = EntityQueryEnumerator<SWDashAbilityComponent, MobStateComponent>();
         while (query.MoveNext(out var ent, out var comp, out var mobState))
@@ -56,7 +56,7 @@ public sealed partial class SWDashAbilityVisualsSystem : EntitySystem
                 _animationPlayer.HasRunningAnimation(ent, RotationAnimationKey) ||
                 !TryComp<SpriteComponent>(ent, out _))
             {
-                ResetSway(ent, resetTime: false);
+                _appliedSway.Remove(ent);
                 continue;
             }
 

@@ -1,3 +1,5 @@
+using System.Numerics;
+using Content.Client._SW.UserInterface;
 using Content.Shared._SW.PDA;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
@@ -27,6 +29,8 @@ public sealed class SWPdaBoundUserInterface : BoundUserInterface
     private void CreateMenu()
     {
         _menu = this.CreateWindowCenteredLeft<SWPdaMenu>();
+        // SW: the 980px minimum ran off the left edge at 200% UI scale; fit the window to the screen.
+        SWWindowFit.Fit(_menu, new Vector2(0.25f, 0.5f));
 
         _menu.OnFlashlightToggle += () => SendMessage(new SWPdaToggleFlashlightMessage());
         _menu.OnEjectBankCard += () => SendMessage(new SWPdaEjectBankCardMessage());

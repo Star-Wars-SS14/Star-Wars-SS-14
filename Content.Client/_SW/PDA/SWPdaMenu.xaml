@@ -13,8 +13,8 @@
                         <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" Margin="8">
 
                             <BoxContainer Orientation="Horizontal" HorizontalExpand="True" MinHeight="26">
-                                <Label Name="FactionLabel" StyleClasses="SWTermTitle" VerticalAlignment="Center"/>
-                                <Control HorizontalExpand="True"/>
+                                <Label Name="FactionLabel" StyleClasses="SWTermTitle" VerticalAlignment="Center"
+                                       HorizontalExpand="True" ClipText="True"/>
                                 <!-- Status block: round clock + balance in its own framed window -->
                                 <PanelContainer Name="StatusFramePanel" VerticalAlignment="Center">
                                     <BoxContainer Orientation="Horizontal" MinHeight="20">
@@ -40,8 +40,8 @@
                                     <ContainerButton Name="TabSpiresButton" StyleClasses="SWTermTab">
                                         <Label Name="TabSpiresLabel" Text="{Loc 'sw-pda-tab-spires'}"/>
                                     </ContainerButton>
-                                    <Control HorizontalExpand="True"/>
-                                    <Label Name="ModelLabel" StyleClasses="SWTermText" VerticalAlignment="Center"/>
+                                    <Label Name="ModelLabel" StyleClasses="SWTermText" VerticalAlignment="Center"
+                                           HorizontalExpand="True" Align="Right" ClipText="True"/>
                                 </BoxContainer>
                             </PanelContainer>
 

@@ -9,6 +9,11 @@ public sealed class SWPdaBoundUserInterfaceState : BoundUserInterfaceState
 {
     public bool FlashlightEnabled;
     public bool HasBankCard;
+    /// <summary>
+    /// Revision of the bank card slot contents this state describes.
+    /// Matches <see cref="SWPdaBankBalanceMessage.BankCardRevision"/>.
+    /// </summary>
+    public uint BankCardRevision;
     public SWPdaIdInfoText IdInfo = new();
     public string? StationName;
     public string FactionName = string.Empty;

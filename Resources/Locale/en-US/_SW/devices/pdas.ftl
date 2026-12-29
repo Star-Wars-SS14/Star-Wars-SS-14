@@ -172,6 +172,7 @@ sw-pda-card-mismatch-notice = CARD DOES NOT MATCH CHASSIS
 sw-pda-alert-line = Alert level: { $alert }
 sw-pda-location-line = Location: { $location }
 sw-pda-bank-line = Balance: { $balance } { $currency }
+sw-pda-bank-pending = Balance: —
 sw-pda-voice-line = VOICE: { $faction }
 sw-pda-model-line = Rubezh Datapad · { $faction }
 sw-pda-spires-empty = No spires detected

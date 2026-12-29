@@ -183,6 +183,7 @@ sw-pda-card-faction-line = Фракция: { $faction }
 sw-pda-card-mismatch-notice = КАРТА НЕ СООТВЕТСТВУЕТ КОРПУСУ
 sw-pda-alert-line = Уровень угрозы: { $alert }
 sw-pda-bank-line = Счёт: { $balance } { $currency }
+sw-pda-bank-pending = Счёт: —
 sw-pda-voice-line = ГОЛОС: { $faction }
 sw-pda-model-line = Датапад «Рубеж» · { $faction }
 sw-pda-spires-empty = Шпили не обнаружены

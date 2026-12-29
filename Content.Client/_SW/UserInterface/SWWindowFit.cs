@@ -13,7 +13,7 @@ public static class SWWindowFit
 {
     private const float Margin = 8;
 
-    public static void Fit(BaseWindow window)
+    public static void Fit(BaseWindow window, Vector2? relativePosition = null)
     {
         var screen = IoCManager.Resolve<IUserInterfaceManager>().RootControl.Size - new Vector2(Margin * 2);
         if (screen.X <= 0 || screen.Y <= 0 || window.MinSize.X <= screen.X && window.MinSize.Y <= screen.Y && window.SetSize.X <= screen.X && window.SetSize.Y <= screen.Y)
@@ -21,7 +21,8 @@ public static class SWWindowFit
 
         window.MinSize = Vector2.Min(window.MinSize, screen);
         window.SetSize = Vector2.Min(window.SetSize == Vector2.Zero ? window.Size : window.SetSize, screen);
-        window.RecenterWindow(new Vector2(0.5f, 0.5f));
+        window.Measure(new Vector2(float.PositiveInfinity, float.PositiveInfinity));
+        window.RecenterWindow(relativePosition ?? new Vector2(0.5f, 0.5f));
 
         // Content with a tall minimum of its own still overflows: keep at least the title and the close button on screen.
         window.OnResized += () => KeepTitleOnScreen(window);

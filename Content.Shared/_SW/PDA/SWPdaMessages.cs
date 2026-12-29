@@ -17,12 +17,18 @@ public sealed class SWPdaEjectIdCardMessage : BoundUserInterfaceMessage { }
 [Serializable, NetSerializable]
 public sealed class SWPdaBankBalanceMessage : BoundUserInterfaceMessage
 {
+    /// <summary>
+    /// Revision of the bank card slot contents this amount belongs to.
+    /// Older revisions are ignored by the client.
+    /// </summary>
+    public uint BankCardRevision;
     public bool HasBankCard;
     public int Balance;
     public string CurrencyShortName;
 
-    public SWPdaBankBalanceMessage(bool hasBankCard, int balance, string currencyShortName)
+    public SWPdaBankBalanceMessage(uint bankCardRevision, bool hasBankCard, int balance, string currencyShortName)
     {
+        BankCardRevision = bankCardRevision;
         HasBankCard = hasBankCard;
         Balance = balance;
         CurrencyShortName = currencyShortName;

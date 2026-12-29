@@ -84,6 +84,7 @@ public sealed partial class SWPdaTerminalSystem : EntitySystem
         if (args.Container.ID != PdaComponent.PdaBankSlotId)
             return;
 
+        ent.Comp.BankCardRevision++;
         PushState(ent);
     }
 
@@ -92,6 +93,7 @@ public sealed partial class SWPdaTerminalSystem : EntitySystem
         if (args.Container.ID != PdaComponent.PdaBankSlotId)
             return;
 
+        ent.Comp.BankCardRevision++;
         PushState(ent);
     }
 
@@ -192,6 +194,7 @@ public sealed partial class SWPdaTerminalSystem : EntitySystem
             FactionSilkColor = ent.Comp.FactionSilkColor.ToHex(),
             ChassisColor = ent.Comp.ChassisColor.ToHex(),
             RoundElapsed = _gameTicker.GetRoundTime(),
+            BankCardRevision = ent.Comp.BankCardRevision,
         };
 
         foreach (var line in ent.Comp.PropagandaLines)
@@ -273,10 +276,10 @@ public sealed partial class SWPdaTerminalSystem : EntitySystem
         _questBoard.AppendQuestsTo(state.Quests, boardMarker);
 
         _ui.SetUiState(ent.Owner, SWPdaUiKey.Key, state);
-        SendBankBalance(ent, hasBankCard, bankBalance, bankCurrency);
+        SendBankBalance(ent, ent.Comp.BankCardRevision, hasBankCard, bankBalance, bankCurrency);
     }
 
-    private void SendBankBalance(Entity<SWPdaTerminalComponent> ent, bool hasBankCard, int balance, string currencyShortName)
+    private void SendBankBalance(Entity<SWPdaTerminalComponent> ent, uint bankCardRevision, bool hasBankCard, int balance, string currencyShortName)
     {
         if (!TryComp<UserInterfaceComponent>(ent.Owner, out var uiComp))
             return;
@@ -284,7 +287,7 @@ public sealed partial class SWPdaTerminalSystem : EntitySystem
         foreach (var actor in _ui.GetActors((ent.Owner, uiComp), SWPdaUiKey.Key).ToArray())
         {
             _ui.ServerSendUiMessage(ent.Owner, SWPdaUiKey.Key,
-                new SWPdaBankBalanceMessage(hasBankCard, balance, currencyShortName), actor);
+                new SWPdaBankBalanceMessage(bankCardRevision, hasBankCard, balance, currencyShortName), actor);
         }
     }
 

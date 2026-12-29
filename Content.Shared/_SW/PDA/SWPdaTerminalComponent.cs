@@ -41,4 +41,10 @@ public sealed partial class SWPdaTerminalComponent : Component
 
     [DataField]
     public SoundPathSpecifier SelectSound = new("/Audio/_SW/board/beep_board.ogg");
+
+    /// <summary>
+    /// Server-side revision of the bank card slot contents. Stamped on UI state and balance messages
+    /// so the client can reject stale updates after a card is removed or replaced.
+    /// </summary>
+    public uint BankCardRevision;
 }

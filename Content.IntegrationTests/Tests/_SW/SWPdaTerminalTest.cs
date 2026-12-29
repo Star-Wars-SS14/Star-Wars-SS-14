@@ -115,6 +115,7 @@ public sealed class SWPdaTerminalTest
 
             Assert.That(ui.TryGetUiState<SWPdaBoundUserInterfaceState>(pda, SWPdaUiKey.Key, out var initial), Is.True);
             Assert.That(initial!.HasBankCard, Is.False);
+            var initialRevision = initial.BankCardRevision;
 
             // Balance is sent as a targeted BUI message and must never live in the replicated UI state.
             Assert.That(typeof(SWPdaBoundUserInterfaceState).GetField("Balance"), Is.Null);
@@ -131,11 +132,15 @@ public sealed class SWPdaTerminalTest
             Assert.That(itemSlots.TryInsert(pda, PdaComponent.PdaBankSlotId, card, null), Is.True);
             Assert.That(ui.TryGetUiState<SWPdaBoundUserInterfaceState>(pda, SWPdaUiKey.Key, out var withCard), Is.True);
             Assert.That(withCard!.HasBankCard, Is.True);
+            Assert.That(withCard.BankCardRevision, Is.GreaterThan(initialRevision));
+            var withCardRevision = withCard.BankCardRevision;
 
             Assert.That(itemSlots.TryEject(pda, PdaComponent.PdaBankSlotId, null, out var ejected), Is.True);
             Assert.That(ejected, Is.EqualTo(card));
             Assert.That(ui.TryGetUiState<SWPdaBoundUserInterfaceState>(pda, SWPdaUiKey.Key, out var afterEject), Is.True);
             Assert.That(afterEject!.HasBankCard, Is.False);
+            Assert.That(afterEject.BankCardRevision, Is.GreaterThan(withCardRevision));
+            var afterEjectRevision = afterEject.BankCardRevision;
 
             // A card whose linked account points at another card must not show its balance.
             var unlinkedCard = entMan.SpawnEntity("SWPersonalBankCard", coords);
@@ -147,6 +152,7 @@ public sealed class SWPdaTerminalTest
             Assert.That(itemSlots.TryInsert(pda, PdaComponent.PdaBankSlotId, unlinkedCard, null), Is.True);
             Assert.That(ui.TryGetUiState<SWPdaBoundUserInterfaceState>(pda, SWPdaUiKey.Key, out var afterInvalid), Is.True);
             Assert.That(afterInvalid!.HasBankCard, Is.False);
+            Assert.That(afterInvalid.BankCardRevision, Is.GreaterThan(afterEjectRevision));
         });
 
         await pair.CleanReturnAsync();

@@ -31,7 +31,7 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
     private const float TickerSpeed = 55f;
     private const float TickerGap = 48f;
     private const string TickerSeparator = "   |   ";
-    private const string DefaultCurrencyShortName = "₡";
+    private const string BankBalanceDash = "—";
     private const string RowDash = " - ";
     private const string SelectedMark = "> ";
 
@@ -72,8 +72,7 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
     private float _tickerOffset;
     private string _tickerText = string.Empty;
     private string _lastJobIcon = string.Empty;
-    private int _bankBalance;
-    private string _bankCurrencyShortName = DefaultCurrencyShortName;
+    private readonly SWPdaBankState _bankState = new();
 
     public event Action? OnFlashlightToggle;
     public event Action? OnEjectBankCard;
@@ -254,11 +253,7 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
         VoiceLabel.Text = Loc.GetString("sw-pda-voice-line", ("faction", state.FactionName.ToUpperInvariant()));
         ModelLabel.Text = Loc.GetString("sw-pda-model-line", ("faction", state.FactionName));
 
-        if (!state.HasBankCard)
-        {
-            _bankBalance = 0;
-            _bankCurrencyShortName = DefaultCurrencyShortName;
-        }
+        _bankState.ApplyState(state.BankCardRevision, state.HasBankCard);
 
         _flashLedBox.BackgroundColor = state.FlashlightEnabled ? FlashOn : LedOff;
         _idLedBox.BackgroundColor = state.IdInfo.HasIdCard ? LedOn : LedOff;
@@ -273,12 +268,14 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
 
     public void UpdateBankBalance(SWPdaBankBalanceMessage message)
     {
-        _bankBalance = message.HasBankCard ? message.Balance : 0;
-        _bankCurrencyShortName = message.HasBankCard ? message.CurrencyShortName : DefaultCurrencyShortName;
+        _bankState.ApplyMessage(
+            message.BankCardRevision,
+            message.HasBankCard,
+            message.Balance,
+            message.CurrencyShortName);
         if (_state == null)
             return;
 
-        _state.HasBankCard = message.HasBankCard;
         ApplyBankState();
     }
 
@@ -287,12 +284,16 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
         if (_state == null)
             return;
 
-        var hasBankCard = _state.HasBankCard;
+        var hasBankCard = _bankState.HasCard;
         BalanceLabel.Text = hasBankCard
-            ? $"{_bankBalance} {_bankCurrencyShortName}"
+            ? _bankState.IsBalanceKnown
+                ? $"{_bankState.Balance} {_bankState.CurrencyShortName}"
+                : BankBalanceDash
             : Loc.GetString("sw-pda-no-bank-card");
         BankLabel.Text = hasBankCard
-            ? Loc.GetString("sw-pda-bank-line", ("balance", _bankBalance), ("currency", _bankCurrencyShortName))
+            ? _bankState.IsBalanceKnown
+                ? Loc.GetString("sw-pda-bank-line", ("balance", _bankState.Balance), ("currency", _bankState.CurrencyShortName))
+                : Loc.GetString("sw-pda-bank-pending")
             : Loc.GetString("sw-pda-bank-empty");
         _bankLedBox.BackgroundColor = hasBankCard ? LedOn : LedOff;
         MainEjectBankButton.Disabled = !hasBankCard;

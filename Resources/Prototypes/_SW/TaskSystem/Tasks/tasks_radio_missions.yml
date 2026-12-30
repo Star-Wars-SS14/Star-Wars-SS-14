@@ -1,0 +1,82 @@
+- type: entity
+  id: SWFreedomVoiceRepublic
+  parent: SWTaskBase
+  components:
+  - type: SWTask
+    name: Голос Свободы
+    description: Возьмите передатчик у консоли заданий и используйте его в активной руке в пределах 15 клеток от городского голопада. Защитите установленный передатчик на протяжении пяти минут непрерывного вещания. Уничтожение передатчика или истечение срока означает успех Империи.
+    score: 15
+    restrictions: PerFaction
+    tasksCount: 1
+    timeLimit: 1800
+  - type: SWPairedObjective
+  - type: SWParallelTask
+    task: SWFreedomVoiceEmpire
+    faction: EmpireFaction
+  - type: SWRadioMission
+    target: SWHolopadCity
+    portable: SWFreedomTransmitterPortable
+    installed: SWFreedomTransmitterInstalled
+    distance: 15
+    duration: 300
+    broadcastInterval: 30
+    broadcastChannel: Common
+    broadcasts:
+    - sw-freedom-broadcast-1
+    - sw-freedom-broadcast-2
+    - sw-freedom-broadcast-3
+    - sw-freedom-broadcast-4
+  - type: SWAddMoneyOnCompleted
+    amount:
+      SWSupplyScoresRepublic: 2000
+
+- type: entity
+  id: SWFreedomVoiceEmpire
+  parent: SWTaskBase
+  components:
+  - type: SWTask
+    name: Заглушить свободу
+    description: Республика установит передатчик неподалёку от городского голопада. Уничтожьте его или не дайте ему непрерывно вещать пять минут до истечения срока.
+    score: 15
+    restrictions: PerFaction
+    tasksCount: 1
+    timeLimit: 1800
+  - type: SWAddMoneyOnCompleted
+    amount:
+      SWSupplyScoresEmpire: 2000
+
+- type: entity
+  id: SWMoleRepublic
+  parent: SWTaskBase
+  components:
+  - type: SWTask
+    name: Крот
+    description: Возьмите жучок у консоли заданий и используйте его в активной руке не далее трёх клеток от имперского компьютера связи. Защитите установленный жучок на протяжении пяти минут непрерывной прослушки. Уничтожение устройства или истечение срока срывает операцию.
+    score: 15
+    restrictions: PerFaction
+    tasksCount: 1
+    timeLimit: 1800
+  - type: SWRadioMission
+    target: SWEmpireComputerComms
+    portable: SWMoleBugPortable
+    installed: SWMoleBugInstalled
+    distance: 3
+    duration: 300
+    hiddenCountertask: SWMoleStoppedEmpire
+  - type: SWAddMoneyOnCompleted
+    amount:
+      SWSupplyScoresRepublic: 2000
+
+- type: entity
+  id: SWMoleStoppedEmpire
+  parent: SWTaskBase
+  components:
+  - type: SWTask
+    name: Прослушка пресечена
+    description: Империя уничтожила республиканское устройство прослушки.
+    score: 15
+    restrictions: PerFaction
+    tasksCount: 1
+  - type: SWAddMoneyOnCompleted
+    amount:
+      SWSupplyScoresEmpire: 2000

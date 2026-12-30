@@ -1,0 +1,78 @@
+- type: entity
+  id: SWRadioMissionPortableBase
+  parent: [BaseItem, BaseItemDestructible]
+  abstract: true
+  components:
+  - type: SWRadioMissionDevice
+  - type: Sprite
+    sprite: Objects/Devices/communication.rsi
+    state: walkietalkie
+  - type: Item
+    sprite: Objects/Devices/communication.rsi
+    heldPrefix: walkietalkie
+
+- type: entity
+  id: SWFreedomTransmitterPortable
+  parent: SWRadioMissionPortableBase
+  name: передатчик подполья
+  description: Используйте в активной руке в пределах 15 клеток от городского голопада, чтобы установить. Для успеха передатчик должен непрерывно работать пять минут; срок операции — 30 минут.
+
+- type: entity
+  id: SWMoleBugPortable
+  parent: SWRadioMissionPortableBase
+  name: устройство прослушки
+  description: Используйте в активной руке в пределах трёх клеток от имперского компьютера связи, чтобы установить. Для успеха устройство должно непрерывно работать пять минут; срок операции — 30 минут.
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/securityhandy.rsi
+    state: walkietalkie
+  - type: Item
+    sprite: Objects/Devices/securityhandy.rsi
+    heldPrefix: walkietalkie
+
+- type: entity
+  id: SWRadioMissionInstalledBase
+  parent: BaseStructure
+  abstract: true
+  components:
+  - type: SWRadioMissionDevice
+  - type: Appearance
+  - type: TelecomExempt
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: Sprite
+    sprite: Objects/Devices/communication.rsi
+    state: walkietalkie
+
+- type: entity
+  id: SWFreedomTransmitterInstalled
+  parent: SWRadioMissionInstalledBase
+  name: передатчик подполья
+  description: Стационарный передатчик подполья. Его можно уничтожить оружием.
+  components:
+  - type: Speech
+    speechVerb: Robotic
+
+- type: entity
+  id: SWMoleBugInstalled
+  parent: SWRadioMissionInstalledBase
+  name: устройство прослушки
+  description: Стационарное устройство прослушки. Его можно уничтожить оружием.
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/securityhandy.rsi
+    state: walkietalkie
+  - type: RadioMicrophone
+    broadcastChannel: SWRepublic
+    listenRange: 2
+    unobstructedRequired: true
+    toggleOnInteract: false
+    enabled: false

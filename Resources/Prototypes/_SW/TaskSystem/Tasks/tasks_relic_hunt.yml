@@ -1,0 +1,39 @@
+- type: entity
+  id: SWRelicHuntMandalorian
+  parent: SWTaskBase
+  components:
+  - type: SWTask
+    name: Наследие предков
+    description: Найдите клановую реликвию и храните её в ячейке анклава до конца раунда.
+    score: 15
+    restrictions: PerFaction
+    tasksCount: 1
+  - type: SWRelicHunt
+    box: SWBoxWoodSmallLootEasy
+    relic: SWMandalorianRelic
+    counters:
+      BlackSunFaction: SWRelicHuntBlackSun
+      ExchangeFaction: SWRelicHuntExchange
+    factions:
+    - MandalorianFaction
+    - BlackSunFaction
+    - ExchangeFaction
+
+- type: entity
+  id: SWRelicHuntBlackSun
+  parent: SWRelicHuntCounterBase
+
+- type: entity
+  id: SWRelicHuntExchange
+  parent: SWRelicHuntCounterBase
+
+- type: entity
+  id: SWRelicHuntCounterBase
+  parent: SWTaskBase
+  abstract: true
+  components:
+  - type: SWTask
+    name: Чужое наследие
+    description: Кажется, мандалорцы что-то ищут. Проследите за ними, добудьте реликвию раньше них или перехватите её и сохраните в своей ячейке до конца раунда.
+    score: 15
+  - type: SWRelicHunt

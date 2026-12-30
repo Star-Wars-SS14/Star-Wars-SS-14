@@ -1,0 +1,11 @@
+- type: entity
+  id: SWMandalorianRelic
+  parent: BaseItem
+  name: древняя клановая печать
+  description: Старинная печать одного из мандалорских кланов. Для анклава она бесценна.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/coins.rsi
+    state: coinGold_1
+  - type: Item
+    size: Tiny

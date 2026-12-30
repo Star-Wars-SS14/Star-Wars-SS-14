@@ -21,7 +21,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._SW.TaskSystem.RadioMissions;
 
-public sealed class SWRadioMissionSystem : EntitySystem
+public sealed partial class SWRadioMissionSystem : EntitySystem
 {
     [Dependency] private ServerGameTicker _ticker = default!;
     [Dependency] private SWFactionGameruleSystem _factions = default!;
@@ -99,13 +99,13 @@ public sealed class SWRadioMissionSystem : EntitySystem
     }
     private void OnInit(Entity<SWRadioMissionComponent> ent, ref SWTaskInitEvent args)
     {
-        if (ent.Comp.Initialized || !ValidSettings(ent.Comp))
+        if (ent.Comp.MissionInitialized || !ValidSettings(ent.Comp))
             return;
         var console = TryComp<SWTaskComponent>(ent, out var task) ? FindConsole(task.OwningFaction) : null;
         var target = FindPrototype(ent.Comp.Target.Id);
         if (console == null || target == null)
             return;
-        ent.Comp.Initialized = true;
+        ent.Comp.MissionInitialized = true;
         ent.Comp.TargetEntity = target;
         var device = Spawn(ent.Comp.Portable, Transform(console.Value).Coordinates);
         var link = EnsureComp<SWRadioMissionDeviceComponent>(device);
@@ -115,7 +115,7 @@ public sealed class SWRadioMissionSystem : EntitySystem
 
     private bool IsLive(EntityUid uid, SWRadioMissionComponent mission)
     {
-        if (_ticker.RunLevel != GameRunLevel.InRound || !mission.Initialized || mission.Resolved ||
+        if (_ticker.RunLevel != GameRunLevel.InRound || !mission.MissionInitialized || mission.Resolved ||
             TerminatingOrDeleted(uid) || !TryComp<SWTaskComponent>(uid, out var task) ||
             _factions.GetFactionEntity(task.OwningFaction) is not { } faction ||
             !TryComp<SWTaskContainerComponent>(faction.Owner, out var container))

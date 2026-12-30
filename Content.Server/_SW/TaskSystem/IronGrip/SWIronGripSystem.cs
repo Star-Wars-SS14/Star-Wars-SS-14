@@ -8,7 +8,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._SW.TaskSystem.IronGrip;
 
-public sealed class SWIronGripSystem : EntitySystem
+public sealed partial class SWIronGripSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ServerGameTicker _ticker = default!;
@@ -34,7 +34,7 @@ public sealed class SWIronGripSystem : EntitySystem
             return;
 
         var task = Comp<SWTaskComponent>(ent);
-        ent.Comp.Initialized = true;
+        ent.Comp.MissionInitialized = true;
         ent.Comp.LastUpdate = _timing.CurTime;
         if (CountSpires(task.OwningFaction) >= ent.Comp.RequiredSpireCount)
             ent.Comp.HoldSince = _timing.CurTime;
@@ -46,7 +46,7 @@ public sealed class SWIronGripSystem : EntitySystem
         var tasks = EntityQueryEnumerator<SWIronGripComponent, SWTaskComponent>();
         while (tasks.MoveNext(out var uid, out var grip, out var task))
         {
-            if (grip.Initialized && _ticker.RunLevel == GameRunLevel.InRound)
+            if (grip.MissionInitialized && _ticker.RunLevel == GameRunLevel.InRound)
                 Advance(uid, grip, task);
         }
     }
@@ -83,7 +83,7 @@ public sealed class SWIronGripSystem : EntitySystem
     private void OnProgress(Entity<SWIronGripComponent> ent, ref SWGetProgressEvent args)
     {
         var task = Comp<SWTaskComponent>(ent);
-        if (ent.Comp.Initialized)
+        if (ent.Comp.MissionInitialized)
             Advance(ent.Owner, ent.Comp, task);
         if (!TryComp<SWPairedObjectiveComponent>(ent, out var paired))
             return;

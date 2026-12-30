@@ -11,7 +11,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._SW.TaskSystem.RelicHunt;
 
-public sealed class SWRelicHuntSystem : EntitySystem
+public sealed partial class SWRelicHuntSystem : EntitySystem
 {
     [Dependency] private ServerGameTicker _ticker = default!;
     [Dependency] private SWFactionGameruleSystem _factions = default!;
@@ -105,12 +105,12 @@ public sealed class SWRelicHuntSystem : EntitySystem
 
     private void OnInit(Entity<SWRelicHuntComponent> ent, ref SWTaskInitEvent args)
     {
-        if (ent.Comp.Initialized || ent.Comp.Settings is not { } settings)
+        if (ent.Comp.MissionInitialized || ent.Comp.Settings is not { } settings)
             return;
         var task = Comp<SWTaskComponent>(ent);
         if (!Ready(ent.Owner, settings, task.OwningFaction, out var boxes))
             return;
-        ent.Comp.Initialized = true;
+        ent.Comp.MissionInitialized = true;
         var box = _random.Pick(boxes);
         ent.Comp.BoxEntity = box;
         EnsureComp<SWRelicHuntBoxComponent>(box).Task = ent.Owner;

@@ -19,7 +19,7 @@ public sealed partial class SWRadioMissionComponent : Component
     public EntityUid? Device;
     public TimeSpan? Started;
     public TimeSpan NextBroadcast;
-    public bool Initialized;
+    public bool MissionInitialized;
     public bool Resolved;
     public bool Won;
     public bool MicrophoneOn;

@@ -9,7 +9,7 @@ public sealed partial class SWRelicHuntComponent : Component
     public EntityUid? Source;
     public EntityUid? RelicEntity;
     public EntityUid? BoxEntity;
-    public bool Initialized;
+    public bool MissionInitialized;
     public bool HintCleared;
 }
 

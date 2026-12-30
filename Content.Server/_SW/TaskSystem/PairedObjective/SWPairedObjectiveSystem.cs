@@ -8,7 +8,7 @@ using Content.Shared.GameTicking;
 
 namespace Content.Server._SW.TaskSystem.PairedObjective;
 
-public sealed class SWPairedObjectiveSystem : EntitySystem
+public sealed partial class SWPairedObjectiveSystem : EntitySystem
 {
     [Dependency] private SWFactionGameruleSystem _factions = default!;
     [Dependency] private ServerGameTicker _ticker = default!;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Content.Shared.StatusIcon;
 using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
@@ -33,6 +34,9 @@ public sealed partial class SWBoardQuestPrototype : IPrototype
 
     [DataField]
     public int Needed = 1;
+
+    [DataField]
+    public Dictionary<int, int> Batches = new();
 
     [DataField]
     public EntProtoId CashProto;

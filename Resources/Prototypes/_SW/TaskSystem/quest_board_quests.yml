@@ -57,3 +57,146 @@
   needed: 30
   cashProto: SWEmpireCredits
   cashReward: 10000
+
+- type: swBoardQuest
+  id: SWBoardQuestThirdShiftLunch
+  title: sw-board-quest-third-shift-lunch-title
+  description: sw-board-quest-third-shift-lunch-desc
+  giver: sw-board-giver-factory-canteen
+  giverIcon: JobIconChef
+  contact: sw-board-contact-board
+  itemProto: SWFoodBekbek
+  batches: { 4: 1000, 5: 1250, 6: 1500 }
+  cashProto: SWEmpireCredits
+
+- type: swBoardQuest
+  id: SWBoardQuestBormuBait
+  title: sw-board-quest-bormu-bait-title
+  description: sw-board-quest-bormu-bait-desc
+  giver: sw-board-giver-farmers
+  giverIcon: JobIconSWFarmer
+  contact: sw-board-contact-board
+  itemProto: SWFoodKibla
+  batches: { 4: 1000, 6: 1500, 8: 2000 }
+  cashProto: SWEmpireCredits
+
+- type: swBoardQuest
+  id: SWBoardQuestPenArmor
+  title: sw-board-quest-pen-armor-title
+  description: sw-board-quest-pen-armor-desc
+  giver: sw-board-giver-farmers
+  giverIcon: JobIconSWFarmer
+  contact: sw-board-contact-board
+  itemProto: SWArmorPlate
+  batches: { 2: 2000, 3: 3000 }
+  cashProto: SWEmpireCredits
+
+- type: swBoardQuest
+  id: SWBoardQuestThreadedSoup
+  title: sw-board-quest-threaded-soup-title
+  description: sw-board-quest-threaded-soup-desc
+  giver: sw-board-giver-factory-canteen
+  giverIcon: JobIconChef
+  contact: sw-board-contact-board
+  itemProto: SWDroidAICoreModule
+  batches: { 2: 1500, 3: 2250, 4: 3000 }
+  cashProto: SWEmpireCredits
+
+- type: swBoardQuest
+  id: SWBoardQuestFlightRations
+  title: sw-board-quest-flight-rations-title
+  description: sw-board-quest-flight-rations-desc
+  giver: sw-board-giver-depot
+  giverIcon: JobIconStationEngineer
+  contact: sw-board-contact-board
+  itemProto: SWFoodBakedBekbek
+  batches: { 2: 1200, 3: 1800, 4: 2400 }
+  cashProto: SWEmpireCredits
+
+- type: swBoardQuest
+  id: SWBoardQuestCrunchProtocol
+  title: sw-board-quest-crunch-protocol-title
+  description: sw-board-quest-crunch-protocol-desc
+  giver: sw-board-giver-factory-canteen
+  giverIcon: JobIconChef
+  contact: sw-board-contact-board
+  itemProto: SWFoodKiblaSalad
+  batches: { 2: 1400, 3: 2100 }
+  cashProto: SWEmpireCredits
+
+- type: swBoardQuest
+  id: SWBoardQuestPricklyHedge
+  title: sw-board-quest-prickly-hedge-title
+  description: sw-board-quest-prickly-hedge-desc
+  giver: sw-board-giver-farmers
+  giverIcon: JobIconSWFarmer
+  contact: sw-board-contact-board
+  itemProto: FoodPineapple
+  batches: { 3: 1050, 4: 1400, 6: 2100 }
+  cashProto: SWEmpireCredits
+
+- type: swBoardQuest
+  id: SWBoardQuestHelmetStandIn
+  title: sw-board-quest-helmet-stand-in-title
+  description: sw-board-quest-helmet-stand-in-desc
+  giver: sw-board-giver-testing-bureau
+  giverIcon: JobIconScientist
+  contact: sw-board-contact-board
+  itemProto: FoodWatermelon
+  batches: { 1: 1000, 2: 2000 }
+  cashProto: SWEmpireCredits
+
+- type: swBoardQuest
+  id: SWBoardQuestLiftStrike
+  title: sw-board-quest-lift-strike-title
+  description: sw-board-quest-lift-strike-desc
+  giver: sw-board-giver-depot
+  giverIcon: JobIconStationEngineer
+  contact: sw-board-contact-board
+  itemProto: SWReinforcedSteel
+  batches: { 6: 1200, 9: 1800, 12: 2400 }
+  cashProto: SWEmpireCredits
+
+- type: swBoardQuest
+  id: SWBoardQuestTrainingAlarm
+  title: sw-board-quest-training-alarm-title
+  description: sw-board-quest-training-alarm-desc
+  giver: sw-board-giver-testing-bureau
+  giverIcon: JobIconScientist
+  contact: sw-board-contact-board
+  itemProto: SWBlasterFrame
+  batches: { 8: 1200, 10: 1500, 12: 1800 }
+  cashProto: SWEmpireCredits
+
+- type: swBoardQuest
+  id: SWBoardQuestCornerShot
+  title: sw-board-quest-corner-shot-title
+  description: sw-board-quest-corner-shot-desc
+  giver: sw-board-giver-testing-bureau
+  giverIcon: JobIconScientist
+  contact: sw-board-contact-board
+  itemProto: SWBlasterBarrel
+  batches: { 5: 1500, 7: 2100, 9: 2700 }
+  cashProto: SWEmpireCredits
+
+- type: swBoardQuest
+  id: SWBoardQuestLostLuggage
+  title: sw-board-quest-lost-luggage-title
+  description: sw-board-quest-lost-luggage-desc
+  giver: sw-board-giver-depot
+  giverIcon: JobIconStationEngineer
+  contact: sw-board-contact-board
+  itemProto: SWAdvancedElectronics
+  batches: { 2: 1600, 3: 2400, 4: 3200 }
+  cashProto: SWEmpireCredits
+
+- type: swBoardQuest
+  id: SWBoardQuestGuaranteedScarecrow
+  title: sw-board-quest-guaranteed-scarecrow-title
+  description: sw-board-quest-guaranteed-scarecrow-desc
+  giver: sw-board-giver-farmers
+  giverIcon: JobIconSWFarmer
+  contact: sw-board-contact-board
+  itemProto: SWDroidBlasterModule
+  batches: { 2: 1600, 3: 2400, 4: 3200 }
+  cashProto: SWEmpireCredits

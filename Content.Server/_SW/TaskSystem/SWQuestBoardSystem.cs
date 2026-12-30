@@ -12,6 +12,7 @@ using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using System;
 using System.Collections.Generic;
@@ -29,6 +30,7 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ServerGameTicker _gameTicker = default!;
 
@@ -38,6 +40,7 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
 
     // Map the quest pool was seeded for; a different map means a new round.
     private EntityUid? _seededMapUid;
+    private bool _seeded;
 
     private Dictionary<EntityUid, TimeSpan> _lastCreate = new();
 
@@ -72,20 +75,37 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
     {
         // A fresh map means a fresh round: wipe the persistent quest pool and re-seed.
         var mapUid = Transform(ent).MapUid;
-        if (_seededMapUid != mapUid)
+        if (!_seeded || _seededMapUid != mapUid)
         {
             _seededMapUid = mapUid;
             _quests.Clear();
             _nextId = 1;
             _lastCreate.Clear();
+            _seeded = false;
         }
 
-        if (_quests.Count == 0)
+        if (!_seeded)
         {
-            foreach (var starterId in ent.Comp.Starters)
+            _seeded = true;
+            var starters = SelectStarters(ent.Comp);
+
+            foreach (var starterId in starters)
             {
                 if (!_prototype.TryIndex(starterId, out SWBoardQuestPrototype? starter))
                     continue;
+
+                var needed = starter.Needed;
+                var reward = starter.CashReward;
+                if (starter.Batches.Count > 0)
+                {
+                    var batches = starter.Batches.Where(batch => batch.Key > 0 && batch.Value > 0).ToArray();
+                    if (batches.Length == 0)
+                        continue;
+
+                    var batch = batches[_random.Next(batches.Length)];
+                    needed = batch.Key;
+                    reward = batch.Value;
+                }
 
                 var giver = Loc.GetString(starter.Giver);
                 var contact = string.IsNullOrEmpty(starter.Contact) ? giver : Loc.GetString(starter.Contact);
@@ -93,22 +113,50 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
                 {
                     Id = _nextId++,
                     Title = Loc.GetString(starter.Title),
-                    Description = Loc.GetString(starter.Description),
-                    Reward = Loc.GetString("sw-board-quest-reward-cash", ("amount", starter.CashReward)),
+                    Description = Loc.GetString(starter.Description, ("needed", needed)),
+                    Reward = Loc.GetString("sw-board-quest-reward-cash", ("amount", reward)),
                     Contact = contact,
                     Giver = giver,
                     GiverIcon = starter.GiverIcon,
                     IsServerQuest = true,
                     ItemProto = starter.ItemProto,
-                    Needed = starter.Needed,
+                    Needed = needed,
                     CashProto = starter.CashProto,
-                    CashReward = starter.CashReward,
+                    CashReward = reward,
                 };
                 record.Comments.Add(MakeLog(SWQuestCommentKind.Created));
                 _quests.Add(record);
             }
         }
         RefreshAll();
+    }
+
+    private List<ProtoId<SWBoardQuestPrototype>> SelectStarters(SWQuestBoardComponent board)
+    {
+        var starters = new List<ProtoId<SWBoardQuestPrototype>>(board.Starters);
+        var selected = new HashSet<ProtoId<SWBoardQuestPrototype>>(starters);
+        if (board.MaxStartersPerPool <= 0)
+            return starters;
+
+        foreach (var pool in board.StarterPools)
+        {
+            var candidates = pool.Distinct().Where(id => !selected.Contains(id)).ToList();
+            var limit = Math.Min(board.MaxStartersPerPool, candidates.Count);
+            if (limit == 0)
+                continue;
+
+            var count = _random.Next(1, limit + 1);
+            for (var i = 0; i < count; i++)
+            {
+                var index = _random.Next(candidates.Count);
+                var id = candidates[index];
+                starters.Add(id);
+                selected.Add(id);
+                candidates.RemoveAt(index);
+            }
+        }
+
+        return starters;
     }
 
     private void OnOpened(Entity<SWQuestBoardComponent> ent, ref BoundUIOpenedEvent args)

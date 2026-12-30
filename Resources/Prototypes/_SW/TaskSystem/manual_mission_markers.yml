@@ -1,0 +1,39 @@
+- type: entity
+  parent: SWTaskEmpireBase
+  id: SWTaskMarkerIronGrip
+  name: задание «Железная хватка» (Империя)
+  suffix: SW
+  components:
+  - type: SWManualControlledTask
+    faction: EmpireFaction
+    taskPrototype: SWIronGripEmpire
+
+- type: entity
+  parent: SWTaskRepublicBase
+  id: SWTaskMarkerFreedomVoice
+  name: задание «Голос Свободы» (Республика)
+  suffix: SW
+  components:
+  - type: SWManualControlledTask
+    faction: RepublicFaction
+    taskPrototype: SWFreedomVoiceRepublic
+
+- type: entity
+  parent: SWTaskRepublicBase
+  id: SWTaskMarkerMole
+  name: задание «Крот» (Республика)
+  suffix: SW
+  components:
+  - type: SWManualControlledTask
+    faction: RepublicFaction
+    taskPrototype: SWMoleRepublic
+
+- type: entity
+  parent: SWTaskMandalorianBase
+  id: SWTaskMarkerRelicHunt
+  name: задание «Наследие предков» (Мандалорский анклав)
+  suffix: SW
+  components:
+  - type: SWManualControlledTask
+    faction: MandalorianFaction
+    taskPrototype: SWRelicHuntMandalorian

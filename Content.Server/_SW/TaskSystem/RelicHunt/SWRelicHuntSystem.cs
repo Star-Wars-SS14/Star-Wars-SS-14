@@ -7,6 +7,7 @@ using Content.Shared.Destructible;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Random;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._SW.TaskSystem.RelicHunt;
 
@@ -18,6 +19,8 @@ public sealed class SWRelicHuntSystem : EntitySystem
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    private bool _checkingCounter;
 
     public override void Initialize()
     {
@@ -29,13 +32,13 @@ public sealed class SWRelicHuntSystem : EntitySystem
         SubscribeLocalEvent<SWRelicHuntBoxComponent, DestructionEventArgs>(OnBoxDestroyed);
     }
 
-    private List<EntityUid> FindBoxes(SWRelicHuntComponent comp)
+    private List<EntityUid> FindBoxes(SWRelicHuntSettings settings)
     {
         var result = new List<EntityUid>();
         var q = EntityQueryEnumerator<MetaDataComponent, TransformComponent, DestructibleComponent>();
         while (q.MoveNext(out var uid, out var meta, out var xform, out _))
         {
-            if (meta.EntityPrototype?.ID == comp.Box.Id && xform.MapID == _ticker.DefaultMap &&
+            if (meta.EntityPrototype?.ID == settings.Box.Id && xform.MapID == _ticker.DefaultMap &&
                 xform.GridUid != null && xform.ParentUid == xform.GridUid &&
                 !_containers.IsEntityInContainer(uid) && !HasComp<SWRelicHuntBoxComponent>(uid))
                 result.Add(uid);
@@ -52,44 +55,70 @@ public sealed class SWRelicHuntSystem : EntitySystem
         return false;
     }
 
-    private bool Ready(SWRelicHuntComponent comp, string owner)
+    private bool Ready(EntityUid taskUid, SWRelicHuntSettings settings, string owner, out List<EntityUid> boxes)
     {
-        if (_ticker.DefaultMap == MapId.Nullspace || FindBoxes(comp).Count == 0 || !comp.Factions.Contains(owner))
+        boxes = new();
+        if (_ticker.DefaultMap == MapId.Nullspace || settings.CoordinateStep <= 0 ||
+            settings.Counters.Count == 0 || settings.Counters.ContainsKey(owner) ||
+            string.IsNullOrWhiteSpace(settings.Hint) || string.IsNullOrWhiteSpace(settings.DiscoveredHint) ||
+            _factions.GetFactionEntity(owner) is not { } ownFaction ||
+            !TryComp<SWTaskContainerComponent>(ownFaction.Owner, out var ownTasks) || !HasSafe(owner))
             return false;
-        foreach (var faction in comp.Factions)
+        var ownAdded = ownTasks.CurrentTasks.Exists(t => t.Owner == taskUid);
+        if (ownTasks.CurrentTasks.Count - (ownAdded ? 1 : 0) >= ownTasks.MaxAmountOfTasks)
+            return false;
+        boxes = FindBoxes(settings);
+        if (boxes.Count == 0)
+            return false;
+        foreach (var (faction, proto) in settings.Counters)
         {
             if (_factions.GetFactionEntity(faction) is not { } entity ||
                 !TryComp<SWTaskContainerComponent>(entity.Owner, out var tasks) ||
-                !HasSafe(faction))
+                tasks.CurrentTasks.Count >= tasks.MaxAmountOfTasks || !HasSafe(faction))
                 return false;
-            if (faction != owner && (!comp.Counters.TryGetValue(faction, out var task) ||
-                tasks.CurrentTasks.Count >= tasks.MaxAmountOfTasks || !_tasks.CheckTask(task.Id, faction)))
+            if (!_prototypes.TryIndex<EntityPrototype>(proto.Id, out var prototype) || prototype.Abstract)
                 return false;
+            if (!prototype.TryGetComponent<SWTaskComponent>(out _, EntityManager.ComponentFactory) ||
+                !prototype.TryGetComponent<SWRelicHuntComponent>(out var counter, EntityManager.ComponentFactory) ||
+                counter.Settings != null)
+                return false;
+            _checkingCounter = true;
+            try
+            {
+                if (!_tasks.CheckTask(proto.Id, faction))
+                    return false;
+            }
+            finally
+            {
+                _checkingCounter = false;
+            }
         }
         return true;
     }
 
     private void OnCheck(Entity<SWRelicHuntComponent> ent, ref SWTaskCheckRequirementsEvent args)
     {
-        if (ent.Comp.Counters.Count != 0 && !Ready(ent.Comp, Comp<SWTaskComponent>(ent).OwningFaction))
+        if (ent.Comp.Settings is { } settings &&
+            (_checkingCounter || !Ready(ent.Owner, settings, Comp<SWTaskComponent>(ent).OwningFaction, out _)))
             args.Cancel();
     }
 
     private void OnInit(Entity<SWRelicHuntComponent> ent, ref SWTaskInitEvent args)
     {
-        if (ent.Comp.Initialized || ent.Comp.Counters.Count == 0)
+        if (ent.Comp.Initialized || ent.Comp.Settings is not { } settings)
             return;
         var task = Comp<SWTaskComponent>(ent);
-        if (!Ready(ent.Comp, task.OwningFaction))
+        if (!Ready(ent.Owner, settings, task.OwningFaction, out var boxes))
             return;
         ent.Comp.Initialized = true;
-        var box = _random.Pick(FindBoxes(ent.Comp));
+        var box = _random.Pick(boxes);
         ent.Comp.BoxEntity = box;
         EnsureComp<SWRelicHuntBoxComponent>(box).Task = ent.Owner;
         var pos = _transform.GetWorldPosition(box);
-        task.Description = Loc.GetString("sw-relic-hunt-mandalorian-description",
-            ("x", (int) Math.Round(pos.X / 25) * 25), ("y", (int) Math.Round(pos.Y / 25) * 25));
-        foreach (var (faction, proto) in ent.Comp.Counters)
+        var step = settings.CoordinateStep;
+        task.Description = Loc.GetString(settings.Hint,
+            ("x", (int) Math.Round(pos.X / step) * step), ("y", (int) Math.Round(pos.Y / step) * step));
+        foreach (var (faction, proto) in settings.Counters)
         {
             var counterpart = _tasks.AddTaskNoInit(faction, proto.Id);
             Comp<SWRelicHuntComponent>(counterpart).Source = ent.Owner;
@@ -100,10 +129,10 @@ public sealed class SWRelicHuntSystem : EntitySystem
     private void OnBoxDestroyed(Entity<SWRelicHuntBoxComponent> ent, ref DestructionEventArgs args)
     {
         if (!TryComp<SWRelicHuntComponent>(ent.Comp.Task, out var hunt) ||
-            hunt.BoxEntity != ent.Owner || hunt.RelicEntity != null)
+            hunt.BoxEntity != ent.Owner || hunt.RelicEntity != null || hunt.Settings is not { } settings)
             return;
         hunt.BoxEntity = null;
-        hunt.RelicEntity = Spawn(hunt.Relic, Transform(ent.Owner).Coordinates);
+        hunt.RelicEntity = Spawn(settings.Relic, Transform(ent.Owner).Coordinates);
         RemComp<SWRelicHuntBoxComponent>(ent);
     }
 
@@ -122,7 +151,7 @@ public sealed class SWRelicHuntSystem : EntitySystem
             hunt.HintCleared = true;
             var sourceUid = ent.Comp.Source ?? ent.Owner;
             if (TryComp<SWTaskComponent>(sourceUid, out var sourceTask))
-                sourceTask.Description = Loc.GetString("sw-relic-hunt-after-discovery");
+                sourceTask.Description = Loc.GetString(hunt.Settings!.DiscoveredHint);
         }
         var faction = Comp<SWTaskComponent>(ent).OwningFaction;
         args.Progress = 0;

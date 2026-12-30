@@ -62,7 +62,9 @@
     installed: SWMoleBugInstalled
     distance: 3
     duration: 300
-    hiddenCountertask: SWMoleStoppedEmpire
+    hiddenCountertask:
+      faction: EmpireFaction
+      task: SWMoleStoppedEmpire
   - type: SWAddMoneyOnCompleted
     amount:
       SWSupplyScoresRepublic: 2000

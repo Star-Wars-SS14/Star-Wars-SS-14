@@ -62,20 +62,46 @@ public sealed class SWRadioMissionSystem : EntitySystem
         return null;
     }
 
-    private void OnCheck(Entity<SWRadioMissionComponent> ent, ref SWTaskCheckRequirementsEvent args)
+    private EntityUid? FindConsole(string faction)
     {
-        if (_ticker.DefaultMap == MapId.Nullspace || FindPrototype("SWTaskConsoleRepublic") == null ||
-            FindPrototype(ent.Comp.Target.Id) == null ||
-            _factions.GetFactionEntity(ent.Comp.CounterFaction) is not { } faction ||
-            !HasComp<SWTaskContainerComponent>(faction.Owner))
-            args.Cancel();
+        var query = EntityQueryEnumerator<TaskConsoleComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var console, out var xform))
+        {
+            if (console.Faction == faction && xform.MapID == _ticker.DefaultMap && xform.GridUid != null &&
+                xform.ParentUid == xform.GridUid && !_containers.IsEntityInContainer(uid))
+                return uid;
+        }
+        return null;
     }
 
+    private bool ValidHiddenCountertask(SWHiddenRadioCountertask counter, string owner)
+    {
+        return !string.IsNullOrEmpty(counter.Faction) && counter.Faction != owner &&
+               ProtoMan.TryIndex(counter.Task, out var prototype) && prototype.Components.ContainsKey("SWTask") &&
+               _factions.GetFactionEntity(counter.Faction) is { } faction &&
+               HasComp<SWTaskContainerComponent>(faction.Owner);
+    }
+
+    private static bool ValidSettings(SWRadioMissionComponent mission)
+    {
+        return float.IsFinite(mission.Distance) && mission.Distance > 0 && mission.Duration > TimeSpan.Zero &&
+               (mission.Broadcasts.Count == 0 ||
+                (mission.BroadcastChannel != null && mission.BroadcastInterval is { } interval && interval > TimeSpan.Zero));
+    }
+
+    private void OnCheck(Entity<SWRadioMissionComponent> ent, ref SWTaskCheckRequirementsEvent args)
+    {
+        if (!TryComp<SWTaskComponent>(ent, out var task) || _ticker.DefaultMap == MapId.Nullspace ||
+            FindConsole(task.OwningFaction) == null || FindPrototype(ent.Comp.Target.Id) == null ||
+            !ValidSettings(ent.Comp) ||
+            (ent.Comp.HiddenCountertask is { } counter && !ValidHiddenCountertask(counter, task.OwningFaction)))
+            args.Cancel();
+    }
     private void OnInit(Entity<SWRadioMissionComponent> ent, ref SWTaskInitEvent args)
     {
-        if (ent.Comp.Initialized)
+        if (ent.Comp.Initialized || !ValidSettings(ent.Comp))
             return;
-        var console = FindPrototype("SWTaskConsoleRepublic");
+        var console = TryComp<SWTaskComponent>(ent, out var task) ? FindConsole(task.OwningFaction) : null;
         var target = FindPrototype(ent.Comp.Target.Id);
         if (console == null || target == null)
             return;
@@ -119,7 +145,7 @@ public sealed class SWRadioMissionSystem : EntitySystem
         if (ent.Comp.Task is not { } uid || !TryComp<SWRadioMissionComponent>(uid, out var mission) ||
             mission.Device != ent.Owner || !IsLive(uid, mission) ||
             !_hands.TryGetActiveItem(args.User, out var held) || held != ent.Owner ||
-            !TryComp<SWFactionMemberComponent>(args.User, out var member) || member.Faction != "RepublicFaction")
+            !TryComp<SWTaskComponent>(uid, out var task) || !TryComp<SWFactionMemberComponent>(args.User, out var member) || member.Faction != task.OwningFaction)
         {
             _popup.PopupEntity(Loc.GetString("sw-radio-mission-invalid-user"), args.User, args.User);
             return;
@@ -226,11 +252,11 @@ public sealed class SWRadioMissionSystem : EntitySystem
         if (!valid)
             return;
         SetMicrophone(mission, true);
-        if (mission.Broadcasts.Count > 0 && now >= mission.NextBroadcast && mission.Device is { } source)
+        if (mission.Broadcasts.Count > 0 && mission.BroadcastChannel is { } channel && mission.BroadcastInterval is { } interval && interval > TimeSpan.Zero && now >= mission.NextBroadcast && mission.Device is { } source)
         {
-            mission.NextBroadcast = now + mission.BroadcastInterval;
+            mission.NextBroadcast = now + interval;
             var message = Loc.GetString(_random.Pick(mission.Broadcasts));
-            _radio.SendRadioMessage(source, message, mission.BroadcastChannel, source);
+            _radio.SendRadioMessage(source, message, channel, source);
             _chat.TrySendInGameICMessage(source, message.TrimEnd('!', '.', '?') + "!!", InGameICChatType.Speak, false, checkRadioPrefix: false, ignoreActionBlocker: true);
         }
     }
@@ -260,9 +286,10 @@ public sealed class SWRadioMissionSystem : EntitySystem
                 task.Completeness = 1;
                 RaiseLocalEvent(uid, new SWOnTaskCompleteEvent());
             }
-            else if (destroyed && mission.HiddenCountertask is { } prototype)
+            else if (destroyed && mission.HiddenCountertask is { } countertask &&
+                     TryComp<SWTaskComponent>(uid, out var sourceTask) && ValidHiddenCountertask(countertask, sourceTask.OwningFaction))
             {
-                var counter = _tasks.AddTask(mission.CounterFaction, prototype.Id);
+                var counter = _tasks.AddTask(countertask.Faction, countertask.Task.Id);
                 if (counter is { } completed)
                 {
                     completed.Comp.Completeness = 1;

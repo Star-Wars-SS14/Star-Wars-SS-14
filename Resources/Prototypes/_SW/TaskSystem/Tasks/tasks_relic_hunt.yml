@@ -9,15 +9,15 @@
     restrictions: PerFaction
     tasksCount: 1
   - type: SWRelicHunt
-    box: SWBoxWoodSmallLootEasy
-    relic: SWMandalorianRelic
-    counters:
-      BlackSunFaction: SWRelicHuntBlackSun
-      ExchangeFaction: SWRelicHuntExchange
-    factions:
-    - MandalorianFaction
-    - BlackSunFaction
-    - ExchangeFaction
+    settings:
+      box: SWBoxWoodSmallLootEasy
+      relic: SWMandalorianRelic
+      coordinateStep: 25
+      hint: sw-relic-hunt-mandalorian-description
+      discoveredHint: sw-relic-hunt-after-discovery
+      counters:
+        BlackSunFaction: SWRelicHuntBlackSun
+        ExchangeFaction: SWRelicHuntExchange
 
 - type: entity
   id: SWRelicHuntBlackSun

@@ -24,12 +24,15 @@ public sealed class SWIronGripSystem : EntitySystem
 
     private void OnCheck(Entity<SWIronGripComponent> ent, ref SWTaskCheckRequirementsEvent args)
     {
-        if (CountSpires(null) < ent.Comp.RequiredSpireCount)
+        if (!ValidConfiguration(ent.Comp) || CountSpires(null) < ent.Comp.RequiredSpireCount)
             args.Cancel();
     }
 
     private void OnInit(Entity<SWIronGripComponent> ent, ref SWTaskInitEvent args)
     {
+        if (!ValidConfiguration(ent.Comp))
+            return;
+
         var task = Comp<SWTaskComponent>(ent);
         ent.Comp.Initialized = true;
         ent.Comp.LastUpdate = _timing.CurTime;
@@ -50,7 +53,7 @@ public sealed class SWIronGripSystem : EntitySystem
 
     private void Advance(EntityUid uid, SWIronGripComponent grip, SWTaskComponent task)
     {
-        if (_ticker.RunLevel != GameRunLevel.InRound ||
+        if (_ticker.RunLevel != GameRunLevel.InRound || !ValidConfiguration(grip) ||
             !TryComp<SWPairedObjectiveComponent>(uid, out var paired) || paired.Resolved ||
             task.TimeOfBlocking is not { } deadline || grip.LastUpdate == _timing.CurTime)
             return;
@@ -85,12 +88,17 @@ public sealed class SWIronGripSystem : EntitySystem
         if (!TryComp<SWPairedObjectiveComponent>(ent, out var paired))
             return;
         args.Progress = paired.Resolved && paired.Won ? 1 : 0;
-        if (!paired.Resolved && ent.Comp.HoldSince is { } since && ent.Comp.HoldDuration > TimeSpan.Zero)
+        if (!paired.Resolved && ValidConfiguration(ent.Comp) && ent.Comp.HoldSince is { } since)
         {
             var fraction = (_timing.CurTime - since).TotalSeconds / ent.Comp.HoldDuration.TotalSeconds;
             args.Progress = Math.Clamp(Math.Floor(fraction * 100), 0, 99) / 100;
         }
         args.Handled = true;
+    }
+
+    private static bool ValidConfiguration(SWIronGripComponent grip)
+    {
+        return grip.RequiredSpireCount > 0 && grip.HoldDuration > TimeSpan.Zero;
     }
 
     private int CountSpires(string? faction)

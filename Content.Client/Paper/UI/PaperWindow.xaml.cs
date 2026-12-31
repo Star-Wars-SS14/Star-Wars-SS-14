@@ -41,10 +41,6 @@ namespace Content.Client.Paper.UI
         // we're able to resize this UI or not. Default to everything enabled:
         private DragMode _allowedResizeModes = ~DragMode.None;
 
-        //SW start: Pass optional datapad stamp background to each stamp.
-        private Color? _stampBackgroundColor;
-        //SW end
-
         public event Action<string>? OnSaved;
 
         private int _MaxInputLength = -1;
@@ -110,7 +106,7 @@ namespace Content.Client.Paper.UI
             // so that there's some variety in different papers.
             StampDisplay.PlacementSeed = (int)entity;
             //SW start: Configure stamp contrast.
-            _stampBackgroundColor = visuals.StampBackgroundColor;
+            StampDisplay.BackgroundColor = visuals.StampBackgroundColor;
             //SW end
 
             // Initialize the background:
@@ -288,9 +284,7 @@ namespace Content.Client.Paper.UI
             StampDisplay.RemoveStamps();
             foreach(var stamper in state.StampedBy)
             {
-                //SW start: Configure stamp contrast.
-                StampDisplay.AddStamp(new StampWidget{ StampInfo = stamper, BackgroundColor = _stampBackgroundColor });
-                //SW end
+                StampDisplay.AddStamp(new StampWidget{ StampInfo = stamper });
             }
         }
 

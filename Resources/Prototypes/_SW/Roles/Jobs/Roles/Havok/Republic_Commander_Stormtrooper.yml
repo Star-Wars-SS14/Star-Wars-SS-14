@@ -1,7 +1,7 @@
 ###Havok
 - type: job
   id: SWRepublicCommanderStormtrooper
-  name: Штурмовик-Коммандос
+  name: job-name-Job_Republic_Commander_Stormtrooper
   description: job-description-sw-havok-stormtrooper
   playTimeTracker: Job_Republic_Commander_Stormtrooper
   requirements:

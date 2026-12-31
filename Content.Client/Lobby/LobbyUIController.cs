@@ -64,6 +64,9 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
             _profileEditor?.RefreshFlavorText();
         });
 
+        // SW: update the visible description limit when the server changes it.
+        _configurationManager.OnValueChanged(CCVars.MaxFlavorTextLength, _ => _profileEditor?.RefreshFlavorTextLength());
+
         _configurationManager.OnValueChanged(CCVars.GameRoleTimers, _ => RefreshProfileEditor());
         _configurationManager.OnValueChanged(CCVars.GameRoleLoadoutTimers, _ => RefreshProfileEditor());
 
@@ -203,6 +206,17 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
 
         if (EditedProfile == null || EditedSlot == null)
             return false;
+
+        // SW start: refuse to save an over-limit description while its editor is available.
+        if (_configurationManager.GetCVar(CCVars.FlavorText) &&
+            FormattedMessage.RemoveMarkupPermissive(EditedProfile.FlavorText).Length >
+            Math.Max(0, _configurationManager.GetCVar(CCVars.MaxFlavorTextLength)))
+        {
+            UIManager.Popup(Loc.GetString("sw-flavor-text-save-refused"),
+                Loc.GetString("sw-profile-save-refused-title"), clipboardButton: false);
+            return false;
+        }
+        // SW end
 
         var selected = _preferencesManager.Preferences?.SelectedCharacterIndex;
 

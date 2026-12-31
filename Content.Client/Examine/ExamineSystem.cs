@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using System.Threading;
 using Content.Client.Verbs;
+using Content.Shared.DetailExaminable;
 using Content.Shared.Examine;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Input;
@@ -280,7 +281,25 @@ namespace Content.Client.Examine
 
                 var richLabel = new RichTextLabel() { Margin = new Thickness(4, 4, 0, 4)};
                 richLabel.SetMessage(message);
-                vBox.AddChild(richLabel);
+                // SW start: Keep long character descriptions readable in the examine popup.
+                if (HasComp<DetailExaminableComponent>(target))
+                {
+                    var rootHeight = _userInterfaceManager.ModalRoot.Size.Y;
+                    var scroll = new ScrollContainer
+                    {
+                        HScrollEnabled = false,
+                        VScrollEnabled = true,
+                        ReturnMeasure = true,
+                        MaxHeight = rootHeight > 0 ? rootHeight * 0.6f : 400f,
+                    };
+                    scroll.AddChild(richLabel);
+                    vBox.AddChild(scroll);
+                }
+                else
+                {
+                    vBox.AddChild(richLabel);
+                }
+                // SW end
                 break;
             }
 

@@ -112,3 +112,25 @@
     sprite: _SW/Clothing/Belt/empire_belt.rsi
   - type: Clothing
     sprite: _SW/Clothing/Belt/empire_belt.rsi
+
+- type: entity
+  parent: ClothingBeltStorageBase
+  id: SWExchangeCaptainBelt
+  name: exchange captain belt
+  description: A tactical belt with deep pouches. Enough room for credits, blaster cells and other people's debt notes.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Belt/exchange_new/captain.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Belt/exchange_new/captain.rsi
+
+- type: entity
+  parent: ClothingBeltStorageBase
+  id: SWExchangeGangsterBelt
+  name: exchange gangster belt
+  description: A worn tactical belt with pouches. Everything needed for the job is always within reach.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Belt/exchange_new/gangster.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Belt/exchange_new/gangster.rsi

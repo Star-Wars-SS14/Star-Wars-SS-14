@@ -25,8 +25,8 @@ namespace Content.Server._SW.Artillery;
 public sealed partial class SWOrbitalStrikeSystem : EntitySystem
 {
     [Dependency] private SWFieldGeneratorSystem _fields = default!;
-    private const float OrbitalMaxIntensity = 36f;
-    private const string OrbitalExplosion = "SWOrbitalHighExplosive";
+    internal const float OrbitalMaxIntensity = 36f;
+    internal const string OrbitalExplosion = "SWOrbitalHighExplosive";
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private MobThresholdSystem _thresholds = default!;
     [Dependency] private IGameTiming _timing = default!;

@@ -87,3 +87,35 @@
     sprite: _SW/Clothing/Uniforms/Jumpsuit/impccuniform.rsi
   - type: Clothing
     sprite: _SW/Clothing/Uniforms/Jumpsuit/impccuniform.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWIKZTJumpsuit
+  name: IKZT jumpsuit
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/Jumpsuit/IKZT/uniform.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/Jumpsuit/IKZT/uniform.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWExchangeCaptainJumpsuit
+  name: exchange captain jumpsuit
+  description: A tailored dark-brown leather jumpsuit with gold cuffs. Every seam reminds everyone who is in charge.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/Jumpsuit/exchange_new/captain.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/Jumpsuit/exchange_new/captain.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: SWExchangeGangsterJumpsuit
+  name: exchange gangster jumpsuit
+  description: A red jacket and grey trousers, the informal uniform of Exchange street muscle. Cheap, bold and immediately recognizable.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Uniforms/Jumpsuit/exchange_new/gangster.rsi
+  - type: Clothing
+    sprite: _SW/Clothing/Uniforms/Jumpsuit/exchange_new/gangster.rsi

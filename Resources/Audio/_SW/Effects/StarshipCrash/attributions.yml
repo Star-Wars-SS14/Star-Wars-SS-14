@@ -1,0 +1,9 @@
+- files: ["descent.ogg", "rupture.ogg", "debris.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Original sound effects generated with OpenAI Sound for this project."
+  source: "https://openai.com/"
+
+- files: ["radio-freighter.ogg", "radio-empire.ogg", "radio-republic.ogg", "radio-neutral.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Original voice lines and radio static generated with ElevenLabs for this project (Vox Vitali, Nick, Svetlana)."
+  source: "https://elevenlabs.io/"

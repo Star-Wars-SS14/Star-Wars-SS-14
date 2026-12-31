@@ -1,0 +1,19 @@
+- type: emote
+  id: SWBattleCry
+  name: sw-chat-emote-name-battle-cry
+  category: Vocal
+  icon: Interface/fist.svg.192dpi.png
+  whitelist:
+    requireAll: true
+    components:
+    - Vocal
+    - HumanoidProfile
+    - SWBattleCryVoice
+  blacklist:
+    tags:
+    - SiliconEmotes
+  chatMessages: ["sw-chat-emote-msg-battle-cry"]
+  chatTriggers:
+    - battlecry
+    - battle cry
+    - боевой клич

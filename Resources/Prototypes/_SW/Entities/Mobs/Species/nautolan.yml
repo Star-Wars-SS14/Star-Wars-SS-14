@@ -4,6 +4,7 @@
   name: Urist McNautolan
   abstract: true
   components:
+  - type: SWBattleCryVoice
   - type: Butcherable
     butcheringType: Spike
     spawned:

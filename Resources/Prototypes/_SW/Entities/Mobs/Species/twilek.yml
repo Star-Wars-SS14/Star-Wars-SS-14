@@ -4,6 +4,7 @@
   name: Urist McTwilek
   abstract: true
   components:
+  - type: SWBattleCryVoice
   - type: Icon # It will not have an icon in the adminspawn menu without this. Body parts seem fine for whatever reason.
     sprite: _SW/Mobs/Species/Twilek/parts.rsi
     state: full

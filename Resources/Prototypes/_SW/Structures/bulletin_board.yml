@@ -64,3 +64,10 @@
       - SWBoardQuestCornerShot
       - SWBoardQuestLostLuggage
       - SWBoardQuestGuaranteedScarecrow
+    # Local supply orders are selected independently.
+    - - SWBoardQuestIronOre
+      - SWBoardQuestCoal
+      - SWBoardQuestWood
+      - SWBoardQuestSteel
+      - SWBoardQuestScrap
+      - SWBoardQuestWildColicoids

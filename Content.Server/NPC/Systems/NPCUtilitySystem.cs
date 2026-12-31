@@ -9,6 +9,7 @@ using Content.Server.NPC.Queries.Considerations;
 using Content.Server.NPC.Queries.Curves;
 using Content.Server.NPC.Queries.Queries;
 using Content.Server.Nutrition.Components;
+using Content.Shared.Access.Systems;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage.Components;
@@ -66,6 +67,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SatiationSystem _satiation = default!;
     [Dependency] private SharedStealthSystem _stealth = default!;
+    [Dependency] private SharedIdCardSystem _idCards = default!;
     [Dependency] private EntityQuery<PuddleComponent> _puddleQuery = default!;
 
     private ObjectPool<HashSet<EntityUid>> _entPool =
@@ -430,12 +432,22 @@ public sealed partial class NPCUtilitySystem : EntitySystem
     {
         job = string.Empty;
 
-        if (_inventory.TryGetSlotEntity(targetUid, "id", out var idcard) &&
-            TryComp<PresetIdCardComponent>(idcard, out var idComp) &&
-            idComp.JobName != null)
+        if (_inventory.TryGetSlotEntity(targetUid, "id", out var idSlot) &&
+            _idCards.TryGetIdCard(idSlot.Value, out var idCard))
         {
-            job = idComp.JobName.Value.Id;
-            return true;
+            // The id slot may hold a PDA with the ID card nested inside it.
+            if (TryComp<PresetIdCardComponent>(idCard.Owner, out var idComp) &&
+                idComp.JobName != null)
+            {
+                job = idComp.JobName.Value.Id;
+                return true;
+            }
+
+            if (idCard.Comp.JobPrototype is { } jobPrototype)
+            {
+                job = jobPrototype.Id;
+                return true;
+            }
         }
 
         if (TryComp<PresetIdCardComponent>(targetUid, out var targetIdComp) &&

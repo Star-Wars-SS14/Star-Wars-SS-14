@@ -1,0 +1,47 @@
+- type: entity
+  parent: BaseItem
+  id: SWExchangeRigKit
+  name: Exchange rig kit
+  description: A package containing a rig and its paired detonator. Use it in hand to unpack.
+  components:
+  - type: Sprite
+    sprite: Objects/Storage/boxes.rsi
+    state: box
+  - type: Item
+    size: Normal
+  - type: SWExchangeRigKit
+
+- type: entity
+  parent: BaseItem
+  id: SWExchangeRig
+  categories: [ HideSpawnMenu ]
+  name: Exchange rig
+  description: A locked rig. Another person can remove it with wirecutters outside combat mode.
+  components:
+  - type: Sprite
+    sprite: _SW/Clothing/Belt/exchange_rig.rsi
+    state: icon
+  - type: Item
+    sprite: _SW/Clothing/Belt/exchange_rig.rsi
+    size: Normal
+  - type: Clothing
+    sprite: _SW/Clothing/Belt/exchange_rig.rsi
+    slots:
+    - Belt
+    quickEquip: false
+  - type: SWExchangeRig
+
+- type: entity
+  parent: BaseItem
+  id: SWExchangeRigDetonator
+  categories: [ HideSpawnMenu ]
+  name: Exchange rig detonator
+  description: A single-use detonator for the paired rig. It only works while the rig is worn.
+  components:
+  - type: Sprite
+    sprite: _SW/Items/exchange_rig_detonator.rsi
+    state: icon
+  - type: Item
+    sprite: _SW/Items/exchange_rig_detonator.rsi
+    size: Tiny
+  - type: SWExchangeRigDetonator

@@ -6,6 +6,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -17,6 +18,8 @@
       shader: unshaded
   - type: PointLight
     color: Red
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectRed
 
 - type: entity
   id: SWZ1Bullet
@@ -24,6 +27,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -35,6 +39,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWH206Bullet
@@ -42,6 +48,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -53,13 +60,16 @@
       shader: unshaded
   - type: PointLight
     color: Green
-  
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectGreen
+
 - type: entity
   id: SWJ111Bullet
   categories: [ HideSpawnMenu ]
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -71,6 +81,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWE-1Bullet
@@ -78,6 +90,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -89,7 +102,9 @@
       shader: unshaded
   - type: PointLight
     color: Red
-  
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectRed
+
 
 #Machine guns
 
@@ -99,6 +114,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -110,6 +126,8 @@
       shader: unshaded
   - type: PointLight
     color: Blue
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectBlue
 
 - type: entity
   id: SWEL34Bullet
@@ -117,6 +135,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -128,6 +147,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWGT13Bullet
@@ -135,6 +156,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -146,6 +168,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWGallantryBullet
@@ -153,6 +177,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -164,6 +189,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWMK1Bullet
@@ -171,6 +198,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -182,6 +210,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 
 #Sniper rifles
@@ -192,6 +222,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -203,6 +234,8 @@
       shader: unshaded
   - type: PointLight
     color: Blue
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectBlue
 
 - type: entity
   id: SWBeryarMK3Bullet
@@ -210,6 +243,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -221,6 +255,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWK406RipperBullet
@@ -228,6 +264,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -239,6 +276,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWScoutBlasterBullet
@@ -246,6 +285,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -257,6 +297,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWBalmorraHandGunBullet
@@ -264,6 +306,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -275,6 +318,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWMK3Bullet
@@ -282,6 +327,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -293,6 +339,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWAnarchyBullet
@@ -300,6 +348,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -311,6 +360,8 @@
       shader: unshaded
   - type: PointLight
     color: Blue
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectBlue
 
 - type: entity
   id: SWM44Bullet
@@ -318,6 +369,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -329,6 +381,8 @@
       shader: unshaded
   - type: PointLight
     color: Red
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectRed
 
 - type: entity
   id: SWUIHBPBullet
@@ -336,6 +390,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -347,3 +402,5 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow

@@ -1,0 +1,13 @@
+- type: entity
+  parent: BaseAGhostAction
+  id: ActionSWAdminSubtleMessage
+  components:
+  - type: Action
+    keywords: [ "AI", "interface", "message" ]
+    priority: -9
+  - type: Sprite
+    layers:
+    - texture: Interface/pray.svg.png
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:SWSubtleMessageActionEvent

@@ -56,6 +56,7 @@ public sealed partial class HumanoidProfileEditor
             return;
 
         Profile = Profile.WithFlavorText(content);
+        UpdateFlavorTextLength(content); // SW: count the same filtered text the server saves.
         SetDirty();
     }
 
@@ -64,6 +65,26 @@ public sealed partial class HumanoidProfileEditor
         if (_flavorTextEdit != null)
         {
             _flavorTextEdit.TextRope = new Rope.Leaf(Profile?.FlavorText ?? "");
+            UpdateFlavorTextLength(Profile?.FlavorText ?? ""); // SW: refresh after loading or resetting a profile.
         }
     }
+
+    // SW start: show the server limit and its current filtered UTF-16 length.
+    public void RefreshFlavorTextLength()
+    {
+        UpdateFlavorTextLength(Profile?.FlavorText ?? "");
+    }
+
+    private void UpdateFlavorTextLength(string content)
+    {
+        if (_flavorText == null)
+            return;
+
+        var length = FormattedMessage.RemoveMarkupPermissive(content).Length;
+        var maximum = Math.Max(0, _cfgManager.GetCVar(CCVars.MaxFlavorTextLength));
+        _flavorText.FlavorTextLength.Text = Loc.GetString(length > maximum
+            ? "sw-flavor-text-length-exceeded"
+            : "sw-flavor-text-length", ("length", length), ("maximum", maximum));
+    }
+    // SW end
 }

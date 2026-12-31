@@ -25,6 +25,7 @@ namespace Content.Client._SW.UserInterface;
 public sealed partial class SWTerminalStyleUIController : UIController
 {
     private const string TerminalTheme = "SWTerminalTheme";
+    private const string MinimalistTheme = "SS14MinimalistTheme";
     private const string HandPanelOutline = "HighlightPanel";
 
     [Dependency] private IComponentFactory _factory = default!;
@@ -35,9 +36,13 @@ public sealed partial class SWTerminalStyleUIController : UIController
     [Dependency] private IStylesheetManager _sheets = default!;
 
     private readonly Dictionary<string, Stylesheet> _terminal = new();
+    private readonly Dictionary<Control, (string Accent, Stylesheet? Original, Stylesheet? Applied)> _ownerWindows = new();
+    private readonly Dictionary<Control, (string Name, string? Original, string? Applied)> _ownerTitles = new();
     private Stylesheet? _plain;
     private bool _vanillaApplied;
     private string _playerAccent = SWTerminalStyle.NeutralAccent;
+
+    private bool UsesVanillaHud => SWVars.IsVanillaHud(_cfg.GetCVar(SWVars.HudStyle));
 
     public override void Initialize()
     {
@@ -56,23 +61,94 @@ public sealed partial class SWTerminalStyleUIController : UIController
     /// </summary>
     public void ApplyOwnerAccent(Control window, EntityUid owner)
     {
-        if (!_cfg.GetCVar(SWVars.UITerminal) || _cfg.GetCVar(SWVars.HudStyle) == SWVars.VanillaHudStyle)
-            return;
-
         if (!EntityManager.TryGetComponent<SWConsoleFactionComponent>(owner, out var console))
             return;
 
-        // Some windows hide this property with one of their own, so go through the base type.
-        window.Stylesheet = GetTerminal(SWTerminalStyle.AccentOf(console.Faction));
+        _ownerWindows[window] = (SWTerminalStyle.AccentOf(console.Faction), window.Stylesheet, null);
+        if (GetFactionName(console.Faction) is { } name && window is DefaultWindow or FancyWindow)
+            _ownerTitles[window] = (name, GetTitle(window), null);
+        UpdateOwnerAccent(window);
+    }
 
-        // Some accents look alike with colour blindness, so the owner is also named.
-        if (GetFactionName(console.Faction) is not { } name)
+    private static string? GetTitle(Control window) => window switch
+    {
+        DefaultWindow defaultWindow => defaultWindow.Title,
+        FancyWindow fancyWindow => fancyWindow.Title,
+        _ => null,
+    };
+
+    private static void SetTitle(Control window, string? title)
+    {
+        if (window is DefaultWindow defaultWindow)
+            defaultWindow.Title = title;
+        else if (window is FancyWindow fancyWindow)
+            fancyWindow.Title = title;
+    }
+
+    private void UpdateOwnerTitle(Control window, bool enabled)
+    {
+        if (!_ownerTitles.TryGetValue(window, out var entry))
             return;
 
-        if (window is DefaultWindow defaultWindow)
-            defaultWindow.Title = Loc.GetString("sw-terminal-owner-title", ("title", defaultWindow.Title ?? string.Empty), ("faction", name));
-        else if (window is FancyWindow fancyWindow)
-            fancyWindow.Title = Loc.GetString("sw-terminal-owner-title", ("title", fancyWindow.Title ?? string.Empty), ("faction", name));
+        var current = GetTitle(window);
+        if (entry.Applied != null && !string.Equals(current, entry.Applied))
+            entry = (entry.Name, current, null);
+
+        if (!enabled)
+        {
+            if (entry.Applied != null)
+                SetTitle(window, entry.Original);
+            _ownerTitles[window] = (entry.Name, GetTitle(window), null);
+            return;
+        }
+
+        var original = entry.Applied == null ? current : entry.Original;
+        var title = Loc.GetString("sw-terminal-owner-title", ("title", original ?? string.Empty), ("faction", entry.Name));
+        SetTitle(window, title);
+        _ownerTitles[window] = (entry.Name, original, title);
+    }
+
+    /// <summary>
+    /// Releases the window when its bound interface is disposed.
+    /// </summary>
+    public void RemoveOwnerAccent(Control window)
+    {
+        UpdateOwnerTitle(window, false);
+        _ownerTitles.Remove(window);
+        if (!_ownerWindows.Remove(window, out var entry))
+            return;
+
+        if (entry.Applied != null && ReferenceEquals(window.Stylesheet, entry.Applied))
+            window.Stylesheet = entry.Original;
+    }
+
+    private void UpdateOwnerAccent(Control window)
+    {
+        UpdateOwnerTitle(window, _cfg.GetCVar(SWVars.UITerminal) && !UsesVanillaHud);
+        var entry = _ownerWindows[window];
+        var current = window.Stylesheet;
+        if (entry.Applied != null && !ReferenceEquals(current, entry.Applied))
+        {
+            // Another owner changed the stylesheet; do not overwrite it.
+            UpdateOwnerTitle(window, false);
+            _ownerTitles.Remove(window);
+            _ownerWindows.Remove(window);
+            return;
+        }
+
+        if (!_cfg.GetCVar(SWVars.UITerminal) || UsesVanillaHud)
+        {
+            if (entry.Applied != null)
+                window.Stylesheet = entry.Original;
+            _ownerWindows[window] = (entry.Accent, window.Stylesheet, null);
+            return;
+        }
+
+        // Preserve changes made while the accent was disabled.
+        var original = entry.Applied == null ? current : entry.Original;
+        var sheet = GetTerminal(entry.Accent);
+        window.Stylesheet = sheet;
+        _ownerWindows[window] = (entry.Accent, original, sheet);
     }
 
     /// <summary>
@@ -113,7 +189,7 @@ public sealed partial class SWTerminalStyleUIController : UIController
         if (_sheets.SheetNanotrasen == null)
             return;
 
-        var wanted = _cfg.GetCVar(SWVars.HudStyle) != SWVars.VanillaHudStyle && _cfg.GetCVar(SWVars.UITerminal)
+        var wanted = !UsesVanillaHud && _cfg.GetCVar(SWVars.UITerminal)
             ? GetTerminal(_cfg.GetCVar(SWVars.UIPlayerAccent) ? _playerAccent : SWTerminalStyle.NeutralAccent)
             : _plain ??= Build(Array.Empty<StyleRule>());
 
@@ -121,6 +197,8 @@ public sealed partial class SWTerminalStyleUIController : UIController
             UIManager.Stylesheet = wanted;
 
         ApplyTheme();
+        foreach (var window in _ownerWindows.Keys.ToArray())
+            UpdateOwnerAccent(window);
         ApplyHandAccent();
     }
 
@@ -133,7 +211,9 @@ public sealed partial class SWTerminalStyleUIController : UIController
             return;
 
         // Only our theme's outline is white. A tint would spoil the colours of any other theme.
-        var color = _cfg.GetCVar(SWVars.HudStyle) != SWVars.VanillaHudStyle && UIManager.CurrentTheme.ID == TerminalTheme ? SWTerminalStyle.AccentColor(_playerAccent) : Color.White;
+        var color = !UsesVanillaHud && UIManager.CurrentTheme.ID == TerminalTheme
+            ? SWTerminalStyle.AccentColor(_playerAccent)
+            : Color.White;
         TintHandOutlines(hotbar, color);
     }
 
@@ -155,11 +235,12 @@ public sealed partial class SWTerminalStyleUIController : UIController
     /// </summary>
     private void ApplyTheme()
     {
-        var vanilla = _cfg.GetCVar(SWVars.HudStyle) == SWVars.VanillaHudStyle;
-        if (vanilla)
+        if (UsesVanillaHud)
         {
             _vanillaApplied = true;
-            UIManager.SetActiveTheme(UIManager.DefaultTheme.ID);
+            UIManager.SetActiveTheme(_cfg.GetCVar(SWVars.HudStyle) == SWVars.MinimalistHudStyle
+                ? MinimalistTheme
+                : UIManager.DefaultTheme.ID);
             return;
         }
 

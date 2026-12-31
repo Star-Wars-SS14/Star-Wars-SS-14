@@ -1,4 +1,5 @@
 using Content.Server._SW.Economy.BankSystem;
+using Content.Server._SW.Economy.BuyConsole;
 using Content.Server._SW.TaskSystem;
 using Content.Server.Access.Components;
 using Content.Server.Radio.EntitySystems;
@@ -43,6 +44,8 @@ public sealed partial class SWFactionSpireSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SWFactionGameruleSystem _factionRule = default!;
 
+    [Dependency] private SWBuyConsoleSystem _buyConsole = default!;
+
     private const float PushInterval = 0.5f;
 
     public override void Initialize()
@@ -66,11 +69,13 @@ public sealed partial class SWFactionSpireSystem : EntitySystem
         ent.Comp.HadCard = TryGetCard(ent, out _);
         Dirty(ent.Owner, ent.Comp);
         PushState(ent);
+        _buyConsole.RefreshSpireProducts();
     }
 
     private void OnShutdown(Entity<SWFactionSpireComponent> ent, ref ComponentShutdown args)
     {
         ent.Comp.RewritingStream = _audio.Stop(ent.Comp.RewritingStream);
+        _buyConsole.RefreshSpireProducts(ent.Owner);
     }
 
     private void OnCaptureMessage(Entity<SWFactionSpireComponent> ent, ref SWFactionSpireCaptureMessage args)
@@ -188,6 +193,7 @@ public sealed partial class SWFactionSpireSystem : EntitySystem
                 if (comp.CaptureProgress >= 1f)
                 {
                     comp.OwnerFaction = comp.CapturingFaction;
+                    _buyConsole.RefreshSpireProducts();
                     comp.CapturingFaction = string.Empty;
                     comp.IsCapturing = false;
                     comp.CaptureProgress = 0f;

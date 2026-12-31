@@ -62,6 +62,9 @@ public sealed partial class SWCultistGameRuleComponent : Component
     public bool SelectionDone;
     public readonly List<(EntityUid Mind, EntityUid Body)> Members = new();
     public bool ObjectiveAssigned;
+    public readonly HashSet<EntityUid> InitialBriefed = new();
+    public readonly Dictionary<EntityUid, string> PendingInitialBriefings = new();
+    public readonly HashSet<EntityUid> PendingRosterUpdates = new();
     public readonly HashSet<EntityUid> Delivered = new();
     public readonly HashSet<EntityUid> Cancelled = new();
     public readonly Dictionary<EntityUid, EntityUid> Attempts = new();

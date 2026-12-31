@@ -33,5 +33,15 @@ public sealed partial class SWBuyConsoleComponent : Component
     [DataField]
     public int MaxOrderAmount = 100;
 
+    [DataField]
+    public List<ProtoId<SWCargoProductPrototype>> SpireProducts = new();
+
+    [DataField]
+    public int RequiredSpireCount;
+
+    [DataField]
+    public string? SpireFaction;
+
     public HashSet<ProtoId<SWCargoProductPrototype>> AvailableProducts = new();
+    public bool SpireProductsAvailable;
 }

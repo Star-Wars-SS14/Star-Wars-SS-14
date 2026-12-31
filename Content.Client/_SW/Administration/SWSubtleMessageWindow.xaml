@@ -1,0 +1,31 @@
+<DefaultWindow
+    xmlns="https://spacestation14.io"
+    Title="{Loc 'sw-subtle-message-ui-title'}"
+    MinWidth="520">
+    <BoxContainer Orientation="Vertical">
+        <Label Text="{Loc 'sw-subtle-message-ui-chat-label'}" />
+        <LineEdit Name="ChatMessage" HorizontalExpand="True" PlaceHolder="{Loc 'sw-subtle-message-ui-chat-placeholder'}" />
+        <Control MinHeight="6" />
+        <Label Text="{Loc 'sw-subtle-message-ui-popup-label'}" />
+        <LineEdit Name="PopupMessage" HorizontalExpand="True" PlaceHolder="{Loc 'sw-subtle-message-ui-popup-placeholder'}" />
+        <Control MinHeight="6" />
+        <Label Text="{Loc 'sw-subtle-message-ui-speaker-label'}" />
+        <LineEdit Name="SpeakerName" HorizontalExpand="True" PlaceHolder="{Loc 'sw-subtle-message-ui-speaker-placeholder'}" />
+        <Control MinHeight="6" />
+        <Label Text="{Loc 'sw-subtle-message-ui-color-label'}" />
+        <ColorSelectorSliders Name="MessageColor" Margin="12 0 0 0" Color="#FFD37F" />
+        <Control MinHeight="6" />
+        <BoxContainer Orientation="Horizontal">
+            <Label Text="{Loc 'sw-subtle-message-ui-radius-label'}" MinSize="120 0" VerticalAlignment="Center" />
+            <FloatSpinBox Name="Radius" HorizontalExpand="True" Value="10" />
+        </BoxContainer>
+        <Control MinHeight="4" />
+        <Button Name="SendRadiusButton" Text="{Loc 'sw-subtle-message-ui-send-radius'}" />
+        <Control MinHeight="8" />
+        <Button Name="SendPlayerButton" Text="{Loc 'sw-subtle-message-ui-send-player'}" />
+        <Control MinHeight="8" />
+        <Label Name="Feedback" HorizontalAlignment="Center" />
+        <Control MinHeight="4" />
+        <Button Name="CloseMenuButton" Text="{Loc 'sw-subtle-message-ui-close'}" HorizontalAlignment="Center" />
+    </BoxContainer>
+</DefaultWindow>

@@ -1,0 +1,44 @@
+- type: entity
+  abstract: true
+  parent: MuzzleFlashEffect
+  id: SWMuzzleFlashEffect
+  components:
+  - type: Sprite
+    drawdepth: BelowMobs
+    layers:
+    - shader: unshaded
+      map: [ "enum.EffectLayers.Unshaded" ]
+      sprite: _SW/Objects/Weapons/Guns/Projectiles/muzzle_flash.rsi
+      state: muzzle
+
+- type: entity
+  parent: SWMuzzleFlashEffect
+  id: SWMuzzleFlashEffectRed
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SWMuzzleFlash
+    color: "#F14A4A"
+
+- type: entity
+  parent: SWMuzzleFlashEffect
+  id: SWMuzzleFlashEffectYellow
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SWMuzzleFlash
+    color: "#FCD754"
+
+- type: entity
+  parent: SWMuzzleFlashEffect
+  id: SWMuzzleFlashEffectGreen
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SWMuzzleFlash
+    color: "#49C728"
+
+- type: entity
+  parent: SWMuzzleFlashEffect
+  id: SWMuzzleFlashEffectBlue
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SWMuzzleFlash
+    color: "#49B7FD"

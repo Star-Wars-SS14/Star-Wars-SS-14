@@ -14,6 +14,7 @@ namespace Content.Client._SW.Economy.UI.BasePayAble;
 public abstract partial class SWBasePayableBoundUserInterface : BoundUserInterface
 {
     private SWWithdrawalWindow? _withdrawal;
+    private readonly List<Control> _accentWindows = new();
 
     public SWBasePayableBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
@@ -25,6 +26,7 @@ public abstract partial class SWBasePayableBoundUserInterface : BoundUserInterfa
     protected void ApplyOwnerAccent(Control window)
     {
         IoCManager.Resolve<IUserInterfaceManager>().GetUIController<SWTerminalStyleUIController>().ApplyOwnerAccent(window, Owner);
+        _accentWindows.Add(window);
     }
 
     protected void OpenWithdrawal(List<ProtoId<SWCurrencyPrototype>> currencies)
@@ -62,11 +64,16 @@ public abstract partial class SWBasePayableBoundUserInterface : BoundUserInterfa
 
     protected override void Dispose(bool disposing)
     {
-        base.Dispose(disposing);
         if (disposing)
         {
             CloseWithdrawal();
+            var controller = IoCManager.Resolve<IUserInterfaceManager>().GetUIController<SWTerminalStyleUIController>();
+            foreach (var window in _accentWindows)
+                controller.RemoveOwnerAccent(window);
+            _accentWindows.Clear();
         }
+
+        base.Dispose(disposing);
     }
 
     protected virtual void OnWithdrawal(Dictionary<ProtoId<SWCurrencyPrototype>, float> dict)

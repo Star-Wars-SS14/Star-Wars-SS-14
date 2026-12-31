@@ -14,6 +14,8 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Server._SW.Unpickuppable;
 using Content.Shared._SW.ForceAbilities;
+using Content.Shared._SW.Vehicle;
+using Content.Shared.Mech.Components;
 
 namespace Content.Server._SW;
 public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
@@ -124,7 +126,9 @@ public sealed partial class ForceAbilityDistanceInteractSystem : EntitySystem
             return;
         }
 
-        if (!HasComp<ItemComponent>(target))
+        if (!HasComp<ItemComponent>(target) ||
+            HasComp<SWVehicleComponent>(target) ||
+            HasComp<MechComponent>(target))
         {
             return;
         }

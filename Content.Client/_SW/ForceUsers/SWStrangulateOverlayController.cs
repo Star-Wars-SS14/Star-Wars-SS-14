@@ -24,20 +24,16 @@ public sealed partial class SWStrangulateOverlayController : EntitySystem
         _overlay = new SWStrangulateOverlay();
         SubscribeLocalEvent<LocalPlayerAttachedEvent>(OnPlayerAttach);
         SubscribeLocalEvent<LocalPlayerDetachedEvent>(OnPlayerDetached);
-        SubscribeLocalEvent<SWBeingStrangulatedComponent, ComponentStartup>(OnStrangulationStart);
-        SubscribeLocalEvent<SWBeingStrangulatedComponent, ComponentShutdown>(OnStrangulationEnd);
     }
 
-    private void OnStrangulationStart(Entity<SWBeingStrangulatedComponent> ent, ref ComponentStartup args)
+    /// <summary>
+    /// Called by <see cref="SWStrangulateFloatingSystem"/> when the strangulation component changes,
+    /// because ComponentStartup/Shutdown can only be subscribed once per component.
+    /// </summary>
+    public void SetStrangulation(EntityUid owner, bool active)
     {
-        if (ent.Owner == _playerManager.LocalEntity)
-            _overlay.Enabled = true;
-    }
-
-    private void OnStrangulationEnd(Entity<SWBeingStrangulatedComponent> ent, ref ComponentShutdown args)
-    {
-        if (ent.Owner == _playerManager.LocalEntity)
-            _overlay.Enabled = false;
+        if (owner == _playerManager.LocalEntity)
+            _overlay.Enabled = active;
     }
 
     private void OnPlayerAttach(LocalPlayerAttachedEvent args)

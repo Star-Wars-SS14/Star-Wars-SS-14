@@ -40,6 +40,7 @@ sw-board-quest-z1-desc = ЧВК «Энармита» расширяет арсе
 sw-board-quest-reward-cash = {$amount} кредитов
 sw-board-progress-count = На поддоне: {$collected}/{$needed}
 sw-board-not-taker = Сначала возьмитесь за это задание, чтобы сдать его.
+sw-board-too-far = Подойдите к доске заданий, чтобы выполнить это действие.
 sw-board-guide-title = Памятка пользователю доски
 sw-board-guide-body =
     Добро пожаловать на публичную доску заданий сектора.

@@ -126,3 +126,6 @@
 
 - type: Tag
   id: SWHolopadRepublicAdmin
+
+- type: Tag
+  id: SWBankCard

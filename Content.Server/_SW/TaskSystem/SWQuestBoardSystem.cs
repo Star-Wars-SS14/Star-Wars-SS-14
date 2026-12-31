@@ -3,6 +3,7 @@ using Content.Server.GameTicking;
 using Content.Shared._SW.QuestBoard;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
+using Content.Shared.Interaction;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.PDA;
@@ -28,6 +29,8 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ServerGameTicker _gameTicker = default!;
@@ -35,6 +38,10 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
     private List<SWQuestRecord> _quests = new();
     private int _nextId = 1;
     private float _pollTimer;
+
+    // Last progress sent to each board UI, keyed by board and quest, so polling only
+    // refreshes when a board's own pallet count changes.
+    private readonly Dictionary<(EntityUid Board, int QuestId), int> _pushedBoardProgress = new();
 
     // Map the quest pool was seeded for; a different map means a new round.
     private EntityUid? _seededMapUid;
@@ -78,6 +85,7 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
             _quests.Clear();
             _nextId = 1;
             _lastCreate.Clear();
+            _pushedBoardProgress.Clear();
         }
 
         if (_quests.Count == 0)
@@ -137,26 +145,23 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
         return $"{card.FullName}{job}";
     }
 
-    private string? ResolveMarker()
-    {
-        var boards = EntityQueryEnumerator<SWQuestBoardComponent>();
-        while (boards.MoveNext(out _, out var boardComponent))
-            return boardComponent.BoardPalletFaction;
-        return null;
-    }
-
-    // Collect items on ALL board pallets into a single HashSet so an item spanning
-    // multiple pallets is counted exactly once.
-    private HashSet<EntityUid> ItemsOnBoardPallets(string itemProtoId)
+    // Collect items on every pallet belonging to the given board pallet factions into a single
+    // set so an item spanning multiple pallets is counted exactly once.
+    private HashSet<EntityUid> ItemsOnBoardPallets(string itemProtoId, IReadOnlyCollection<string> markers)
     {
         var result = new HashSet<EntityUid>();
-        var marker = ResolveMarker();
-        if (marker == null) return result;
+        CollectItemsOnBoardPallets(itemProtoId, markers, result);
+        return result;
+    }
+
+    private void CollectItemsOnBoardPallets(string itemProtoId, IReadOnlyCollection<string> markers, HashSet<EntityUid> result)
+    {
+        if (markers.Count == 0) return;
 
         var pallets = EntityQueryEnumerator<SWTransferPalletComponent>();
         while (pallets.MoveNext(out var palletUid, out var palletComponent))
         {
-            if (palletComponent.OwnerFaction != marker) continue;
+            if (!markers.Contains(palletComponent.OwnerFaction)) continue;
             foreach (var item in _lookup.GetEntitiesIntersecting(palletUid, LookupFlags.Dynamic | LookupFlags.Sundries))
             {
                 if (result.Contains(item)) continue;
@@ -165,7 +170,89 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
                     result.Add(item);
             }
         }
+    }
+
+    // Counts matching items using the same pallet marker that turn-in validates.
+    private int CountItemsOnBoardPallets(SWQuestRecord quest, string marker)
+    {
+        if (string.IsNullOrEmpty(quest.ItemProto))
+            return 0;
+
+        var items = ItemsOnBoardPallets(quest.ItemProto, new[] { marker });
+        return Math.Min(items.Count, quest.Needed);
+    }
+
+    private static SWQuestRecord CloneQuest(SWQuestRecord quest)
+    {
+        return new SWQuestRecord
+        {
+            Id = quest.Id,
+            Title = quest.Title,
+            Description = quest.Description,
+            Giver = quest.Giver,
+            GiverIcon = quest.GiverIcon,
+            Reward = quest.Reward,
+            Contact = quest.Contact,
+            Closed = quest.Closed,
+            IsServerQuest = quest.IsServerQuest,
+            Progress = quest.Progress,
+            Collected = quest.Collected,
+            GiverNetEntity = quest.GiverNetEntity,
+            Takers = new List<string>(quest.Takers),
+            TakerIcons = new List<string>(quest.TakerIcons),
+            TakersNetEntities = new List<NetEntity>(quest.TakersNetEntities),
+            Comments = new List<SWQuestComment>(quest.Comments),
+            ItemProto = quest.ItemProto,
+            Needed = quest.Needed,
+            CashProto = quest.CashProto,
+            CashReward = quest.CashReward,
+        };
+    }
+
+    // Per-board snapshots carry progress for that board's pallet marker only.
+    private List<SWQuestRecord> BuildQuestSnapshots(string? boardMarker)
+    {
+        var result = new List<SWQuestRecord>(_quests.Count);
+        foreach (var quest in _quests)
+        {
+            var copy = CloneQuest(quest);
+            if (copy.IsServerQuest && !copy.Closed && copy.Needed > 0)
+            {
+                copy.Collected = string.IsNullOrEmpty(boardMarker)
+                    ? 0
+                    : CountItemsOnBoardPallets(copy, boardMarker);
+                copy.Progress = (float) copy.Collected / copy.Needed;
+            }
+            result.Add(copy);
+        }
         return result;
+    }
+
+    private bool HasBoardProgressChanged()
+    {
+        var counts = new Dictionary<(string Marker, int QuestId), int>();
+        var boards = EntityQueryEnumerator<SWQuestBoardComponent>();
+        while (boards.MoveNext(out var boardUid, out var board))
+        {
+            var marker = board.BoardPalletFaction;
+            foreach (var quest in _quests)
+            {
+                if (!quest.IsServerQuest || quest.Closed || string.IsNullOrEmpty(quest.ItemProto) || quest.Needed <= 0)
+                    continue;
+
+                var key = (marker, quest.Id);
+                if (!counts.TryGetValue(key, out var live))
+                {
+                    live = CountItemsOnBoardPallets(quest, marker);
+                    counts[key] = live;
+                }
+
+                var previous = _pushedBoardProgress.GetValueOrDefault((boardUid, quest.Id));
+                if (live != previous)
+                    return true;
+            }
+        }
+        return false;
     }
 
     private void QueueDeleteEntities(IEnumerable<EntityUid> entities)
@@ -182,19 +269,8 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
         if (_pollTimer < 1f) return;
         _pollTimer = 0f;
 
-        var changed = false;
-        foreach (var quest in _quests)
-        {
-            if (!quest.IsServerQuest || quest.Closed || string.IsNullOrEmpty(quest.ItemProto)) continue;
-            var live = Math.Min(ItemsOnBoardPallets(quest.ItemProto).Count, quest.Needed);
-            if (live != quest.Collected)
-            {
-                quest.Collected = live;
-                quest.Progress = quest.Needed > 0 ? (float) live / quest.Needed : 0f;
-                changed = true;
-            }
-        }
-        if (changed) RefreshAll();
+        if (HasBoardProgressChanged())
+            RefreshAll();
     }
 
     private void OnCreate(Entity<SWQuestBoardComponent> ent, ref SWQuestCreateMessage msg)
@@ -322,7 +398,7 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
             return;
         }
 
-        var items = ItemsOnBoardPallets(quest.ItemProto);
+        var items = ItemsOnBoardPallets(quest.ItemProto, new[] { ent.Comp.BoardPalletFaction });
         if (items.Count < quest.Needed) return;
 
         QueueDeleteEntities(items.Take(quest.Needed));
@@ -371,7 +447,14 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
 
     private void Push(Entity<SWQuestBoardComponent> ent)
     {
-        _ui.SetUiState(ent.Owner, SWQuestBoardUiKey.Key, new SWQuestBoardState(_quests));
+        var snapshot = BuildQuestSnapshots(ent.Comp.BoardPalletFaction);
+        foreach (var record in snapshot)
+        {
+            if (record.IsServerQuest && !record.Closed)
+                _pushedBoardProgress[(ent.Owner, record.Id)] = record.Collected;
+        }
+
+        _ui.SetUiState(ent.Owner, SWQuestBoardUiKey.Key, new SWQuestBoardState(snapshot));
     }
 
     // TODO: replace with the fork's native server-announce call (from announceui handler).

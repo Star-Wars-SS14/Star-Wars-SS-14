@@ -1,0 +1,4 @@
+- type: shader
+  kind: source
+  id: SWPdaScreen
+  path: /Shaders/sw_pda_screen.swsl

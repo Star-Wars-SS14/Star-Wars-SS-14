@@ -1,0 +1,511 @@
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDAEmpire
+  name: "Imperial PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionEmpire
+        - id: SWPDAEmpireSoldierCargo
+        - id: SWPDAEmpireMedicCargo
+        - id: SWPDAEmpireEngineerCargo
+        - id: SWPDAEmpirePilotCargo
+        - id: SWPDAEmpireLieutenantCargo
+        - id: SWPDAEmpireMajorCargo
+        - id: SWPDAEmpireMoffCargo
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDARepublic
+  name: "Republic PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionRepublic
+        - id: SWPDARepublicGeneralCargo
+        - id: SWPDARepublicCaptainCargo
+        - id: SWPDARepublicLieutenantCargo
+        - id: SWPDARepublicSoldierCargo
+        - id: SWPDARepublicRecruitCargo
+        - id: SWPDARepublicMedicCargo
+        - id: SWPDARepublicEngineerCargo
+        - id: SWPDARepublicPilotCargo
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDAMandalorian
+  name: "Mandalorian PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionMandalorian
+        - id: SWPDAMandalorianLeaderCargo
+        - id: SWPDAMandalorianVeteranCargo
+        - id: SWPDAMandalorianWarriorCargo
+        - id: SWPDAMandalorianRecruitCargo
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDABlacksun
+  name: "Black Sun PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionBlackSun
+        - id: SWPDABlackSunCargo
+        - id: SWPDABlackSunMercenaryCargo
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDAExchange
+  name: "Exchange PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionExchange
+        - id: SWPDAExchangeCaptainCargo
+        - id: SWPDAExchangeOperativeCargo
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDARebel
+  name: "Rebel Alliance PDA crate"
+  description: "Contains every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDARebelCargo
+        - id: SWPDARebelLeaderCargo
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDASobrik
+  name: "Sobrik PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionSobrik
+        - id: SWPDASobrikCaptainCargo
+        - id: SWPDASobrikOfficerCargo
+        - id: SWPDASobrikMedicCargo
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDAIntelligence
+  name: "Imperial Intelligence PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionIntelligence
+        - id: SWPDAIntelligenceAgentCargo
+        - id: SWPDAIntelligenceCaretakerCargo
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDAHavok
+  name: "Havok PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionHavok
+        - id: SWPDAHavokCommanderCargo
+        - id: SWPDAHavokLieutenantCargo
+        - id: SWPDAHavokMedicCargo
+        - id: SWPDAHavokStormtrooperCargo
+        - id: SWPDAHavokSniperCargo
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDAJedi
+  name: "Jedi PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionJedi
+        - id: SWPDAJediCargo
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDASith
+  name: "Sith PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionSith
+        - id: SWPDASithCargo
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateFactionPDACivilian
+  name: "Civilian PDA crate"
+  description: "Contains one generic faction PDA and every role PDA of this faction."
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWPDAFactionCivilian
+        - id: SWPDACivilianCargo
+        - id: SWPDABartenderCargo
+        - id: SWPDAFarmerCargo
+        - id: SWPDAFactoryWorkerCargo
+
+- type: entity
+  parent: SWPDAEmpireSoldier
+  id: SWPDAEmpireSoldierCargo
+  localizationId: ent-SWPDAEmpireSoldier
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAEmpireMedic
+  id: SWPDAEmpireMedicCargo
+  localizationId: ent-SWPDAEmpireMedic
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAEmpireEngineer
+  id: SWPDAEmpireEngineerCargo
+  localizationId: ent-SWPDAEmpireEngineer
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAEmpirePilot
+  id: SWPDAEmpirePilotCargo
+  localizationId: ent-SWPDAEmpirePilot
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAEmpireLieutenant
+  id: SWPDAEmpireLieutenantCargo
+  localizationId: ent-SWPDAEmpireLieutenant
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAEmpireMajor
+  id: SWPDAEmpireMajorCargo
+  localizationId: ent-SWPDAEmpireMajor
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAEmpireMoff
+  id: SWPDAEmpireMoffCargo
+  localizationId: ent-SWPDAEmpireMoff
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDARepublicGeneral
+  id: SWPDARepublicGeneralCargo
+  localizationId: ent-SWPDARepublicGeneral
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDARepublicCaptain
+  id: SWPDARepublicCaptainCargo
+  localizationId: ent-SWPDARepublicCaptain
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDARepublicLieutenant
+  id: SWPDARepublicLieutenantCargo
+  localizationId: ent-SWPDARepublicLieutenant
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDARepublicSoldier
+  id: SWPDARepublicSoldierCargo
+  localizationId: ent-SWPDARepublicSoldier
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDARepublicRecruit
+  id: SWPDARepublicRecruitCargo
+  localizationId: ent-SWPDARepublicRecruit
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDARepublicMedic
+  id: SWPDARepublicMedicCargo
+  localizationId: ent-SWPDARepublicMedic
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDARepublicEngineer
+  id: SWPDARepublicEngineerCargo
+  localizationId: ent-SWPDARepublicEngineer
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDARepublicPilot
+  id: SWPDARepublicPilotCargo
+  localizationId: ent-SWPDARepublicPilot
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAMandalorianLeader
+  id: SWPDAMandalorianLeaderCargo
+  localizationId: ent-SWPDAMandalorianLeader
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAMandalorianVeteran
+  id: SWPDAMandalorianVeteranCargo
+  localizationId: ent-SWPDAMandalorianVeteran
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAMandalorianWarrior
+  id: SWPDAMandalorianWarriorCargo
+  localizationId: ent-SWPDAMandalorianWarrior
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAMandalorianRecruit
+  id: SWPDAMandalorianRecruitCargo
+  localizationId: ent-SWPDAMandalorianRecruit
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDABlackSun
+  id: SWPDABlackSunCargo
+  localizationId: ent-SWPDABlackSun
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDABlackSunMercenary
+  id: SWPDABlackSunMercenaryCargo
+  localizationId: ent-SWPDABlackSunMercenary
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAExchangeCaptain
+  id: SWPDAExchangeCaptainCargo
+  localizationId: ent-SWPDAExchangeCaptain
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAExchangeOperative
+  id: SWPDAExchangeOperativeCargo
+  localizationId: ent-SWPDAExchangeOperative
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDARebel
+  id: SWPDARebelCargo
+  localizationId: ent-SWPDARebel
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDARebelLeader
+  id: SWPDARebelLeaderCargo
+  localizationId: ent-SWPDARebelLeader
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDASobrikCaptain
+  id: SWPDASobrikCaptainCargo
+  localizationId: ent-SWPDASobrikCaptain
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDASobrikOfficer
+  id: SWPDASobrikOfficerCargo
+  localizationId: ent-SWPDASobrikOfficer
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDASobrikMedic
+  id: SWPDASobrikMedicCargo
+  localizationId: ent-SWPDASobrikMedic
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAIntelligenceAgent
+  id: SWPDAIntelligenceAgentCargo
+  localizationId: ent-SWPDAIntelligenceAgent
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAIntelligenceCaretaker
+  id: SWPDAIntelligenceCaretakerCargo
+  localizationId: ent-SWPDAIntelligenceCaretaker
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAHavokCommander
+  id: SWPDAHavokCommanderCargo
+  localizationId: ent-SWPDAHavokCommander
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAHavokLieutenant
+  id: SWPDAHavokLieutenantCargo
+  localizationId: ent-SWPDAHavokLieutenant
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAHavokMedic
+  id: SWPDAHavokMedicCargo
+  localizationId: ent-SWPDAHavokMedic
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAHavokStormtrooper
+  id: SWPDAHavokStormtrooperCargo
+  localizationId: ent-SWPDAHavokStormtrooper
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAHavokSniper
+  id: SWPDAHavokSniperCargo
+  localizationId: ent-SWPDAHavokSniper
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAJedi
+  id: SWPDAJediCargo
+  localizationId: ent-SWPDAJedi
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDASith
+  id: SWPDASithCargo
+  localizationId: ent-SWPDASith
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDACivilian
+  id: SWPDACivilianCargo
+  localizationId: ent-SWPDACivilian
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDABartender
+  id: SWPDABartenderCargo
+  localizationId: ent-SWPDABartender
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAFarmer
+  id: SWPDAFarmerCargo
+  localizationId: ent-SWPDAFarmer
+  components:
+  - type: Pda
+    id: null
+
+- type: entity
+  parent: SWPDAFactoryWorker
+  id: SWPDAFactoryWorkerCargo
+  localizationId: ent-SWPDAFactoryWorker
+  components:
+  - type: Pda
+    id: null

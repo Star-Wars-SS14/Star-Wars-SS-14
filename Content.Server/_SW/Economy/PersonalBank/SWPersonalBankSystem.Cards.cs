@@ -1,7 +1,10 @@
 using System.Linq;
+using Content.Shared._SW.PDA; // SW: terminal check for the bank slot
+using Content.Shared.Containers.ItemSlots; // SW: ItemSlotsSystem for PDA bank slot
 using Content.Shared.Hands.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Mind.Components;
+using Content.Shared.PDA; // SW: PdaComponent bank slot id
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.Prototypes;
@@ -13,6 +16,7 @@ public sealed partial class SWPersonalBankSystem
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedStorageSystem _storage = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
+    [Dependency] private ItemSlotsSystem _itemSlots = default!; // SW: bank card slot
 
     private static readonly EntProtoId CardPrototype = "SWPersonalBankCard";
 
@@ -48,6 +52,18 @@ public sealed partial class SWPersonalBankSystem
 
     private bool TryStoreCard(EntityUid body, EntityUid card)
     {
+        // SW: try the PDA bank slot first (PDA usually sits in the id slot).
+        if (_inventory.TryGetContainerSlotEnumerator((body, null), out var idSlots, SlotFlags.IDCARD))
+        {
+            while (idSlots.NextItem(out var idItem))
+            {
+                if (TryComp<PdaComponent>(idItem, out _) &&
+                    HasComp<SWPdaTerminalComponent>(idItem) &&
+                    _itemSlots.TryInsert(idItem, PdaComponent.PdaBankSlotId, card, body))
+                    return true;
+            }
+        }
+
         if (_inventory.TryGetContainerSlotEnumerator((body, null), out var bags, SlotFlags.BACK | SlotFlags.BELT))
         {
             while (bags.NextItem(out var bag))

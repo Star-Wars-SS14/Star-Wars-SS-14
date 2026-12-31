@@ -4,10 +4,10 @@ using Content.Shared.DoAfter;
 
 namespace Content.Shared._SW.SaberUnwelding;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause(Dirty = true)]
 public sealed partial class SWSaberCutComponent : Component
 {
-    [AutoNetworkedField] public TimeSpan Started;
+    [AutoNetworkedField, AutoPausedField] public TimeSpan Started;
     [AutoNetworkedField] public TimeSpan Duration;
     [AutoNetworkedField] public Color BladeColor;
 }

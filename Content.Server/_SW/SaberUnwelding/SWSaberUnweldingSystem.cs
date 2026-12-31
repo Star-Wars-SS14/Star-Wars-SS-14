@@ -46,13 +46,12 @@ public sealed partial class SWSaberUnweldingSystem : EntitySystem
     {
         if (args.Target is not { } target || !args.CanReach)
             return;
-        TryStart(target, args, HasComp<AirlockComponent>(target));
+        TryStart(target, args, ent.Comp, HasComp<AirlockComponent>(target));
     }
 
-    private void TryStart(EntityUid target, AfterInteractEvent args, bool door)
+    private void TryStart(EntityUid target, AfterInteractEvent args, SWSaberUnweldingComponent saber, bool door)
     {
         if (args.Handled || HasComp<SWActiveSaberCutComponent>(target) ||
-            !TryComp<SWSaberUnweldingComponent>(args.Used, out var saber) ||
             saber.CuttingTarget != null || !ValidUser(target, args.User, args.Used))
             return;
 

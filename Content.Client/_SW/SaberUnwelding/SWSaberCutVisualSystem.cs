@@ -13,6 +13,7 @@ public sealed partial class SWSaberCutVisualSystem : EntitySystem
 {
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private MetaDataSystem _meta = default!;
     private readonly Dictionary<EntityUid, CutVisual> _cuts = new();
     private readonly List<EntityUid> _expired = new();
     private SWSaberCutOverlay _overlay = default!;
@@ -43,7 +44,11 @@ public sealed partial class SWSaberCutVisualSystem : EntitySystem
         if (!_cuts.TryGetValue(ent.Owner, out var cut))
             return;
 
-        cut.Progress = GetProgress(ent.Comp, _timing.CurTime);
+        var meta = MetaData(ent.Owner);
+        var pause = meta.EntityPaused
+            ? _meta.GetPauseTime(ent, meta)
+            : TimeSpan.Zero;
+        cut.Progress = GetProgress(ent.Comp, _timing.CurTime - pause);
         cut.Color = ent.Comp.BladeColor;
         cut.Stopped = _timing.CurTime;
         cut.Active = false;
@@ -82,13 +87,13 @@ public sealed partial class SWSaberCutVisualSystem : EntitySystem
 public sealed class SWSaberCutOverlay : Overlay
 {
     internal static readonly TimeSpan FadeDuration = TimeSpan.FromSeconds(0.8);
-    private static readonly Color Hot = Color.FromHex("#ff8b38");
     private static readonly Color Pale = Color.FromHex("#fff0c1");
     private readonly IEntityManager _entities;
     private readonly IGameTiming _timing;
     private readonly Dictionary<EntityUid, SWSaberCutVisualSystem.CutVisual> _cuts;
     private readonly SharedTransformSystem _transform;
     private readonly SharedContainerSystem _containers;
+    private readonly MetaDataSystem _meta;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
 
@@ -99,12 +104,14 @@ public sealed class SWSaberCutOverlay : Overlay
         _cuts = cuts;
         _transform = entities.System<SharedTransformSystem>();
         _containers = entities.System<SharedContainerSystem>();
+        _meta = entities.System<MetaDataSystem>();
     }
 
     protected override void Draw(in OverlayDrawArgs args)
     {
         var now = _timing.CurTime;
         var h = args.WorldHandle;
+        var metaQuery = _entities.GetEntityQuery<MetaDataComponent>();
         foreach (var (uid, cut) in _cuts)
         {
             if (!_entities.TryGetComponent(uid, out TransformComponent? xform) ||
@@ -116,7 +123,13 @@ public sealed class SWSaberCutOverlay : Overlay
             if (!args.WorldAABB.Enlarged(1f).Contains(origin))
                 continue;
 
-            var progress = cut.Active ? SWSaberCutVisualSystem.GetProgress(cut.Component, now) : cut.Progress;
+            var progress = cut.Progress;
+            if (cut.Active)
+            {
+                var meta = metaQuery.GetComponent(uid);
+                var pause = meta.EntityPaused ? _meta.GetPauseTime(uid, meta) : TimeSpan.Zero;
+                progress = SWSaberCutVisualSystem.GetProgress(cut.Component, now - pause);
+            }
             var fade = cut.Active ? 1f : Math.Clamp(1f - (float) ((now - cut.Stopped) / FadeDuration), 0f, 1f);
             var color = cut.Active ? cut.Component.BladeColor : cut.Color;
             var rotation = _transform.GetWorldRotation(xform);
@@ -134,8 +147,8 @@ public sealed class SWSaberCutOverlay : Overlay
                 var heat = 0.3f + 0.7f * MathF.Exp(-MathF.Max(0f, progress - t1) * 4f);
                 var a = Point(t0);
                 var b = Point(t1);
-                h.DrawLine(a, b, Hot.WithAlpha(fade * heat * 0.8f));
-                h.DrawCircle(b, 0.018f, Hot.WithAlpha(fade * heat * 0.55f));
+                h.DrawLine(a, b, color.WithAlpha(fade * heat * 0.8f));
+                h.DrawCircle(b, 0.018f, color.WithAlpha(fade * heat * 0.55f));
             }
 
             if (!cut.Active)

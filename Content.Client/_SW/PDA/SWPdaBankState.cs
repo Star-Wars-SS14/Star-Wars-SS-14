@@ -33,11 +33,12 @@ public sealed class SWPdaBankState
             Revision = revision;
             ResetBalance();
         }
+        else if (!HasCard)
+        {
+            ResetBalance();
+        }
 
         HasCard = hasCard;
-        if (!HasCard)
-            ResetBalance();
-
         TryApplyPending();
     }
 
@@ -72,9 +73,6 @@ public sealed class SWPdaBankState
             _pending = null;
             return;
         }
-
-        if (pending.Revision > Revision)
-            return;
 
         _pending = null;
         if (!HasCard || !pending.HasCard)

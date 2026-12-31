@@ -175,7 +175,7 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
     // Counts matching items using the same pallet marker that turn-in validates.
     private int CountItemsOnBoardPallets(SWQuestRecord quest, string marker)
     {
-        if (string.IsNullOrEmpty(quest.ItemProto) || quest.Needed <= 0)
+        if (string.IsNullOrEmpty(quest.ItemProto))
             return 0;
 
         var items = ItemsOnBoardPallets(quest.ItemProto, new[] { marker });

@@ -115,9 +115,21 @@ public sealed partial class SWGunWieldPreparationSystem : EntitySystem
 
     private void OnAttemptWield(Entity<SWPreparationWieldGunUserComponent> ent, ref WieldAttemptEvent args)
     {
-        if (ent.Comp.Gun == null || ent.Comp.Gun.Value.Comp.Prepared)
+        if (!TryComp<SWGunWieldPreparationComponent>(args.Wielded, out var preparation))
             return;
+
+        if (!_hands.TryGetActiveItem(ent.Owner, out var active) || active != args.Wielded)
+        {
+            args.Cancel();
+            return;
+        }
+
+        if (preparation.Prepared)
+            return;
+
         args.Cancel();
+        if (ent.Comp.Gun == null || ent.Comp.Gun.Value.Owner != args.Wielded)
+            return;
         var gun = ent.Comp.Gun.Value;
         var doafterArgs = new DoAfterArgs(EntityManager, ent.Owner, gun.Comp.PreparationTime,
             new SWPreparationFinishedDoAfterEvent(), gun)
@@ -155,6 +167,7 @@ public sealed partial class SWGunWieldPreparationSystem : EntitySystem
             !TryComp<SWGunWieldPreparationComponent>(item, out var preparation) || !preparation.Prepared ||
             !TryComp<WieldableComponent>(item, out var wieldable) || !wieldable.Wielded)
             return;
+        SetPrepared((item.Value, preparation), false);
         _wieldableSystem.TryUnwield((item.Value, wieldable), ent.Owner);
     }
 }

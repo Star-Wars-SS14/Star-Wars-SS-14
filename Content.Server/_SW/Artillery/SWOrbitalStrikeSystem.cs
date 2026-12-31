@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server.Explosion.EntitySystems;
+using Content.Server._SW.FieldGenerators;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Explosion;
@@ -23,6 +24,7 @@ namespace Content.Server._SW.Artillery;
 
 public sealed partial class SWOrbitalStrikeSystem : EntitySystem
 {
+    [Dependency] private SWFieldGeneratorSystem _fields = default!;
     internal const float OrbitalMaxIntensity = 36f;
     internal const string OrbitalExplosion = "SWOrbitalHighExplosive";
     private const string FleetStrikeExplosion = "SWOrbitalStrikeHighExplosive";
@@ -184,6 +186,9 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
                 var index = state.Next++;
                 var coords = new EntityCoordinates(state.Grid, state.Center + strike.Impacts[index]);
                 if (!_maps.TryGetTileRef(state.Grid, grid, coords, out var tile) || tile.Tile.IsEmpty)
+                    continue;
+
+                if (_fields.TryAbsorbOrbital(coords))
                     continue;
 
                 var final = index == strike.Impacts.Length - 1;

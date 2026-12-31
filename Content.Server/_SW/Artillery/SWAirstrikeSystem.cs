@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server.Explosion.EntitySystems;
+using Content.Server._SW.FieldGenerators;
 using Content.Shared._SW.Artillery;
 using Content.Shared.Radio;
 using Robust.Shared.Prototypes;
@@ -24,6 +25,7 @@ public sealed partial class SWAirstrikeSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private MapSystem _maps = default!;
     [Dependency] private ExplosionSystem _explosions = default!;
+    [Dependency] private SWFieldGeneratorSystem _fields = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private PvsOverrideSystem _pvs = default!;
 
@@ -160,6 +162,8 @@ public sealed partial class SWAirstrikeSystem : EntitySystem
                 var index = state.Next++;
                 var target = new EntityCoordinates(state.Grid, state.Center + strike.Impacts[index]);
                 if (!_maps.TryGetTileRef(state.Grid, grid, target, out var tile) || tile.Tile.IsEmpty)
+                    continue;
+                if (_fields.TryAbsorbAirstrike(target))
                     continue;
                 _explosions.QueueExplosion(_transform.ToMapCoordinates(target), SWOrbitalStrikeSystem.OrbitalExplosion,
                     state.ImpactTotalIntensity, state.ImpactIntensitySlope,

@@ -1,6 +1,5 @@
 using Content.Server._SW.NPC;
 using Content.Server._SW.Targeting;
-using Content.Server.Access.Components;
 using System.Linq;
 using Content.Server.Fluids.EntitySystems;
 using Content.Server.Hands.Systems;
@@ -424,28 +423,6 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             default:
                 throw new NotImplementedException();
         }
-    }
-
-    private bool TryGetTargetJob(EntityUid targetUid, out string job)
-    {
-        job = string.Empty;
-
-        if (_inventory.TryGetSlotEntity(targetUid, "id", out var idcard) &&
-            TryComp<PresetIdCardComponent>(idcard, out var idComp) &&
-            idComp.JobName != null)
-        {
-            job = idComp.JobName.Value.Id;
-            return true;
-        }
-
-        if (TryComp<PresetIdCardComponent>(targetUid, out var targetIdComp) &&
-            targetIdComp.JobName != null)
-        {
-            job = targetIdComp.JobName.Value.Id;
-            return true;
-        }
-
-        return false;
     }
 
     private float GetAdjustedScore(float score, int considerations)

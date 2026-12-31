@@ -80,7 +80,10 @@ public sealed partial class SWAbilityThrowSwordSystem : EntitySystem
         }
         _force.StartAttractingByForce(args.User.Value, ent.Owner, returnToAnyHand: ent.Comp.ReturnToAnyHand);
         if (HasComp<SWSaberFlightComponent>(ent.Owner) &&
-            (!TryComp<BeingAttractedByForceComponent>(ent.Owner, out var attracted) || attracted.User != args.User))
+            (!TryComp<BeingAttractedByForceComponent>(ent.Owner, out var attracted) ||
+             attracted.User is not { } attractingUser ||
+             !TryComp<ForceAbilityDistanceInteractComponent>(attractingUser, out var forceUser) ||
+             !forceUser.IsAttracting || forceUser.CurrentAttractingItem != ent.Owner))
             RemComp<SWSaberFlightComponent>(ent.Owner);
         _physicsSystem.ApplyAngularImpulse(ent.Owner, 2f);
     }

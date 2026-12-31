@@ -46,9 +46,14 @@ public sealed partial class DestroyObjectsSystem : EntitySystem
 
                 if (protolist.Contains(ent.Comp.EntityPrototype.ID))
                 {
-                    var satisfied_req = comp.ObjectsDestroyed.Find(x => x.ObjectsPrototypes == protolist);
+                    var satisfied_req = comp.CountUniqueObjects
+                        ? req
+                        : comp.ObjectsDestroyed.Find(x => x.ObjectsPrototypes == protolist);
                     if (satisfied_req != null)
                     {
+                        if (comp.CountUniqueObjects && !comp.CountedObjects[satisfied_req].Add(ent.Owner))
+                            continue;
+
                         satisfied_req.Number++;
                     }
                 }
@@ -60,7 +65,10 @@ public sealed partial class DestroyObjectsSystem : EntitySystem
         //инициализируем количество разрушенных объектов нулями
         foreach (var req in ent.Comp.ObjectsToDestroy)
         {
-            ent.Comp.ObjectsDestroyed.Add(new ObjectRequirement(0, req.ObjectsPrototypes));
+            var destroyed = new ObjectRequirement(0, req.ObjectsPrototypes);
+            ent.Comp.ObjectsDestroyed.Add(destroyed);
+            if (ent.Comp.CountUniqueObjects)
+                ent.Comp.CountedObjects.Add(destroyed, new HashSet<EntityUid>());
         }
     }
 

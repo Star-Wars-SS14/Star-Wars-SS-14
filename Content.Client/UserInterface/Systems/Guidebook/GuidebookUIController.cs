@@ -31,6 +31,7 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
 
     // SW start: remember whether the last opening used the general book.
     private bool _lastWasGeneral;
+    private bool _openedGeneral;
     private string? _lastRulesId;
     // SW end
     private GuidebookWindow? _guideWindow;
@@ -97,6 +98,7 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
         _guideWindow = null;
         // SW start
         _lastWasGeneral = false;
+        _openedGeneral = false;
         _lastRulesId = null;
         // SW end
         CommandBinds.Unregister<GuidebookUIController>();
@@ -231,13 +233,18 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
             }
             else
             {
-                selected = coreRules != null ? coreRules.Id : _configuration.GetCVar(CCVars.DefaultGuide);
+                var defaultGuide = _configuration.GetCVar(CCVars.DefaultGuide);
+                selected = coreRules == null || (!_openedGeneral && IsVisibleGuide(defaultGuide, guides, rootEntries!, coreRules))
+                    ? defaultGuide
+                    : coreRules.Id;
             }
         }
         // SW start: fall back to active rules for unavailable general selections.
         if (coreRules != null && (selected == null || !guides.ContainsKey(selected.Value)))
             selected = coreRules.Id;
         _lastWasGeneral = coreRules != null;
+        if (_lastWasGeneral)
+            _openedGeneral = true;
         _lastRulesId = coreRules?.Id;
         // SW end
         var changed = _guideWindow.UpdateGuides(guides, rootEntries, forceRoot, selected);
@@ -251,6 +258,28 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
 
         _guideWindow.OpenCenteredRight();
     }
+
+    // SW start: match the tree's rule-entry filtering when choosing a default page.
+    private static bool IsVisibleGuide(ProtoId<GuideEntryPrototype> target,
+        Dictionary<ProtoId<GuideEntryPrototype>, GuideEntry> guides,
+        List<ProtoId<GuideEntryPrototype>> roots,
+        GuideEntryPrototype coreRules)
+    {
+        var pending = new Stack<ProtoId<GuideEntryPrototype>>(roots);
+        var visited = new HashSet<ProtoId<GuideEntryPrototype>>();
+        while (pending.TryPop(out var id))
+        {
+            if (!visited.Add(id) || !guides.TryGetValue(id, out var entry) ||
+                (entry.RuleEntry && entry.Id != coreRules.Id))
+                continue;
+            if (id == target)
+                return true;
+            foreach (var child in entry.Children)
+                pending.Push(child);
+        }
+        return false;
+    }
+    // SW end
 
     // SW start: project guide resources share this directory.
     private static bool IsSWGuide(GuideEntry entry) =>

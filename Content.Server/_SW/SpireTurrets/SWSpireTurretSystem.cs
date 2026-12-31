@@ -33,6 +33,7 @@ public sealed partial class SWSpireTurretSystem : EntitySystem
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private SharedMapSystem _map = default!;
 
     private static readonly ProtoId<ToolQualityPrototype> Pulsing = "Pulsing";
 
@@ -73,7 +74,8 @@ public sealed partial class SWSpireTurretSystem : EntitySystem
     private void OnStartup(Entity<SWSpireTurretComponent> ent, ref ComponentStartup args)
     {
         // Initialized map saves do not receive MapInit again, so restore the runtime-only target link.
-        _targeting.RegisterTarget(ent, ent);
+        if (_map.IsInitialized(Transform(ent).MapUid))
+            _targeting.RegisterTarget(ent, ent);
     }
 
     private void OnMapInit(Entity<SWSpireTurretComponent> ent, ref MapInitEvent args)

@@ -1,0 +1,17 @@
+- type: localizedDataset
+  id: SWNameMirialanMale
+  values:
+    prefix: sw-name-mirialan-male-
+    count: 16
+
+- type: localizedDataset
+  id: SWNameMirialanFemale
+  values:
+    prefix: sw-name-mirialan-female-
+    count: 16
+
+- type: localizedDataset
+  id: SWNameMirialanFamily
+  values:
+    prefix: sw-name-mirialan-family-
+    count: 20

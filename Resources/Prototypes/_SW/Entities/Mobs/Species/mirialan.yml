@@ -1,0 +1,9 @@
+- type: entity
+  parent: [ AppearanceMirialan, BaseSpeciesMobOrganic ]
+  id: MobMirialan
+  name: Urist McMirialan
+  components:
+  - type: Butcherable
+    spawned:
+    - id: FoodMeatHuman
+      amount: 5

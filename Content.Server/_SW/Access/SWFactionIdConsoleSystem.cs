@@ -102,8 +102,7 @@ public sealed partial class SWFactionIdConsoleSystem : EntitySystem
 
     private void OnWrite(EntityUid uid, SWFactionIdConsoleComponent console, SWFactionIdConsoleWriteMessage msg)
     {
-        if (msg.Actor is not { Valid: true } actor || msg.FullName == null || msg.JobTitle == null || msg.AccessList == null ||
-            msg.FullName.Length > _config.GetCVar(CCVars.MaxNameLength) || msg.JobTitle.Length > _config.GetCVar(CCVars.MaxIdJobLength) ||
+        if (msg.Actor is not { Valid: true } actor || HasInvalidPayload(msg) ||
             _slots.GetItemOrNull(uid, SWFactionIdConsoleComponent.PrivilegedIdCardSlotId) is not { Valid: true } privileged ||
             _slots.GetItemOrNull(uid, SWFactionIdConsoleComponent.TargetIdCardSlotId) is not { Valid: true } target ||
             msg.PrivilegedId != GetNetEntity(privileged) || msg.TargetId != GetNetEntity(target) ||
@@ -139,8 +138,8 @@ public sealed partial class SWFactionIdConsoleSystem : EntitySystem
         if (TryComp<StationRecordKeyStorageComponent>(target, out var storage) && storage.Key is { } key &&
             _records.TryGetRecord<GeneralStationRecord>(key, out var record))
         {
-            record.Name = msg.FullName;
-            record.JobTitle = msg.JobTitle;
+            record.Name = card.FullName ?? string.Empty;
+            record.JobTitle = card.LocalizedJobTitle ?? string.Empty;
             if (job != null)
             {
                 record.JobPrototype = job.ID;
@@ -161,6 +160,11 @@ public sealed partial class SWFactionIdConsoleSystem : EntitySystem
         }
         UpdateUi(uid, console, msg);
     }
+
+    private bool HasInvalidPayload(SWFactionIdConsoleWriteMessage msg) =>
+        msg.FullName == null || msg.JobTitle == null || msg.AccessList == null ||
+        msg.FullName.Length > _config.GetCVar(CCVars.MaxNameLength) ||
+        msg.JobTitle.Length > _config.GetCVar(CCVars.MaxIdJobLength);
 
     private void OnDeconstruct(Entity<SWFactionIdConsoleComponent> ent, ref MachineDeconstructedEvent args) => Drop(ent);
 

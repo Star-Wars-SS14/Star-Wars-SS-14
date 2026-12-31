@@ -5,6 +5,7 @@
   components:
   - type: SWFactionIdConsole
   - type: ActivatableUI
+    singleUser: true
     key: enum.SWFactionIdConsoleUiKey.Key
   - type: UserInterface
     interfaces:

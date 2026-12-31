@@ -24,7 +24,6 @@ public sealed partial class SWFactionIdConsoleWindow : DefaultWindow
     private NetEntity? _target;
     private string? _lastName;
     private string? _lastTitle;
-    private ProtoId<JobPrototype> _lastJob;
     private bool _enabled;
     public event Action<SWFactionIdConsoleWriteMessage>? OnSubmit;
 
@@ -70,7 +69,9 @@ public sealed partial class SWFactionIdConsoleWindow : DefaultWindow
     {
         if (!_enabled || args.Id < 0 || args.Id >= _jobs.Count || !_prototypes.TryIndex(_jobs[args.Id], out JobPrototype? job))
             return;
-        JobTitleLineEdit.Text = Loc.GetString(job.Name);
+        var title = Loc.GetString(job.Name).Trim();
+        var maxLength = _config.GetCVar(CCVars.MaxIdJobLength);
+        JobTitleLineEdit.Text = title.Length > maxLength ? title[..maxLength] : title;
         args.Button.SelectId(args.Id);
         SetAll(false);
         foreach (var tag in job.Access)
@@ -81,7 +82,7 @@ public sealed partial class SWFactionIdConsoleWindow : DefaultWindow
                 foreach (var tag in prototype.Tags)
                     if (_access.ButtonsList.TryGetValue(tag, out var button) && !button.Disabled)
                         button.Pressed = true;
-        Submit();
+        Submit(job.ID);
     }
 
     public void UpdateState(SWFactionIdConsoleState state)
@@ -105,22 +106,19 @@ public sealed partial class SWFactionIdConsoleWindow : DefaultWindow
         FullNameLineEdit.Editable = JobTitleLineEdit.Editable = _enabled;
         if (!nameDirty) FullNameLineEdit.Text = state.FullName ?? string.Empty;
         if (!titleDirty) JobTitleLineEdit.Text = state.JobTitle ?? string.Empty;
-        FullNameSaveButton.Disabled = !_enabled || FullNameLineEdit.Text == state.FullName;
+        FullNameSaveButton.Disabled = !_enabled || FullNameLineEdit.Text == (state.FullName ?? string.Empty);
         JobTitleSaveButton.Disabled = !_enabled || JobTitleLineEdit.Text == state.JobTitle;
         JobPresetOptionButton.Disabled = SelectAllButton.Disabled = DeselectAllButton.Disabled = !_enabled;
         _access.UpdateState(state.Access, _enabled ? state.Allowed : new());
         JobPresetOptionButton.SelectId(_jobs.IndexOf(state.JobPrototype));
-        _lastName = state.FullName;
+        _lastName = state.FullName ?? string.Empty;
         _lastTitle = state.JobTitle;
-        _lastJob = state.JobPrototype;
     }
 
-    private void Submit()
+    private void Submit(ProtoId<JobPrototype>? job = null)
     {
         if (!_enabled)
             return;
-        var selected = JobPresetOptionButton.SelectedId;
-        ProtoId<JobPrototype>? job = selected >= 0 && selected < _jobs.Count && _jobs[selected] != _lastJob ? _jobs[selected] : null;
         OnSubmit?.Invoke(new SWFactionIdConsoleWriteMessage(FullNameLineEdit.Text, JobTitleLineEdit.Text,
             _access.ButtonsList.Where(pair => pair.Value.Pressed).Select(pair => pair.Key).ToList(), job, _privileged, _target));
     }

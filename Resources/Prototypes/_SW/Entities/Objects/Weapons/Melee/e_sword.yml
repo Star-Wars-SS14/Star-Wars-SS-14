@@ -4,6 +4,8 @@
   id: SWEnergySwordBase
   description: A very loud & dangerous sword with a beam made of pure, concentrated plasma. Cuts through unarmored targets like butter.
   components:
+  - type: SWSaberMotion
+    gripPivot: -0.26094, -0.26094
   - type: SWWeaponBlock
     blockInhand: _SW/Objects/Weapons/Melee/saber_block_single.rsi
     blocksMelee: true

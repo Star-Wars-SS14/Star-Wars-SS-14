@@ -17,6 +17,9 @@ using Robust.Shared.Physics.Systems;
 using Robust.Shared.Random;
 using Content.Shared.Examine;
 using Content.Shared.Localizations;
+//SW start: report confirmed reflection to SW visual effects.
+using Content.Shared._SW.SaberEffects;
+//SW end
 
 namespace Content.Shared.Weapons.Reflect;
 
@@ -138,6 +141,14 @@ public sealed partial class ReflectSystem : EntitySystem
             _adminLogger.Add(LogType.BulletHit, LogImpact.Medium, $"{ToPrettyString(user)} reflected {ToPrettyString(projectile)}");
         }
 
+        //SW start: report the actual reflector and projectile collision after success.
+        if (!TerminatingOrDeleted(projectile.Owner))
+        {
+            var visualEvent = new SWSaberReflectionSucceededEvent(
+                _transform.GetMapCoordinates(projectile.Owner), existingVelocity, newVelocity, reflective.Reflective);
+            RaiseLocalEvent(reflector.Owner, ref visualEvent);
+        }
+        //SW end
         return true;
     }
     private bool TryReflectHitscan(
@@ -167,6 +178,10 @@ public sealed partial class ReflectSystem : EntitySystem
         else
             _adminLogger.Add(LogType.HitScanHit, LogImpact.Medium, $"{ToPrettyString(user)} reflected hitscan from {ToPrettyString(shotSource)}");
 
+        //SW start: hitscan reflection has direction but no exposed contact point.
+        var visualEvent = new SWSaberReflectionSucceededEvent(null, direction, newDirection.Value, hitscanReflectType);
+        RaiseLocalEvent(reflector.Owner, ref visualEvent);
+        //SW end
         return true;
     }
 

@@ -35,6 +35,12 @@ public sealed partial class MeleeWeaponSystem
         if (!TryComp(user, out TransformComponent? userXform) || userXform.MapID == MapId.Nullspace)
             return;
 
+        // SW start: replace active lightsaber arcs while retaining the stock body lunge.
+        if (EntityManager.System<Content.Client._SW.SaberEffects.SWSaberMotionSystem>()
+            .TrySwing(user, weapon, angle, localPos, animation))
+            return;
+        // SW end
+
         var animationUid = Spawn(animation, userXform.Coordinates);
 
         if (!TryComp<SpriteComponent>(animationUid, out var sprite)

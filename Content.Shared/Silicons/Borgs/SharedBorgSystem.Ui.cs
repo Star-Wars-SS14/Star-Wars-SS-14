@@ -71,9 +71,12 @@ public abstract partial class SharedBorgSystem
         if (!CanRemoveModule((module, Comp<BorgModuleComponent>(module))))
             return;
 
+        // SW start: container removal may be cancelled by an occupied droid.
+        if (!_container.Remove(module, chassis.Comp.ModuleContainer))
+            return;
         _adminLog.Add(LogType.Action, LogImpact.Medium,
             $"{args.Actor} removed module {module} from borg {chassis.Owner}");
-        _container.Remove(module, chassis.Comp.ModuleContainer);
+        // SW end
         _hands.TryPickupAnyHand(args.Actor, module);
     }
 }

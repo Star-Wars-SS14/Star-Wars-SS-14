@@ -7,7 +7,6 @@ using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Lock;
 using Content.Shared.Popups;
-using Content.Shared.Silicons.Borgs.Components;
 
 namespace Content.Server._SW.Droids;
 
@@ -15,7 +14,7 @@ public sealed partial class SWDroidTargetingTabletSystem : EntitySystem
 {
     [Dependency] private LockSystem _lock = default!;
     [Dependency] private PopupSystem _popup = default!;
-    [Dependency] private SWDroidModuleSystem _modules = default!;
+    [Dependency] private SWDroidCommandSystem _command = default!;
     [Dependency] private SWTargetingConfigTargetsSystem _targeting = default!;
 
     public override void Initialize()
@@ -89,8 +88,11 @@ public sealed partial class SWDroidTargetingTabletSystem : EntitySystem
             return;
         }
 
-        if (TryComp<BorgChassisComponent>(droid, out var chassis))
-            _modules.RefreshFactionFromModules((droid.Owner, chassis));
+        if (!_command.HasAICore(droid))
+        {
+            _popup.PopupEntity(Loc.GetString("sw-droid-tablet-requires-ai"), droid, args.User, PopupType.MediumCaution);
+            return;
+        }
 
         if (!CanBindTablet(args.User, tablet, droid.Comp))
         {

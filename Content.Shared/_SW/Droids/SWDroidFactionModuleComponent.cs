@@ -1,10 +1,11 @@
 using Content.Shared.Access;
+using Robust.Shared.GameStates;
 using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._SW.Droids;
 
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent]
 public sealed partial class SWDroidFactionModuleComponent : Component
 {
     [DataField(required: true)]

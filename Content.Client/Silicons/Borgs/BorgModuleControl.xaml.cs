@@ -9,7 +9,9 @@ public sealed partial class BorgModuleControl : PanelContainer
 {
     public Action? RemoveButtonPressed;
 
-    public BorgModuleControl(EntityUid entity, IEntityManager entityManager, bool canRemove)
+    // SW start: allow occupied droids to disable removal for protected modules.
+    public BorgModuleControl(EntityUid entity, IEntityManager entityManager, bool canRemove, bool swRemovalLocked = false)
+    // SW end
     {
         RobustXamlLoader.Load(this);
 
@@ -21,6 +23,9 @@ public sealed partial class BorgModuleControl : PanelContainer
             RemoveButtonPressed?.Invoke();
         };
         RemoveButton.Visible = canRemove;
+        // SW start: occupied droid identity modules.
+        RemoveButton.Disabled = swRemovalLocked;
+        // SW end
     }
 }
 

@@ -19,6 +19,15 @@
   produceTime: 10
 
 - type: swLatheRecipe
+  id: SWDroidPersonalityModuleSLR
+  materials:
+    SWElectronics1: 1
+    SWAdvancedCables1: 1
+  result:
+    SWDroidPersonalityModule: 1
+  produceTime: 10
+
+- type: swLatheRecipe
   id: SWDroidBlasterModuleSLR
   materials:
     SWElectronics1: 1

@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Linq;
 using Content.Shared._SW.FieldGenerators;
 using Content.Server.Administration.Managers;
+using Content.Server._SW.Artillery;
 using Content.Shared.Administration;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Examine;
@@ -41,16 +42,20 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
     [Dependency] private IAdminManager _admins = default!;
     private TimeSpan _nextUiRefresh;
 
-    private readonly HashSet<EntityUid> _rayFields = new();
+    private readonly HashSet<EntityUid> _activeFields = new();
+    private readonly HashSet<EntityUid> _pendingStartup = new();
 
     public override void Initialize()
     {
         base.Initialize();
+        UpdatesBefore.Add(typeof(SWAirstrikeSystem));
+        UpdatesBefore.Add(typeof(SWOrbitalStrikeSystem));
         SubscribeLocalEvent<SWFieldGeneratorComponent, ActivatableUIOpenAttemptEvent>(OnOpenAttempt);
         SubscribeLocalEvent<SWFieldGeneratorComponent, BoundUIOpenedEvent>(OnUiOpened);
         SubscribeLocalEvent<SWFieldGeneratorComponent, SWFieldGeneratorPowerMessage>(OnPowerMessage);
         SubscribeLocalEvent<SWFieldGeneratorComponent, SWFieldGeneratorRadiusMessage>(OnRadiusMessage);
         SubscribeLocalEvent<SWFieldGeneratorComponent, ExaminedEvent>(OnExamine);
+        SubscribeLocalEvent<SWFieldGeneratorComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<SWFieldGeneratorComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<SWFieldGeneratorComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<SWFieldBoundaryComponent, StartCollideEvent>(OnContact);
@@ -144,7 +149,18 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
 
     private TimeSpan EntityTime(EntityUid uid) => _timing.CurTime - _metadata.GetPauseTime(uid);
 
+    private void OnStartup(Entity<SWFieldGeneratorComponent> ent, ref ComponentStartup args)
+    {
+        _pendingStartup.Add(ent.Owner);
+    }
+
     private void OnMapInit(Entity<SWFieldGeneratorComponent> ent, ref MapInitEvent args)
+    {
+        _pendingStartup.Remove(ent.Owner);
+        RestoreState(ent);
+    }
+
+    private void RestoreState(Entity<SWFieldGeneratorComponent> ent)
     {
         // Older maps can specify active without the saved logical power state.
         var enabled = ent.Comp.Enabled || ent.Comp.Active;
@@ -162,6 +178,7 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
 
     private void OnShutdown(Entity<SWFieldGeneratorComponent> ent, ref ComponentShutdown args)
     {
+        _pendingStartup.Remove(ent.Owner);
         ent.Comp.Enabled = false;
         SetActive(ent, false);
         if (ent.Comp.PvsActive)
@@ -201,7 +218,7 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
         Dirty(ent);
         if (!active)
         {
-            _rayFields.Remove(ent.Owner);
+            _activeFields.Remove(ent.Owner);
             if (ent.Comp.Boundary is { } boundary)
                 QueueDel(boundary);
             ent.Comp.Boundary = null;
@@ -228,8 +245,7 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
             _pvs.AddGlobalOverride(ent);
             ent.Comp.PvsActive = true;
         }
-        if (!ent.Comp.Particle)
-            _rayFields.Add(ent.Owner);
+        _activeFields.Add(ent.Owner);
         if (playRestore)
             Play(ent, Vector2.Zero, "restore");
     }
@@ -338,12 +354,16 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
             Filter.Pvs(map).AddInRange(map, range), coords, true, parameters);
     }
 
-    public bool TryAbsorbOrbital(EntityCoordinates point)
+    public bool TryAbsorbOrbital(EntityCoordinates point) => TryAbsorbAt(point, false);
+
+    public bool TryAbsorbAirstrike(EntityCoordinates point) => TryAbsorbAt(point, true);
+
+    private bool TryAbsorbAt(EntityCoordinates point, bool particle)
     {
         var map = _transform.ToMapCoordinates(point);
-        foreach (var uid in _rayFields)
+        foreach (var uid in _activeFields)
         {
-            if (!TryComp<SWFieldGeneratorComponent>(uid, out var field) || !field.Active)
+            if (!TryComp<SWFieldGeneratorComponent>(uid, out var field) || !field.Active || field.Particle != particle)
                 continue;
             var center = _transform.ToMapCoordinates(Transform(uid).Coordinates);
             var radius = field.PhysicsRadiusAt(EntityTime(uid));
@@ -358,6 +378,13 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        foreach (var uid in _pendingStartup.ToArray())
+        {
+            _pendingStartup.Remove(uid);
+            if (!TerminatingOrDeleted(uid) && MetaData(uid).EntityLifeStage == EntityLifeStage.MapInitialized &&
+                TryComp<SWFieldGeneratorComponent>(uid, out var field))
+                RestoreState((uid, field));
+        }
         var refreshUi = _timing.CurTime >= _nextUiRefresh;
         if (refreshUi)
             _nextUiRefresh = _timing.CurTime + TimeSpan.FromSeconds(0.25);

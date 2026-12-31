@@ -309,6 +309,9 @@
   name: job-name-sw-gw-empire-head
   description: job-description-sw-gw-empire-head
   playTimeTracker: Job_SWGlobalWarEmpireHead
+  requirements:
+  - !type:SWSpeciesJobRequirement
+    explicitlyAllowedSpecies: [ SithPureblood ]
   startingGear: SWGlobalWarEmpireHeadGear
   icon: "JobIconEmpireMoff"
   supervisors: job-supervisors-sw-gw-empire
@@ -328,6 +331,9 @@
   name: job-name-sw-gw-empire-warminister
   description: job-description-sw-gw-empire-warminister
   playTimeTracker: Job_SWGlobalWarEmpireWarMinister
+  requirements:
+  - !type:SWSpeciesJobRequirement
+    explicitlyAllowedSpecies: [ SithPureblood ]
   startingGear: SWGlobalWarEmpireWarMinisterGear
   icon: "JobIconEmpireMajor"
   supervisors: job-supervisors-sw-gw-empire
@@ -347,6 +353,9 @@
   name: job-name-sw-gw-empire-logisticsminister
   description: job-description-sw-gw-empire-logisticsminister
   playTimeTracker: Job_SWGlobalWarEmpireLogisticsMinister
+  requirements:
+  - !type:SWSpeciesJobRequirement
+    explicitlyAllowedSpecies: [ SithPureblood ]
   startingGear: SWGlobalWarEmpireLogisticsMinisterGear
   icon: "JobIconEmpireMajor"
   supervisors: job-supervisors-sw-gw-empire
@@ -364,6 +373,9 @@
   name: job-name-sw-gw-empire-industryminister
   description: job-description-sw-gw-empire-industryminister
   playTimeTracker: Job_SWGlobalWarEmpireIndustryMinister
+  requirements:
+  - !type:SWSpeciesJobRequirement
+    explicitlyAllowedSpecies: [ SithPureblood ]
   startingGear: SWGlobalWarEmpireIndustryMinisterGear
   icon: "JobIconEmpireMajor"
   supervisors: job-supervisors-sw-gw-empire
@@ -381,6 +393,9 @@
   name: job-name-sw-gw-empire-logisticsworker
   description: job-description-sw-gw-empire-logisticsworker
   playTimeTracker: Job_SWGlobalWarEmpireLogisticsWorker
+  requirements:
+  - !type:SWSpeciesJobRequirement
+    explicitlyAllowedSpecies: [ SithPureblood ]
   startingGear: SWGlobalWarEmpireLogisticsWorkerGear
   icon: "JobIconStationEngineer"
   supervisors: job-supervisors-sw-gw-empire
@@ -398,6 +413,9 @@
   name: job-name-sw-gw-empire-industryworker
   description: job-description-sw-gw-empire-industryworker
   playTimeTracker: Job_SWGlobalWarEmpireIndustryWorker
+  requirements:
+  - !type:SWSpeciesJobRequirement
+    explicitlyAllowedSpecies: [ SithPureblood ]
   startingGear: SWGlobalWarEmpireIndustryWorkerGear
   icon: "JobIconStationEngineer"
   supervisors: job-supervisors-sw-gw-empire
@@ -415,6 +433,9 @@
   name: job-name-sw-gw-empire-seniorofficer
   description: job-description-sw-gw-empire-seniorofficer
   playTimeTracker: Job_SWGlobalWarEmpireSeniorOfficer
+  requirements:
+  - !type:SWSpeciesJobRequirement
+    explicitlyAllowedSpecies: [ SithPureblood ]
   startingGear: SWGlobalWarEmpireSeniorOfficerGear
   icon: "JobIconEmpireMoff"
   supervisors: job-supervisors-sw-gw-empire
@@ -434,6 +455,9 @@
   name: job-name-sw-gw-empire-juniorofficer
   description: job-description-sw-gw-empire-juniorofficer
   playTimeTracker: Job_SWGlobalWarEmpireJuniorOfficer
+  requirements:
+  - !type:SWSpeciesJobRequirement
+    explicitlyAllowedSpecies: [ SithPureblood ]
   startingGear: SWGlobalWarEmpireJuniorOfficerGear
   icon: "JobIconEmpireLieutenant"
   supervisors: job-supervisors-sw-gw-empire
@@ -453,6 +477,9 @@
   name: job-name-sw-gw-empire-pilot
   description: job-description-sw-gw-empire-pilot
   playTimeTracker: Job_SWGlobalWarEmpirePilot
+  requirements:
+  - !type:SWSpeciesJobRequirement
+    explicitlyAllowedSpecies: [ SithPureblood ]
   startingGear: SWGlobalWarEmpirePilotGear
   icon: "JobIconEmpireSoldier"
   supervisors: job-supervisors-sw-gw-empire
@@ -471,6 +498,9 @@
   name: job-name-sw-gw-empire-soldier
   description: job-description-sw-gw-empire-soldier
   playTimeTracker: Job_SWGlobalWarEmpireSoldier
+  requirements:
+  - !type:SWSpeciesJobRequirement
+    explicitlyAllowedSpecies: [ SithPureblood ]
   startingGear: SWGlobalWarEmpireSoldierGear
   icon: "JobIconEmpireSoldier"
   supervisors: job-supervisors-sw-gw-empire
@@ -492,6 +522,7 @@
   # The saber goes to a pocket, and a Colicoid's pockets need a backpack this kit does not have.
   requirements:
   - !type:SWSpeciesJobRequirement
+    explicitlyAllowedSpecies: [ SithPureblood ]
     disallowedSpecies: [ Colicoid ]
   startingGear: ForceUserSithGear
   icon: "JobIconSith"
@@ -565,6 +596,9 @@
   name: job-name-sw-gw-empire-intelligence
   description: job-description-sw-gw-empire-intelligence
   playTimeTracker: Job_SWGlobalWarEmpireIntelligence
+  requirements:
+  - !type:SWSpeciesJobRequirement
+    explicitlyAllowedSpecies: [ SithPureblood ]
   startingGear: SWGlobalWarEmpireIntelligenceGear
   icon: "JobIconImperialIntelligenceAgent"
   supervisors: job-supervisors-sw-gw-empire
@@ -582,6 +616,9 @@
   name: job-name-sw-gw-empire-citizen
   description: job-description-sw-gw-empire-citizen
   playTimeTracker: Job_SWGlobalWarEmpireCitizen
+  requirements:
+  - !type:SWSpeciesJobRequirement
+    explicitlyAllowedSpecies: [ SithPureblood ]
   startingGear: SWGlobalWarEmpireCitizenGear
   icon: "JobIconCivilian"
   supervisors: job-supervisors-sw-gw-empire

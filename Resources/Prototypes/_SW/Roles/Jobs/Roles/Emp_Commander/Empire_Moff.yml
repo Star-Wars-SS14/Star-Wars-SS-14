@@ -7,7 +7,7 @@
   - !type:OverallPlaytimeRequirement
     time: 14400 # 4h
   - !type:SWSpeciesJobRequirement
-    allowedSpecies: [ Human, Chiss ]
+    allowedSpecies: [ Human, Chiss, SithPureblood ]
   startingGear: EmpireMoffGear
   icon: "JobIconEmpireMoff"
   supervisors: job-supervisors-min-war

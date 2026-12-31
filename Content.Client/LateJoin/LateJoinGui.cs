@@ -101,6 +101,7 @@ namespace Content.Client.LateJoin
             //SW end
 
             _jobRequirements.Updated += RebuildUI;
+            _entitySystem.GetEntitySystem<Content.Client._SW.Species.SWSpeciesAccessSystem>().Updated += RebuildUI; //SW
             RebuildUI();
 
             SelectedId += x =>
@@ -539,6 +540,7 @@ namespace Content.Client.LateJoin
             if (disposing)
             {
                 _jobRequirements.Updated -= RebuildUI;
+                _entitySystem.GetEntitySystem<Content.Client._SW.Species.SWSpeciesAccessSystem>().Updated -= RebuildUI; //SW
                 _gameTicker.LobbyJobsAvailableUpdated -= JobsAvailableUpdated;
                 _jobButtons.Clear();
                 _jobCategories.Clear();

@@ -1,0 +1,179 @@
+- type: marking
+  id: SWSithPurebloodRidges1
+  bodyPart: Head
+  groupWhitelist: [SithPureblood]
+  forcedColoring: true
+  sprites:
+  - sprite: _SW/Mobs/Markings/sith_pureblood.rsi
+    state: ridges1_skin
+    coloring:
+      type: !type:SkinColoring {}
+  - sprite: _SW/Mobs/Markings/sith_pureblood.rsi
+    state: ridges1_bone
+    coloring:
+      type: !type:SimpleColoring
+        color: "#d8b0a1"
+
+- type: marking
+  id: SWSithPurebloodRidges2
+  bodyPart: Head
+  groupWhitelist: [SithPureblood]
+  forcedColoring: true
+  sprites:
+  - sprite: _SW/Mobs/Markings/sith_pureblood.rsi
+    state: ridges2_skin
+    coloring:
+      type: !type:SkinColoring {}
+  - sprite: _SW/Mobs/Markings/sith_pureblood.rsi
+    state: ridges2_bone
+    coloring:
+      type: !type:SimpleColoring
+        color: "#d8b0a1"
+
+- type: marking
+  id: SWSithPurebloodRidges3
+  bodyPart: Head
+  groupWhitelist: [SithPureblood]
+  forcedColoring: true
+  sprites:
+  - sprite: _SW/Mobs/Markings/sith_pureblood.rsi
+    state: ridges3_skin
+    coloring:
+      type: !type:SkinColoring {}
+  - sprite: _SW/Mobs/Markings/sith_pureblood.rsi
+    state: ridges3_bone
+    coloring:
+      type: !type:SimpleColoring
+        color: "#d8b0a1"
+
+- type: marking
+  id: SWSithPurebloodRidges4
+  bodyPart: Head
+  groupWhitelist: [SithPureblood]
+  forcedColoring: true
+  sprites:
+  - sprite: _SW/Mobs/Markings/sith_pureblood.rsi
+    state: ridges4_skin
+    coloring:
+      type: !type:SkinColoring {}
+  - sprite: _SW/Mobs/Markings/sith_pureblood.rsi
+    state: ridges4_bone
+    coloring:
+      type: !type:SimpleColoring
+        color: "#d8b0a1"
+
+- type: marking
+  id: SWSithPurebloodRings
+  bodyPart: HeadSide
+  groupWhitelist: [SithPureblood]
+  forcedColoring: true
+  sprites:
+  - sprite: _SW/Mobs/Markings/sith_pureblood.rsi
+    state: rings
+    coloring:
+      type: !type:SimpleColoring
+        color: "#d5aa57"
+
+- type: marking
+  id: SWSithPurebloodDiadem
+  bodyPart: HeadTop
+  groupWhitelist: [SithPureblood]
+  forcedColoring: true
+  sprites:
+  - sprite: _SW/Mobs/Markings/sith_pureblood.rsi
+    state: diadem
+    coloring:
+      type: !type:SimpleColoring
+        color: "#d5aa57"
+
+- type: marking
+  id: SWSithPurebloodRitual
+  bodyPart: HeadSide
+  groupWhitelist: [SithPureblood]
+  forcedColoring: true
+  sprites:
+  - sprite: _SW/Mobs/Markings/sith_pureblood.rsi
+    state: ritual
+    coloring:
+      type: !type:SimpleColoring
+        color: "#4c1b20"
+
+- type: marking
+  parent: HumanHairCrewcut
+  id: SWSithPurebloodHairCrewcut
+  groupWhitelist: [SithPureblood]
+
+- type: marking
+  parent: HumanHairCrewcut2
+  id: SWSithPurebloodHairCrewcut2
+  groupWhitelist: [SithPureblood]
+
+- type: marking
+  parent: HumanHairBaldfade
+  id: SWSithPurebloodHairBaldfade
+  groupWhitelist: [SithPureblood]
+
+- type: marking
+  parent: HumanHairShaved
+  id: SWSithPurebloodHairShaved
+  groupWhitelist: [SithPureblood]
+
+- type: marking
+  parent: HumanHairShavedpart
+  id: SWSithPurebloodHairShavedpart
+  groupWhitelist: [SithPureblood]
+
+- type: marking
+  parent: HumanHairShortbraid
+  id: SWSithPurebloodHairShortbraid
+  groupWhitelist: [SithPureblood]
+
+- type: marking
+  parent: HumanHairBun
+  id: SWSithPurebloodHairBun
+  groupWhitelist: [SithPureblood]
+
+- type: marking
+  parent: HumanHairBun3
+  id: SWSithPurebloodHairBun3
+  groupWhitelist: [SithPureblood]
+
+- type: marking
+  parent: HumanHairPonytail
+  id: SWSithPurebloodHairPonytail
+  groupWhitelist: [SithPureblood]
+
+- type: marking
+  parent: HumanHairPonytail2
+  id: SWSithPurebloodHairPonytail2
+  groupWhitelist: [SithPureblood]
+
+- type: marking
+  parent: HumanHairPonytail3
+  id: SWSithPurebloodHairPonytail3
+  groupWhitelist: [SithPureblood]
+
+- type: marking
+  parent: HumanHairPonytail4
+  id: SWSithPurebloodHairPonytail4
+  groupWhitelist: [SithPureblood]
+
+- type: marking
+  parent: HumanHairLong
+  id: SWSithPurebloodHairLong
+  groupWhitelist: [SithPureblood]
+
+- type: marking
+  parent: HumanHairLong2
+  id: SWSithPurebloodHairLong2
+  groupWhitelist: [SithPureblood]
+
+- type: marking
+  parent: HumanHairMohawk
+  id: SWSithPurebloodHairMohawk
+  groupWhitelist: [SithPureblood]
+
+- type: marking
+  parent: HumanHairUndercut
+  id: SWSithPurebloodHairUndercut
+  groupWhitelist: [SithPureblood]

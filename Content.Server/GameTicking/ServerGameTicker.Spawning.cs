@@ -39,6 +39,7 @@ namespace Content.Server.GameTicking
         [Dependency] private SharedJobSystem _jobs = default!;
         [Dependency] private AdminSystem _admin = default!;
 
+
         public static readonly EntProtoId ObserverPrototypeName = "MobObserver";
         public static readonly EntProtoId AdminObserverPrototypeName = "AdminObserver";
 
@@ -92,7 +93,7 @@ namespace Content.Server.GameTicking
             for (var i = readyPlayers.Count - 1; i >= 0; i--)
             {
                 var player = readyPlayers[i];
-                if (CanSpawnSpeciesForPreset(player, profiles[player.UserId].Species))
+                if (CanSpawnSpeciesForPreset(player, profiles[player.UserId].Species) && CanSpawnSWSpecies(player, profiles[player.UserId]))
                     continue;
 
                 profiles.Remove(player.UserId);
@@ -219,7 +220,7 @@ namespace Content.Server.GameTicking
             if (DummyTicker)
                 return false; //SW
 
-            if (!CanSpawnSpeciesForPreset(player, character.Species))
+            if (!CanSpawnSpeciesForPreset(player, character.Species) || !CanSpawnSWSpecies(player, character))
                 return false;
 
             // Corvax-GoLobby-start
@@ -261,7 +262,7 @@ namespace Content.Server.GameTicking
                     var speciesPrototypes = ProtoMan.EnumeratePrototypes<SpeciesPrototype>();
                     foreach (var proto in speciesPrototypes)
                     {
-                        if (proto.RoundStart && IsSpeciesAllowedForPreset(proto.ID))
+                        if (proto.RoundStart && !proto.SWWhitelist && IsSpeciesAllowedForPreset(proto.ID))
                             roundStart.Add(proto.ID);
                     }
 
@@ -273,6 +274,9 @@ namespace Content.Server.GameTicking
                 {
                     var weights = ProtoMan.Index<WeightedRandomSpeciesPrototype>(weightId);
                     speciesId = weights.Pick(Random);
+                    //SW: weighted random profiles must not grant restricted species.
+                    if (!IsSWRandomSpeciesAllowed(speciesId))
+                        speciesId = HumanoidCharacterProfile.DefaultSpecies;
                 }
 
                 // Keep job priorities and sponsor appearance validation when randomizing.
@@ -285,9 +289,12 @@ namespace Content.Server.GameTicking
                 }
             }
 
-            // We raise this event to allow other systems to handle spawning this player themselves. (e.g. late-join wizard, etc)
+            //SW: validate restricted species before special spawn handlers.
+            if (!PrepareSWSpeciesJob(player, character, station, ref jobId))
+                return false;
             var bev = new PlayerBeforeSpawnEvent(player, character, jobId, lateJoin, station);
             RaiseLocalEvent(bev);
+            //SW end
 
             // Do nothing, something else has handled spawning this player for us!
             if (bev.Handled)
@@ -328,6 +335,7 @@ namespace Content.Server.GameTicking
             }
 
             //SW start
+
             var preparation = new SWGlobalWarBeforeSpawnEvent(player, character, jobId, lateJoin, station);
             try
             {

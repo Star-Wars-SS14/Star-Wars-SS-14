@@ -1,0 +1,17 @@
+- type: localizedDataset
+  id: SWNameSithPurebloodMale
+  values:
+    prefix: sw-name-sith-pureblood-male-
+    count: 12
+
+- type: localizedDataset
+  id: SWNameSithPurebloodFemale
+  values:
+    prefix: sw-name-sith-pureblood-female-
+    count: 12
+
+- type: localizedDataset
+  id: SWNameSithPurebloodFamily
+  values:
+    prefix: sw-name-sith-pureblood-family-
+    count: 12

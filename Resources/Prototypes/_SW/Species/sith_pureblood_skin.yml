@@ -1,0 +1,18 @@
+- type: skinColoration
+  id: SithPurebloodColorLimits
+  strategy: !type:SWColorLimitsSkinColoration
+    clampInset: 0.02
+    hueLimit:
+      intervals:
+      - left: 0.0
+        right: 0.035
+      - left: 0.97
+        right: 1.0
+    saturationLimit:
+      intervals:
+      - left: 0.45
+        right: 0.85
+    valueLimit:
+      intervals:
+      - left: 0.30
+        right: 0.75

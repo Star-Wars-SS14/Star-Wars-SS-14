@@ -1,4 +1,5 @@
 using Content.Server.Antag;
+using Content.Server._SW.Species; //SW
 using Content.Server.GameTicking.Rules.Components;
 using Content.Server.Preferences.Managers;
 using Content.Shared.Antag;
@@ -13,6 +14,7 @@ namespace Content.Server.GameTicking.Rules;
 
 public sealed partial class AntagLoadProfileRuleSystem : GameRuleSystem<AntagLoadProfileRuleComponent>
 {
+    [Dependency] private SWSpeciesAccessSystem _swSpeciesAccess = default!; //SW
     [Dependency] private HumanoidProfileSystem _humanoidProfile = default!;
     [Dependency] private IServerPreferencesManager _prefs = default!;
     [Dependency] private SharedVisualBodySystem _visualBody = default!;
@@ -43,6 +45,13 @@ public sealed partial class AntagLoadProfileRuleSystem : GameRuleSystem<AntagLoa
             && (ent.Comp.SpeciesOverrideBlacklist?.Contains(new ProtoId<SpeciesPrototype>(species.ID)) ?? false))
         {
             species = ProtoMan.Index(ent.Comp.SpeciesOverride.Value);
+        }
+
+        //SW: profile-based antagonist spawns have no assigned job.
+        if (!_swSpeciesAccess.CanUseAntagProfile(args.Session?.UserId, species.ID))
+        {
+            species = ProtoMan.Index(HumanoidCharacterProfile.DefaultSpecies);
+            profile = HumanoidCharacterProfile.RandomWithSpecies(species.ID);
         }
 
         args.Entity = Spawn(species.Prototype, args.Coords);

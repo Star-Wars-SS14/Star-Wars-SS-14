@@ -7,12 +7,13 @@
   - !type:OverallPlaytimeRequirement
     time: 0 # 0h
   - !type:SWSpeciesJobRequirement
+    explicitlyAllowedSpecies: [ SithPureblood ]
     disallowedSpecies: [ Colicoid ]
   startingGear: EmpireIntelligenceAgentGear
   icon: "JobIconImperialIntelligenceAgent"
   supervisors: job-supervisors-watcher-intelligence
   access:
-  - SWEmpireIntelligence  
+  - SWEmpireIntelligence
   - SWEmpireBase
   special:
   - !type:AddComponentSpecial

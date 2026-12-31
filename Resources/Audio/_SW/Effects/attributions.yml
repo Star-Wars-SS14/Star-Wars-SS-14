@@ -2,3 +2,13 @@
   license: "CC-BY-SA-3.0"
   copyright: "Created for nioan10 using AI-assisted procedural audio synthesis; original assets."
   source: "https://github.com/nioan10/Star-Wars-SS-14-new-new"
+
+- files: ["airstrike_flyby.ogg", "airstrike_fall.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Airstrike sound design by nioan7 (Discord) for Star Wars SS14."
+  source: "https://github.com/nioan10/Star-Wars-SS-14-new-new"
+
+- files: ["airstrike_radio_n.ogg", "airstrike_radio_ne.ogg", "airstrike_radio_e.ogg", "airstrike_radio_se.ogg", "airstrike_radio_s.ogg", "airstrike_radio_sw.ogg", "airstrike_radio_w.ogg", "airstrike_radio_nw.ogg", "airstrike_warning.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Voice direction by nioan7 (Discord) for Star Wars SS14. Voice by Nick via ElevenLabs."
+  source: "https://elevenlabs.io/"

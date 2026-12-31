@@ -40,10 +40,18 @@ public abstract partial class ClothingSystem : EntitySystem
         Entity<ClothingComponent> toEquipEnt,
         Entity<InventoryComponent, HandsComponent> userEnt)
     {
+        //SW start: Quick-equip targets clothing slots, not incidental storage slots.
+        bool CanQuickEquip(SlotDefinition slotDef) =>
+            (toEquipEnt.Comp.Slots & slotDef.SlotFlags) != SlotFlags.NONE &&
+            _invSystem.CanEquip(userEnt, toEquipEnt, slotDef.Name, out _, slotDef, userEnt, toEquipEnt, assumeEmpty: true);
+        //SW end
+
         // First pass: try to find an empty slot that can accept the item.
         foreach (var slotDef in userEnt.Comp1.Slots)
         {
-            if (!_invSystem.CanEquip(userEnt, toEquipEnt, slotDef.Name, out _, slotDef, userEnt, toEquipEnt, assumeEmpty: true))
+            //SW start: apply the same clothing-slot filter in both passes.
+            if (!CanQuickEquip(slotDef))
+            //SW end
                 continue;
 
             if (_invSystem.TryGetSlotEntity(userEnt, slotDef.Name, out _, userEnt))
@@ -57,7 +65,9 @@ public abstract partial class ClothingSystem : EntitySystem
         // Second pass: no empty slot found — swap with the first occupied slot whose item allows quick-equip.
         foreach (var slotDef in userEnt.Comp1.Slots)
         {
-            if (!_invSystem.CanEquip(userEnt, toEquipEnt, slotDef.Name, out _, slotDef, userEnt, toEquipEnt, assumeEmpty: true))
+            //SW start: apply the same clothing-slot filter in both passes.
+            if (!CanQuickEquip(slotDef))
+            //SW end
                 continue;
 
             if (!_invSystem.TryGetSlotEntity(userEnt, slotDef.Name, out var slotEntity, userEnt))
@@ -66,6 +76,11 @@ public abstract partial class ClothingSystem : EntitySystem
             // Item in slot has to be quick equipable as well
             if (ClothingQuery.TryComp(slotEntity, out var existingItem) && !existingItem.QuickEquip)
                 continue;
+
+            //SW start: keep both items in place until the complete swap delay has elapsed.
+            if (SWTryStartDelayedQuickEquip(toEquipEnt, userEnt, slotDef, slotEntity.Value, existingItem))
+                return;
+            //SW end
 
             if (!_invSystem.TryUnequip(userEnt, userEnt, slotDef.Name, out _, out var doAfterStarted, silent: true, inventory: userEnt, checkDoafter: true))
             {

@@ -215,7 +215,9 @@ public sealed partial class SWSaberMotionSystem
             var baseRotation = sprite.NoRotation ? -_eye.CurrentEye.Rotation : facing;
             if (!sprite.NoRotation && sprite.SnapCardinals)
                 baseRotation -= screenAngle.RoundToCardinalAngle();
-            if (!TryCalculateHeldTransform(sprite.LocalMatrix, baseRotation, pose, motion.GripPivot,
+
+            var handAnchor = GetHandAnchor(screenFacing, held.Location);
+            if (!TryCalculateHeldTransform(sprite.LocalMatrix, baseRotation, ref pose, handAnchor, motion.GripPivot,
                     out var rotation, out var offset, out var lengthScale))
             {
                 _overlay.ClearHeld(weapon);
@@ -238,8 +240,25 @@ public sealed partial class SWSaberMotionSystem
         foreach (var weapon in _expiredHeld)
             _held.Remove(weapon);
     }
-    internal static bool TryCalculateHeldTransform(Matrix3x2 local, Angle baseRotation, SWSaberPose pose,
-        Vector2 pivot, out Angle rotation, out Vector2 offset, out float lengthScale)
+
+    // Centers of the human hand sprites in 32 px frames, including the
+    // visible strip of the hand behind the body in side views.
+    private static Vector2 GetHandAnchor(Direction facing, HandLocation hand)
+    {
+        var left = hand == HandLocation.Left;
+        var x = facing switch
+        {
+            Direction.South => left ? 6f : -7f,
+            Direction.North => left ? -7f : 6f,
+            Direction.East => left ? 4.5f : -2f,
+            Direction.West => left ? 2f : -4.5f,
+            _ => 0f,
+        };
+        return new Vector2(x, -3.5f) / 32f;
+    }
+
+    internal static bool TryCalculateHeldTransform(Matrix3x2 local, Angle baseRotation, ref SWSaberPose pose,
+        Vector2 handAnchor, Vector2 pivot, out Angle rotation, out Vector2 offset, out float lengthScale)
     {
         var matrix = local * Matrix3x2.CreateRotation((float) baseRotation.Theta);
         if (!Matrix3x2.Invert(matrix, out var inverse))
@@ -249,9 +268,17 @@ public sealed partial class SWSaberMotionSystem
             lengthScale = 0f;
             return false;
         }
+        // Bound the gesture in local pixels even when the character is scaled.
+        var gesture = Vector2.TransformNormal(pose.Grip, inverse);
+        var distance = gesture.Length();
+        const float maxGesture = 1.5f / 32f;
+        if (distance > 0f)
+            gesture *= maxGesture * MathF.Tanh(distance / maxGesture) / distance;
+        var localGrip = handAnchor + gesture;
+        pose = pose with { Grip = Vector2.TransformNormal(localGrip, matrix) };
         var localDirection = Vector2.TransformNormal(pose.Blade.ToWorldVec(), inverse);
         rotation = localDirection.ToWorldAngle() - Vector2.One.ToWorldAngle();
-        offset = Vector2.TransformNormal(pose.Grip, inverse) - rotation.RotateVec(pivot);
+        offset = localGrip - rotation.RotateVec(pivot);
         lengthScale = Vector2.TransformNormal(rotation.RotateVec(Vector2.Normalize(Vector2.One)), matrix).Length();
         return true;
     }

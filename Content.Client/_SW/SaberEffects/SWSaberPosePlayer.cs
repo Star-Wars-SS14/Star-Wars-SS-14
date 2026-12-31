@@ -197,7 +197,9 @@ internal sealed class SWSaberPosePlayer
         if (spin) _spinAngle = target.Blade;
         else target = target with { Guard = 0f };
         _pose = target;
-        return _pose;
+        // Expose the gesture relative to this form's resting grip; the held
+        // renderer anchors that gesture to the hand in the displayed frame.
+        return _pose with { Grip = _pose.Grip - rest.Grip };
     }
 
     private static SWSaberPose ExitGuard(SWSaberPose current, SWSaberPose idle, float hand, float dt,

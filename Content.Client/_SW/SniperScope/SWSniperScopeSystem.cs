@@ -52,16 +52,18 @@ public sealed partial class SWSniperScopeSystem : EntitySystem
     public bool CanUseScope(EntityUid item)
     {
         var player = _player.LocalEntity;
-        if (!TryComp<SWGunWieldPreparationComponent>(item, out var prep) || !prep.Prepared)
-            return false;
+        return player != null && _hands.TryGetActiveItem(player.Value, out var active) && active == item &&
+               CanUseScope(player.Value, item);
+    }
 
-        if (player == null || !_combat.IsInCombatMode(player) ||
-            !_hands.TryGetActiveItem(player.Value, out var active) || active != item ||
-            !HasComp<SWSniperScopeComponent>(item) ||
+    private bool CanUseScope(EntityUid player, EntityUid item)
+    {
+        if (!TryComp<SWGunWieldPreparationComponent>(item, out var prep) || !prep.Prepared ||
+            !_combat.IsInCombatMode(player) || !HasComp<SWSniperScopeComponent>(item) ||
             !TryComp<WieldableComponent>(item, out var wield) || !wield.Wielded)
             return false;
 
-        foreach (var held in _hands.EnumerateHeld(player.Value))
+        foreach (var held in _hands.EnumerateHeld(player))
         {
             if (held != item && TryComp<VirtualItemComponent>(held, out var virtualItem) &&
                 virtualItem.BlockingEntity == item)
@@ -73,7 +75,7 @@ public sealed partial class SWSniperScopeSystem : EntitySystem
     public EntityUid? ScopedWeapon()
     {
         var player = _player.LocalEntity;
-        if (player == null || !_hands.TryGetActiveItem(player.Value, out var item) || !CanUseScope(item.Value))
+        if (player == null || !_hands.TryGetActiveItem(player.Value, out var item) || !CanUseScope(player.Value, item.Value))
             return null;
         return item;
     }
@@ -140,10 +142,11 @@ public sealed partial class SWSniperScopeOverlay : Overlay
         var size = (Vector2) args.ViewportBounds.Size;
         var controlOrigin = viewport.GlobalPixelPosition;
         var controlSize = (Vector2) viewport.PixelSize;
-        return p.X >= origin.X && p.Y >= origin.Y && p.X < origin.X + size.X && p.Y < origin.Y + size.Y &&
-               p.X >= controlOrigin.X && p.Y >= controlOrigin.Y &&
-               p.X < controlOrigin.X + controlSize.X && p.Y < controlOrigin.Y + controlSize.Y;
+        return InsidePixelBounds(p, origin, size) && InsidePixelBounds(p, controlOrigin, controlSize);
     }
+
+    private static bool InsidePixelBounds(Vector2 p, Vector2 origin, Vector2 size) =>
+        p.X >= origin.X && p.Y >= origin.Y && p.X < origin.X + size.X && p.Y < origin.Y + size.Y;
 
     protected override void Draw(in OverlayDrawArgs args)
     {

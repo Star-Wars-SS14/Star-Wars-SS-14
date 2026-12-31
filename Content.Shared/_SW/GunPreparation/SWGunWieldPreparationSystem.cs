@@ -6,7 +6,9 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Popups;
 using Content.Shared.Wieldable;
 using Content.Shared.Wieldable.Components;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Player;
 using Robust.Shared.Network;
 using Robust.Shared.Serialization;
 
@@ -19,6 +21,8 @@ public sealed partial class SWGunWieldPreparationSystem : EntitySystem
     [Dependency] private SharedWieldableSystem _wieldableSystem = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
 
     public override void Initialize()
     {
@@ -42,11 +46,13 @@ public sealed partial class SWGunWieldPreparationSystem : EntitySystem
     private void OnDeselect(Entity<SWGunWieldPreparationComponent> ent, ref HandDeselectedEvent args)
     {
         CancelPreparation(ent);
-        if (_net.IsServer && _hands.GetHandCount(args.User) > 2 &&
-            TryComp<WieldableComponent>(ent, out var wieldable) && wieldable.Wielded)
-            _wieldableSystem.TryUnwield((ent.Owner, wieldable), args.User);
         if (_net.IsServer)
+        {
+            if (_hands.GetHandCount(args.User) > 2 &&
+                TryComp<WieldableComponent>(ent, out var wieldable) && wieldable.Wielded)
+                _wieldableSystem.TryUnwield((ent.Owner, wieldable), args.User);
             SetPrepared(ent, false);
+        }
         DisablePreparation(ent);
     }
 
@@ -87,6 +93,8 @@ public sealed partial class SWGunWieldPreparationSystem : EntitySystem
         var success = _wieldableSystem.TryWield((ent.Owner, wieldable), args.User);
         ent.Comp.Prepared = success;
         Dirty(ent);
+        if (success && wieldable.WieldSound != null)
+            _audio.PlayEntity(wieldable.WieldSound, Filter.Entities(args.User), ent.Owner, false);
     }
 
     private void SetPrepared(Entity<SWGunWieldPreparationComponent> ent, bool value)
@@ -128,12 +136,26 @@ public sealed partial class SWGunWieldPreparationSystem : EntitySystem
 
     private void OnMove(Entity<SWPreparationWieldGunUserComponent> ent, ref MoveEvent args)
     {
-        if (!_net.IsServer || ent.Comp.Gun == null || !ent.Comp.Gun.Value.Comp.Prepared || args.NewPosition == args.OldPosition)
+        if (args.NewPosition == args.OldPosition)
             return;
-        var gun = ent.Comp.Gun.Value;
-        SetPrepared(gun, false);
-        _wieldableSystem.TryUnwield((gun.Owner, Comp<WieldableComponent>(gun)), ent.Owner);
-        _popupSystem.PopupEntity(Loc.GetString("sw-preparation-break"), gun.Owner, gun.Owner);
+
+        if (_net.IsServer)
+        {
+            if (ent.Comp.Gun == null || !ent.Comp.Gun.Value.Comp.Prepared)
+                return;
+            var gun = ent.Comp.Gun.Value;
+            SetPrepared(gun, false);
+            _wieldableSystem.TryUnwield((gun.Owner, Comp<WieldableComponent>(gun)), ent.Owner);
+            _popupSystem.PopupEntity(Loc.GetString("sw-preparation-break"), gun.Owner, gun.Owner);
+            return;
+        }
+
+        // The local component can arrive through replication without a hand-selection event.
+        if (_player.LocalEntity != ent.Owner || !_hands.TryGetActiveItem(ent.Owner, out var item) ||
+            !TryComp<SWGunWieldPreparationComponent>(item, out var preparation) || !preparation.Prepared ||
+            !TryComp<WieldableComponent>(item, out var wieldable) || !wieldable.Wielded)
+            return;
+        _wieldableSystem.TryUnwield((item.Value, wieldable), ent.Owner);
     }
 }
 

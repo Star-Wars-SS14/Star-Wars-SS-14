@@ -8,6 +8,9 @@ sw-droid-command-no-rank = Ваша должность не даёт права 
 sw-droid-command-already = Вы командуете этим дроидом. Откройте «Команды дроида», чтобы отдать приказ.
 sw-droid-command-lower-rank = Дроид уже подчиняется командиру равного или более высокого ранга.
 sw-droid-command-ready = Подойдите на расстояние до { $range } м и нажмите «Взять командование».
+sw-droid-command-missing-ai-core = Установите ядро ИИ для приказов.
+sw-droid-command-defence-commander = Вы командуете этим дроидом через консоль обороны.
+sw-droid-command-order-not-delivered = Ни один дроид не получил приказ.
 sw-droid-tablet-requires-ai = Для связи с датападом требуется ядро ИИ.
 sw-droid-personality-role-name = Боевой дроид «Марк II»
 sw-droid-personality-role-description-empire = Вы служите Империи. Выполняйте приказы имперского командования и прикрывайте своих бойцов.
@@ -109,8 +112,3 @@ ent-ActionSWDroidOrderAttack = Стреляй!
 
 ent-ActionSWDroidOrderDismiss = Отставить!
     .desc = Подконтрольные дроиды прекращают выполнение текущего приказа.
-
-sw-droid-command-missing-ai-core = Установите ядро ИИ для приказов.
-
-sw-droid-command-defence-commander = Вы командуете этим дроидом через консоль обороны.
-sw-droid-command-order-not-delivered = Ни один дроид не получил приказ.

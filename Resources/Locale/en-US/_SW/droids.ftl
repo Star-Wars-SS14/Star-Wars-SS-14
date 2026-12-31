@@ -8,6 +8,9 @@ sw-droid-command-no-rank = Your position does not authorize you to command this 
 sw-droid-command-already = You command this droid. Open Droid Commands to issue an order.
 sw-droid-command-lower-rank = The current commander holds an equal or higher rank.
 sw-droid-command-ready = Move within { $range } m and use Take Command.
+sw-droid-command-missing-ai-core = Install an AI core to issue orders.
+sw-droid-command-defence-commander = You command this droid through the defence console.
+sw-droid-command-order-not-delivered = No droids received the order.
 sw-droid-tablet-requires-ai = An AI core is required to link a datapad.
 sw-droid-personality-role-name = Mark II battle droid
 sw-droid-personality-role-description-empire = You serve the Empire. Follow Imperial orders and cover your troops.
@@ -110,8 +113,3 @@ ent-SWDroidControlConsoleEmpire = imperial droid control console
 ent-SWDroidControlConsoleRepublic = republic droid control console
     .suffix = Republic
     .desc = A command console for monitoring and disabling Republic droid control datapads.
-
-sw-droid-command-missing-ai-core = Install an AI core to issue orders.
-
-sw-droid-command-defence-commander = You command this droid through the defence console.
-sw-droid-command-order-not-delivered = No droids received the order.

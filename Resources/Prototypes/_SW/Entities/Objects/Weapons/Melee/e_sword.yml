@@ -11,6 +11,7 @@
     blocksMelee: true
     blocksProjectiles: true
     projectileReflectProb: 1
+    directedReflectSpread: 6
   - type: Reflect
     reflectProb: 0.0
   - type: SWSwordThrowable

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original artwork for Star Wars SS14, by nioan10.",
+  "size": {
+    "y": 32,
+    "x": 32
+  },
+  "states": [
+    {
+      "name": "commandant"
+    },
+    {
+      "name": "commandant-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "commandant-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "moff"
+    },
+    {
+      "name": "moff-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "moff-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "major"
+    },
+    {
+      "name": "major-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "major-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "overseer"
+    },
+    {
+      "name": "overseer-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "overseer-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "sith"
+    },
+    {
+      "name": "sith-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "sith-inhand-right",
+      "directions": 4
+    }
+  ]
+}

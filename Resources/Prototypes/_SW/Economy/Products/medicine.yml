@@ -176,3 +176,18 @@
     SWSupplyScoresRepublic: 1000
   category: sw-category-medicine
   group: SWT3MedicineMarket
+
+- type: swCargoProduct
+  id: SWSyringeEphedrineCP
+  name: Шприц с эфедрином
+  description: Содержит 15 ед. эфедрина. Временно ускоряет ходьбу и бег.
+  icon:
+    sprite: Objects/Specific/Chemistry/syringe.rsi
+    state: syringe_base0
+  product: SyringeEphedrine
+  cost:
+    SWBlackMarketSupplyScores: 200
+    SWMandalorianSupplyScores: 200
+  paymentCurrencies: [SWBlackMarketSupplyScores, SWMandalorianSupplyScores]
+  category: sw-category-medicine
+  group: SWSpecialToolsMarket

@@ -7,7 +7,7 @@
   - !type:OverallPlaytimeRequirement
     time: 0 # 0h
   - !type:SWSpeciesJobRequirement
-    allowedSpecies: [ Human, Chiss ]
+    allowedSpecies: [ Human, Chiss, SithPureblood ]
   startingGear: EmpireSoldierGear
   icon: "JobIconEmpireSoldier"
   supervisors: job-supervisors-leit-emp

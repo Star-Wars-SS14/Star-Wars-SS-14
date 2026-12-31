@@ -1,4 +1,6 @@
 using System.Linq;
+using Content.Client._SW.DarkSide;
+using Content.Shared._SW.DarkSide;
 using Content.Shared.Body;
 using Content.Shared._SW.Loadouts;
 using Content.Shared.Clothing;
@@ -87,6 +89,8 @@ public sealed partial class ProfilePreviewSpriteView
         var loadout = role == null
             ? null
             : profile.GetLoadoutOrDefault(roleId, _playerManager.LocalSession, profile.Species, EntMan, _prototypeManager);
+        var style = SWDarkSideCorruption.Resolve(_prototypeManager, job, loadout);
+        EntMan.System<SWDarkSideVisualSystem>().ApplyPreview(PreviewDummy, style);
         _prototypeManager.Resolve(job.StartingGear, out var jobGear);
         IEquipmentLoadout gear = SWMergedGear.Build(jobGear, loadout, role, _prototypeManager, inventorySlots: slots);
 

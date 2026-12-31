@@ -6,3 +6,4 @@ artillery-ready-to-fire-console = Артиллерия готова
 artillery-time-remaining = Следующий арт. удар будет подготовлен через:
 artillery-console-announcement-sent-by = Имперский флот
 artillery-console-announcement-text = Вниманию мирному населению! Наносится артиллерийский удар!
+sw-strike-radio-warning = Внимание всем имперским силам! Флот готовится нанести удар. Цель — X { $x }, Y { $y }. До удара { $seconds } с. Немедленно покиньте зону обстрела.

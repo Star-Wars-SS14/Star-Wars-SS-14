@@ -1,0 +1,56 @@
+- type: entity
+  id: SWAntiTankHedgehog
+  parent: BaseStructure
+  name: anti-tank hedgehog
+  description: A welded steel obstacle that stops ground vehicles while allowing infantry to pass.
+  components:
+  - type: Sprite
+    sprite: _SW/Structures/Specific/anti_tank_hedgehog.rsi
+    state: base
+    noRot: true
+  - type: InteractionOutline
+  - type: SWAntiTankObstacle
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        mask:
+        - MidImpassable
+        layer:
+        - BulletImpassable
+  - type: Injurable
+    damageContainer: SWVehicleArmored
+  - type: Damageable
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 350
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Construction
+    graph: SWAntiTankHedgehog
+    node: hedgehog
+
+- type: entity
+  id: SWAntiTankHedgehogFrame
+  categories: [ HideSpawnMenu ]
+  name: anti-tank hedgehog frame
+  description: Steel sheets and rods laid out for welding into an anti-tank obstacle.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: Objects/Materials/parts.rsi
+    state: rods_5
+  - type: Construction
+    graph: SWAntiTankHedgehog
+    node: frame

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original sprites by nioan7 (Discord).",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "shadows",
+      "directions": 4
+    },
+    {
+      "name": "veins",
+      "directions": 4
+    },
+    {
+      "name": "ravaged",
+      "directions": 4
+    }
+  ]
+}

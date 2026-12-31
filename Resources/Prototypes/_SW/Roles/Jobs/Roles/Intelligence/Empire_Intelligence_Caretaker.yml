@@ -7,12 +7,13 @@
   - !type:OverallPlaytimeRequirement
     time: 14400 # 4h
   - !type:SWSpeciesJobRequirement
+    explicitlyAllowedSpecies: [ SithPureblood ]
     disallowedSpecies: [ Colicoid ]
   startingGear: EmpireIntelligenceCaretakerGear
   icon: "JobIconImperialIntelligenceCaretaker"
   supervisors: job-supervisors-keeper
   access:
-  - SWEmpireIntelligence  
+  - SWEmpireIntelligence
   - SWEmpireBase
   - SWEmpireIntelligenceCareTaker
   - SWEmpireCommander

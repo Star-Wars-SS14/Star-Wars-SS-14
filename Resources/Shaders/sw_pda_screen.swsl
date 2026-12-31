@@ -1,0 +1,45 @@
+// CRT overlay: dark screen base, scanlines, drifting sweep, vignette, faction tint.
+// Does NOT sample zTexture — the shader produces the screen color itself.
+
+uniform highp float time;
+uniform highp vec4 tint;
+uniform highp vec4 tint2;
+
+void fragment()
+{
+    highp vec2 uv = UV;
+
+    // Dark CRT phosphor background
+    highp vec3 base = vec3(0.03, 0.04, 0.06);
+
+    // Horizontal scanlines
+    highp float scan = 0.82 + 0.18 * sin(uv.y * 600.0);
+
+    // Drifting sweep band
+    highp float bandPos = fract(uv.y - time * 0.18);
+    highp float sweep = smoothstep(0.0, 0.08, abs(bandPos - 0.5));
+    highp float sweepGlow = 1.0 - sweep;
+
+    // Vignette
+    highp float vigDist = distance(uv, vec2(0.5, 0.48));
+    highp float vig = 1.0 - smoothstep(0.35, 0.95, vigDist);
+
+    // Subtle pixel grid
+    highp float gridX = 0.96 + 0.04 * sin(uv.x * 800.0);
+    highp float gridY = 0.96 + 0.04 * sin(uv.y * 600.0);
+    highp float grid = gridX * gridY;
+
+    // Compose
+    highp vec3 col = base;
+    col *= scan;
+    col *= grid;
+    col *= mix(0.68, 1.0, vig);
+
+    // Faction tint glow
+    col += tint.rgb * 0.06;
+
+    // Sweep highlight
+    col += tint2.rgb * sweepGlow * 0.15;
+
+    COLOR = vec4(col, 1.0);
+}

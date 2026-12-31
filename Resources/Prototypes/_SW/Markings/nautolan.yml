@@ -2,6 +2,7 @@
   id: SWNautolanHair1
   bodyPart: Hair
   groupWhitelist: [Nautolan]
+  swDarkSideTint: true
   sprites:
   - sprite: _SW/Mobs/Markings/nautolan_hair.rsi
     state: hair_m
@@ -10,6 +11,7 @@
   id: SWNautolanHair2
   bodyPart: Hair
   groupWhitelist: [Nautolan]
+  swDarkSideTint: true
   sprites:
   - sprite: _SW/Mobs/Markings/nautolan_hair.rsi
     state: hair_f

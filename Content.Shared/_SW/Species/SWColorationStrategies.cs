@@ -71,6 +71,10 @@ public sealed partial class SWColorLimitsSkinColoration : ISkinColorationStrateg
     [DataField]
     public SWNumberIntervalSet ValueLimit = new SWNumberIntervalSet(0, 1);
 
+    // Keep clamped HSV values inside the valid interval when RGB serialization may round them.
+    [DataField]
+    public float ClampInset = 0f;
+
     public SkinColorationStrategyInput InputType => SkinColorationStrategyInput.Color;
 
     public bool VerifySkinColor(Color color, [NotNullWhen(false)] out string? reason)
@@ -82,6 +86,10 @@ public sealed partial class SWColorLimitsSkinColoration : ISkinColorationStrateg
 
     public Color ClosestSkinColor(Color color)
     {
+        var clampedColor = HumanoidCharacterAppearance.ClampColor(color);
+        if (ClampInset > 0f && ((ISkinColorationStrategy) this).VerifyClampedSkinColor(clampedColor, out _))
+            return clampedColor;
+
         var hsv = Color.ToHsv(color);
         var h = hsv.X;
         var s = hsv.Y;
@@ -108,7 +116,8 @@ public sealed partial class SWColorLimitsSkinColoration : ISkinColorationStrateg
 
         foreach (var interval in intervalSet.Intervals)
         {
-            float clampedValue = Math.Clamp(value, interval.Left, interval.Right);
+            var inset = Math.Clamp(ClampInset, 0f, Math.Max(0f, (interval.Right - interval.Left) / 2f));
+            float clampedValue = Math.Clamp(value, interval.Left + inset, interval.Right - inset);
             float distance = Math.Abs(value - clampedValue);
 
             if (distance < minDistance)

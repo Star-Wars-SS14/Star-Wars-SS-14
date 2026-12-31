@@ -1,0 +1,64 @@
+- type: marking
+  id: SWMirialanChevrons
+  bodyPart: Head
+  groupWhitelist: [Mirialan]
+  coloring:
+    default:
+      type:
+        !type:TattooColoring
+      fallbackColor: "#343b2f"
+  sprites:
+  - sprite: _SW/Mobs/Markings/mirialan.rsi
+    state: chevrons
+
+- type: marking
+  id: SWMirialanDiamonds
+  bodyPart: Head
+  groupWhitelist: [Mirialan]
+  coloring:
+    default:
+      type:
+        !type:TattooColoring
+      fallbackColor: "#343b2f"
+  sprites:
+  - sprite: _SW/Mobs/Markings/mirialan.rsi
+    state: diamonds
+
+- type: marking
+  id: SWMirialanBrow
+  bodyPart: Head
+  groupWhitelist: [Mirialan]
+  coloring:
+    default:
+      type:
+        !type:TattooColoring
+      fallbackColor: "#343b2f"
+  sprites:
+  - sprite: _SW/Mobs/Markings/mirialan.rsi
+    state: brow
+
+- type: marking
+  id: SWMirialanChin
+  bodyPart: Head
+  groupWhitelist: [Mirialan]
+  coloring:
+    default:
+      type:
+        !type:TattooColoring
+      fallbackColor: "#343b2f"
+  sprites:
+  - sprite: _SW/Mobs/Markings/mirialan.rsi
+    state: chin
+
+- type: marking
+  id: SWMirialanSteps
+  bodyPart: Head
+  groupWhitelist: [Mirialan]
+  coloring:
+    default:
+      type:
+        !type:TattooColoring
+      fallbackColor: "#343b2f"
+  sprites:
+  - sprite: _SW/Mobs/Markings/mirialan.rsi
+    state: steps

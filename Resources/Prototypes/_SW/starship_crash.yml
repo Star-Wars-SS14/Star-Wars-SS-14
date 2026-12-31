@@ -1,0 +1,132 @@
+- type: entity
+  parent: SWBlueDatapad
+  id: SWStarshipCrashRepublicRecorder
+  name: Republic flight recorder
+  description: A recovered military flight recorder with its final log accessible.
+  components:
+  - type: Paper
+    content: sw-starship-crash-recorder-republic
+    editingDisabled: true
+
+- type: entity
+  parent: SWRedDatapad
+  id: SWStarshipCrashEmpireRecorder
+  name: Imperial flight recorder
+  description: A recovered military flight recorder with its final log accessible.
+  components:
+  - type: Paper
+    content: sw-starship-crash-recorder-empire
+    editingDisabled: true
+
+- type: entity
+  id: SWStarshipCrashEngine
+  name: burnt starship engine
+  description: The scorched remains of a starship engine. Its repulsors are fused and the casing is split open.
+  components:
+  - type: Sprite
+    scale: 0.060, 0.060
+    layers:
+    - texture: _SW/Effects/StarshipCrash/engine.png
+  - type: InteractionOutline
+
+- type: entity
+  parent: CrateGenericSteel
+  id: SWStarshipCrashRepublicCrate
+  name: Republic survival equipment crate
+  description: A surviving crate of Republic field equipment.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWRepublicBackpack
+        - id: SW_ClothingHeadRepublicHelmet
+        - id: MedkitFilled
+
+- type: entity
+  parent: CrateGenericSteel
+  id: SWStarshipCrashEmpireCrate
+  name: Imperial survival equipment crate
+  description: A surviving crate of Imperial field equipment.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SWStromtrooperHelmet
+        - id: FlashlightLantern
+        - id: MedkitFilled
+
+- type: entity
+  id: SWStarshipCrashHull
+  name: torn starship hull
+  description: A scorched and twisted piece of starship plating.
+  components:
+  - type: Sprite
+    scale: 0.059, 0.059
+    layers:
+    - texture: _SW/Effects/StarshipCrash/hull.png
+  - type: InteractionOutline
+
+- type: entity
+  id: SWStarshipCrashWing
+  name: starship wing section
+  description: A shattered wing section with melted fittings.
+  components:
+  - type: Sprite
+    scale: 0.078, 0.078
+    layers:
+    - texture: _SW/Effects/StarshipCrash/wing.png
+  - type: InteractionOutline
+
+- type: entity
+  id: SWStarshipCrashCockpit
+  name: starship cockpit wreckage
+  description: Part of a ruined cockpit, with torn wiring and smashed instruments.
+  components:
+  - type: Sprite
+    scale: 0.073, 0.073
+    layers:
+    - texture: _SW/Effects/StarshipCrash/cockpit.png
+  - type: InteractionOutline
+
+- type: swStarshipCrashShip
+  id: SWCrashFreighter
+  weight: 2
+  warning: sw-starship-crash-warning-freighter
+  radio:
+    path: /Audio/_SW/Effects/StarshipCrash/radio-freighter.ogg
+  loot: [ CrateMedicalSupplies, SWCrateMRE ]
+  scrap: [ ScrapSteel, ScrapAirlock1 ]
+  texture: /Textures/_SW/Effects/StarshipCrash/transports.png
+  cropTop: 118
+  nozzleX: 30
+  nozzleY: 79
+
+- type: swStarshipCrashShip
+  id: SWCrashRepublic
+  weight: 1
+  warning: sw-starship-crash-warning-republic
+  radio:
+    path: /Audio/_SW/Effects/StarshipCrash/radio-republic.ogg
+  loot: [ SWStarshipCrashRepublicCrate, CrateMedicalSupplies ]
+  scrap: [ ScrapSteel, ScrapAirlock1 ]
+  recorder: SWStarshipCrashRepublicRecorder
+  texture: /Textures/_SW/Effects/StarshipCrash/transports.png
+  cropTop: 564
+  nozzleX: 30
+  nozzleY: 81
+
+- type: swStarshipCrashShip
+  id: SWCrashEmpire
+  weight: 1
+  warning: sw-starship-crash-warning-empire
+  radio:
+    path: /Audio/_SW/Effects/StarshipCrash/radio-empire.ogg
+  loot: [ SWStarshipCrashEmpireCrate, CrateMedicalSupplies ]
+  scrap: [ ScrapSteel, ScrapAirlock1 ]
+  recorder: SWStarshipCrashEmpireRecorder
+  texture: /Textures/_SW/Effects/StarshipCrash/transports.png
+  cropTop: 1030
+  nozzleX: 30
+  nozzleY: 90

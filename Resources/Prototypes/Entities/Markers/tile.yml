@@ -7,8 +7,9 @@
   - type: SetRoof
     value: true
   - type: Sprite
+    sprite: _SW/Markers/roof.rsi # SW: distinct roof markers
     layers:
-    - state: green
+    - state: enabled
       shader: unshaded
 
 - type: entity
@@ -20,6 +21,7 @@
   - type: SetRoof
     value: false
   - type: Sprite
+    sprite: _SW/Markers/roof.rsi # SW: distinct roof markers
     layers:
-    - state: red
+    - state: disabled
       shader: unshaded

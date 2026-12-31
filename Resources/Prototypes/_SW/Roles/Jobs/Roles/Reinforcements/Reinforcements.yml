@@ -10,7 +10,7 @@
     head: SWClothingHeadLieutenantImperialHelmet
     outerClothing: SWLieutenantImperialSuit
     suitstorage: SWE1BlasterRifle
-    id: SWIDCardEmpireLieutenant
+    id: SWPDAEmpireLieutenant
     ears: SWClothingHeadsetRegular
     belt: ClothingBeltAssault
     pocket1: SWE1Magazine
@@ -34,7 +34,7 @@
     head: SW_ClothingHeadImperialHelmet
     outerClothing: SWImperialSuit
     suitstorage: SWE1BlasterRifle
-    id: SWIDCardEmpireSoldier
+    id: SWPDAEmpireSoldier
     ears: SWClothingHeadsetRegular
     belt: ClothingBeltAssault
     pocket1: SWE1Magazine
@@ -58,7 +58,7 @@
     head: SW_ClothingHeadMedicImperialHelmet
     outerClothing: SWMedicImperialSuit
     suitstorage: SWE1BlasterRifle
-    id: SWIDCardEmpireMedic
+    id: SWPDAEmpireMedic
     ears: SWClothingHeadsetRegular
     belt: ClothingBeltMilitaryWebbingMed
     pocket1: SWE1Magazine
@@ -88,7 +88,7 @@
     head: SW_ClothingHeadLieutenantRepublicHelmet
     outerClothing: SWLieutenantRepublicSuit
     suitstorage: SWJ111Rancor
-    id: SWIDCardRepublicLieutenant
+    id: SWPDARepublicLieutenant
     ears: SWClothingHeadsetRepublic
     belt: ClothingBeltAssault
     pocket1: SWJ111Magazine
@@ -112,7 +112,7 @@
     head: SW_ClothingHeadRepublicHelmet
     outerClothing: SWRepublicSuit
     suitstorage: SWH206Renegade
-    id: SWIDCardRepublicSoldier
+    id: SWPDARepublicSoldier
     ears: SWClothingHeadsetRepublic
     belt: ClothingBeltAssault
     pocket1: SWH206Magazine
@@ -136,7 +136,7 @@
     head: SW_ClothingHeadRepublicHelmet
     outerClothing: SWRepublicSuit
     suitstorage: SWH206Renegade
-    id: SWIDCardRepublicMedic
+    id: SWPDARepublicMedic
     ears: SWClothingHeadsetRepublic
     belt: ClothingBeltMilitaryWebbingMed
     pocket1: SWH206Magazine

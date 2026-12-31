@@ -186,7 +186,7 @@
 - type: entity
   id: SWSpawnPointRepublicCommanderCommanderLJ
   parent: SpawnPointJobBase
-  name: SWRepublic Commander Commander LJ
+  name: SWRepublic Havok Commander LJ
   components:
   - type: SpawnPoint
     job_id: SWRepublicCommanderCommander
@@ -198,7 +198,7 @@
 - type: entity
   id: SWSpawnPointRepublicCommanderLieutenantLJ
   parent: SpawnPointJobBase
-  name: SWRepublic Commander Lieutenant LJ
+  name: SWRepublic Havok Lieutenant LJ
   components:
   - type: SpawnPoint
     job_id: SWRepublicCommanderLieutenant
@@ -210,7 +210,7 @@
 - type: entity
   id: SWSpawnPointRepublicCommanderMedicLJ
   parent: SpawnPointJobBase
-  name: SWRepublic Commander Medic LJ
+  name: SWRepublic Havok Medic LJ
   components:
   - type: SpawnPoint
     job_id: SWRepublicCommanderMedic
@@ -222,7 +222,7 @@
 - type: entity
   id: SWSpawnPointRepublicCommanderStormtrooperLJ
   parent: SpawnPointJobBase
-  name: SWRepublic Commander Stormtrooper LJ
+  name: SWRepublic Havok Stormtrooper LJ
   components:
   - type: SpawnPoint
     job_id: SWRepublicCommanderStormtrooper
@@ -234,7 +234,7 @@
 - type: entity
   id: SWSpawnPointRepublicCommanderSniperLJ
   parent: SpawnPointJobBase
-  name: SWRepublic Commander Sniper LJ
+  name: SWRepublic Havok Sniper LJ
   components:
   - type: SpawnPoint
     job_id: SWRepublicCommanderSniper

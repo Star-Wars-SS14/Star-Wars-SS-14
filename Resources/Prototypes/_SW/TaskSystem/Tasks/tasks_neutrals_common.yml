@@ -89,7 +89,7 @@
       - taskProto: BillSubtask
   - type: SWAddMoneyOnCompleted
     amount:
-      SWBlackMarketSupplyScores: 1500 
+      SWBlackMarketSupplyScores: 1500
 
 - type: entity
   id: CaptureSubTask
@@ -121,10 +121,12 @@
     name: Мелкое хулиганство
     description: Империя установила в городе большое количество камер. Лучше от них избавиться, пока они не начнут приносить проблемы. Уничтожьте 5 камер видеонаблюдения на территории Собрика
   - type: DestroyObjectsTask
+    countUniqueObjects: true
     requirements:
     - number: 5
       objects:
       - SurveillanceCameraSecurity
+      - SWBalmorraLegacySurveillanceCameraSecurity
   - type: SWAddMoneyOnCompleted
     amount:
       SWBlackMarketSupplyScores: 500

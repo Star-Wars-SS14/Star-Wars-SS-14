@@ -1,0 +1,13 @@
+sw-species-wl-suffix =  (нужен допуск администратора)
+sw-species-wl-yes = У игрока { $player } есть допуск к виду { $species }.
+sw-species-wl-no = У игрока { $player } нет допуска к виду { $species }.
+sw-species-wl-list = Допуски игрока { $player }: { $species }.
+sw-species-wl-empty = нет
+sw-species-wl-invalid = Неизвестный или открытый вид: { $species }.
+sw-species-wl-error = Не удалось прочитать или сохранить допуск. Проверьте журнал сервера.
+sw-species-wl-denied = Для игры за этот вид нужен допуск администратора.
+sw-species-job-denied = Этот вид может занимать только специально разрешённые должности.
+cmd-specieswl-desc = Управляет персональным допуском к видам.
+cmd-specieswl-help = Использование: specieswl <add|remove|get> <имя или UUID игрока> [ID вида]
+cmd-specieswl-action = действие
+cmd-specieswl-species = ID закрытого вида

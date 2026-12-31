@@ -1,4 +1,3 @@
-using Content.Server.Popups;
 using Content.Server._SW.Targeting;
 using Content.Server.Access.Components;
 using Content.Server.NPC;
@@ -8,10 +7,8 @@ using Content.Shared._SW.Droids;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Containers;
-using Content.Shared.Interaction;
 using Content.Shared.Roles;
 using Content.Shared.Silicons.Borgs.Components;
-using Content.Shared.Wires;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -25,14 +22,14 @@ public sealed partial class SWDroidModuleSystem : EntitySystem
     [Dependency] private HTNSystem _htn = default!;
     [Dependency] private NPCSteeringSystem _steering = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
-    [Dependency] private PopupSystem _popup = default!;
     [Dependency] private SWTargetingConfigTargetsSystem _targeting = default!;
 
     public override void Initialize()
     {
         base.Initialize();
 
-        SubscribeLocalEvent<BorgChassisComponent, InteractUsingEvent>(OnBeforeBorgModuleInsert);
+        SubscribeLocalEvent<SWDroidModuleLimitsComponent, BorgModuleInsertAttemptEvent>(OnModuleInsertAttempt);
+        SubscribeLocalEvent<SWDroidModuleCategoryComponent, ContainerGettingInsertedAttemptEvent>(OnContainerInsertAttempt);
         SubscribeLocalEvent<SWDroidCommandableComponent, MapInitEvent>(OnDroidMapInit, after: [typeof(ContainerFillSystem)]);
 
         SubscribeLocalEvent<SWDroidFactionModuleComponent, EntGotInsertedIntoContainerMessage>(OnFactionModuleInserted);
@@ -48,24 +45,25 @@ public sealed partial class SWDroidModuleSystem : EntitySystem
         RefreshFactionFromModules((droid.Owner, chassis));
     }
 
-    private void OnBeforeBorgModuleInsert(Entity<BorgChassisComponent> chassis, ref InteractUsingEvent args)
+    private void OnModuleInsertAttempt(Entity<SWDroidModuleLimitsComponent> droid, ref BorgModuleInsertAttemptEvent args)
     {
-        if (args.Handled ||
-            !TryComp<BorgModuleComponent>(args.Used, out _) ||
-            !TryComp<SWDroidModuleLimitsComponent>(chassis, out var limits) ||
-            !TryComp<SWDroidModuleCategoryComponent>(args.Used, out var category))
-        {
-            return;
-        }
-
-        if (TryComp<WiresPanelComponent>(chassis, out var panel) && !panel.Open)
+        if (args.Cancelled ||
+            !TryComp<SWDroidModuleCategoryComponent>(args.ModuleEnt, out var module) ||
+            !TryComp<BorgChassisComponent>(droid, out var chassis) ||
+            CanInsertModuleCategory((droid.Owner, chassis), droid.Comp, module.Category))
             return;
 
-        if (CanInsertModuleCategory(chassis, limits, category.Category))
-            return;
+        args.Cancelled = true;
+        args.Reason = Loc.GetString("sw-droid-module-category-limit");
+    }
 
-        _popup.PopupEntity(Loc.GetString("sw-droid-module-category-limit"), chassis, args.User);
-        args.Handled = true;
+    // Direct container insertion bypasses the borg interaction checks.
+    private void OnContainerInsertAttempt(EntityUid uid, SWDroidModuleCategoryComponent module, ContainerGettingInsertedAttemptEvent args)
+    {
+        if (TryGetDroidFromModuleContainer(args.Container, out var droid) &&
+            TryComp<SWDroidModuleLimitsComponent>(droid, out var limits) &&
+            !CanInsertModuleCategory(droid, limits, module.Category))
+            args.Cancel();
     }
 
     private bool CanInsertModuleCategory(Entity<BorgChassisComponent> chassis, SWDroidModuleLimitsComponent limits, string category)

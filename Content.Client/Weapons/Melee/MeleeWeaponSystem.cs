@@ -5,6 +5,7 @@ using Content.Shared._SW.ForceAbilities;
 using Content.Shared._SW.ForceAbilities.SWMeleeWeaponSystem;
 using Content.Shared.Effects;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Item.ItemToggle.Components;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Components;
 using Content.Shared.Weapons.Melee.Events;
@@ -74,6 +75,10 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             weapon.Attacking = false;
             return;
         }
+
+        // SW start: update saber aim during a block
+        UpdateSWReflectAim(entity, weaponUid);
+        // SW end
 
         var useDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.Use);
         var altDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.UseSecondary);
@@ -145,7 +150,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
                 //проверяем, была ли отжата клаваиша в предыдущий тик или нет.
                 if (altDown == BoundKeyState.Down && _altStatePrev == BoundKeyState.Up)
                 {
-                    RaisePredictiveEvent(new SWTryReflectEvent(GetNetEntity(weaponUid)));
+                    RaisePredictiveEvent(new SWTryReflectEvent(GetNetEntity(weaponUid), GetSWReflectAim(entity, mousePos)));
                     _altStatePrev = altDown;
                 }
                 return;
@@ -271,8 +276,20 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
     private bool CanUseSWWeaponBlock(EntityUid user, EntityUid weapon)
     {
-        return TryComp<SWWeaponBlockComponent>(weapon, out var block) &&
-               (!block.RequiresForceUser || HasComp<SWForceUserBlockComponent>(user));
+        if (!TryComp<SWWeaponBlockComponent>(weapon, out var block) ||
+            (block.RequiresForceUser && !HasComp<SWForceUserBlockComponent>(user)))
+        {
+            return false;
+        }
+
+        if (block.RequiresActivation &&
+            TryComp<ItemToggleComponent>(weapon, out var toggle) &&
+            !toggle.Activated)
+        {
+            return false;
+        }
+
+        return true;
     }
 
     private void OnMeleeLunge(MeleeLungeEvent ev)

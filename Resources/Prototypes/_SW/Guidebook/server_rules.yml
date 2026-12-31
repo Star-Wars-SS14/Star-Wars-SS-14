@@ -1,0 +1,119 @@
+- type: guideEntry
+  id: SWRuleMinistry
+  name: guide-entry-swruleministry
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRuleMinistry.xml"
+
+- type: guideEntry
+  id: SWRule0
+  name: guide-entry-swrule0
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRule0.xml"
+
+- type: guideEntry
+  id: SWRule1
+  name: guide-entry-swrule1
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRule1.xml"
+
+- type: guideEntry
+  id: SWRule2
+  name: guide-entry-swrule2
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRule2.xml"
+
+- type: guideEntry
+  id: SWRule3
+  name: guide-entry-swrule3
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRule3.xml"
+
+- type: guideEntry
+  id: SWRule4
+  name: guide-entry-swrule4
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRule4.xml"
+
+- type: guideEntry
+  id: SWRule5
+  name: guide-entry-swrule5
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRule5.xml"
+
+- type: guideEntry
+  id: SWRule6
+  name: guide-entry-swrule6
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRule6.xml"
+
+- type: guideEntry
+  id: SWRule7
+  name: guide-entry-swrule7
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRule7.xml"
+
+- type: guideEntry
+  id: SWRule8
+  name: guide-entry-swrule8
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRule8.xml"
+
+- type: guideEntry
+  id: SWRule9
+  name: guide-entry-swrule9
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRule9.xml"
+
+- type: guideEntry
+  id: SWRule10
+  name: guide-entry-swrule10
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRule10.xml"
+
+- type: guideEntry
+  id: SWRule11
+  name: guide-entry-swrule11
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRule11.xml"
+
+- type: guideEntry
+  id: SWRule12
+  name: guide-entry-swrule12
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRule12.xml"
+
+- type: guideEntry
+  id: SWRule13
+  name: guide-entry-swrule13
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRule13.xml"
+
+- type: guideEntry
+  id: SWRule14
+  name: guide-entry-swrule14
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRule14.xml"
+
+- type: guideEntry
+  id: SWRule15
+  name: guide-entry-swrule15
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRule15.xml"
+
+- type: guideEntry
+  id: SWRule16
+  name: guide-entry-swrule16
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRule16.xml"
+
+- type: guideEntry
+  id: SWRuleSpace
+  name: guide-entry-swrulespace
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRuleSpace.xml"
+
+- type: guideEntry
+  id: SWRuleFactions
+  name: guide-entry-swrulefactions
+  ruleEntry: true
+  text: "/ServerInfo/_SW/Guidebook/ServerRules/SWRuleFactions.xml"

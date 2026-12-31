@@ -99,6 +99,7 @@
   id: MobHuman
   name: Urist McHands
   components:
+  - type: SWBattleCryVoice # SW
   - type: Butcherable
     spawned:
     - id: FoodMeatHuman

@@ -96,5 +96,9 @@ namespace Content.Shared._SW.Economy.Prototypes
 
         [DataField]
         public ProtoId<CargoMarketPrototype> Group = default!;
+
+        /// <summary>Optional currencies used instead of the console's normal price conversions.</summary>
+        [DataField]
+        public List<ProtoId<SWCurrencyPrototype>> PaymentCurrencies = new();
     }
 }

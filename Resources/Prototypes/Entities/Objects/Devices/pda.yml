@@ -45,6 +45,13 @@
       whitelist:
         components:
         - IdCard
+    bankSlot: # SW: bank card slot
+      name: sw-pda-bank-slot
+      ejectSound: /Audio/Machines/id_swipe.ogg
+      insertSound: /Audio/Machines/id_insert.ogg
+      whitelist:
+        tags:
+        - SWBankCard
   - type: PdaVisuals
   - type: Item
     size: Small
@@ -53,6 +60,7 @@
       PDA-id: !type:ContainerSlot {}
       PDA-pen: !type:ContainerSlot {}
       PDA-pai: !type:ContainerSlot {}
+      PDA-bank: !type:ContainerSlot {} # SW: bank card slot
       Cartridge-Slot: !type:ContainerSlot {}
       preinstalled-program-container: !type:Container
       removable-program-container: !type:Container

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server._SW.ModularSaber;
 using Content.Server.Antag;
@@ -178,8 +179,13 @@ public sealed partial class SWCultistGameRuleSystem
             return false;
         foreach (var member in rule.Members)
         {
-            if (briefed.Add(member.Mind))
-                SendCultistBriefing(rule, member, text);
+            if (!briefed.Add(member.Mind))
+                continue;
+            if (rule.InitialBriefed.Contains(member.Mind))
+                rule.PendingRosterUpdates.Add(member.Mind);
+            else
+                rule.PendingInitialBriefings.TryAdd(member.Mind, text);
+            TrySendCultistNotification(rule, member.Mind);
         }
         return publication.Entries.All(entry => entry.Entity is { } objective && !TerminatingOrDeleted(objective));
     }
@@ -201,6 +207,9 @@ public sealed partial class SWCultistGameRuleSystem
 
     private void CleanupObjectives(SWCultistGameRuleComponent rule)
     {
+        rule.InitialBriefed.Clear();
+        rule.PendingInitialBriefings.Clear();
+        rule.PendingRosterUpdates.Clear();
         if (rule.PendingObjectives is { } publication)
         {
             DiscardUnattachedObjectives(publication);
@@ -243,13 +252,72 @@ public sealed partial class SWCultistGameRuleSystem
         }
     }
 
-    private void SendCultistBriefing(SWCultistGameRuleComponent rule, (EntityUid Mind, EntityUid Body) member, string text)
+    private void OnCultistPlayerAttached(Entity<SWCultistTrackedBodyComponent> ent, ref PlayerAttachedEvent args)
     {
-        var partners = rule.Members.Where(x => x.Mind != member.Mind).Select(x => Name(x.Body)).ToArray();
-        var partner = partners.Length > 0
-            ? Loc.GetString("sw-cultist-partner", ("partner", string.Join(", ", partners)))
-            : Loc.GetString("sw-cultist-alone");
-        _antags.SendBriefing(member.Body, Loc.GetString("sw-cultist-briefing", ("partner", partner), ("objective", text)), null, rule.BriefingSound);
+        TrySendPendingCultistNotification(ent.Comp.Mind);
+    }
+
+    private void TrySendPendingCultistNotification(EntityUid mindId)
+    {
+        if (GameTicker.RunLevel != GameRunLevel.InRound)
+            return;
+        var rules = EntityQueryEnumerator<SWCultistGameRuleComponent>();
+        while (rules.MoveNext(out var uid, out var rule))
+        {
+            if (HasComp<GameRuleComponent>(uid) && rule.Members.Any(member => member.Mind == mindId))
+                TrySendCultistNotification(rule, mindId);
+        }
+    }
+
+    private bool TryGetOwnedLivingBody(EntityUid mindId, out EntityUid body, [NotNullWhen(true)] out MindComponent? mind)
+    {
+        mind = null;
+        return TryLivingBody(mindId, out body) &&
+               _minds.TryGetMind(body, out var currentMind, out mind) && currentMind == mindId;
+    }
+
+    private void TrySendCultistNotification(SWCultistGameRuleComponent rule, EntityUid mindId)
+    {
+        var initial = rule.PendingInitialBriefings.TryGetValue(mindId, out var text);
+        if (!initial && !rule.PendingRosterUpdates.Contains(mindId))
+            return;
+        if (HasCultistRole(rule, mindId) != true || !TryGetOwnedLivingBody(mindId, out var body, out var mind) ||
+            mind.VisitingEntity != null ||
+            !_players.TryGetSessionById(mind.UserId, out var session) ||
+            session.Status != SessionStatus.InGame || session.AttachedEntity != body ||
+            !TryComp<ActorComponent>(body, out var actor) || actor.PlayerSession != session)
+            return;
+
+        var partners = new List<string>();
+        foreach (var member in rule.Members)
+        {
+            if (member.Mind == mindId || HasCultistRole(rule, member.Mind) != true ||
+                !TryComp<MindComponent>(member.Mind, out var partnerMind) ||
+                (partnerMind.OwnedEntity == null && partnerMind.UserId == null))
+                continue;
+            if (TryGetOwnedLivingBody(member.Mind, out var partnerBody, out _))
+                partners.Add(Name(partnerBody));
+            else
+                partners.Add(partnerMind.CharacterName ?? Loc.GetString("access-reader-unknown-id"));
+        }
+
+        var partner = partners.Count switch
+        {
+            0 => Loc.GetString("sw-cultist-alone"),
+            1 => Loc.GetString("sw-cultist-partner", ("partner", partners[0])),
+            _ => Loc.GetString("sw-cultist-partners", ("partner", string.Join(", ", partners))),
+        };
+        if (initial)
+        {
+            _antags.SendBriefing(session, Loc.GetString("sw-cultist-briefing", ("partner", partner), ("objective", text!)), null, rule.BriefingSound);
+            rule.InitialBriefed.Add(mindId);
+            rule.PendingInitialBriefings.Remove(mindId);
+        }
+        else
+        {
+            _antags.SendBriefing(session, Loc.GetString("sw-cultist-roster-update", ("partner", partner)), null, null);
+        }
+        rule.PendingRosterUpdates.Remove(mindId);
     }
 
     private bool InPersonalInventory(EntityUid body, EntityUid item)

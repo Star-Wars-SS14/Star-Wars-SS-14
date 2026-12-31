@@ -1,0 +1,23 @@
+ent-ActionSWAdminSubtleMessage = Subtle Message
+    .desc = Opens the subtle message menu to send messages to players in radius or to a specific player.
+
+sw-subtle-message-ui-title = Subtle Message
+sw-subtle-message-ui-chat-label = Chat text
+sw-subtle-message-ui-chat-placeholder = Enter the chat message
+sw-subtle-message-ui-popup-label = Popup text
+sw-subtle-message-ui-popup-placeholder = Enter the popup text
+sw-subtle-message-ui-speaker-label = Speaker name
+sw-subtle-message-ui-speaker-placeholder = Optional
+sw-subtle-message-ui-color-label = Message, name and popup color
+sw-subtle-message-ui-radius-label = Radius
+sw-subtle-message-ui-send-radius = Send to everyone in radius
+sw-subtle-message-ui-send-player = Send to player (pick with cursor)
+sw-subtle-message-ui-close = Close
+sw-subtle-message-ui-targeting = Left-click a player. Right-click to cancel.
+sw-subtle-message-ui-target-cancelled = Player selection cancelled.
+sw-subtle-message-ui-empty = Enter at least one message text.
+sw-subtle-message-ui-no-recipients = There are no players in radius to send the message to.
+sw-subtle-message-ui-sent-radius = Message sent to players in radius: { $count }.
+sw-subtle-message-ui-player-not-found = The player was not found or has left the game.
+sw-subtle-message-ui-player-unavailable = Failed to send the message to this player.
+sw-subtle-message-ui-sent-player = Message sent to player { $player }.

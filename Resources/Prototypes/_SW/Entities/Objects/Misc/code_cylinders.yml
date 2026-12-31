@@ -1,0 +1,86 @@
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: SWCodeCylinderBase
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _SW/Objects/Misc/CodeCylinders.rsi
+  - type: Stamp
+    stampState: paper_stamp-generic
+    sound:
+      path: /Audio/Items/beep.ogg
+      params:
+        volume: -8
+        maxDistance: 5
+
+- type: entity
+  parent: SWCodeCylinderBase
+  id: SWCodeCylinderCommandant
+  name: Imperial corps commandant code cylinder
+  description: A cylinder with bronze rings. It stamps documents with the seal of the Imperial corps commandant.
+  components:
+  - type: Sprite
+    state: commandant
+  - type: Item
+    heldPrefix: commandant
+  - type: Stamp
+    stampedName: sw-code-cylinder-stamp-commandant
+    stampedColor: "#784326"
+
+- type: entity
+  parent: SWCodeCylinderBase
+  id: SWCodeCylinderMoff
+  name: moff code cylinder
+  description: A gilded cylinder with a burgundy marker. It authenticates orders in the moff’s name.
+  components:
+  - type: Sprite
+    state: moff
+  - type: Item
+    heldPrefix: moff
+  - type: Stamp
+    stampedName: sw-code-cylinder-stamp-moff
+    stampedColor: "#850000FF"
+
+- type: entity
+  parent: SWCodeCylinderBase
+  id: SWCodeCylinderMajor
+  name: major code cylinder
+  description: An officer’s cylinder with a scarlet marker. It bears the seal of a major of the Imperial Regular Forces.
+  components:
+  - type: Sprite
+    state: major
+  - type: Item
+    heldPrefix: major
+  - type: Stamp
+    stampedName: sw-code-cylinder-stamp-major
+    stampedColor: "#CA2030"
+
+- type: entity
+  parent: SWCodeCylinderBase
+  id: SWCodeCylinderOverseer
+  name: Imperial Intelligence overseer code cylinder
+  description: A dark cylinder with a purple indicator. It authenticates documents in the name of an Imperial Intelligence overseer.
+  components:
+  - type: Sprite
+    state: overseer
+  - type: Item
+    heldPrefix: overseer
+  - type: Stamp
+    stampedName: sw-code-cylinder-stamp-overseer
+    stampedColor: "#652594"
+
+- type: entity
+  parent: SWCodeCylinderBase
+  id: SWCodeCylinderSith
+  name: Sith code cylinder
+  description: A black cylinder with a red indicator. It leaves the Dark Lord’s seal on documents.
+  components:
+  - type: Sprite
+    state: sith
+  - type: Item
+    heldPrefix: sith
+  - type: Stamp
+    stampedName: sw-code-cylinder-stamp-sith
+    stampedColor: "#000000"

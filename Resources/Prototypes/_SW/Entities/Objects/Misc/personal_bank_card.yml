@@ -17,3 +17,6 @@
     heldPrefix: black
     storedRotation: -90
   - type: SWPersonalBankCard
+  - type: Tag # SW: bank card slot whitelist
+    tags:
+    - SWBankCard

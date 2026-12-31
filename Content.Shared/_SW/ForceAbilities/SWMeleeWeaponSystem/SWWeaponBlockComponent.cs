@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
@@ -13,6 +14,12 @@ public sealed partial class SWWeaponBlockComponent : Component
 
     [DataField]
     public bool RequiresForceUser = true;
+
+    /// <summary>
+    /// Whether the block inputs require the weapon to be active via ItemToggle.
+    /// </summary>
+    [DataField]
+    public bool RequiresActivation = false;
 
     [DataField]
     public bool BlocksMelee = true;
@@ -39,6 +46,12 @@ public sealed partial class SWWeaponBlockComponent : Component
 
     [ViewVariables]
     public bool IsBlocking = false;
+
+    [DataField]
+    public Angle? DirectedReflectSpread;
+
+    public Vector2? ReflectAim;
+    public TimeSpan ReflectAimTime;
 }
 
 [Serializable, NetSerializable]

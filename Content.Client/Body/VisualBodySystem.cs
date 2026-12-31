@@ -59,6 +59,11 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     private void OnOrganGotRemoved(Entity<VisualOrganComponent> ent, ref OrganGotRemovedEvent args)
     {
         RemoveVisual(ent, args.Target);
+
+        // SW start - remove the cosmetic face layer with the head.
+        if (IsDarkSideHead(ent))
+            EntityManager.System<Content.Client._SW.DarkSide.SWDarkSideVisualSystem>().RemoveFace(args.Target);
+        // SW end
     }
 
     private void OnOrganState(Entity<VisualOrganComponent> ent, ref AfterAutoHandleStateEvent args)
@@ -91,6 +96,10 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         {
             _displacement.EnsureDisplacementIsNotOnSprite((target, Comp<SpriteComponent>(target)), ent.Comp.Layer);
         }
+
+        // SW start - reapply cosmetic corruption after organ updates.
+        ApplyDarkSide(ent, target);
+        // SW end
     }
 
     private void RemoveVisual(Entity<VisualOrganComponent> ent, EntityUid target)
@@ -283,6 +292,10 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
             visible: baseLayer.Visible);
 
         UpdateLayerColor(target, markingConfig, markingLayer, spriteLayer);
+
+        // SW start - tint opted-in skin markings.
+        ApplyDarkSideMarking(target, markingConfig, markingProto, markingLayer, spriteLayer);
+        // SW end
 
         // Apply displacements
         if (displacement != null && markingProto.CanBeDisplaced)

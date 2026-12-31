@@ -6,6 +6,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -26,6 +27,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -46,6 +48,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -66,6 +69,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -86,6 +90,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -109,6 +114,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -129,6 +135,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -149,6 +156,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -169,6 +177,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -189,6 +198,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -212,6 +222,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -232,6 +243,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -252,6 +264,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -272,6 +285,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -292,6 +306,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -312,6 +327,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -332,6 +348,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -352,6 +369,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:
@@ -372,6 +390,7 @@
   name: Blast
   parent: BaseBullet
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:

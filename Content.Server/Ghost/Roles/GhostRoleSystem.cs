@@ -817,6 +817,10 @@ public sealed partial class GhostRoleSystem : EntitySystem
 
     private void OnTakeoverTakeRole(EntityUid uid, GhostTakeoverAvailableComponent component, ref TakeGhostRoleEvent args)
     {
+        // SW start: respect per-candidate admission checks.
+        if (args.Cancelled)
+            return;
+        // SW end
         if (!TryComp(uid, out GhostRoleComponent? ghostRole) ||
             !CanTakeGhost(uid, ghostRole))
         {

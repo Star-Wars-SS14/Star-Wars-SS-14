@@ -91,6 +91,10 @@
     sidewaysFriction: 20
     turnSpeedReference: 2.5
     minTurnSpeed: 1.2
+  - type: SWVehicleRam
+    damage:
+      types:
+        Blunt: 1
   - type: SWVehicleMobCollision
     paralyzeTime: 5
   - type: SWVehicleMovementSound
@@ -213,6 +217,7 @@
   name: StormCaller blast
   parent: BaseBulletTrigger
   components:
+  - type: SWFieldEnergyProjectile
   - type: Projectile
     damage:
       types:

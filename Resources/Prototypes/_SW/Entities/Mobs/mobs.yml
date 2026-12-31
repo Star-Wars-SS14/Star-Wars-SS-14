@@ -75,7 +75,7 @@
 
 ##Republic_Commander
 - type: entity
-  name: SWRepublic Commander Commander
+  name: SWRepublic Havok Commander
   parent: BaseMobHuman
   id: SWMobRepublicCommanderCommander
   description: A miserable pile of secrets.
@@ -87,7 +87,7 @@
     job: SWRepublicCommanderCommander
 
 - type: entity
-  name: SWRepublic Commander Lieutenant
+  name: SWRepublic Havok Lieutenant
   parent: BaseMobHuman
   id: SWMobRepublicCommanderLieutenant
   description: A miserable pile of secrets.
@@ -99,7 +99,7 @@
     job: SWRepublicCommanderLieutenant
 
 - type: entity
-  name: SWRepublic Commander Medic
+  name: SWRepublic Havok Medic
   parent: BaseMobHuman
   id: SWMobRepublicCommanderMedic
   description: A miserable pile of secrets.
@@ -111,7 +111,7 @@
     job: SWRepublicCommanderMedic
 
 - type: entity
-  name: SWRepublic Commander Stormtrooper
+  name: SWRepublic Havok Stormtrooper
   parent: BaseMobHuman
   id: SWMobRepublicCommanderStormtrooper
   description: A miserable pile of secrets.
@@ -123,7 +123,7 @@
     job: SWRepublicCommanderStormtrooper
 
 - type: entity
-  name: SWRepublic Commander Sniper
+  name: SWRepublic Havok Sniper
   parent: BaseMobHuman
   id: SWMobRepublicCommanderSniper
   description: A miserable pile of secrets.
@@ -465,5 +465,3 @@
 #   - type: NpcFactionMember
 #     factions:
 #     - Syndicate
-
-

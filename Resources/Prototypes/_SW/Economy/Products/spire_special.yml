@@ -1,0 +1,68 @@
+- type: swCargoProduct
+  id: SWSpireElectrostaffBaseCP
+  abstract: true
+  icon:
+    sprite: _SW/Objects/Weapons/Melee/electrostaff.rsi
+    state: off-icon
+  cost:
+    SWEmpireCreditCurrency: 3000
+  category: sw-category-spire-special
+  group: SWSpireSpecialMarket
+
+- type: swCargoProduct
+  id: SWSpireElectrostaffEmpireCP
+  parent: SWSpireElectrostaffBaseCP
+  product: SWElectrostaff
+  paymentCurrencies: [SWEmpireCreditCurrency]
+
+- type: swCargoProduct
+  id: SWSpireElectrostaffRepublicCP
+  parent: SWSpireElectrostaffBaseCP
+  product: SWElectrostaff
+  paymentCurrencies: [SWRepublicCreditCurrency]
+
+- type: swCargoProduct
+  id: SWSpireTurretBaseCP
+  abstract: true
+  icon:
+    sprite: Objects/Devices/flatpack.rsi
+    state: base
+  cost:
+    SWEmpireCreditCurrency: 5000
+  category: sw-category-spire-special
+  group: SWSpireSpecialMarket
+
+- type: swCargoProduct
+  id: SWSpireTurretEmpireCP
+  parent: SWSpireTurretBaseCP
+  product: SWSpireTurretFlatpackEmpire
+  paymentCurrencies: [SWEmpireCreditCurrency]
+
+- type: swCargoProduct
+  id: SWSpireTurretRepublicCP
+  parent: SWSpireTurretBaseCP
+  product: SWSpireTurretFlatpackRepublic
+  paymentCurrencies: [SWRepublicCreditCurrency]
+
+- type: swCargoProduct
+  id: SWSpireDroidBaseCP
+  abstract: true
+  icon:
+    sprite: _SW/Mobs/Droids/droid.rsi
+    state: base
+  cost:
+    SWEmpireCreditCurrency: 10000
+  category: sw-category-spire-special
+  group: SWSpireSpecialMarket
+
+- type: swCargoProduct
+  id: SWSpireDroidEmpireCP
+  parent: SWSpireDroidBaseCP
+  product: SWMobDroid
+  paymentCurrencies: [SWEmpireCreditCurrency]
+
+- type: swCargoProduct
+  id: SWSpireDroidRepublicCP
+  parent: SWSpireDroidBaseCP
+  product: SWMobDroidRepublic
+  paymentCurrencies: [SWRepublicCreditCurrency]

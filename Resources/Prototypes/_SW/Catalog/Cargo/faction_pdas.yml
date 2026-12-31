@@ -1,0 +1,119 @@
+- type: cargoProduct
+  id: CargoFactionPDAEmpire
+  icon:
+    sprite: _SW/Objects/Devices/FactionPDAs/empire/faction.rsi
+    state: pda
+  product: CrateFactionPDAEmpire
+  cost: 1000
+  category: cargoproduct-category-name-service
+  group: market
+
+- type: cargoProduct
+  id: CargoFactionPDARepublic
+  icon:
+    sprite: _SW/Objects/Devices/FactionPDAs/republic/faction.rsi
+    state: pda
+  product: CrateFactionPDARepublic
+  cost: 1000
+  category: cargoproduct-category-name-service
+  group: market
+
+- type: cargoProduct
+  id: CargoFactionPDAMandalorian
+  icon:
+    sprite: _SW/Objects/Devices/FactionPDAs/mandalorian/faction.rsi
+    state: pda
+  product: CrateFactionPDAMandalorian
+  cost: 1000
+  category: cargoproduct-category-name-service
+  group: market
+
+- type: cargoProduct
+  id: CargoFactionPDABlacksun
+  icon:
+    sprite: _SW/Objects/Devices/FactionPDAs/blacksun/faction.rsi
+    state: pda
+  product: CrateFactionPDABlacksun
+  cost: 1000
+  category: cargoproduct-category-name-service
+  group: market
+
+- type: cargoProduct
+  id: CargoFactionPDAExchange
+  icon:
+    sprite: _SW/Objects/Devices/FactionPDAs/exchange/faction.rsi
+    state: pda
+  product: CrateFactionPDAExchange
+  cost: 1000
+  category: cargoproduct-category-name-service
+  group: market
+
+- type: cargoProduct
+  id: CargoFactionPDARebel
+  icon:
+    sprite: _SW/Objects/Devices/FactionPDAs/rebel/rebel.rsi
+    state: pda
+  product: CrateFactionPDARebel
+  cost: 1000
+  category: cargoproduct-category-name-service
+  group: market
+
+- type: cargoProduct
+  id: CargoFactionPDASobrik
+  icon:
+    sprite: _SW/Objects/Devices/FactionPDAs/sobrik/faction.rsi
+    state: pda
+  product: CrateFactionPDASobrik
+  cost: 1000
+  category: cargoproduct-category-name-service
+  group: market
+
+- type: cargoProduct
+  id: CargoFactionPDAIntelligence
+  icon:
+    sprite: _SW/Objects/Devices/FactionPDAs/intelligence/faction.rsi
+    state: pda
+  product: CrateFactionPDAIntelligence
+  cost: 1000
+  category: cargoproduct-category-name-service
+  group: market
+
+- type: cargoProduct
+  id: CargoFactionPDAHavok
+  icon:
+    sprite: _SW/Objects/Devices/FactionPDAs/havok/faction.rsi
+    state: pda
+  product: CrateFactionPDAHavok
+  cost: 1000
+  category: cargoproduct-category-name-service
+  group: market
+
+- type: cargoProduct
+  id: CargoFactionPDAJedi
+  icon:
+    sprite: _SW/Objects/Devices/FactionPDAs/jedi/faction.rsi
+    state: pda
+  product: CrateFactionPDAJedi
+  cost: 1000
+  category: cargoproduct-category-name-service
+  group: market
+
+- type: cargoProduct
+  id: CargoFactionPDASith
+  icon:
+    sprite: _SW/Objects/Devices/FactionPDAs/sith/faction.rsi
+    state: pda
+  product: CrateFactionPDASith
+  cost: 1000
+  category: cargoproduct-category-name-service
+  group: market
+
+- type: cargoProduct
+  id: CargoFactionPDACivilian
+  icon:
+    sprite: _SW/Objects/Devices/FactionPDAs/civilian/faction.rsi
+    state: pda
+  product: CrateFactionPDACivilian
+  cost: 1000
+  category: cargoproduct-category-name-service
+  group: market

@@ -35,6 +35,7 @@ public sealed partial class SWCargoConsoleMenu : FancyWindow
     private string? _category;
     public Dictionary<ProtoId<SWCurrencyPrototype>, float> Balance = new();
     public HashSet<ProtoId<SWCargoProductPrototype>> ProductCatalogue = new();
+    public HashSet<ProtoId<SWCargoProductPrototype>> SpireCatalogue = new();
 
     public event Action? OnWithdrawalButtonPressed;
     public event Action? OnAddMoneyButtonPressed;
@@ -54,6 +55,8 @@ public sealed partial class SWCargoConsoleMenu : FancyWindow
 
         TabContainer.SetTabTitle(0, Loc.GetString("cargo-console-menu-tab-title-orders"));
         TabContainer.SetTabTitle(1, Loc.GetString("cargo-console-menu-tab-title-pay"));
+        TabContainer.SetTabTitle(2, Loc.GetString("sw-category-spire-special"));
+        TabContainer.SetTabVisible(2, false);
 
         MoneyOutButton.OnPressed += (_) => OnWithdrawalButtonPressed?.Invoke();
         MoneyInButton.OnPressed += (_) => OnAddMoneyButtonPressed?.Invoke();
@@ -116,21 +119,34 @@ public sealed partial class SWCargoConsoleMenu : FancyWindow
                 search.Length != 0 && prototype.Description.ToLowerInvariant().Contains(search) ||
                 search.Length == 0 && _category != null && Loc.GetString(prototype.Category).Equals(_category))
             {
-                var button = new SWProductRow
-                {
-                    Product = prototype,
-                    ProductName = { Text = prototype.Name },
-                    MainButton = { ToolTip = prototype.Description },
-                    PointCost = { Text = GetCostText(prototype) },
-                    Icon = { Texture = _spriteSystem.Frame0(prototype.Icon) },
-                };
-                button.MainButton.OnPressed += args =>
-                {
-                    OnItemSelected?.Invoke(args);
-                };
-                Products.AddChild(button);
+                Products.AddChild(CreateProductRow(prototype));
             }
         }
+    }
+
+    public void PopulateSpireProducts()
+    {
+        var visible = SpireCatalogue.Count > 0;
+        if (!visible && TabContainer.CurrentTab == 2)
+            TabContainer.CurrentTab = 0;
+        TabContainer.SetTabVisible(2, visible);
+        SpireProducts.RemoveAllChildren();
+        foreach (var prototype in SpireCatalogue.Select(id => _protoManager.Index(id)).OrderBy(p => p.Name))
+            SpireProducts.AddChild(CreateProductRow(prototype));
+    }
+
+    private SWProductRow CreateProductRow(SWCargoProductPrototype prototype)
+    {
+        var row = new SWProductRow
+        {
+            Product = prototype,
+            ProductName = { Text = prototype.Name },
+            MainButton = { ToolTip = prototype.Description },
+            PointCost = { Text = GetCostText(prototype) },
+            Icon = { Texture = _spriteSystem.Frame0(prototype.Icon) },
+        };
+        row.MainButton.OnPressed += args => OnItemSelected?.Invoke(args);
+        return row;
     }
 
     private string GetCostText(SWCargoProductPrototype prototype)
@@ -138,7 +154,8 @@ public sealed partial class SWCargoConsoleMenu : FancyWindow
         // Work on a copy so we don't mutate the prototype's original costs.
         // In float: the server charges 22.5 for a price that int would show as 22.
         var costs = prototype.Cost.ToDictionary(p => p.Key, p => (float) p.Value);
-        _swBankSystem.FillCurrencies(CurrencyPrototypeIds, ref costs);
+        _swBankSystem.FillCurrencies(
+            prototype.PaymentCurrencies.Count > 0 ? prototype.PaymentCurrencies : CurrencyPrototypeIds, ref costs);
         // Build a human-readable cost string like "$ 10/€ 8".
         // If there are no costs, return an empty string.
         if (costs.Count == 0)

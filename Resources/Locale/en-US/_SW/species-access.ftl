@@ -1,0 +1,13 @@
+sw-species-wl-suffix =  (administrator access required)
+sw-species-wl-yes = { $player } has access to { $species }.
+sw-species-wl-no = { $player } does not have access to { $species }.
+sw-species-wl-list = Species access for { $player }: { $species }.
+sw-species-wl-empty = none
+sw-species-wl-invalid = Unknown or unrestricted species: { $species }.
+sw-species-wl-error = Could not read or save access. Check the server log.
+sw-species-wl-denied = Administrator access is required to play this species.
+sw-species-job-denied = This species may only take explicitly permitted jobs.
+cmd-specieswl-desc = Manages individual species access.
+cmd-specieswl-help = Usage: specieswl <add|remove|get> <player name or UUID> [species ID]
+cmd-specieswl-action = action
+cmd-specieswl-species = restricted species ID

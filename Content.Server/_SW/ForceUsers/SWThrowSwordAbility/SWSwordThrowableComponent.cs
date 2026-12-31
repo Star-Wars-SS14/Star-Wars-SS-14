@@ -8,4 +8,6 @@ public sealed partial class SWSwordThrowableComponent : Component
     /// </summary>
     [DataField]
     public bool ReturnToAnyHand;
+
+    public bool OwnsThrowPickupBlock;
 }

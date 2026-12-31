@@ -367,7 +367,12 @@ public sealed partial class ServerStationJobsSystem
             foreach (var station in givenStations)
             {
                 // Pick a random overflow job from that station and remove banned roles
-                var overflows = GetOverflowJobs(station).Where(job => bannedRoles == null || !bannedRoles.Contains(job.Id)).ToList();
+                //SW start: an overflow job must satisfy the restricted species' explicit requirement.
+                var overflows = GetOverflowJobs(station).Where(job =>
+                    (bannedRoles == null || !bannedRoles.Contains(job.Id)) &&
+                    (!Content.Shared._SW.Species.SWSpeciesAccess.RequiresExplicitJobs(ProtoMan, profile.Species) || ProtoMan.TryIndex(job, out var jobPrototype) &&
+                     Content.Shared._SW.SWSpeciesJobRequirement.IsJobAllowed(EntityManager, ProtoMan, jobPrototype, profile))).ToList();
+                //SW end
                 _random.Shuffle(overflows);
 
                 // Stations with no overflow slots should simply get skipped over.
@@ -377,6 +382,9 @@ public sealed partial class ServerStationJobsSystem
                 assignedJobs.Add(player, (overflows[0], station));
                 break;
             }
+            //SW start: ensure players without a compatible overflow job enter the no-jobs path.
+            assignedJobs.TryAdd(player, (null, EntityUid.Invalid));
+            //SW end
         }
     }
 

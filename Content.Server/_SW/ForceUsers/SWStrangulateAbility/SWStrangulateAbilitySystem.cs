@@ -1,3 +1,4 @@
+using Content.Server._SW.Pureblood;
 using Content.Shared.Actions;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Physics.Systems;
@@ -19,6 +20,7 @@ public sealed partial class SWStrangulateAbilitySystem : EntitySystem
 {
     private static readonly Robust.Shared.Prototypes.ProtoId<Content.Shared.Tag.TagPrototype> ForceUserTag = "ForceUser";
 
+    [Dependency] private SWPurebloodSystem _pureblood = default!;
     [Dependency] SharedActionsSystem _actions = default!;
     [Dependency] SharedPhysicsSystem _physicsSystem = default!;
     [Dependency] PopupSystem _popup = default!;
@@ -84,6 +86,7 @@ public sealed partial class SWStrangulateAbilitySystem : EntitySystem
         var message = Loc.GetString(ent.Comp.StartStrangulateMessage, ("name", Name(target)));
         _popup.PopupEntity(message, target);
         AddComp<SWDottyAccentComponent>(target);
+        _pureblood.NotifyDarkSideUse(ent.Owner);
         return true;
     }
 

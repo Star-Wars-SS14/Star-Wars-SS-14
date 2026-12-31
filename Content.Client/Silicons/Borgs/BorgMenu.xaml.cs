@@ -88,6 +88,11 @@ public sealed partial class BorgMenu : FancyWindow
         AccumulatedTime += args.DeltaSeconds;
         BorgSprite.OverrideDirection = (Direction)((int)AccumulatedTime % 4 * 2);
 
+        // SW start: refresh an already open panel when the occupant or life state changes.
+        if (_swRemovalLocked != SWRemovalLocked())
+            UpdateModulePanel();
+        // SW end
+
         var chargeFraction = 0f;
 
         if (_powerCell.TryGetBatteryFromSlot(Entity, out var battery))
@@ -131,7 +136,10 @@ public sealed partial class BorgMenu : FancyWindow
             ("actual", chassis.ModuleCount),
             ("max", chassis.MaxModules));
 
-        if (chassis.ModuleContainer.Count == _modules.Count)
+        // SW start: refresh when the occupied droid's protection changes.
+        var swLocked = SWRemovalLocked();
+        if (swLocked == _swRemovalLocked && chassis.ModuleContainer.Count == _modules.Count)
+        // SW end
         {
             var isSame = true;
             foreach (var module in chassis.ModuleContainer.ContainedEntities)
@@ -146,12 +154,18 @@ public sealed partial class BorgMenu : FancyWindow
                 return;
         }
 
+        // SW start: remember protection state for the next refresh.
+        _swRemovalLocked = swLocked;
+        // SW end
         ModuleContainer.Children.Clear();
         _modules.Clear();
         foreach (var module in chassis.ModuleContainer.ContainedEntities)
         {
             var moduleComponent = _entity.GetComponent<BorgModuleComponent>(module);
-            var control = new BorgModuleControl(module, _entity, !moduleComponent.DefaultModule);
+            // SW start: show protected modules but prevent removal while occupied.
+            var protectedModule = SWModuleRemovalLocked(module, swLocked);
+            var control = new BorgModuleControl(module, _entity, !moduleComponent.DefaultModule, protectedModule);
+            // SW end
             control.RemoveButtonPressed += () =>
             {
                 RemoveModuleButtonPressed?.Invoke(module);

@@ -146,7 +146,7 @@ public sealed partial class SWTutorialUIController : UIController, IOnStateEnter
 
     public void OnStateEntered(LobbyState state)
     {
-        if (state.Lobby is not { } lobby)
+        if (!SWTutorialAvailability.PlayerAccessEnabled || state.Lobby is not { } lobby)
             return;
 
         _lobbyButton = new Button

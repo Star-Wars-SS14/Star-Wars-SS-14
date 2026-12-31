@@ -42,6 +42,12 @@ public sealed partial class SWTutorialCommand : LocalizedEntityCommands
                 return;
         }
 
+        if (!SWTutorialAvailability.PlayerAccessEnabled)
+        {
+            shell.WriteError(Loc.GetString("sw-tutorial-error-unavailable"));
+            return;
+        }
+
         if (!_tutorial.TryStart(player, mode, out var error) && error != null)
             shell.WriteError(Loc.GetString(error.Value));
     }

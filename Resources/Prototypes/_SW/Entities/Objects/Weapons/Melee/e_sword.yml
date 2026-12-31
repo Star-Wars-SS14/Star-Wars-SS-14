@@ -4,11 +4,14 @@
   id: SWEnergySwordBase
   description: A very loud & dangerous sword with a beam made of pure, concentrated plasma. Cuts through unarmored targets like butter.
   components:
+  - type: SWSaberMotion
+    gripPivot: -0.26094, -0.26094
   - type: SWWeaponBlock
     blockInhand: _SW/Objects/Weapons/Melee/saber_block_single.rsi
     blocksMelee: true
     blocksProjectiles: true
     projectileReflectProb: 1
+    directedReflectSpread: 6
   - type: Reflect
     reflectProb: 0.0
   - type: SWSwordThrowable
@@ -51,6 +54,26 @@
   - type: Tag
     tags:
     - SWEnergySwordTag
+  - type: SWSaberUnwelding
+    doorDuration: 15
+    sound:
+      path: /Audio/Items/welder.ogg
+    wallSteps:
+    - graph: Girder
+      node: wall
+      target: girder
+      step: 0
+      duration: 30
+    - graph: Girder
+      node: reinforcedWall
+      target: reinforcedGirder
+      step: 2
+      duration: 15
+    - graph: Girder
+      node: reinforcedWall
+      target: reinforcedGirder
+      step: 5
+      duration: 30
   - type: SWDisableRGBEnergySword
 
 - type: entity

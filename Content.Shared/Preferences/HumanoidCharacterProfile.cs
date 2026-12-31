@@ -273,7 +273,7 @@ namespace Content.Shared.Preferences
             var random = IoCManager.Resolve<IRobustRandom>();
 
             var pool = prototypeManager.EnumeratePrototypes<SpeciesPrototype>()
-                .Where(x => ignoredSpecies == null ? x.RoundStart : x.RoundStart && !ignoredSpecies.Contains(x.ID))
+                .Where(x => x.RoundStart && !x.SWWhitelist && (ignoredSpecies == null || !ignoredSpecies.Contains(x.ID))) //SW: restricted species are never random.
                 .ToArray();
             var species = random.Pick(pool);
             return species;
@@ -744,9 +744,16 @@ namespace Content.Shared.Preferences
             }
 
             var flavortext = FormattedMessage.RemoveMarkupPermissive(FlavorText);
-            var maxFlavorTextLength = configManager.GetCVar(CCVars.MaxFlavorTextLength);
+            // SW start: normalize the configured limit and preserve surrogate pairs at the boundary.
+            var maxFlavorTextLength = Math.Max(0, configManager.GetCVar(CCVars.MaxFlavorTextLength));
             if (flavortext.Length > maxFlavorTextLength)
+            {
+                if (maxFlavorTextLength > 0 && char.IsHighSurrogate(flavortext[maxFlavorTextLength - 1]) &&
+                    char.IsLowSurrogate(flavortext[maxFlavorTextLength]))
+                    maxFlavorTextLength--;
                 flavortext = flavortext[..maxFlavorTextLength];
+            }
+            // SW end
 
             var appearance = HumanoidCharacterAppearance.EnsureValid(Appearance, Species, Sex, sponsorPrototypes);
 

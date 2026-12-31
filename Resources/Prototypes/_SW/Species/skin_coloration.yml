@@ -35,3 +35,20 @@
       intervals:
       - left: 0.5
         right: 1.00
+
+- type: skinColoration
+  id: MirialanColorLimits
+  strategy: !type:SWColorLimitsSkinColoration
+    clampInset: 0.02
+    hueLimit:
+      intervals:
+      - left: 0.19
+        right: 0.32
+    saturationLimit:
+      intervals:
+      - left: 0.32
+        right: 0.72
+    valueLimit:
+      intervals:
+      - left: 0.48
+        right: 0.90

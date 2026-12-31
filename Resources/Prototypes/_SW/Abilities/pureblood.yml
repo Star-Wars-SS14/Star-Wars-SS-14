@@ -1,0 +1,14 @@
+- type: entity
+  parent: SWLegacySingleIconAction
+  id: SWPurebloodRageAction
+  name: Sith Rage
+  description: Draw on your fury, shrugging off some pain and stamina damage before exhaustion sets in.
+  components:
+  - type: Action
+    useDelay: 300
+  - type: Sprite
+    layers:
+    - texture: _SW/Interface/Actions/sith_pureblood_rage.png
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:SWPurebloodRageActionEvent

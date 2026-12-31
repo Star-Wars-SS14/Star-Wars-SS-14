@@ -1,4 +1,7 @@
 using System;
+using System.Numerics;
+using Content.Shared.CombatMode;
+using Robust.Shared.Player;
 using Content.Shared.Hands;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Item.ItemToggle;
@@ -29,14 +32,18 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
     [Dependency] private ItemToggleSystem _toggle = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private TagSystem _tag = default!;
+    [Dependency] private SharedCombatModeSystem _combat = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeAllEvent<SWTryReflectEvent>(OnTryBlock);
+        SubscribeAllEvent<SWUpdateReflectAimEvent>(OnUpdateAim);
+        SubscribeLocalEvent<SWWeaponBlockComponent, SWGetReflectAimEvent>(OnGetReflectAim);
         SubscribeLocalEvent<SWWeaponBlockComponent, HandSelectedEvent>(OnSelectInHand);
         SubscribeLocalEvent<SWWeaponBlockComponent, HandDeselectedEvent>(OnDeselectInHand);
         SubscribeLocalEvent<SWWeaponBlockComponent, GotUnequippedHandEvent>(OnUnequippedHand);
+        SubscribeLocalEvent<SWWeaponBlockComponent, ItemToggledEvent>(OnWeaponToggled);
         SubscribeLocalEvent<MeleeWeaponComponent, MeleeHitEvent>(OnMeleeHit);
         SubscribeLocalEvent<SWWeaponBlockComponent, AttemptMeleeEvent>(OnAttemptMelee);
         SubscribeLocalEvent<SWForceUserBlockComponent, HitByLightningEvent>(OnLightningHit);
@@ -56,12 +63,15 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
                 continue;
             }
 
+            OnSuccessfulMeleeBlock(blockWeapon.Owner, entity, ent.Owner, args.User);
             args.Handled = true;
             PopupSystem.PopupPredicted(Loc.GetString(HitBlockedPopup), ent.Owner, null, PopupType.Medium);
             DisableBlock(blockWeapon);
             break;
         }
     }
+
+    protected virtual void OnSuccessfulMeleeBlock(EntityUid weapon, EntityUid defender, EntityUid attackingWeapon, EntityUid attacker) { }
 
     private void OnDeselectInHand(Entity<SWWeaponBlockComponent> ent, ref HandDeselectedEvent args)
     {
@@ -71,6 +81,12 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
     private void OnUnequippedHand(Entity<SWWeaponBlockComponent> ent, ref GotUnequippedHandEvent args)
     {
         ClearBlockUser(ent, args.User);
+    }
+
+    private void OnWeaponToggled(Entity<SWWeaponBlockComponent> ent, ref ItemToggledEvent args)
+    {
+        if (!args.Activated)
+            DisableBlock(ent);
     }
 
     private void ClearBlockUser(Entity<SWWeaponBlockComponent> ent, EntityUid user)
@@ -107,17 +123,20 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
         RestoreProjectileReflection(ent);
         ent.Comp.NextReflectionAvailable = _gameTiming.CurTime + TimeSpan.FromSeconds(ent.Comp.DelayBetweenBlocks);
         ent.Comp.IsBlocking = false;
+        ent.Comp.ReflectAim = null;
         if (ent.Comp.BlockInhand != null)
             _appearance.SetData(ent.Owner, SWWeaponBlockVisuals.Blocking, false);
     }
 
-    private void OnTryBlock(SWTryReflectEvent ev)
+    private void OnTryBlock(SWTryReflectEvent ev, EntitySessionEventArgs args)
     {
         var weapon = GetEntity(ev.Weapon);
         if (!TryComp<SWWeaponBlockComponent>(weapon, out var comp))
             return;
 
-        if (comp.CurrentUser == null || !CanUseBlockWeapon(comp.CurrentUser.Value, comp))
+        if (args.SenderSession.AttachedEntity is not { } user || comp.CurrentUser != user ||
+            !_hands.TryGetActiveItem(user, out var active) || active != weapon ||
+            !_combat.IsInCombatMode(user) || !CanUseBlockWeapon(user, comp))
             return;
 
         if (!_toggle.IsActivated(weapon))
@@ -127,6 +146,7 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
         if (CanBlock(ent))
         {
             EnableBlock(ent);
+            SetReflectAim(ent, ev.Direction);
         }
         else if (comp.IsBlocking)
         {
@@ -136,6 +156,74 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
         {
             PopupSystem.PopupPredicted(Loc.GetString(BlockCooldownPopup), weapon, null, PopupType.Medium);
         }
+    }
+
+    private void OnUpdateAim(SWUpdateReflectAimEvent ev, EntitySessionEventArgs args)
+    {
+        if (args.SenderSession.AttachedEntity is not { } user)
+            return;
+
+        var weapon = GetEntity(ev.Weapon);
+        if (!TryComp<SWWeaponBlockComponent>(weapon, out var comp) ||
+            !CanAimReflection((weapon, comp), out var owner) || owner != user)
+            return;
+
+        SetReflectAim((weapon, comp), ev.Direction);
+    }
+
+    private void SetReflectAim(Entity<SWWeaponBlockComponent> weapon, Vector2 direction)
+    {
+        if (!_tag.HasTag(weapon.Owner, LightsaberTag) ||
+            !float.IsFinite(direction.X) || !float.IsFinite(direction.Y) ||
+            direction.LengthSquared() < 0.0001f || !float.IsFinite(direction.LengthSquared()))
+        {
+            weapon.Comp.ReflectAim = null;
+            return;
+        }
+
+        weapon.Comp.ReflectAim = Vector2.Normalize(direction);
+        weapon.Comp.ReflectAimTime = _gameTiming.CurTime;
+    }
+
+    private void OnGetReflectAim(Entity<SWWeaponBlockComponent> ent, ref SWGetReflectAimEvent args)
+    {
+        if (!TryGetReflectAim(ent.Owner, out _, out var direction, out var spread))
+            return;
+
+        args.Valid = true;
+        args.Direction = direction;
+        args.Spread = spread;
+    }
+
+    private bool CanAimReflection(Entity<SWWeaponBlockComponent> weapon, out EntityUid user)
+    {
+        user = default;
+        var comp = weapon.Comp;
+        if (comp.CurrentUser is not { } currentUser || comp.DirectedReflectSpread == null ||
+            !comp.IsBlocking || !comp.BlocksProjectiles || comp.BlockEndTime <= _gameTiming.CurTime ||
+            !_tag.HasTag(weapon.Owner, LightsaberTag) || !_toggle.IsActivated(weapon.Owner) ||
+            !_combat.IsInCombatMode(currentUser) || !CanUseBlockWeapon(currentUser, comp) ||
+            !_hands.TryGetActiveItem(currentUser, out var active) || active != weapon.Owner)
+            return false;
+
+        user = currentUser;
+        return true;
+    }
+
+    public bool TryGetReflectAim(EntityUid weapon, out EntityUid user, out Vector2 direction, out Angle spread)
+    {
+        user = default;
+        direction = default;
+        spread = default;
+        if (!TryComp<SWWeaponBlockComponent>(weapon, out var comp) ||
+            !CanAimReflection((weapon, comp), out user) ||
+            _gameTiming.CurTime - comp.ReflectAimTime > TimeSpan.FromSeconds(1) ||
+            comp.ReflectAim is not { } aim || comp.DirectedReflectSpread is not { } configuredSpread)
+            return false;
+
+        spread = configuredSpread;
+        direction = aim;
+        return true;
     }
 
     public override void Update(float frameTime)
@@ -245,9 +333,26 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
 public sealed class SWTryReflectEvent : EntityEventArgs
 {
     public readonly NetEntity Weapon;
+    public readonly Vector2 Direction;
 
-    public SWTryReflectEvent(NetEntity weapon)
+    public SWTryReflectEvent(NetEntity weapon, Vector2 direction)
     {
         Weapon = weapon;
+        Direction = direction;
     }
+}
+
+[Serializable, NetSerializable]
+public sealed class SWUpdateReflectAimEvent(NetEntity weapon, Vector2 direction) : EntityEventArgs
+{
+    public readonly NetEntity Weapon = weapon;
+    public readonly Vector2 Direction = direction;
+}
+
+[ByRefEvent]
+public struct SWGetReflectAimEvent
+{
+    public bool Valid;
+    public Vector2 Direction;
+    public Angle Spread;
 }

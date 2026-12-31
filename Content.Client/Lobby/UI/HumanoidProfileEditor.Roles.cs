@@ -188,7 +188,12 @@ public sealed partial class HumanoidProfileEditor
                 icon.Texture = _sprite.Frame0(jobIcon.Icon);
                 selector.Setup(items, job.LocalizedName, 200, job.LocalizedDescription, icon, job.Guides);
 
-                if (!_requirements.IsAllowed(job, (HumanoidCharacterProfile?)_preferencesManager.Preferences?.SelectedCharacter, out var reason))
+                //SW: show the restriction for the profile currently being edited.
+                var selectedProfile = (HumanoidCharacterProfile?)_preferencesManager.Preferences?.SelectedCharacter;
+                var requirementProfile = Profile != null && Content.Shared._SW.Species.SWSpeciesAccess.RequiresExplicitJobs(_prototypeManager, Profile.Species) ||
+                    selectedProfile != null && Content.Shared._SW.Species.SWSpeciesAccess.RequiresExplicitJobs(_prototypeManager, selectedProfile.Species)
+                    ? Profile : selectedProfile;
+                if (!_requirements.IsAllowed(job, requirementProfile, out var reason))
                 {
                     selector.LockRequirements(reason);
                 }

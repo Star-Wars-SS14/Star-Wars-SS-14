@@ -33,6 +33,8 @@
   parent: [ BaseBarricade, StructureHealthBarrier ]
   id: Barricade
   components:
+  - type: SWVehicleRamTarget
+    debris: SWVehicleRamWoodDebris
   - type: Construction
     graph: Barricade
     node: barricadefull
@@ -82,6 +84,8 @@
     mode: SnapgridCenter
 #A bunch of this is taken straight from dirwindows and there is a chance that I may have fucked something up. Probably not though
   components:
+  - type: SWVehicleRamTarget
+    debris: SWVehicleRamWoodDebris
   - type: Sprite
     sprite: Structures/barricades.rsi
     state: barricade_directional

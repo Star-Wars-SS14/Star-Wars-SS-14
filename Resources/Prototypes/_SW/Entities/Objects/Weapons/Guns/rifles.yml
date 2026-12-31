@@ -517,6 +517,7 @@
   - type: CursorOffsetRequiresWield
   - type: GunRequiresWield
   - type: SWGunWieldPreparation
+  - type: SWSniperScope
 
 - type: entity
   name: Beryar's MK-3 Sniper Rifle
@@ -524,6 +525,8 @@
   id: SWBeryaramk3
   description: An iconic weapon of war. Uses .30 rifle ammo.
   components:
+  - type: SWSniperScope
+    style: Republic
   - type: Sprite
     sprite: _SW/Objects/Weapons/Guns/Snipers/MK3.rsi
     layers:
@@ -556,6 +559,8 @@
   id: SWGrantekF11D1
   description: An iconic weapon of war. Uses .30 rifle ammo.
   components:
+  - type: SWSniperScope
+    style: Amber
   - type: Sprite
     sprite: _SW/Objects/Weapons/Guns/Snipers/f11d.rsi
     layers:
@@ -588,6 +593,8 @@
   id: SWK406Ripper
   description: An iconic weapon of war. Uses .30 rifle ammo.
   components:
+  - type: SWSniperScope
+    style: Imperial
   - type: Sprite
     sprite: _SW/Objects/Weapons/Guns/Snipers/k406.rsi
     layers:

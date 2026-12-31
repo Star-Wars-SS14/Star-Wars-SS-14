@@ -60,6 +60,12 @@ public sealed partial class SWPazaakSystem : EntitySystem
     {
         if (!Equals(args.UiKey, SWPazaakUiKey.Key)) return;
         ent.Comp.Viewers.Remove(args.Actor);
+        ent.Comp.Returned.Remove(args.Actor);
+        if (ent.Comp.Phase == SWPazaakPhase.Invite && ent.Comp.Actors[0] == args.Actor)
+        {
+            Reset(ent.Comp, refund: true);
+            Broadcast(ent.Owner, ent.Comp);
+        }
         if (ent.Comp.Droid && ent.Comp.Actors[0] == args.Actor)
         {
             Reset(ent.Comp, refund: true);
@@ -93,6 +99,7 @@ public sealed partial class SWPazaakSystem : EntitySystem
         }
         if (msg.Revision != c.Revision) { Send(ent, c, actor, SWPazaakResult.Stale); return; }
         var seat = c.Actors[0] == actor ? 0 : c.Actors[1] == actor ? 1 : -1;
+        if (seat >= 0 && c.Minds[seat] != mind) { Send(ent, c, actor, SWPazaakResult.Invalid); return; }
         switch (msg.Action)
         {
             case SWPazaakAction.SelectDeck:
@@ -113,7 +120,7 @@ public sealed partial class SWPazaakSystem : EntitySystem
                 _occupied[mind] = ent;
                 if (msg.Action == SWPazaakAction.Train)
                 {
-                    c.Droid = true; c.Names[1] = "Droid";
+                    c.Droid = true;
                     Start(c, c.OfferDeck, c.DefaultDeck);
                 }
                 else { c.Phase = SWPazaakPhase.Invite; c.Deadline = _timing.CurTime + TimeSpan.FromSeconds(c.TurnSeconds); }
@@ -126,8 +133,11 @@ public sealed partial class SWPazaakSystem : EntitySystem
                 c.Actors[1] = actor; c.Minds[1] = mind; c.Names[1] = Name(actor);
                 if (c.Stake > 0 && !Hold(c))
                 {
+                    var firstProblem = !CanHold(c, 0);
+                    var secondProblem = !CanHold(c, 1);
                     c.Actors[1] = null; c.Minds[1] = null; c.Names[1] = "";
-                    Send(ent, c, actor, SWPazaakResult.InsufficientFunds); return;
+                    Send(ent, c, inviter, firstProblem ? HoldFailure(c, 0) : SWPazaakResult.OfferFailed);
+                    Send(ent, c, actor, secondProblem ? HoldFailure(c, 1) : SWPazaakResult.OfferFailed); return;
                 }
                 _occupied[mind] = ent;
                 Start(c, c.OfferDeck!, Deck(c, mind));
@@ -151,7 +161,10 @@ public sealed partial class SWPazaakSystem : EntitySystem
                 break;
             case SWPazaakAction.Lobby:
                 if (seat < 0 || c.Phase != SWPazaakPhase.MatchResult) { Send(ent, c, actor, SWPazaakResult.Invalid); return; }
-                Reset(c, refund: false);
+                if (c.Droid) { Reset(c, refund: false); break; }
+                if (c.Minds[seat] is { } leavingMind) _occupied.Remove(leavingMind);
+                c.Actors[seat] = null; c.Minds[seat] = null; c.Returned.Add(actor);
+                if (c.Actors[0] == null && c.Actors[1] == null) Reset(c, refund: false);
                 break;
             default: Send(ent, c, actor, SWPazaakResult.Invalid); return;
         }
@@ -175,13 +188,24 @@ public sealed partial class SWPazaakSystem : EntitySystem
         c.DroidAt = _timing.CurTime + TimeSpan.FromSeconds(c.DroidSeconds);
     }
 
+    private SWPazaakResult HoldFailure(SWPazaakTableComponent c, int seat)
+    {
+        return c.Minds[seat] is { } mind && TryComp<SWPersonalBankAccountComponent>(mind, out var account) &&
+            account.Balance < c.Stake ? SWPazaakResult.InsufficientFunds : SWPazaakResult.AccountUnavailable;
+    }
+
+    private bool CanHold(SWPazaakTableComponent c, int seat)
+    {
+        return c.Stake > 0 && c.Stake <= int.MaxValue / 2 &&
+            c.Minds[seat] is { } mind && TryComp<SWPersonalBankAccountComponent>(mind, out var account) &&
+            account.Currency == c.Currency && account.ReservedCapacity == 0 && account.Balance >= c.Stake &&
+            account.Balance - c.Stake <= int.MaxValue - 2 * c.Stake;
+    }
+
     private bool Hold(SWPazaakTableComponent c)
     {
-        if (c.Minds[0] is not { } a || c.Minds[1] is not { } b || a == b || c.Stake <= 0 || c.Stake > int.MaxValue / 2 ||
-            !TryComp<SWPersonalBankAccountComponent>(a, out var first) || !TryComp<SWPersonalBankAccountComponent>(b, out var second) ||
-            first.Currency != c.Currency || second.Currency != c.Currency ||
-            first.ReservedCapacity != 0 || second.ReservedCapacity != 0 || first.Balance < c.Stake || second.Balance < c.Stake ||
-            first.Balance - c.Stake > int.MaxValue - 2 * c.Stake || second.Balance - c.Stake > int.MaxValue - 2 * c.Stake)
+        if (c.Minds[0] is not { } a || c.Minds[1] is not { } b || a == b || !CanHold(c, 0) || !CanHold(c, 1) ||
+            !TryComp<SWPersonalBankAccountComponent>(a, out var first) || !TryComp<SWPersonalBankAccountComponent>(b, out var second))
             return false;
         first.Balance -= c.Stake; second.Balance -= c.Stake;
         first.ReservedCapacity = second.ReservedCapacity = 2 * c.Stake;
@@ -218,6 +242,7 @@ public sealed partial class SWPazaakSystem : EntitySystem
         foreach (var mind in c.Minds) if (mind is { } m) _occupied.Remove(m);
         c.Actors = new EntityUid?[2]; c.Minds = new EntityUid?[2]; c.Names = new[] { "", "" };
         c.Departures.Clear();
+        c.Returned.Clear();
         c.OfferDeck = null; c.Game = null; c.Stake = 0; c.Droid = false; c.Winner = null; c.Reason = SWPazaakReason.None; c.ReasonSeat = null; c.StakeSettled = new bool[2]; c.PaidAmounts = new int[2];
         c.Phase = SWPazaakPhase.Lobby; c.Revision++;
     }
@@ -304,8 +329,11 @@ public sealed partial class SWPazaakSystem : EntitySystem
     {
         if (!_ui.IsUiOpen(table, SWPazaakUiKey.Key, actor)) return;
         var seat = c.Departures.Contains(actor) ? -1 : c.Actors[0] == actor ? 0 : c.Actors[1] == actor ? 1 : -1;
-        var deck = Valid(table, actor, out var mind) ? Deck(c, mind) : c.DefaultDeck;
-        var reply = new SWPazaakReply { Revision = c.Revision, Phase = c.Phase, Result = result, Stake = c.Stake,
+        var valid = Valid(table, actor, out var mind);
+        if (!valid || (seat >= 0 && mind != c.Minds[seat])) seat = -1;
+        var deck = valid ? Deck(c, mind) : c.DefaultDeck;
+        var reply = new SWPazaakReply { Revision = c.Revision, Phase = c.Returned.Contains(actor) ? SWPazaakPhase.Lobby : c.Phase, Result = result, Stake = c.Stake,
+            IsTraining = c.Droid,
             IsParticipant = seat >= 0, IsInviter = seat == 0, MaxCopies = c.MaxCopies, Stakes = new List<int>(c.Stakes), Cards = new List<int>(c.Cards),
             Deck = new List<int>(deck), Player = seat == 1 ? c.Names[1] : c.Names[0],
             Opponent = seat == 1 ? c.Names[0] : c.Names[1],

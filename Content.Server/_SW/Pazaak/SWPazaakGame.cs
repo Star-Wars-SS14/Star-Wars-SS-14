@@ -85,13 +85,13 @@ public sealed class SWPazaakGame
         _draw.RemoveAt(_draw.Count - 1);
         Seats[Turn].Board.Add(card);
         Seats[Turn].SideCards.Add(false);
-        if (Seats[Turn].Total == 20 || (Seats[Turn].Board.Count >= 9 && Seats[Turn].Total <= 20))
+        if (Seats[Turn].Total == 20 || Seats[Turn].Board.Count >= 9)
             EndTurn(Turn, true);
     }
 
     public bool Play(int seat, int index, int sign)
     {
-        if (SetFinished || seat != Turn || CardPlayed || index < 0 || index >= Seats[seat].Hand.Count)
+        if (SetFinished || seat != Turn || CardPlayed || Seats[seat].Board.Count >= 9 || index < 0 || index >= Seats[seat].Hand.Count)
             return false;
         var code = Seats[seat].Hand[index];
         if (Math.Abs(code) is >= 11 and <= 16)
@@ -104,7 +104,7 @@ public sealed class SWPazaakGame
         Seats[seat].Board.Add(code);
         Seats[seat].SideCards.Add(true);
         CardPlayed = true;
-        if (Seats[seat].Total == 20 || (Seats[seat].Board.Count >= 9 && Seats[seat].Total <= 20))
+        if (Seats[seat].Total == 20 || Seats[seat].Board.Count >= 9)
             EndTurn(seat, true);
         return true;
     }

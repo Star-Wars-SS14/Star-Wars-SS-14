@@ -77,3 +77,8 @@ sw-pazaak-reason-none = The match ended.
 sw-pazaak-final-score = Set score: you { $player }, opponent { $opponent }.
 sw-pazaak-settlement = Credited: { $paid } IC. Net stake result: { $net } IC.
 sw-pazaak-surrender-warning = Surrendering loses the match. Press again to confirm.
+
+sw-pazaak-offer-failed = The invitation could not be accepted because of an account problem.
+sw-pazaak-match-result-short = MATCH RESULT
+sw-pazaak-droid = Droid
+sw-pazaak-account-unavailable = Your account cannot be used for this wager.

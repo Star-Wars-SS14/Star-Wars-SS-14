@@ -77,3 +77,8 @@ sw-pazaak-reason-none = Партия завершена.
 sw-pazaak-final-score = Счёт сета: вы { $player }, соперник { $opponent }.
 sw-pazaak-settlement = Зачислено: { $paid } ИК. Итог по ставке: { $net } ИК.
 sw-pazaak-surrender-warning = Сдача означает поражение в партии. Нажмите ещё раз для подтверждения.
+
+sw-pazaak-offer-failed = Не удалось принять приглашение из-за проблемы со счётом.
+sw-pazaak-match-result-short = РЕЗУЛЬТАТ ПАРТИИ
+sw-pazaak-droid = Дроид
+sw-pazaak-account-unavailable = Ваш счёт нельзя использовать для этой ставки.

@@ -17,7 +17,7 @@ public enum SWPazaakPhase : byte { Lobby, Invite, Playing, SetResult, MatchResul
 public enum SWPazaakReason : byte { None, Comparison, Bust, NineCards, Surrender, Timeout, Unavailable }
 
 [Serializable, NetSerializable]
-public enum SWPazaakResult : byte { None, Invalid, Busy, Unavailable, InvalidDeck, InsufficientFunds, Stale, Win, Loss, Draw, Forfeit }
+public enum SWPazaakResult : byte { None, Invalid, Busy, Unavailable, InvalidDeck, InsufficientFunds, AccountUnavailable, OfferFailed, Stale, Win, Loss, Draw, Forfeit }
 
 // Card codes: 1..6 positive, -1..-6 negative, 11..16 flexible ±1..6.
 [Serializable, NetSerializable]
@@ -50,6 +50,7 @@ public sealed class SWPazaakReply : BoundUserInterfaceMessage
     public int NetChange;
     public string Player = "";
     public string Opponent = "";
+    public bool IsTraining;
     public bool IsParticipant;
     public bool IsInviter;
     public int RemainingSeconds;

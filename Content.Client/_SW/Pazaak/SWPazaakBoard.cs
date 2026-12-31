@@ -87,7 +87,7 @@ public sealed class SWPazaakBoard : Control
         var cardH = 83f;
         var step = cardW + 5;
         var right = left + 9 * step + 18;
-        var names = new[] { state.Opponent, state.Player };
+        var names = new[] { state.IsTraining ? Loc.GetString("sw-pazaak-droid") : state.Opponent, state.Player };
         var boards = new[] { state.OpponentBoard, state.PlayerBoard };
         var sides = new[] { state.OpponentSideCards, state.PlayerSideCards };
         var wins = new[] { state.OpponentScore, state.PlayerScore };
@@ -130,7 +130,7 @@ public sealed class SWPazaakBoard : Control
         Rect(left, 136, right - left - 12, 20, Color.FromHex("#103C34"));
         Line(left, 136, right - 12, 136, Color.FromHex("#628968"));
         Line(left, 156, right - 12, 156, Color.FromHex("#365E4D"));
-        var separator = state.Phase == SWPazaakPhase.Playing ? Loc.GetString(state.IsTurn ? "sw-pazaak-your-turn" : "sw-pazaak-wait-turn") : Loc.GetString("sw-pazaak-set-result-short");
+        var separator = state.Phase == SWPazaakPhase.Playing ? Loc.GetString(state.IsTurn ? "sw-pazaak-your-turn" : "sw-pazaak-wait-turn") : Loc.GetString(state.Phase == SWPazaakPhase.MatchResult ? "sw-pazaak-match-result-short" : "sw-pazaak-set-result-short");
         Text(separator, left + 12, 139, Ivory, 11);
         Text(Loc.GetString("sw-pazaak-opponent-cards", ("count", state.OpponentHandCount)), right, 132, Ivory, 11);
         for (var i = 0; i < Math.Min(4, state.OpponentHandCount); i++)

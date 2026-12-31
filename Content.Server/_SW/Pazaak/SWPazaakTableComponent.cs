@@ -20,6 +20,7 @@ public sealed partial class SWPazaakTableComponent : Component
     [DataField] public float DroidSeconds = 1;
     public readonly HashSet<EntityUid> Viewers = new();
     public readonly HashSet<EntityUid> Departures = new();
+    public readonly HashSet<EntityUid> Returned = new();
     public readonly Dictionary<EntityUid, TimeSpan> Requests = new();
     public readonly Dictionary<EntityUid, TimeSpan> DeckUpdates = new();
     public readonly Dictionary<EntityUid, List<int>> Decks = new();

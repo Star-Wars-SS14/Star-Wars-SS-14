@@ -69,3 +69,6 @@
 
 - type: cargoMarket
   id: SWSpaceportMarket
+
+- type: cargoMarket
+  id: SWSpireSpecialMarket

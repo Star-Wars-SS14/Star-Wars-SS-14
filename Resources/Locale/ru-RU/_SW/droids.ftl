@@ -95,3 +95,7 @@ ent-ActionSWDroidOrderAttack = Стреляй!
 
 ent-ActionSWDroidOrderDismiss = Отставить!
     .desc = Подконтрольные дроиды прекращают выполнение текущего приказа.
+
+ent-SWMobDroidRepublic = { ent-SWMobDroid }
+    .desc = { ent-SWMobDroid.desc }
+    .suffix = ИИ, Республика

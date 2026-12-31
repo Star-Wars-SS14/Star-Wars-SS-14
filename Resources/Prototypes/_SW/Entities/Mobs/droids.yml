@@ -220,6 +220,18 @@
       - SWDroidFactionChipEmpire
 
 - type: entity
+  id: SWMobDroidRepublic
+  parent: SWMobDroid
+  suffix: AI, Республика
+  components:
+  - type: ContainerFill
+    containers:
+      borg_module:
+      - SWDroidAICoreModule
+      - SWDroidBlasterModule
+      - SWDroidFactionChipRepublic
+
+- type: entity
   id: SWMobDroidChassis
   parent: SWMobDroidBase
   name: Mark II chassis

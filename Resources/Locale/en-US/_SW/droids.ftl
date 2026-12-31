@@ -96,3 +96,7 @@ ent-SWDroidControlConsoleEmpire = imperial droid control console
 ent-SWDroidControlConsoleRepublic = republic droid control console
     .suffix = Republic
     .desc = A command console for monitoring and disabling Republic droid control datapads.
+
+ent-SWMobDroidRepublic = { ent-SWMobDroid }
+    .desc = { ent-SWMobDroid.desc }
+    .suffix = AI, Republic

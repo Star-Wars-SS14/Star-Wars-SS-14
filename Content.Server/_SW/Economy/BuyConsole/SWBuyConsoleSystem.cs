@@ -1,4 +1,7 @@
 using Content.Shared.DeviceLinking.Components;
+using Content.Shared._SW.Economy;
+using Content.Shared._SW.UserInterface;
+using Robust.Shared.Map;
 using Content.Server._SW.FinanceConsole;
 using Content.Server._SW.TurretConsole;
 using Content.Server.Cargo.Components;
@@ -56,6 +59,7 @@ public sealed partial class SWBuyConsoleSystem : EntitySystem
             products.Add(product.ID);
         }
         ent.Comp.AvailableProducts = products;
+        ent.Comp.SpireProductsAvailable = HasSpireAccess(ent, ent.Comp);
         UpdateInterface(ent);
     }
 
@@ -72,9 +76,17 @@ public sealed partial class SWBuyConsoleSystem : EntitySystem
 
         return new List<EntityUid>();
     }
+    private float _spireRefreshTimer;
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        _spireRefreshTimer += frameTime;
+        if (_spireRefreshTimer >= 1f)
+        {
+            _spireRefreshTimer = 0f;
+            RefreshSpireProducts();
+        }
         var query = EntityQueryEnumerator<SWBuyConsoleComponent, SWBankAccountAccessorComponent>();
         while (query.MoveNext(out var uid, out var buyComp, out var comp))
         {
@@ -85,11 +97,48 @@ public sealed partial class SWBuyConsoleSystem : EntitySystem
             }
         }
     }
+    public void RefreshSpireProducts(EntityUid? excluded = null)
+    {
+        var consoles = EntityQueryEnumerator<SWBuyConsoleComponent>();
+        while (consoles.MoveNext(out var uid, out var comp))
+        {
+            if (comp.SpireProducts.Count == 0)
+                continue;
+            var available = HasSpireAccess(uid, comp, excluded);
+            if (available == comp.SpireProductsAvailable)
+                continue;
+            comp.SpireProductsAvailable = available;
+            UpdateInterface((uid, comp));
+        }
+    }
+
+    private bool HasSpireAccess(EntityUid console, SWBuyConsoleComponent comp, EntityUid? excluded = null)
+    {
+        if (comp.RequiredSpireCount <= 0 || !TryComp<SWConsoleFactionComponent>(console, out var faction) ||
+            string.IsNullOrEmpty(comp.SpireFaction) || faction.Faction != comp.SpireFaction)
+            return false;
+        var map = _sharedTransform.GetMapId(console);
+        if (map == MapId.Nullspace)
+            return false;
+        var count = 0;
+        var spires = EntityQueryEnumerator<SWFactionSpireComponent>();
+        while (spires.MoveNext(out var uid, out var spire))
+        {
+            if (uid == excluded || spire.OwnerFaction != faction.Faction || _sharedTransform.GetMapId(uid) != map)
+                continue;
+            if (++count >= comp.RequiredSpireCount)
+                return true;
+        }
+        return false;
+    }
+
     private void UpdateInterface(Entity<SWBuyConsoleComponent> ent)
     {
         var state = new SWBuyConsoleBounderUserInterfaceState();
         state.CurrentAmount = _swPayable.GetBalance(ent.Owner);
         state.Products = ent.Comp.AvailableProducts.ToList();
+        if (ent.Comp.SpireProductsAvailable)
+            state.SpireProducts = ent.Comp.SpireProducts.ToList();
         state.Currencies = ent.Comp.AllowedCurrencies.ToList();
         state.MaxOrderAmount = ent.Comp.MaxOrderAmount;
         _uiSystem.SetUiState(ent.Owner, SWBuyConsoleUIKey.Key, state);
@@ -113,7 +162,15 @@ public sealed partial class SWBuyConsoleSystem : EntitySystem
                 PopupType.Medium);
             return;
         }
-        if (!ent.Comp.AvailableProducts.Contains(args.CargoProductId))
+        var special = ent.Comp.SpireProducts.Contains(args.CargoProductId);
+        if (special && !HasSpireAccess(ent, ent.Comp))
+        {
+            ent.Comp.SpireProductsAvailable = false;
+            UpdateInterface(ent);
+            _swPayable.Refuse(args.Actor, "sw-economy-order-unavailable");
+            return;
+        }
+        if (!special && !ent.Comp.AvailableProducts.Contains(args.CargoProductId))
         {
             _swPayable.Refuse(args.Actor, "sw-economy-order-unavailable");
             return;
@@ -125,7 +182,8 @@ public sealed partial class SWBuyConsoleSystem : EntitySystem
         {
             totalCost[currency] = cost * args.Amount;
         }
-        _sWSharedBankSystem.FillCurrencies(ent.Comp.AllowedCurrencies, ref totalCost);
+        _sWSharedBankSystem.FillCurrencies(
+            proto.PaymentCurrencies.Count > 0 ? proto.PaymentCurrencies : ent.Comp.AllowedCurrencies, ref totalCost);
         if (_sWSharedBankSystem.TryPayAny(totalCost, account.Comp.CurrentAmount))
         {
             SpawnEntities(ent, proto.Product, args.Amount);

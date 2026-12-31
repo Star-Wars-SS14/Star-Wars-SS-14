@@ -111,8 +111,9 @@ namespace Content.Client.Cargo.BUI
             if (_menu == null)
                 return;
 
-            _menu.PopulateProducts();
             _menu.PopulateCategories();
+            _menu.PopulateProducts();
+            _menu.PopulateSpireProducts();
         }
         protected override void OnActionSucceeded(SWConsoleAction action)
         {
@@ -139,13 +140,19 @@ namespace Content.Client.Cargo.BUI
                 return;
 
             //OrderCount = cState.Count;
-            //BankBalance = 
+            //BankBalance =
             //AccountName = cState.Name;
 
             if (_menu == null)
                 return;
             _menu.CurrencyPrototypeIds = cState.Currencies;
             _menu.ProductCatalogue = cState.Products.ToHashSet();
+            _menu.SpireCatalogue = cState.SpireProducts.ToHashSet();
+            if (_product != null && !_menu.ProductCatalogue.Contains(_product.ID) && !_menu.SpireCatalogue.Contains(_product.ID))
+            {
+                _orderMenu?.Close();
+                _product = null;
+            }
             if (_orderMenu != null)
             {
                 _orderMenu.Amount.IsValid = n => n >= 1 && n <= cState.MaxOrderAmount;

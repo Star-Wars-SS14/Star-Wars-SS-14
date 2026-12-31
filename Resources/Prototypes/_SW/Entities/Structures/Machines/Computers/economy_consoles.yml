@@ -133,6 +133,12 @@
     - SWEmpireCreditCurrency
     - SWRepublicCreditCurrency
     - SWSupplyScoresEmpire
+    requiredSpireCount: 3
+    spireFaction: EmpireFaction
+    spireProducts:
+    - SWSpireElectrostaffEmpireCP
+    - SWSpireTurretEmpireCP
+    - SWSpireDroidEmpireCP
     allowedMarkets:
     - SWBaseMarket
     - SWT1WeaponMarket
@@ -210,6 +216,12 @@
     allowed:
     - SWRepublicCreditCurrency
     - SWSupplyScoresRepublic
+    requiredSpireCount: 3
+    spireFaction: RepublicFaction
+    spireProducts:
+    - SWSpireElectrostaffRepublicCP
+    - SWSpireTurretRepublicCP
+    - SWSpireDroidRepublicCP
     allowedMarkets:
     - SWBaseMarket
     - SWT1WeaponMarket
@@ -278,6 +290,8 @@
     - SWRepublicCreditCurrency
     - SWBlackMarketSupplyScores
     - SWMandalorianSupplyScores
+    requiredSpireCount: 0
+    spireProducts: []
     allowedMarkets:
     - SWBaseMarket
     - SWSpaceportMarket
@@ -308,6 +322,8 @@
   - type: SWBuyConsole
     allowed:
     - SWReinforcementScore
+    requiredSpireCount: 0
+    spireProducts: []
     allowedMarkets:
     - SWEmpiteSpaceWarMarketReinforcement
   - type: Sprite
@@ -335,6 +351,8 @@
   - type: SWBuyConsole
     allowed:
     - SWReinforcementScore
+    requiredSpireCount: 0
+    spireProducts: []
     allowedMarkets:
     - SWRepublicSpaceWarMarketReinforcement
   - type: Sprite

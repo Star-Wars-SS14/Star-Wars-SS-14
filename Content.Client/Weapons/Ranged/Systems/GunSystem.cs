@@ -6,6 +6,7 @@ using Content.Client.Items;
 using Content.Client.Weapons.Ranged.Components;
 using Content.Shared.Camera;
 using Content.Shared.CCVar;
+using Content.Shared._SW.Weapons.Ranged;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage;
 using Content.Shared.Mobs.Systems;
@@ -343,6 +344,16 @@ public sealed partial class GunSystem : SharedGunSystem
             lifetime = despawn.Lifetime;
         }
 
+        // SW start: SW muzzle flash prototypes define the flash and light color.
+        var flashColor = Color.White;
+        var lightColor = Color.FromHex("#cc8e2b");
+        if (TryComp<SWMuzzleFlashComponent>(ent, out var swFlash))
+        {
+            flashColor = swFlash.Color;
+            lightColor = swFlash.Color;
+        }
+        // SW end
+
         var anim = new Animation()
         {
             Length = TimeSpan.FromSeconds(lifetime),
@@ -355,8 +366,10 @@ public sealed partial class GunSystem : SharedGunSystem
                     InterpolationMode = AnimationInterpolationMode.Linear,
                     KeyFrames =
                     {
-                        new AnimationTrackProperty.KeyFrame(Color.White.WithAlpha(1f), 0),
-                        new AnimationTrackProperty.KeyFrame(Color.White.WithAlpha(0f), lifetime)
+                        // SW start: use the SW flash color, or white for vanilla effects.
+                        new AnimationTrackProperty.KeyFrame(flashColor.WithAlpha(1f), 0),
+                        new AnimationTrackProperty.KeyFrame(flashColor.WithAlpha(0f), lifetime)
+                        // SW end
                     }
                 }
             }
@@ -372,7 +385,9 @@ public sealed partial class GunSystem : SharedGunSystem
 
         Lights.SetEnabled(gunUid, true, light);
         Lights.SetRadius(gunUid, 2f, light);
-        Lights.SetColor(gunUid, Color.FromHex("#cc8e2b"), light);
+        // SW start: use the SW flash color, or vanilla orange for other effects.
+        Lights.SetColor(gunUid, lightColor, light);
+        // SW end
         Lights.SetEnergy(gunUid, 5f, light);
 
         var animTwo = new Animation()

@@ -37,6 +37,7 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
         SubscribeLocalEvent<SWWeaponBlockComponent, HandSelectedEvent>(OnSelectInHand);
         SubscribeLocalEvent<SWWeaponBlockComponent, HandDeselectedEvent>(OnDeselectInHand);
         SubscribeLocalEvent<SWWeaponBlockComponent, GotUnequippedHandEvent>(OnUnequippedHand);
+        SubscribeLocalEvent<SWWeaponBlockComponent, ItemToggledEvent>(OnWeaponToggled);
         SubscribeLocalEvent<MeleeWeaponComponent, MeleeHitEvent>(OnMeleeHit);
         SubscribeLocalEvent<SWWeaponBlockComponent, AttemptMeleeEvent>(OnAttemptMelee);
         SubscribeLocalEvent<SWForceUserBlockComponent, HitByLightningEvent>(OnLightningHit);
@@ -71,6 +72,12 @@ public abstract partial class SWSharedMeleeWeaponSystem : EntitySystem
     private void OnUnequippedHand(Entity<SWWeaponBlockComponent> ent, ref GotUnequippedHandEvent args)
     {
         ClearBlockUser(ent, args.User);
+    }
+
+    private void OnWeaponToggled(Entity<SWWeaponBlockComponent> ent, ref ItemToggledEvent args)
+    {
+        if (!args.Activated)
+            DisableBlock(ent);
     }
 
     private void ClearBlockUser(Entity<SWWeaponBlockComponent> ent, EntityUid user)

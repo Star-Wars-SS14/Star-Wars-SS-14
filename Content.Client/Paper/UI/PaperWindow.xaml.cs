@@ -105,6 +105,9 @@ namespace Content.Client.Paper.UI
             // Randomize the placement of any stamps based on the entity UID
             // so that there's some variety in different papers.
             StampDisplay.PlacementSeed = (int)entity;
+            //SW start: Configure stamp contrast.
+            StampDisplay.BackgroundColor = visuals.StampBackgroundColor;
+            //SW end
 
             // Initialize the background:
             PaperBackground.ModulateSelfOverride = visuals.BackgroundModulate;

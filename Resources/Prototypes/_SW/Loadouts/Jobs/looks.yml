@@ -59,6 +59,11 @@
     head: SWClothingHeadHatHoodBallamor
 
 - type: loadout
+  id: SWLoadoutIKZTHelmetRespirator
+  equipment:
+    head: SWIKZTHelmetPatrolRespirator
+
+- type: loadout
   id: SWLoadoutClothingHeadHatHoodMandalorianCloak
   equipment:
     head: SWClothingHeadHatHoodMandalorianCloak
@@ -178,6 +183,7 @@
   maxLimit: 1
   loadouts:
   - SWLoadoutClothingHeadHatHoodBallamor
+  - SWLoadoutIKZTHelmetRespirator
 
 - type: loadoutGroup
   id: SWHeadMandalorian

@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server.Explosion.EntitySystems;
+using Content.Server._SW.FieldGenerators;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Explosion;
@@ -23,8 +24,10 @@ namespace Content.Server._SW.Artillery;
 
 public sealed partial class SWOrbitalStrikeSystem : EntitySystem
 {
-    private const float OrbitalMaxIntensity = 36f;
-    private const string OrbitalExplosion = "SWOrbitalHighExplosive";
+    [Dependency] private SWFieldGeneratorSystem _fields = default!;
+    internal const float OrbitalMaxIntensity = 36f;
+    internal const string OrbitalExplosion = "SWOrbitalHighExplosive";
+    private const string FleetStrikeExplosion = "SWOrbitalStrikeHighExplosive";
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private MobThresholdSystem _thresholds = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -44,6 +47,7 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
 
     private void OnOrbitalResistance(Entity<MobThresholdsComponent> ent, ref GetExplosionResistanceEvent args)
     {
+        // Only the legacy airstrike explosion limits damage.
         if (args.ExplosionPrototype != OrbitalExplosion ||
             !TryComp<DamageableComponent>(ent, out var damageable) ||
             !TryComp<InjurableComponent>(ent, out var injurable) ||
@@ -184,8 +188,11 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
                 if (!_maps.TryGetTileRef(state.Grid, grid, coords, out var tile) || tile.Tile.IsEmpty)
                     continue;
 
+                if (_fields.TryAbsorbOrbital(coords))
+                    continue;
+
                 var final = index == strike.Impacts.Length - 1;
-                _explosions.QueueExplosion(_transform.ToMapCoordinates(coords), OrbitalExplosion,
+                _explosions.QueueExplosion(_transform.ToMapCoordinates(coords), FleetStrikeExplosion,
                     final ? strike.FinalIntensity : strike.SideIntensity, 5f,
                     Math.Min(OrbitalMaxIntensity, final ? strike.FinalMaxIntensity : strike.SideMaxIntensity), uid,
                     maxTileBreak: 1, canCreateVacuum: false);

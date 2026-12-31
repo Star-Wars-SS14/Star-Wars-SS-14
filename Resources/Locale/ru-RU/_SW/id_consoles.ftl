@@ -1,0 +1,10 @@
+ent-SWIdCardConsoleEmpire = консоль ID-карт Империи
+    .desc = Терминал для программирования ID-карт Империи.
+ent-SWIdCardConsoleRepublic = консоль ID-карт Республики
+    .desc = Терминал для программирования ID-карт Республики.
+ent-SWIdCardConsoleMandalorian = консоль ID-карт мандалорцев
+    .desc = Терминал для программирования ID-карт мандалорцев.
+ent-SWIdCardConsoleBlackSun = консоль ID-карт Чёрного Солнца
+    .desc = Терминал для программирования ID-карт Чёрного Солнца.
+ent-SWIdCardConsoleExchange = консоль ID-карт Обмена
+    .desc = Терминал для программирования ID-карт Обмена.

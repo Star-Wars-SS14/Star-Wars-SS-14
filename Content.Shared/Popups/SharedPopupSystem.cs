@@ -1,4 +1,5 @@
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Player;
 using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
@@ -18,7 +19,7 @@ public abstract partial class SharedPopupSystem : EntitySystem
     /// <param name="message">The message to display.</param>
     /// <param name="recipient">The entity whose attached player will see the popup.</param>
     /// <param name="type">Used to customize how this popup should appear visually.</param>
-    public abstract void PopupCursor(string? message, EntityUid? recipient, PopupType type = PopupType.Small);
+    public abstract void PopupCursor(string? message, EntityUid? recipient, PopupType type = PopupType.Small, Color? color = null);
 
     /// <summary>
     /// Shows a popup at a user's cursor.
@@ -26,7 +27,7 @@ public abstract partial class SharedPopupSystem : EntitySystem
     /// <param name="message">The message to display.</param>
     /// <param name="recipient">The player session that will see the popup.</param>
     /// <param name="type">Used to customize how this popup should appear visually.</param>
-    public abstract void PopupCursor(string? message, ICommonSession recipient, PopupType type = PopupType.Small);
+    public abstract void PopupCursor(string? message, ICommonSession recipient, PopupType type = PopupType.Small, Color? color = null);
 
     /// <summary>
     /// Shows a popup at some users' cursors.
@@ -35,7 +36,7 @@ public abstract partial class SharedPopupSystem : EntitySystem
     /// <param name="filter">Filter for the clients that will see this popup.</param>
     /// <param name="recordReplay">If true, this pop-up will be considered as a globally visible pop-up that gets shown during replays.</param>
     /// <param name="type">Used to customize how this popup should appear visually.</param>
-    public abstract void PopupCursor(string? message, Filter filter, bool recordReplay, PopupType type = PopupType.Small);
+    public abstract void PopupCursor(string? message, Filter filter, bool recordReplay, PopupType type = PopupType.Small, Color? color = null);
 
     /// <summary>
     /// Shows a popup at a world location to every entity in PVS range.
@@ -51,7 +52,7 @@ public abstract partial class SharedPopupSystem : EntitySystem
     /// floating point precision issues and predictive movement, so two popups at different locations with the same message in the same tick would be considered identical.
     /// The most common use case for this is when you delete an entity and spawn a popup at its location. For this you can use the NetEntity ID of the deleted entity as the prediction key.
     /// </remarks>
-    public abstract void PopupCoordinates(string? message, EntityCoordinates coordinates, PopupType type = PopupType.Small, int predictionKey = 0);
+    public abstract void PopupCoordinates(string? message, EntityCoordinates coordinates, PopupType type = PopupType.Small, int predictionKey = 0, Color? color = null);
 
     /// <summary>
     /// Variant of <see cref="PopupCoordinates(string, EntityCoordinates, PopupType)"/> that sends a popup to the player attached to some entity.
@@ -61,7 +62,7 @@ public abstract partial class SharedPopupSystem : EntitySystem
     /// <param name="recipient">The entity whose attached player will see the popup.</param>
     /// <param name="type">Used to customize how this popup should appear visually.</param>
     /// <param name="predictionKey">Additional key used to uniquely identify this popup event for prediction purposes.</param>
-    public abstract void PopupCoordinates(string? message, EntityCoordinates coordinates, EntityUid? recipient, PopupType type = PopupType.Small, int predictionKey = 0);
+    public abstract void PopupCoordinates(string? message, EntityCoordinates coordinates, EntityUid? recipient, PopupType type = PopupType.Small, int predictionKey = 0, Color? color = null);
 
     /// <summary>
     /// Variant of <see cref="PopupCoordinates(string, EntityCoordinates, PopupType)"/> that sends a popup to a specific player.
@@ -71,7 +72,7 @@ public abstract partial class SharedPopupSystem : EntitySystem
     /// <param name="recipient">The player session that will see the popup.</param>
     /// <param name="type">Used to customize how this popup should appear visually.</param>
     /// <param name="predictionKey">Additional key used to uniquely identify this popup event for prediction purposes.</param>
-    public abstract void PopupCoordinates(string? message, EntityCoordinates coordinates, ICommonSession recipient, PopupType type = PopupType.Small, int predictionKey = 0);
+    public abstract void PopupCoordinates(string? message, EntityCoordinates coordinates, ICommonSession recipient, PopupType type = PopupType.Small, int predictionKey = 0, Color? color = null);
 
     /// <summary>
     /// Filtered variant of <see cref="PopupCoordinates(string, EntityCoordinates, PopupType)"/>, which should only be used
@@ -83,7 +84,7 @@ public abstract partial class SharedPopupSystem : EntitySystem
     /// <param name="recordReplay">If true, this pop-up will be considered as a globally visible pop-up that gets shown during replays.</param>
     /// <param name="type">Used to customize how this popup should appear visually.</param>
     /// <param name="predictionKey">Additional key used to uniquely identify this popup event for prediction purposes.</param>
-    public abstract void PopupCoordinates(string? message, EntityCoordinates coordinates, Filter filter, bool recordReplay, PopupType type = PopupType.Small, int predictionKey = 0);
+    public abstract void PopupCoordinates(string? message, EntityCoordinates coordinates, Filter filter, bool recordReplay, PopupType type = PopupType.Small, int predictionKey = 0, Color? color = null);
 
     /// <summary>
     /// Shows a popup above an entity for every player in PVS range.
@@ -91,7 +92,7 @@ public abstract partial class SharedPopupSystem : EntitySystem
     /// <param name="message">The message to display.</param>
     /// <param name="uid">The entity above which to display the popup.</param>
     /// <param name="type">Used to customize how this popup should appear visually.</param>
-    public abstract void PopupEntity(string? message, EntityUid uid, PopupType type = PopupType.Small);
+    public abstract void PopupEntity(string? message, EntityUid uid, PopupType type = PopupType.Small, Color? color = null);
 
     /// <summary>
     /// Variant of <see cref="PopupEntity(string, EntityUid, PopupType)"/> that shows the popup only to some specific client.
@@ -100,7 +101,7 @@ public abstract partial class SharedPopupSystem : EntitySystem
     /// <param name="uid">The entity above which to display the popup.</param>
     /// <param name="recipient">The entity whose attached player will see the popup.</param>
     /// <param name="type">Used to customize how this popup should appear visually.</param>
-    public abstract void PopupEntity(string? message, EntityUid uid, EntityUid? recipient, PopupType type = PopupType.Small);
+    public abstract void PopupEntity(string? message, EntityUid uid, EntityUid? recipient, PopupType type = PopupType.Small, Color? color = null);
 
     /// <summary>
     /// Variant of <see cref="PopupEntity(string, EntityUid, PopupType)"/> that shows the popup only to some specific client.
@@ -109,7 +110,7 @@ public abstract partial class SharedPopupSystem : EntitySystem
     /// <param name="uid">The entity above which to display the popup.</param>
     /// <param name="recipient">The player session that will see the popup.</param>
     /// <param name="type">Used to customize how this popup should appear visually.</param>
-    public abstract void PopupEntity(string? message, EntityUid uid, ICommonSession recipient, PopupType type = PopupType.Small);
+    public abstract void PopupEntity(string? message, EntityUid uid, ICommonSession recipient, PopupType type = PopupType.Small, Color? color = null);
 
     /// <summary>
     /// Filtered variant of <see cref="PopupEntity(string, EntityUid, PopupType)"/>, which should only be used
@@ -120,7 +121,7 @@ public abstract partial class SharedPopupSystem : EntitySystem
     /// <param name="filter">Filter for the clients that will see this popup.</param>
     /// <param name="recordReplay">If true, this pop-up will be considered as a globally visible pop-up that gets shown during replays.</param>
     /// <param name="type">Used to customize how this popup should appear visually.</param>
-    public abstract void PopupEntity(string? message, EntityUid uid, Filter filter, bool recordReplay, PopupType type = PopupType.Small);
+    public abstract void PopupEntity(string? message, EntityUid uid, Filter filter, bool recordReplay, PopupType type = PopupType.Small, Color? color = null);
 
     /// <summary>
     /// Variant of <see cref="PopupEntity(string?, EntityUid, PopupType)"/> that displays <paramref name="recipientMessage"/>
@@ -210,7 +211,7 @@ public abstract partial class SharedPopupSystem : EntitySystem
 /// Common base for all popup network events.
 /// </summary>
 [Serializable, NetSerializable]
-public abstract class PopupEvent(string message, PopupType type, GameTick tick) : EntityEventArgs
+public abstract class PopupEvent(string message, PopupType type, GameTick tick, Color? color = null) : EntityEventArgs
 {
     /// <summary>
     /// The message to display.
@@ -226,6 +227,11 @@ public abstract class PopupEvent(string message, PopupType type, GameTick tick) 
     /// The game tick at which the popup was created.
     /// </summary>
     public GameTick Tick = tick;
+
+    /// <summary>
+    /// Optional color override for the popup text.
+    /// </summary>
+    public Color? Color = color;
 }
 
 /// <summary>
@@ -244,19 +250,19 @@ public interface IPopupPredictionInstance
 /// Network event for displaying a popup on the user's cursor.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class PopupCursorEvent(string message, PopupType type, GameTick tick) : PopupEvent(message, type, tick)
+public sealed class PopupCursorEvent(string message, PopupType type, GameTick tick, Color? color = null) : PopupEvent(message, type, tick, color)
 {
     /// <summary>
     /// Creates a new prediction instance for this popup event.
     /// </summary>
-    public readonly record struct PredictionInstance(string Message, PopupType Type, GameTick Tick) : IPopupPredictionInstance;
+    public readonly record struct PredictionInstance(string Message, PopupType Type, GameTick Tick, Color? Color) : IPopupPredictionInstance;
 }
 
 /// <summary>
 /// Network event for displaying a popup at a world location.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class PopupCoordinatesEvent(string message, PopupType type, GameTick tick, NetCoordinates coordinates, int predictionKey) : PopupEvent(message, type, tick)
+public sealed class PopupCoordinatesEvent(string message, PopupType type, GameTick tick, NetCoordinates coordinates, int predictionKey, Color? color = null) : PopupEvent(message, type, tick, color)
 {
     /// <summary>
     /// The coordinates where the popup should be displayed.
@@ -274,14 +280,14 @@ public sealed class PopupCoordinatesEvent(string message, PopupType type, GameTi
     /// <remarks>
     /// TODO: remove coords, as they are not used for prediction.
     /// </remarks>
-    public readonly record struct PredictionInstance(string Message, PopupType Type, GameTick Tick, int PredictionKey) : IPopupPredictionInstance;
+    public readonly record struct PredictionInstance(string Message, PopupType Type, GameTick Tick, int PredictionKey, Color? Color) : IPopupPredictionInstance;
 }
 
 /// <summary>
 /// Network event for displaying a popup above an entity.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class PopupEntityEvent(string message, PopupType type, GameTick tick, NetEntity uid) : PopupEvent(message, type, tick)
+public sealed class PopupEntityEvent(string message, PopupType type, GameTick tick, NetEntity uid, Color? color = null) : PopupEvent(message, type, tick, color)
 {
     /// <summary>
     /// The entity above which the popup should be displayed.
@@ -291,7 +297,7 @@ public sealed class PopupEntityEvent(string message, PopupType type, GameTick ti
     /// <summary>
     /// Creates a new prediction instance for this popup event.
     /// </summary>
-    public readonly record struct PredictionInstance(string Message, PopupType Type, GameTick Tick, NetEntity Uid) : IPopupPredictionInstance;
+    public readonly record struct PredictionInstance(string Message, PopupType Type, GameTick Tick, NetEntity Uid, Color? Color) : IPopupPredictionInstance;
 }
 
 /// <summary>

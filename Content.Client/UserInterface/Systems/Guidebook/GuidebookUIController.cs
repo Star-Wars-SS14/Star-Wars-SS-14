@@ -5,6 +5,7 @@ using Content.Client.Guidebook.Controls;
 using Content.Client.Lobby;
 using Content.Client.Players.PlayTimeTracking;
 using Content.Client.UserInterface.Controls;
+using Content.Client.UserInterface.Systems.Info;
 using Content.Shared.CCVar;
 using Content.Shared.Guidebook;
 using Content.Shared.Input;
@@ -28,6 +29,11 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
 
     private const int PlaytimeOpenGuidebook = 60;
 
+    // SW start: remember whether the last opening used the general book.
+    private bool _lastWasGeneral;
+    private bool _openedGeneral;
+    private string? _lastRulesId;
+    // SW end
     private GuidebookWindow? _guideWindow;
     private MenuButton? GuidebookButton => UIManager.GetActiveUIWidgetOrNull<MenuBar.Widgets.GameTopMenuBar>()?.GuidebookButton;
 
@@ -90,6 +96,11 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
         // shutdown
         _guideWindow.Dispose();
         _guideWindow = null;
+        // SW start
+        _lastWasGeneral = false;
+        _openedGeneral = false;
+        _lastRulesId = null;
+        // SW end
         CommandBinds.Unregister<GuidebookUIController>();
     }
 
@@ -177,10 +188,31 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
         if (GuidebookButton != null)
             GuidebookButton.SetClickPressed(!_guideWindow.IsOpen);
 
+        // SW start: the general book contains the active rules and project guides.
+        GuideEntryPrototype? coreRules = null;
+        // SW end
         if (guides == null)
         {
+            // SW start: keep link targets available without adding them as menu roots.
+            coreRules = UIManager.GetUIController<InfoUIController>().GetCoreRuleEntry();
             guides = _prototypeManager.EnumeratePrototypes<GuideEntryPrototype>()
+                .Where(x => x.RuleEntry || IsSWGuide(x) ||
+                    x.Text.CanonPath.StartsWith("/ServerInfo/Guidebook/ServerRules/", System.StringComparison.Ordinal))
                 .ToDictionary(x => new ProtoId<GuideEntryPrototype>(x.ID), x => (GuideEntry)x);
+            guides[coreRules.Id] = coreRules;
+            if (rootEntries == null)
+            {
+                var roots = guides.Values.Where(IsSWGuide)
+                    .Select(x => new ProtoId<GuideEntryPrototype>(x.Id)).ToHashSet();
+                foreach (var guide in guides.Values.Where(IsSWGuide))
+                    roots.ExceptWith(guide.Children);
+                roots.Add(coreRules.Id);
+                rootEntries = roots.ToList();
+            }
+            // UpdateGuides compares entries only, so force a rebuild when the roots change.
+            if (_lastWasGeneral && _lastRulesId != coreRules.Id)
+                _guideWindow.UpdateGuides(new());
+            // SW end
         }
         else if (includeChildren)
         {
@@ -194,15 +226,27 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
 
         if (selected == null)
         {
-            if (_guideWindow.Selected is { } lastEntry && guides.ContainsKey(lastEntry))
+            if ((coreRules == null || (_lastWasGeneral && _lastRulesId == coreRules.Id)) &&
+                _guideWindow.Selected is { } lastEntry && guides.ContainsKey(lastEntry))
             {
                 selected = lastEntry;
             }
             else
             {
-                selected = _configuration.GetCVar(CCVars.DefaultGuide);
+                var defaultGuide = _configuration.GetCVar(CCVars.DefaultGuide);
+                selected = coreRules == null || (!_openedGeneral && IsVisibleGuide(defaultGuide, guides, rootEntries!, coreRules))
+                    ? defaultGuide
+                    : coreRules.Id;
             }
         }
+        // SW start: fall back to active rules for unavailable general selections.
+        if (coreRules != null && (selected == null || !guides.ContainsKey(selected.Value)))
+            selected = coreRules.Id;
+        _lastWasGeneral = coreRules != null;
+        if (_lastWasGeneral)
+            _openedGeneral = true;
+        _lastRulesId = coreRules?.Id;
+        // SW end
         var changed = _guideWindow.UpdateGuides(guides, rootEntries, forceRoot, selected);
 
         // Expand up to depth-2.
@@ -214,6 +258,33 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
 
         _guideWindow.OpenCenteredRight();
     }
+
+    // SW start: match the tree's rule-entry filtering when choosing a default page.
+    private static bool IsVisibleGuide(ProtoId<GuideEntryPrototype> target,
+        Dictionary<ProtoId<GuideEntryPrototype>, GuideEntry> guides,
+        List<ProtoId<GuideEntryPrototype>> roots,
+        GuideEntryPrototype coreRules)
+    {
+        var pending = new Stack<ProtoId<GuideEntryPrototype>>(roots);
+        var visited = new HashSet<ProtoId<GuideEntryPrototype>>();
+        while (pending.TryPop(out var id))
+        {
+            if (!visited.Add(id) || !guides.TryGetValue(id, out var entry) ||
+                (entry.RuleEntry && entry.Id != coreRules.Id))
+                continue;
+            if (id == target)
+                return true;
+            foreach (var child in entry.Children)
+                pending.Push(child);
+        }
+        return false;
+    }
+    // SW end
+
+    // SW start: project guide resources share this directory.
+    private static bool IsSWGuide(GuideEntry entry) =>
+        entry.Text.CanonPath.StartsWith("/ServerInfo/_SW/Guidebook/", System.StringComparison.Ordinal);
+    // SW end
 
     public void OpenGuidebook(
         List<ProtoId<GuideEntryPrototype>> guideList,

@@ -32,7 +32,7 @@
   name: kyber crystal (blue)
   components:
   - type: SWSaberCrystal
-    color: "#3688FF"
+    color: "#0052FF"
   - type: Sprite
     state: bluecr
 
@@ -42,7 +42,7 @@
   name: kyber crystal (white-blue)
   components:
   - type: SWSaberCrystal
-    color: "#8DDFFF"
+    color: "#00DFFF"
   - type: Sprite
     state: golubcr
 
@@ -52,7 +52,7 @@
   name: kyber crystal (green)
   components:
   - type: SWSaberCrystal
-    color: "#35E870"
+    color: "#00FF33"
   - type: Sprite
     state: greencr
 
@@ -62,7 +62,7 @@
   name: kyber crystal (indigo)
   components:
   - type: SWSaberCrystal
-    color: "#4B42B5"
+    color: "#4900FF"
   - type: Sprite
     state: indigocr
 
@@ -72,7 +72,7 @@
   name: kyber crystal (orange)
   components:
   - type: SWSaberCrystal
-    color: "#FF9A35"
+    color: "#FF8800"
   - type: Sprite
     state: orangecr
 
@@ -82,7 +82,7 @@
   name: kyber crystal (pink)
   components:
   - type: SWSaberCrystal
-    color: "#FF80C5"
+    color: "#FF008C"
   - type: Sprite
     state: pinkcr
 
@@ -92,7 +92,7 @@
   name: kyber crystal (purple)
   components:
   - type: SWSaberCrystal
-    color: "#BC68F0"
+    color: "#AE00FF"
   - type: Sprite
     state: purplecr
 
@@ -102,7 +102,7 @@
   name: kyber crystal (red)
   components:
   - type: SWSaberCrystal
-    color: "#FF4040"
+    color: "#FF0000"
   - type: Sprite
     state: redcr
 
@@ -112,7 +112,7 @@
   name: kyber crystal (red-orange)
   components:
   - type: SWSaberCrystal
-    color: "#FF6432"
+    color: "#FF4000"
   - type: Sprite
     state: redorangecr
 
@@ -122,7 +122,7 @@
   name: kyber crystal (yellow)
   components:
   - type: SWSaberCrystal
-    color: "#FFE54A"
+    color: "#FFE500"
   - type: Sprite
     state: yellowcr
 
@@ -132,6 +132,6 @@
   name: kyber crystal (yellow-green)
   components:
   - type: SWSaberCrystal
-    color: "#B6F052"
+    color: "#9DFF00"
   - type: Sprite
     state: yellowgreencr

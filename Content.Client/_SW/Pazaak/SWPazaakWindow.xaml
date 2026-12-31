@@ -1,0 +1,62 @@
+<ui:SWTerminalWindow xmlns="https://spacestation14.io"
+    xmlns:ui="clr-namespace:Content.Client._SW.UserInterface"
+    xmlns:pazaak="clr-namespace:Content.Client._SW.Pazaak"
+    SetSize="980 640" MinSize="980 640" Title="{Loc 'sw-pazaak-title'}">
+    <BoxContainer Orientation="Vertical" SeparationOverride="5">
+        <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+            <Label Name="Status" HorizontalExpand="True" ClipText="True" StyleClasses="SWTermHeading" />
+            <pazaak:SWPazaakTimer Name="HeaderTimer" />
+            <Button Name="RulesButton" Text="{Loc 'sw-pazaak-rules-button'}" StyleClasses="SWTermButton" />
+        </BoxContainer>
+        <BoxContainer Name="RulesPanel" Orientation="Vertical" Visible="False" SeparationOverride="8" VerticalExpand="True">
+            <ScrollContainer VerticalExpand="True" HorizontalExpand="True" HScrollEnabled="False">
+                <RichTextLabel Name="Rules" HorizontalExpand="True" StyleClasses="SWTermText" />
+            </ScrollContainer>
+            <Button Name="CloseRules" Text="{Loc 'sw-pazaak-back'}" StyleClasses="SWTermButton" />
+        </BoxContainer>
+        <BoxContainer Name="Lobby" Orientation="Vertical" SeparationOverride="7">
+            <Label Name="Invitation" StyleClasses="SWTermHeading" ClipText="True" />
+            <RichTextLabel Name="OfferWarning1" HorizontalExpand="True" StyleClasses="SWTermText" />
+            <RichTextLabel Name="OfferWarning2" HorizontalExpand="True" StyleClasses="SWTermText" />
+            <RichTextLabel Name="DraftNotice" HorizontalExpand="True" StyleClasses="SWTermText" Visible="False" />
+            <BoxContainer Name="FirstView" Orientation="Vertical" SeparationOverride="8">
+                <pazaak:SWPazaakWelcome HorizontalExpand="True" />
+                <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                    <Button Name="Train" Text="{Loc 'sw-pazaak-train'}" StyleClasses="SWTermButton" />
+                    <Button Name="Stake" StyleClasses="SWTermButton" />
+                    <Button Name="Invite" Text="{Loc 'sw-pazaak-invite'}" StyleClasses="SWTermButton" />
+                    <Button Name="Accept" Text="{Loc 'sw-pazaak-accept'}" StyleClasses="SWTermButton" />
+                    <Button Name="Cancel" Text="{Loc 'sw-pazaak-cancel'}" StyleClasses="SWTermButton" />
+                    <Button Name="EditDeck" Text="{Loc 'sw-pazaak-edit'}" StyleClasses="SWTermButton" />
+                </BoxContainer>
+            </BoxContainer>
+            <BoxContainer Name="Editor" Orientation="Vertical" SeparationOverride="8" Visible="False">
+                <RichTextLabel Name="DeckHelp" HorizontalExpand="True" StyleClasses="SWTermText" />
+                <BoxContainer Name="Deck" Orientation="Horizontal" SeparationOverride="4" />
+                <BoxContainer Name="Catalog" Orientation="Horizontal" SeparationOverride="4" />
+                <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                    <Button Name="ResetDeck" Text="{Loc 'sw-pazaak-reset'}" StyleClasses="SWTermButton" />
+                    <Button Name="SaveDeck" Text="{Loc 'sw-pazaak-save'}" StyleClasses="SWTermButton" />
+                    <Button Name="CloseEditor" Text="{Loc 'sw-pazaak-back'}" StyleClasses="SWTermButton" />
+                    <Label Name="DeckCount" StyleClasses="SWTermText" />
+                </BoxContainer>
+            </BoxContainer>
+        </BoxContainer>
+        <RichTextLabel Name="Spectator" HorizontalExpand="True" Visible="False" StyleClasses="SWTermHeading" />
+        <BoxContainer Name="Game" Orientation="Vertical" SeparationOverride="5" Visible="False">
+            <pazaak:SWPazaakBoard Name="Board" HorizontalExpand="True" />
+            <RichTextLabel Name="ResultDetail" HorizontalExpand="True" Visible="False" StyleClasses="SWTermText" />
+            <Label Name="HandCaption" StyleClasses="SWTermHeading" />
+            <BoxContainer Name="Hand" Orientation="Horizontal" SeparationOverride="6" />
+            <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                <Button Name="Sign" Text="{Loc 'sw-pazaak-sign'}" StyleClasses="SWTermButton" />
+                <Button Name="Play" Text="{Loc 'sw-pazaak-play'}" StyleClasses="SWTermButton" />
+                <Button Name="Next" Text="{Loc 'sw-pazaak-next'}" StyleClasses="SWTermButton" />
+                <Button Name="Stand" Text="{Loc 'sw-pazaak-stand'}" StyleClasses="SWTermButton" />
+                <Button Name="Surrender" Text="{Loc 'sw-pazaak-surrender'}" StyleClasses="SWTermButton" />
+                <Button Name="Back" Text="{Loc 'sw-pazaak-back'}" StyleClasses="SWTermButton" />
+            </BoxContainer>
+            <RichTextLabel Name="Warning" HorizontalExpand="True" StyleClasses="SWTermText" />
+        </BoxContainer>
+    </BoxContainer>
+</ui:SWTerminalWindow>

@@ -92,7 +92,7 @@ public sealed partial class SWSubtleMessageSystem : EntitySystem
     {
         return _adminManager.IsAdmin(source) &&
                source.AttachedEntity == sourceEntity &&
-               EntityManager.EntityExists(sourceEntity) &&
+               Exists(sourceEntity) &&
                HasComp<SWAdminSubtleMessageComponent>(sourceEntity);
     }
 

@@ -466,17 +466,24 @@ internal static class SWFieldGeometry
         var radiusSquared = radius * radius;
         // Drop surface triangles that cross the boundary rather than projecting their
         // vertices onto it, which can create long, degenerate slivers.
-        if (!surfaceOnly || (Vector2.DistanceSquared(a0, center) <= radiusSquared &&
-                             Vector2.DistanceSquared(a1, center) <= radiusSquared &&
-                             Vector2.DistanceSquared(b1, center) <= radiusSquared))
+        var includeFirst = true;
+        var includeSecond = true;
+        if (surfaceOnly)
+        {
+            if (Vector2.DistanceSquared(a0, center) > radiusSquared)
+                return;
+            includeFirst = Vector2.DistanceSquared(a1, center) <= radiusSquared;
+            if (Vector2.DistanceSquared(b1, center) > radiusSquared)
+                return;
+            includeSecond = Vector2.DistanceSquared(b0, center) <= radiusSquared;
+        }
+        if (includeFirst)
         {
             Add(output, a0, innerColor);
             Add(output, a1, outerColor);
             Add(output, b1, outerColor);
         }
-        if (!surfaceOnly || (Vector2.DistanceSquared(a0, center) <= radiusSquared &&
-                             Vector2.DistanceSquared(b1, center) <= radiusSquared &&
-                             Vector2.DistanceSquared(b0, center) <= radiusSquared))
+        if (includeSecond)
         {
             Add(output, a0, innerColor);
             Add(output, b1, outerColor);

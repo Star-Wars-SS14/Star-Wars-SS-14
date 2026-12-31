@@ -51,6 +51,7 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
         SubscribeLocalEvent<SWFieldGeneratorComponent, SWFieldGeneratorPowerMessage>(OnPowerMessage);
         SubscribeLocalEvent<SWFieldGeneratorComponent, SWFieldGeneratorRadiusMessage>(OnRadiusMessage);
         SubscribeLocalEvent<SWFieldGeneratorComponent, ExaminedEvent>(OnExamine);
+        SubscribeLocalEvent<SWFieldGeneratorComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<SWFieldGeneratorComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<SWFieldBoundaryComponent, StartCollideEvent>(OnContact);
         SubscribeLocalEvent<SWFieldBoundaryComponent, ComponentShutdown>(OnBoundaryShutdown);
@@ -66,12 +67,7 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
         if (TryComp<GhostComponent>(user, out var ghost))
         {
             // Follow the standard same-map remote UI privileges of a real, attached admin ghost.
-            return ghost.CanGhostInteract &&
-                   HasComp<IgnoreUIRangeComponent>(user) &&
-                   HasComp<BypassInteractionChecksComponent>(user) &&
-                   TryComp<ActorComponent>(user, out var actor) &&
-                   actor.PlayerSession.AttachedEntity == user &&
-                   _admins.HasAdminFlag(actor.PlayerSession, AdminFlags.Admin) &&
+            return IsAuthorizedAdminGhost(user, ghost) &&
                    Transform(user).MapID == Transform(generator).MapID &&
                    _blocker.CanInteract(user, generator) &&
                    _blocker.CanComplexInteract(user);
@@ -82,6 +78,14 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
                _interaction.IsAccessible(user, generator) &&
                _interaction.InRangeUnobstructed(user, generator, range: 2.5f);
     }
+
+    private bool IsAuthorizedAdminGhost(EntityUid user, GhostComponent ghost) =>
+        ghost.CanGhostInteract &&
+        HasComp<IgnoreUIRangeComponent>(user) &&
+        HasComp<BypassInteractionChecksComponent>(user) &&
+        TryComp<ActorComponent>(user, out var actor) &&
+        actor.PlayerSession.AttachedEntity == user &&
+        _admins.HasAdminFlag(actor.PlayerSession, AdminFlags.Admin);
 
     private void OnOpenAttempt(Entity<SWFieldGeneratorComponent> ent, ref ActivatableUIOpenAttemptEvent args)
     {
@@ -140,6 +144,22 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
 
     private TimeSpan EntityTime(EntityUid uid) => _timing.CurTime - _metadata.GetPauseTime(uid);
 
+    private void OnMapInit(Entity<SWFieldGeneratorComponent> ent, ref MapInitEvent args)
+    {
+        // Older maps can specify active without the saved logical power state.
+        var enabled = ent.Comp.Enabled || ent.Comp.Active;
+        ent.Comp.Active = false;
+        ent.Comp.Enabled = enabled && Transform(ent).GridUid != null && Transform(ent).Anchored;
+        if (ent.Comp.Charge <= 0)
+            ent.Comp.Depleted = true;
+        else if (ent.Comp.Charge >= 500)
+            ent.Comp.Depleted = false;
+
+        // Recreate runtime state through the same path used by the power control.
+        SetActiveInternal(ent, ent.Comp.Enabled && !ent.Comp.Depleted, false);
+        Dirty(ent);
+    }
+
     private void OnShutdown(Entity<SWFieldGeneratorComponent> ent, ref ComponentShutdown args)
     {
         ent.Comp.Enabled = false;
@@ -165,13 +185,13 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
             return;
 
         var now = EntityTime(ent.Owner);
-        if (!active && ent.Comp.Active)
+        if (!active)
         {
             // Freeze the visible edge during its fade while retaining the requested target.
             ent.Comp.StartRadius = ent.Comp.RadiusAt(now);
             ent.Comp.ResizeStart = now;
         }
-        else if (active)
+        else
         {
             // An inactive generator starts at its configured target.
             ent.Comp.StartRadius = 0f;
@@ -190,7 +210,7 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
             return;
         }
 
-        var uid = Spawn(null, new EntityCoordinates(ent, Vector2.Zero));
+        var uid = Spawn("SWFieldBoundary", new EntityCoordinates(ent, Vector2.Zero));
         ent.Comp.Boundary = uid;
         Dirty(ent);
         // Register this local-only component before physics initialization ensures it.
@@ -231,6 +251,8 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
             return;
 
         args.Cancelled = true;
+        if (args.Component.ProjectileSpent || args.Component is { OnlyCollideWhenShot: true, Weapon: null })
+            return;
         PruneContacts(ent.Comp);
         if (ent.Comp.Contacts.TryGetValue(args.ProjUid, out var previous) && previous == _timing.CurTime)
             return;
@@ -239,6 +261,7 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
         Impact((ent.Comp.Generator, generator), point, generator.Particle ? 40 : 25, false);
         if (args.Component.DeleteOnCollide)
         {
+            args.Component.ProjectileSpent = true;
             QueueDel(args.ProjUid);
         }
         else
@@ -257,8 +280,7 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
     {
         if (!TryComp<SWFieldGeneratorComponent>(ent.Comp.Generator, out var generator) || !generator.Active ||
             generator.Boundary != ent.Owner || !generator.Particle ||
-            (TryComp<ProjectileComponent>(args.OtherEntity, out var projectile) &&
-             (!HasComp<ThrownItemComponent>(args.OtherEntity) || !projectile.OnlyCollideWhenShot || projectile.Weapon != null)) ||
+            UsesProjectileContactHandler(args.OtherEntity) ||
             args.OtherBody.BodyType == BodyType.Static)
             return;
 
@@ -269,6 +291,10 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
         var point = args.PointCount > 0 ? args.WorldPoints[0] : _transform.GetWorldPosition(args.OtherEntity);
         Impact((ent.Comp.Generator, generator), point, 10, false);
     }
+
+    private bool UsesProjectileContactHandler(EntityUid uid) =>
+        TryComp<ProjectileComponent>(uid, out var projectile) &&
+        (!HasComp<ThrownItemComponent>(uid) || !projectile.OnlyCollideWhenShot || projectile.Weapon != null);
 
     private void PruneContacts(SWFieldBoundaryComponent boundary)
     {
@@ -360,7 +386,8 @@ public sealed partial class SWFieldGeneratorSystem : EntitySystem
                 field.Enabled = false;
                 SetActive((uid, field), false);
             }
-            if (field.Charge >= 1000 || _timing.CurTime - field.LastHit < TimeSpan.FromSeconds(5))
+            if (field.Charge >= 1000 ||
+                (field.LastHit is { } lastHit && _timing.CurTime - lastHit < TimeSpan.FromSeconds(5)))
                 continue;
             field.Charge = Math.Min(1000, field.Charge + 50 * frameTime);
             Dirty(uid, field);

@@ -30,9 +30,10 @@ public sealed partial class SWFieldGeneratorComponent : Component
     public float PhysicsRadiusAt(TimeSpan now) =>
         MathF.Round(RadiusAt(now) * 4f, MidpointRounding.AwayFromZero) / 4f;
     [DataField, AutoNetworkedField] public float Charge = 1000;
-    public bool Enabled;
-    public bool Depleted;
-    public TimeSpan LastHit;
+    [DataField] public bool Enabled;
+    [DataField] public bool Depleted;
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan? LastHit;
     [AutoNetworkedField] public EntityUid? Boundary;
     public bool PvsActive;
     public TimeSpan? HideAt;

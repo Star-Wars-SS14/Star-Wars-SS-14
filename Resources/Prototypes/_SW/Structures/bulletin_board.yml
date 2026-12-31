@@ -47,3 +47,20 @@
     - SWBoardQuestFarnell
     - SWBoardQuestStormCaller
     - SWBoardQuestZ1
+    maxStartersPerPool: 2
+    starterPools:
+    # Group by supplier to guarantee at least one farming order.
+    - - SWBoardQuestThirdShiftLunch
+      - SWBoardQuestBormuBait
+      - SWBoardQuestFlightRations
+      - SWBoardQuestCrunchProtocol
+      - SWBoardQuestPricklyHedge
+      - SWBoardQuestHelmetStandIn
+    # Guarantee at least one factory order independently.
+    - - SWBoardQuestPenArmor
+      - SWBoardQuestThreadedSoup
+      - SWBoardQuestLiftStrike
+      - SWBoardQuestTrainingAlarm
+      - SWBoardQuestCornerShot
+      - SWBoardQuestLostLuggage
+      - SWBoardQuestGuaranteedScarecrow

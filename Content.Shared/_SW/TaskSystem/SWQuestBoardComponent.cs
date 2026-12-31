@@ -21,6 +21,13 @@ public sealed partial class SWQuestBoardComponent : Component
     [DataField]
     public List<ProtoId<SWBoardQuestPrototype>> Starters = new();
 
+    [DataField]
+    public int MaxStartersPerPool = 2;
+
+    // Each pool contributes a uniformly chosen count up to the configured limit.
+    [DataField]
+    public List<List<ProtoId<SWBoardQuestPrototype>>> StarterPools = new();
+
     [DataField] public SoundPathSpecifier BeepSound = new("/Audio/_SW/board/beep_board.ogg");
     [DataField] public SoundPathSpecifier BuzzSound = new("/Audio/_RMC14/Machines/buzz_two.ogg");
     [DataField] public SoundPathSpecifier NewTaskSound = new("/Audio/_SW/board/new_task.ogg");

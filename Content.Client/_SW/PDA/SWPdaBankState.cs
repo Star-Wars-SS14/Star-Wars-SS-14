@@ -33,7 +33,7 @@ public sealed class SWPdaBankState
             Revision = revision;
             ResetBalance();
         }
-        else if (!HasCard)
+        else if (!hasCard)
         {
             ResetBalance();
         }

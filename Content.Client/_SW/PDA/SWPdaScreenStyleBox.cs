@@ -28,7 +28,6 @@ public sealed class SWPdaScreenStyleBox : StyleBoxTexture
     {
         _timing = IoCManager.Resolve<IGameTiming>();
         Texture = IoCManager.Resolve<IResourceCache>().GetResource<TextureResource>(TexturePath);
-        SetPatchMargin(Margin.All, 12);
 
         var prototypes = IoCManager.Resolve<IPrototypeManager>();
         if (prototypes.TryIndex<ShaderPrototype>(ShaderId, out var prototype))

@@ -279,15 +279,15 @@ public sealed partial class SWRadioMissionSystem : EntitySystem
         mission.Resolved = true;
         mission.Won = won;
         SetMicrophone(mission, false);
-        if (!HasComp<SWPairedObjectiveComponent>(uid))
+        if (!HasComp<SWPairedObjectiveComponent>(uid) && TryComp<SWTaskComponent>(uid, out var task))
         {
-            if (won && TryComp<SWTaskComponent>(uid, out var task))
+            task.Completeness = won ? 1 : 0;
+            if (won)
             {
-                task.Completeness = 1;
                 RaiseLocalEvent(uid, new SWOnTaskCompleteEvent());
             }
             else if (destroyed && mission.HiddenCountertask is { } countertask &&
-                     TryComp<SWTaskComponent>(uid, out var sourceTask) && ValidHiddenCountertask(countertask, sourceTask.OwningFaction))
+                     ValidHiddenCountertask(countertask, task.OwningFaction))
             {
                 var counter = _tasks.AddTask(countertask.Faction, countertask.Task.Id);
                 if (counter is { } completed)

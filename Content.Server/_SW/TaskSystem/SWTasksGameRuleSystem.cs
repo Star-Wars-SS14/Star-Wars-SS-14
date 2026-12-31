@@ -180,27 +180,25 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
 
     protected override void ActiveTick(EntityUid uid, SWTaskGameruleComponent component, GameRuleComponent gameRule, float frameTime)
     {
-        if (component.ManualTasksOnly)
+        if (!component.ManualTasksOnly)
         {
-            return;
-        }
-
-        if (!component.StartTasksAdded && component.TimeToAddStartTasks <= _timing.CurTime)
-        {
-            AddStartTasks();
-            component.StartTasksAdded = true;
-        }
-
-        var query = EntityQueryEnumerator<SWTaskContainerComponent>();
-        while (query.MoveNext(out var factionUid, out var comp))
-        {
-            if (comp.NextAddTime <= _timing.CurTime)
+            if (!component.StartTasksAdded && component.TimeToAddStartTasks <= _timing.CurTime)
             {
-                TryPrototype(factionUid, out var proto);
-                if (proto != null)
+                AddStartTasks();
+                component.StartTasksAdded = true;
+            }
+
+            var query = EntityQueryEnumerator<SWTaskContainerComponent>();
+            while (query.MoveNext(out var factionUid, out var comp))
+            {
+                if (comp.NextAddTime <= _timing.CurTime)
                 {
-                    AddRandomTask(new Entity<SWTaskContainerComponent>(factionUid, comp), proto.ID);
-                    comp.NextAddTime = _timing.CurTime + TimeSpan.FromSeconds(_timerSpeedup.Scale(comp.AddIntervalInSeconds));
+                    TryPrototype(factionUid, out var proto);
+                    if (proto != null)
+                    {
+                        AddRandomTask(new Entity<SWTaskContainerComponent>(factionUid, comp), proto.ID);
+                        comp.NextAddTime = _timing.CurTime + TimeSpan.FromSeconds(_timerSpeedup.Scale(comp.AddIntervalInSeconds));
+                    }
                 }
             }
         }

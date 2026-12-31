@@ -98,3 +98,4 @@ ent-ActionSWDroidOrderDismiss = Отставить!
 
 ent-SWMobDroidRepublic = { ent-SWMobDroid }
     .desc = { ent-SWMobDroid.desc }
+    .suffix = ИИ, Республика

@@ -40,6 +40,7 @@ public sealed partial class SWSpireTurretSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<SWSpireTurretComponent, ComponentInit>(OnInit);
+        SubscribeLocalEvent<SWSpireTurretComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<SWSpireTurretComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<SWSpireTurretComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<SWSpireTurretComponent, SWTargetingProviderAvailableEvent>(OnProviderAvailable);
@@ -67,6 +68,12 @@ public sealed partial class SWSpireTurretSystem : EntitySystem
         }
 
         ent.Comp.SettingsInitialized = true;
+    }
+
+    private void OnStartup(Entity<SWSpireTurretComponent> ent, ref ComponentStartup args)
+    {
+        // Initialized map saves do not receive MapInit again, so restore the runtime-only target link.
+        _targeting.RegisterTarget(ent, ent);
     }
 
     private void OnMapInit(Entity<SWSpireTurretComponent> ent, ref MapInitEvent args)

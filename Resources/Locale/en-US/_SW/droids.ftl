@@ -99,3 +99,4 @@ ent-SWDroidControlConsoleRepublic = republic droid control console
 
 ent-SWMobDroidRepublic = { ent-SWMobDroid }
     .desc = { ent-SWMobDroid.desc }
+    .suffix = AI, Republic

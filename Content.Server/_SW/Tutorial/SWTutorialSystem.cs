@@ -63,7 +63,8 @@ public sealed partial class SWTutorialSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<PlayerJoinedLobbyEvent>(OnPlayerJoinedLobby);
+        if (SWTutorialAvailability.PlayerAccessEnabled)
+            SubscribeLocalEvent<PlayerJoinedLobbyEvent>(OnPlayerJoinedLobby);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
         SubscribeLocalEvent<GhostAttemptHandleEvent>(OnGhostAttempt);
         SubscribeLocalEvent<PlayerBeforeSpawnEvent>(OnBeforeSpawn);
@@ -366,6 +367,9 @@ public sealed partial class SWTutorialSystem : EntitySystem
 
     private void OnChoice(SWTutorialChoiceEvent ev, EntitySessionEventArgs args)
     {
+        if (!SWTutorialAvailability.PlayerAccessEnabled)
+            return;
+
         var session = args.SenderSession;
         switch (ev.Choice)
         {

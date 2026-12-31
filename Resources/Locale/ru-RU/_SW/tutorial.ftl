@@ -99,3 +99,4 @@ ent-SWTutorialFaction = учебная сторона
     .desc = Существует только на учебной площадке.
 ent-SWTutorialEnemyFaction = учебный противник
     .desc = Существует только на учебной площадке.
+sw-tutorial-error-unavailable = Обучение временно недоступно.

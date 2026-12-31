@@ -4,6 +4,13 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._SW.Tutorial;
 
+// Player access is temporarily disabled; restore the commented line to enable it.
+public static class SWTutorialAvailability
+{
+    // public static readonly bool PlayerAccessEnabled = true;
+    public static readonly bool PlayerAccessEnabled = false;
+}
+
 /// <summary>
 /// Play-time tracker names used as persistent flags. The tracker table already stores any string per player,
 /// so the flags need no database migration. The client's playtime window only lists job trackers.

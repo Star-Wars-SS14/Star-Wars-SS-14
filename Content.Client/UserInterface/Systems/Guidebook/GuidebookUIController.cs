@@ -29,6 +29,10 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
 
     private const int PlaytimeOpenGuidebook = 60;
 
+    // SW start: remember whether the last opening used the general book.
+    private bool _lastWasGeneral;
+    private string? _lastRulesId;
+    // SW end
     private GuidebookWindow? _guideWindow;
     private MenuButton? GuidebookButton => UIManager.GetActiveUIWidgetOrNull<MenuBar.Widgets.GameTopMenuBar>()?.GuidebookButton;
 
@@ -91,6 +95,10 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
         // shutdown
         _guideWindow.Dispose();
         _guideWindow = null;
+        // SW start
+        _lastWasGeneral = false;
+        _lastRulesId = null;
+        // SW end
         CommandBinds.Unregister<GuidebookUIController>();
     }
 
@@ -178,15 +186,30 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
         if (GuidebookButton != null)
             GuidebookButton.SetClickPressed(!_guideWindow.IsOpen);
 
-        // SW start: limit the general guidebook to project material and server rules.
-        var coreRules = guides == null ? UIManager.GetUIController<InfoUIController>().GetCoreRuleEntry() : null;
+        // SW start: the general book contains the active rules and project guides.
+        GuideEntryPrototype? coreRules = null;
         // SW end
         if (guides == null)
         {
-            // SW start: restrict the general guidebook to project material and rules.
+            // SW start: keep link targets available without adding them as menu roots.
+            coreRules = UIManager.GetUIController<InfoUIController>().GetCoreRuleEntry();
             guides = _prototypeManager.EnumeratePrototypes<GuideEntryPrototype>()
-                .Where(x => x.RuleEntry || x.Id == coreRules!.Id || IsSWGuide(x))
+                .Where(x => x.RuleEntry || IsSWGuide(x) ||
+                    x.Text.CanonPath.StartsWith("/ServerInfo/Guidebook/ServerRules/", System.StringComparison.Ordinal))
                 .ToDictionary(x => new ProtoId<GuideEntryPrototype>(x.ID), x => (GuideEntry)x);
+            guides[coreRules.Id] = coreRules;
+            if (rootEntries == null)
+            {
+                var roots = guides.Values.Where(IsSWGuide)
+                    .Select(x => new ProtoId<GuideEntryPrototype>(x.Id)).ToHashSet();
+                foreach (var guide in guides.Values.Where(IsSWGuide))
+                    roots.ExceptWith(guide.Children);
+                roots.Add(coreRules.Id);
+                rootEntries = roots.ToList();
+            }
+            // UpdateGuides compares entries only, so force a rebuild when the roots change.
+            if (_lastWasGeneral && _lastRulesId != coreRules.Id)
+                _guideWindow.UpdateGuides(new());
             // SW end
         }
         else if (includeChildren)
@@ -201,20 +224,21 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
 
         if (selected == null)
         {
-            if (_guideWindow.Selected is { } lastEntry && guides.ContainsKey(lastEntry))
+            if ((coreRules == null || (_lastWasGeneral && _lastRulesId == coreRules.Id)) &&
+                _guideWindow.Selected is { } lastEntry && guides.ContainsKey(lastEntry))
             {
                 selected = lastEntry;
             }
             else
             {
-                selected = _configuration.GetCVar(CCVars.DefaultGuide);
+                selected = coreRules != null ? coreRules.Id : _configuration.GetCVar(CCVars.DefaultGuide);
             }
         }
         // SW start: fall back to active rules for unavailable general selections.
-        if (coreRules != null && (selected == null || !guides.TryGetValue(selected.Value, out var selectedGuide) ||
-            (selectedGuide.RuleEntry && selectedGuide.Id != coreRules.Id &&
-             !IsSWGuide(selectedGuide))))
+        if (coreRules != null && (selected == null || !guides.ContainsKey(selected.Value)))
             selected = coreRules.Id;
+        _lastWasGeneral = coreRules != null;
+        _lastRulesId = coreRules?.Id;
         // SW end
         var changed = _guideWindow.UpdateGuides(guides, rootEntries, forceRoot, selected);
 

@@ -376,7 +376,9 @@ public sealed partial class RoundEndSummaryWindow : DefaultWindow
             p.PlayerOOCName.ToLowerInvariant();
 
         static string GetRoleKey(RoundEndPlayerInfo p) =>
-            (p.Observer ? "zzz_observer" : p.Role).ToLowerInvariant();
+            // SW start - sort by the displayed role name
+            (p.Observer ? "zzz_observer" : Loc.TryGetString(p.Role, out var role) ? role : p.Role).ToLowerInvariant();
+            // SW end
 
         static int GetPlayerTypeSortKey(RoundEndPlayerInfo p) =>
             p.Antag ? 1 : p.Familiar ? 2 : p.Observer ? 4 : 3;

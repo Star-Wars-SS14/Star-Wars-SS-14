@@ -1,0 +1,43 @@
+- type: entity
+  id: SWVehicleRamDebrisBase
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      debris:
+        shape: !type:PhysShapeCircle
+          radius: 0.05
+        hard: false
+        density: 1
+  - type: TimedDespawn
+    lifetime: 1.5
+  - type: Sprite
+    drawdepth: Effects
+    scale: 0.3, 0.3
+
+- type: entity
+  id: SWVehicleRamWoodDebris
+  parent: SWVehicleRamDebrisBase
+  components:
+  - type: Sprite
+    sprite: Objects/Materials/materials.rsi
+    state: wood
+
+- type: entity
+  id: SWVehicleRamMetalDebris
+  parent: SWVehicleRamDebrisBase
+  components:
+  - type: Sprite
+    sprite: Objects/Materials/Sheets/metal.rsi
+    state: steel
+
+- type: entity
+  id: SWVehicleRamSandDebris
+  parent: SWVehicleRamDebrisBase
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/Barricades/barricade.rsi
+    state: sandbag

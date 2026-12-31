@@ -109,3 +109,8 @@ ent-ActionSWDroidOrderAttack = Стреляй!
 
 ent-ActionSWDroidOrderDismiss = Отставить!
     .desc = Подконтрольные дроиды прекращают выполнение текущего приказа.
+
+sw-droid-command-missing-ai-core = Установите ядро ИИ для приказов.
+
+sw-droid-command-defence-commander = Вы командуете этим дроидом через консоль обороны.
+sw-droid-command-order-not-delivered = Ни один дроид не получил приказ.

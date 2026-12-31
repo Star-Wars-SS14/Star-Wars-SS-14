@@ -1,3 +1,6 @@
+using Content.Server._SW.GlobalWar;
+using Content.Server._SW.GlobalWar.Identity;
+using Content.Shared._SW.GlobalWar;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.NPC.HTN;
@@ -21,18 +24,19 @@ namespace Content.Server._SW.Droids;
 public sealed partial class SWDroidPersonalityHostComponent : Component
 {
     [DataField] public bool Enabled = true;
+    [DataField] public float MinimumCharge = 0.6f;
     [DataField(required: true)] public ComponentRegistry RoleComponents = new();
     [DataField(required: true)] public Dictionary<string, string> RoleDescriptions = new();
 
     public string? PublishedDescription;
+    public string? PublishedFaction;
     public bool HadPower;
 }
 
-[RegisterComponent]
-public sealed partial class SWDroidPersonalityModuleComponent : Component;
-
 public sealed partial class SWDroidPersonalitySystem : EntitySystem
 {
+    [Dependency] private SWGlobalWarGameruleSystem _war = default!;
+    [Dependency] private SWGlobalWarIdentitySystem _identity = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private PowerCellSystem _power = default!;
     [Dependency] private SharedBorgSystem _borg = default!;
@@ -68,7 +72,7 @@ public sealed partial class SWDroidPersonalitySystem : EntitySystem
         var query = EntityQueryEnumerator<SWDroidPersonalityHostComponent>();
         while (query.MoveNext(out var uid, out var host))
         {
-            if (host.Enabled && host.HadPower != _power.HasDrawCharge(uid))
+            if (host.Enabled && host.HadPower != HasPower(uid, host))
                 Refresh((uid, host));
         }
     }
@@ -102,10 +106,30 @@ public sealed partial class SWDroidPersonalitySystem : EntitySystem
 
     private void OnTakeRole(Entity<SWDroidPersonalityHostComponent> ent, ref TakeGhostRoleEvent args)
     {
-        // A cell can fall below one second of draw between charge notifications.
-        if (ent.Comp.PublishedDescription != null && !_power.HasDrawCharge(ent.Owner))
-            Withdraw(ent);
+        // Recheck hardware and the actual installed chip before the mind transfer.
+        Refresh(ent);
+        if (!ent.Comp.Enabled || ent.Comp.PublishedDescription == null || !HasPower(ent.Owner, ent.Comp))
+        {
+            args.Cancelled = true;
+            return;
+        }
+
+        if (!_war.TryGetGlobalWarGamerule(out _))
+            return;
+
+        var faction = ent.Comp.PublishedFaction switch
+        {
+            "RepublicFaction" => SWGlobalWarFaction.Republic,
+            "EmpireFaction" => SWGlobalWarFaction.Empire,
+            _ => SWGlobalWarFaction.Neutral,
+        };
+
+        if (!_identity.CanJoin(args.Player.UserId, faction))
+            args.Cancelled = true;
     }
+
+    private bool HasPower(EntityUid uid, SWDroidPersonalityHostComponent host) =>
+        _power.HasCharge(uid, host.MinimumCharge) && _power.HasDrawCharge(uid);
 
     private void Refresh(Entity<SWDroidPersonalityHostComponent> ent)
     {
@@ -113,7 +137,7 @@ public sealed partial class SWDroidPersonalitySystem : EntitySystem
             !TryComp<BorgChassisComponent>(ent, out var chassis) || chassis.ModuleContainer == null)
             return;
 
-        ent.Comp.HadPower = _power.HasDrawCharge(ent.Owner);
+        ent.Comp.HadPower = HasPower(ent.Owner, ent.Comp);
         if (!_mobState.IsAlive(ent) || !ent.Comp.HadPower)
         {
             Withdraw(ent);
@@ -155,7 +179,10 @@ public sealed partial class SWDroidPersonalitySystem : EntitySystem
 
         // GhostRoleSystem owns registration, takeover and re-registration when the mind leaves.
         if (ent.Comp.PublishedDescription == description)
+        {
+            ent.Comp.PublishedFaction = faction;
             return;
+        }
 
         Withdraw(ent);
         if (HasComp<GhostRoleComponent>(ent) || HasComp<GhostTakeoverAvailableComponent>(ent))
@@ -164,6 +191,7 @@ public sealed partial class SWDroidPersonalitySystem : EntitySystem
         EntityManager.AddComponents(ent, ent.Comp.RoleComponents);
         Comp<GhostRoleComponent>(ent).RoleDescription = description;
         ent.Comp.PublishedDescription = description;
+        ent.Comp.PublishedFaction = faction;
     }
 
     private void Withdraw(Entity<SWDroidPersonalityHostComponent> ent)
@@ -172,6 +200,7 @@ public sealed partial class SWDroidPersonalitySystem : EntitySystem
             return;
 
         ent.Comp.PublishedDescription = null;
+        ent.Comp.PublishedFaction = null;
         RemComp<GhostTakeoverAvailableComponent>(ent);
         RemComp<GhostRoleComponent>(ent);
     }

@@ -5,11 +5,12 @@ using Content.Shared.Item;
 using Content.Shared.Mind.Components;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.UserInterface;
+using Robust.Shared.GameStates;
 
 namespace Content.Shared._SW.Droids;
 
 /// <summary>Interaction restrictions and manipulator for a player-controlled droid.</summary>
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent]
 public sealed partial class SWDroidPlayerInteractionComponent : Component
 {
     public bool AddedPuller;

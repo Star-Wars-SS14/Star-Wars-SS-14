@@ -144,6 +144,7 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
 
         droidComp.ActiveCommander = uid;
         droidComp.ActiveCommanderRank = rank;
+        droidComp.DefenceCommand = false;
         Dirty(droid, droidComp);
 
         component.Droids.Add(droid);
@@ -223,11 +224,7 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
         EntityCoordinates? coordinates = null,
         EntityUid? target = null)
     {
-        component.CurrentOrder = order;
-        component.CurrentGoToTarget = order == SWDroidOrderType.GoTo ? coordinates : null;
-        component.CurrentAttackTarget = order == SWDroidOrderType.Attack ? target : null;
-        DoCommandCallout(uid, component, order);
-
+        var delivered = false;
         foreach (var droid in component.Droids.ToArray())
         {
             if (!TryComp<SWDroidCommandableComponent>(droid, out var droidComp) ||
@@ -237,10 +234,26 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
                 continue;
             }
 
-            if (CanReceiveOrders(droid))
+            if ((CanReceiveOrders(droid) ||
+                 (order is SWDroidOrderType.Stay or SWDroidOrderType.Dismiss && IsAvailableDroid(droid))) &&
+                (HasComp<HTNComponent>(droid) || order == SWDroidOrderType.Dismiss))
+            {
                 SetOrder(droid, droidComp, uid, order, coordinates, target);
+                delivered = true;
+            }
         }
 
+        if (delivered)
+        {
+            component.CurrentOrder = order;
+            component.CurrentGoToTarget = order == SWDroidOrderType.GoTo ? coordinates : null;
+            component.CurrentAttackTarget = order == SWDroidOrderType.Attack ? target : null;
+            DoCommandCallout(uid, component, order);
+        }
+        else
+        {
+            _popup.PopupEntity(Loc.GetString("sw-droid-command-order-not-delivered"), uid, uid);
+        }
         UpdateOrderActions(uid, component);
     }
 
@@ -404,7 +417,9 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
 
         var personality = chassis.ModuleContainer.ContainedEntities.Any(HasComp<SWDroidPersonalityModuleComponent>);
         if (!personality && !HasAICore(droid))
-            return "sw-droid-command-missing-core";
+            return TryComp<SWDroidPersonalityHostComponent>(droid, out var host) && host.Enabled
+                ? "sw-droid-command-missing-core"
+                : "sw-droid-command-missing-ai-core";
         if (string.IsNullOrEmpty(droid.Comp.Faction))
             return "sw-droid-command-missing-chip";
         if (!_power.HasDrawCharge(droid.Owner))
@@ -414,10 +429,10 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
         if (!TryComp<SWFactionMemberComponent>(user, out var member) ||
             member.Faction != droid.Comp.Faction)
             return "sw-droid-command-wrong-faction";
+        if (droid.Comp.ActiveCommander == user)
+            return droid.Comp.DefenceCommand ? "sw-droid-command-defence-commander" : "sw-droid-command-already";
         if (!TryGetCommandRank(member, droid.Comp.Faction, out var rank))
             return "sw-droid-command-no-rank";
-        if (droid.Comp.ActiveCommander == user)
-            return "sw-droid-command-already";
         return CanTakeCommand(user, droid.Comp, rank)
             ? "sw-droid-command-ready"
             : "sw-droid-command-lower-rank";
@@ -522,6 +537,8 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
         EntityCoordinates? coordinates = null,
         EntityUid? target = null)
     {
+        if (order != SWDroidOrderType.Attack)
+            _autoGun.SetForcedTarget(droid, null);
         if (!TryComp<HTNComponent>(droid, out var htn))
             return;
 
@@ -563,12 +580,10 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
             _npc.SetBlackboard(droid, "DroidStayTime", StayTime);
         }
 
-        if (htnOrder != SWDroidOrderType.Attack)
-            _autoGun.SetForcedTarget(droid, null);
-
         _npc.SetBlackboard(droid, NPCBlackboard.CurrentOrders, htnOrder);
         _htn.Replan(htn);
-        _npc.WakeNPC(droid, htn);
+        if (CanReceiveOrders(droid))
+            _npc.WakeNPC(droid, htn);
     }
 
     public bool TrySetFollowTarget(EntityUid droid, EntityUid target)
@@ -605,6 +620,7 @@ public sealed partial class SWDroidCommandSystem : EntitySystem
         controller.Droids.Add(droid);
         commandable.ActiveCommander = commander;
         commandable.ActiveCommanderRank = rank;
+        commandable.DefenceCommand = true;
         Dirty(droid, commandable);
         SetOrder(droid, commandable, commander, order, coordinates);
         return true;

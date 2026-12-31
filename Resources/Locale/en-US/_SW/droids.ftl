@@ -110,3 +110,8 @@ ent-SWDroidControlConsoleEmpire = imperial droid control console
 ent-SWDroidControlConsoleRepublic = republic droid control console
     .suffix = Republic
     .desc = A command console for monitoring and disabling Republic droid control datapads.
+
+sw-droid-command-missing-ai-core = Install an AI core to issue orders.
+
+sw-droid-command-defence-commander = You command this droid through the defence console.
+sw-droid-command-order-not-delivered = No droids received the order.

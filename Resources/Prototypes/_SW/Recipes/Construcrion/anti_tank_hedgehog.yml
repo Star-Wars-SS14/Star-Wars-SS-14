@@ -25,6 +25,10 @@
     - !type:SetAnchor {}
     edges:
     - to: hedgehog
+      conditions:
+      - !type:ComponentInTile
+        component: SWAntiTankObstacle
+        hasEntity: false
       steps:
       - tool: Welding
         doAfter: 5

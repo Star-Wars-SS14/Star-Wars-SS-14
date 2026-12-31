@@ -254,6 +254,7 @@ public static class SWTerminalStyle
 
             E<Label>().Class(Title).Font(title).FontColor(TextBright),
             E<Label>().Class(Heading).Font(heading).FontColor(TextBright),
+            E<RichTextLabel>().Class(Heading).Font(heading),
             E<Label>().Class(Text).Font(regular).FontColor(TextBody),
             E<RichTextLabel>().Class(Text).Font(regular).FontColor(TextBody),
             E<RichTextLabel>().Class(TextDone).Font(regular).FontColor(TextDoneColor),
@@ -303,6 +304,7 @@ public static class SWTerminalStyle
             E<ContainerButton>().Class(OptionItem).PseudoHovered().Modulate(Color.White).Box(Box(ButtonHover, ButtonBorder, 1, 6, 5)),
             E<ContainerButton>().Class(OptionItem).PseudoPressed().Modulate(Color.White).Box(Box(ButtonFill, ButtonBorder, 1, 6, 5)),
             E<ContainerButton>().Class(OptionItem).ParentOf(E<Label>()).Font(small).FontColor(TextBright).AlignMode(Label.AlignMode.Left),
+            E<ContainerButton>().Class(OptionItem).ParentOf(E<RichTextLabel>()).Font(small),
 
             E<LineEdit>().Class(Field).Box(Box(FieldFill, ButtonBorder, 1, 6, 7)).Font(small).FontColor(TextBright),
 

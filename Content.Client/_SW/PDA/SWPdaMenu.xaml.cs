@@ -413,9 +413,8 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
             var text = (quest.Id == _selectedQuest ? SelectedMark : string.Empty) +
                        (quest.Closed ? $"{Loc.GetString("sw-pda-quest-closed")} " : string.Empty) +
                        $"{quest.Title}{RowDash}{quest.Reward}";
-            var label = new Label { Text = text };
-            if (quest.Closed)
-                label.FontColorOverride = SWTerminalStyle.TextOff;
+            var label = new RichTextLabel { HorizontalExpand = true };
+            label.SetMessage(text, quest.Closed ? SWTerminalStyle.TextOff : SWTerminalStyle.TextBright);
             var button = new ContainerButton { HorizontalExpand = true };
             button.AddStyleClass(SWTerminalStyle.OptionItem);
             button.AddChild(label);
@@ -435,12 +434,12 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
             return;
         }
 
-        QuestTitleLabel.Text = selected.Closed
+        QuestTitleLabel.SetMessage(selected.Closed
             ? $"{selected.Title}{RowDash}{Loc.GetString("sw-pda-quest-closed")}"
-            : selected.Title;
-        QuestGiverLabel.Text = Loc.GetString("sw-pda-quest-giver", ("giver", selected.Giver));
-        QuestContactLabel.Text = Loc.GetString("sw-pda-quest-contact", ("contact", selected.Contact));
-        QuestDescLabel.Text = selected.Description;
+            : selected.Title, SWTerminalStyle.TextBright);
+        QuestGiverLabel.SetMessage(Loc.GetString("sw-pda-quest-giver", ("giver", selected.Giver)), SWTerminalStyle.TextBody);
+        QuestContactLabel.SetMessage(Loc.GetString("sw-pda-quest-contact", ("contact", selected.Contact)), SWTerminalStyle.TextBody);
+        QuestDescLabel.SetMessage(selected.Description, SWTerminalStyle.TextBody);
 
         // Only server quests track collectable items; user posts have no progress to show.
         var showProgress = selected.IsServerQuest && selected.Needed > 0;
@@ -458,9 +457,9 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
             QuestProgressLabel.Text = string.Empty;
         }
 
-        QuestTakersLabel.Text = selected.Takers.Count == 0
+        QuestTakersLabel.SetMessage(selected.Takers.Count == 0
             ? Loc.GetString("sw-pda-quest-no-takers")
-            : Loc.GetString("sw-pda-quest-takers", ("takers", string.Join(", ", selected.Takers)));
+            : Loc.GetString("sw-pda-quest-takers", ("takers", string.Join(", ", selected.Takers))), SWTerminalStyle.TextBody);
 
         var localNet = _player.LocalEntity is { } local ? _entMan.GetNetEntity(local) : (NetEntity?) null;
         var isTaker = localNet != null && selected.TakersNetEntities.Contains(localNet.Value);
@@ -473,15 +472,15 @@ public sealed partial class SWPdaMenu : SWTerminalWindow
 
     private void ClearQuestDetail()
     {
-        QuestTitleLabel.Text = Loc.GetString("sw-pda-quest-none-selected");
-        QuestGiverLabel.Text = string.Empty;
-        QuestContactLabel.Text = string.Empty;
-        QuestDescLabel.Text = string.Empty;
+        QuestTitleLabel.SetMessage(Loc.GetString("sw-pda-quest-none-selected"), SWTerminalStyle.TextBright);
+        QuestGiverLabel.Clear();
+        QuestContactLabel.Clear();
+        QuestDescLabel.Clear();
         QuestProgressLabel.Text = string.Empty;
         QuestProgressBar.Value = 0;
         QuestProgressBar.Visible = false;
         QuestProgressLabel.Visible = false;
-        QuestTakersLabel.Text = string.Empty;
+        QuestTakersLabel.Clear();
         QuestTakeButton.Visible = false;
         QuestLeaveButton.Visible = false;
         QuestCompleteButton.Visible = false;

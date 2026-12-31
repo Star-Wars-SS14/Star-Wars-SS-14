@@ -85,20 +85,20 @@
 
                                 <BoxContainer Name="QuestsPanel" Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True" Visible="False">
                                     <PanelContainer Name="QuestsFramePanel" HorizontalExpand="True" VerticalExpand="True" Margin="0 0 4 0">
-                                        <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
+                                        <ScrollContainer HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="False" ReserveScrollbarSpace="True">
                                             <BoxContainer Name="QuestsList" Orientation="Vertical" HorizontalExpand="True"/>
                                         </ScrollContainer>
                                     </PanelContainer>
                                     <PanelContainer Name="QuestDetailPanel" StyleClasses="SWTermFrame" SetWidth="360" Margin="4 0 0 0" VerticalExpand="True">
-                                        <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
+                                        <ScrollContainer HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="False" ReserveScrollbarSpace="True">
                                             <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="8">
-                                                <Label Name="QuestTitleLabel" StyleClasses="SWTermHeading"/>
-                                                <Label Name="QuestGiverLabel" StyleClasses="SWTermText"/>
-                                                <Label Name="QuestContactLabel" StyleClasses="SWTermText"/>
+                                                <RichTextLabel Name="QuestTitleLabel" StyleClasses="SWTermHeading" HorizontalExpand="True"/>
+                                                <RichTextLabel Name="QuestGiverLabel" StyleClasses="SWTermText" HorizontalExpand="True"/>
+                                                <RichTextLabel Name="QuestContactLabel" StyleClasses="SWTermText" HorizontalExpand="True"/>
                                                 <ProgressBar Name="QuestProgressBar" MinValue="0" MaxValue="1" SetHeight="8" HorizontalExpand="True" Margin="0 8 0 2"/>
                                                 <Label Name="QuestProgressLabel" StyleClasses="SWTermText"/>
-                                                <Label Name="QuestTakersLabel" StyleClasses="SWTermText"/>
-                                                <Label Name="QuestDescLabel" StyleClasses="SWTermText" Margin="0 8 0 0"/>
+                                                <RichTextLabel Name="QuestTakersLabel" StyleClasses="SWTermText" HorizontalExpand="True"/>
+                                                <RichTextLabel Name="QuestDescLabel" StyleClasses="SWTermText" HorizontalExpand="True" Margin="0 8 0 0"/>
                                                 <BoxContainer Orientation="Horizontal" Margin="0 10 0 0">
                                                     <ContainerButton Name="QuestTakeButton" StyleClasses="SWTermButtonSmall"><Label Text="{Loc 'sw-pda-quest-take'}"/></ContainerButton>
                                                     <ContainerButton Name="QuestLeaveButton" StyleClasses="SWTermButtonSmall" Margin="6 0 0 0"><Label Text="{Loc 'sw-pda-quest-leave'}"/></ContainerButton>

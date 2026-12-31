@@ -19,6 +19,7 @@ using Content.Shared.StationRecords;
 using Content.Shared.StationRecords.Components;
 using Content.Shared.StationRecords.Systems;
 using Content.Shared.Throwing;
+using Content.Shared.UserInterface;
 using Robust.Server.GameObjects;
 using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
@@ -45,7 +46,10 @@ public sealed partial class SWFactionIdConsoleSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<SWFactionIdConsoleComponent, SWFactionIdConsoleWriteMessage>(OnWrite);
+        Subs.BuiEvents<SWFactionIdConsoleComponent>(SWFactionIdConsoleUiKey.Key, subs =>
+        {
+            subs.Event<SWFactionIdConsoleWriteMessage>(OnWrite);
+        });
         SubscribeLocalEvent<SWFactionIdConsoleComponent, ComponentStartup>(UpdateUi);
         SubscribeLocalEvent<SWFactionIdConsoleComponent, EntInsertedIntoContainerMessage>(UpdateUi);
         SubscribeLocalEvent<SWFactionIdConsoleComponent, EntRemovedFromContainerMessage>(UpdateUi);
@@ -100,9 +104,12 @@ public sealed partial class SWFactionIdConsoleSystem : EntitySystem
         _ui.SetUiState(uid, SWFactionIdConsoleUiKey.Key, state);
     }
 
-    private void OnWrite(EntityUid uid, SWFactionIdConsoleComponent console, SWFactionIdConsoleWriteMessage msg)
+    private void OnWrite(Entity<SWFactionIdConsoleComponent> ent, ref SWFactionIdConsoleWriteMessage msg)
     {
-        if (msg.Actor is not { Valid: true } actor || HasInvalidPayload(msg) ||
+        var (uid, console) = ent;
+        if (msg.Actor is not { Valid: true } actor ||
+            !TryComp<ActivatableUIComponent>(uid, out var activatable) || activatable.CurrentSingleUser != actor ||
+            !_ui.IsUiOpen(uid, SWFactionIdConsoleUiKey.Key, actor) || HasInvalidPayload(msg) ||
             _slots.GetItemOrNull(uid, SWFactionIdConsoleComponent.PrivilegedIdCardSlotId) is not { Valid: true } privileged ||
             _slots.GetItemOrNull(uid, SWFactionIdConsoleComponent.TargetIdCardSlotId) is not { Valid: true } target ||
             msg.PrivilegedId != GetNetEntity(privileged) || msg.TargetId != GetNetEntity(target) ||

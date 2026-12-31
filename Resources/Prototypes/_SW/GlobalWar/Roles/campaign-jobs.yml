@@ -203,6 +203,7 @@
     - type: SWFactionMember
       faction: RepublicFaction
       job: SWGlobalWarRepublicForceUser
+    - type: SWForceDeathSense
     - type: ForceAbilityDistanceInteract
     - type: MobThresholds
       thresholds:
@@ -540,6 +541,7 @@
     - type: SWFactionMember
       faction: EmpireFaction
       job: SWGlobalWarEmpireForceUser
+    - type: SWForceDeathSense
     - type: ForceAbilityDistanceInteract
     - type: MobThresholds
       thresholds:

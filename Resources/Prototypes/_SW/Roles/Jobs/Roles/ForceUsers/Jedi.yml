@@ -23,6 +23,7 @@
     - type: SWFactionMember
       faction: RepublicFaction
       job: SWJedi
+    - type: SWForceDeathSense
     - type: ForceAbilityDistanceInteract
     - type: MobThresholds
       thresholds:

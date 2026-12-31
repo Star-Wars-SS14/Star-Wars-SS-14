@@ -1,5 +1,4 @@
 using System.Linq;
-using Content.Client._SW.DarkSide;
 using Content.Client._SW.UserInterface;
 using Content.Shared._SW.DarkSide;
 using Content.Client.Lobby;
@@ -248,7 +247,7 @@ public sealed partial class SWLoadoutWindow : SWTerminalWindow
             Rows.AddChild(line);
         }
 
-        if (tab.Count == 1 && tab[0].ID == SWDarkSideCorruption.Group.Id)
+        if (IsCorruptionTab())
         {
             BuildCorruptionControls(tab[0]);
             return;
@@ -432,7 +431,7 @@ public sealed partial class SWLoadoutWindow : SWTerminalWindow
         var tried = _loadout.Clone();
         RemoveSlotRivals(tried, group, item);
         tried.SelectedLoadouts[group.ID] = new List<Loadout> { new() { Prototype = item.ID } };
-        UpdatePreview(_profile.WithLoadout(tried), tryOn: true, displayedLoadout: tried);
+        UpdatePreview(_profile.WithLoadout(tried), tryOn: true);
     }
 
     /// <summary>
@@ -556,7 +555,7 @@ public sealed partial class SWLoadoutWindow : SWTerminalWindow
         UpdatePreview(_profile);
     }
 
-    private void UpdatePreview(HumanoidCharacterProfile profile, bool tryOn = false, RoleLoadout? displayedLoadout = null)
+    private void UpdatePreview(HumanoidCharacterProfile profile, bool tryOn = false)
     {
         TryOnLabel.Visible = tryOn;
         Preview.LoadPreview(profile, _job);
@@ -570,11 +569,6 @@ public sealed partial class SWLoadoutWindow : SWTerminalWindow
             }
         }
 
-        if (_job != null && _role.Groups.Contains(SWDarkSideCorruption.Group))
-        {
-            var style = SWDarkSideCorruption.Resolve(_proto, _job, displayedLoadout ?? _loadout);
-            _entMan.System<SWDarkSideVisualSystem>().ApplyPreview(Preview.PreviewDummy, style);
-        }
     }
 
     private void Turn(int steps)

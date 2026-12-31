@@ -70,7 +70,8 @@ public sealed partial class VisualBodySystem
             if (!_sprite.TryGetLayer(target, index, out var spriteLayer, false))
                 return;
             var saved = CompOrNull<SWDarkSideEyesComponent>(target);
-            if (style?.GlowingEyes == true && saved == null)
+            var glowingEyes = style?.GlowingEyes == true;
+            if (glowingEyes && saved == null)
             {
                 saved = EnsureComp<SWDarkSideEyesComponent>(target);
                 saved.Shader = spriteLayer.ShaderPrototype?.ToString();
@@ -80,7 +81,7 @@ public sealed partial class VisualBodySystem
             else
                 _sprite.LayerSetColor(target, index, organ.Comp.Data.Color ?? Color.White);
 
-            if (style?.GlowingEyes == true)
+            if (glowingEyes)
                 _sprite.LayerSetData(target, index, new PrototypeLayerData { Shader = "unshaded" });
             else if (saved != null)
             {

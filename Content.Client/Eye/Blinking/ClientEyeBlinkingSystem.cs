@@ -56,6 +56,9 @@ public sealed partial class ClientEyeBlinkingSystem : EyeBlinkingSystem
         {
             ent.Comp.LastEyelidsColor = ent.Comp.EyelidsColor;
             UpdateEyelidsColor(ent, GetActiveEntity(ent));
+            // SW start - retain dark side tint after the base color changes.
+            SWRefreshEyelids(ent, GetActiveEntity(ent));
+            // SW end
         }
 
         if (ent.Comp.Status != ent.Comp.LastStatus)
@@ -227,6 +230,9 @@ public sealed partial class ClientEyeBlinkingSystem : EyeBlinkingSystem
         ent.Comp.Body = body;
 
         InitEyelidsLayers(ent, body, targetLayer);
+        // SW start - restore dark side tint after eyelid layers are recreated.
+        SWRefreshEyelids(ent, body);
+        // SW end
 
         // Initialize and randomize the blink timer.
         ResetBlink(ent);

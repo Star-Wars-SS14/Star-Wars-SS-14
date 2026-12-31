@@ -1,4 +1,6 @@
 using Content.Client.Body;
+using Content.Client.Eye.Blinking;
+using Content.Shared.Eye.Blinking;
 using Content.Shared._SW.DarkSide;
 using Content.Shared.Body;
 using Content.Shared.Humanoid;
@@ -20,6 +22,7 @@ public sealed partial class SWDarkSideVisualSystem : EntitySystem
     [Dependency] private BodySystem _body = default!;
     [Dependency] private VisualBodySystem _visual = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private ClientEyeBlinkingSystem _blinking = default!;
 
     private const string FaceLayer = "SWDarkSideFace";
 
@@ -31,6 +34,7 @@ public sealed partial class SWDarkSideVisualSystem : EntitySystem
         SubscribeLocalEvent<SWDarkSideCorruptionComponent, AfterAutoHandleStateEvent>(OnState);
         SubscribeLocalEvent<VisualOrganComponent, BodyRelayedEvent<SWRefreshDarkSideEvent>>(OnRefresh);
         SubscribeLocalEvent<VisualOrganMarkingsComponent, BodyRelayedEvent<SWRefreshDarkSideEvent>>(OnMarkingsRefresh);
+        SubscribeLocalEvent<EyeBlinkingComponent, BodyRelayedEvent<SWRefreshDarkSideEvent>>(OnBlinkingRefresh);
         SubscribeLocalEvent<VisualOrganComponent, BodyRelayedEvent<HumanoidLayerVisibilityChangedEvent>>(OnVisibility);
 
     }
@@ -74,6 +78,11 @@ public sealed partial class SWDarkSideVisualSystem : EntitySystem
     {
         _visual.RefreshDarkSideMarkings(ent, args.Body, args.Args.Clear);
     }
+    private void OnBlinkingRefresh(Entity<EyeBlinkingComponent> ent, ref BodyRelayedEvent<SWRefreshDarkSideEvent> args)
+    {
+        _blinking.SWRefreshEyelids(ent, args.Body, args.Args.Clear);
+    }
+
     private void OnVisibility(Entity<VisualOrganComponent> ent, ref BodyRelayedEvent<HumanoidLayerVisibilityChangedEvent> args)
     {
         if (args.Args.Layer != HumanoidVisualLayers.Head || !_visual.IsDarkSideHead(ent))

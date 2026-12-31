@@ -13,8 +13,10 @@ public static class SWDarkSideCorruption
     {
         var roleId = LoadoutSystem.GetJobPrototype(job.ID);
         if (loadout == null || loadout.Role.Id != roleId ||
-            !prototypes.TryIndex(loadout.Role, out var role) || !role.Groups.Contains(Group) ||
-            !prototypes.TryIndex(Group, out var group) ||
+            !prototypes.TryIndex(loadout.Role, out var role) || !role.Groups.Contains(Group))
+            return null;
+
+        if (!prototypes.TryIndex(Group, out var group) ||
             !loadout.SelectedLoadouts.TryGetValue(Group, out var selected) || selected.Count != 1)
             return null;
 

@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Linq;
 using Content.Shared.Maps;
+using Content.Shared.Movement.Components;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
@@ -131,8 +132,9 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
         var key = balmora ? selected.Warning.Id : "sw-starship-crash-warning-neutral";
         if (filter.Count > 0)
         {
+            var mapPosition = _transform.ToMapCoordinates(xform.Coordinates).Position;
             _chat.DispatchFilteredAnnouncement(filter,
-                Loc.GetString(key, ("x", (int) state.Center.X), ("y", (int) state.Center.Y), ("seconds", (int) ent.Comp.ImpactDelay)),
+                Loc.GetString(key, ("x", (int) mapPosition.X), ("y", (int) mapPosition.Y), ("seconds", (int) ent.Comp.ImpactDelay)),
                 ent, Loc.GetString(balmora ? "sw-starship-crash-sender-balmora" : "sw-starship-crash-sender"), playSound: false);
         }
         var sound = balmora ? selected.Radio : state.RadioNeutral;
@@ -351,8 +353,21 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
         var positions = FindLootPositions(state.Grid, state.Center, crash.Heading, crash.Seed, state.AutomaticGroundTiles)
             .Where(p => !state.WreckPositions.ContainsKey(p)).ToList();
         var fallback = new EntityCoordinates(state.Grid, state.Center);
+        var fallbackTile = new Vector2i((int) MathF.Floor(state.Center.X), (int) MathF.Floor(state.Center.Y));
+        var fallbackInWater = false;
+        if (state.AutomaticGroundTiles != null && TryComp<MapGridComponent>(state.Grid, out var mapGrid))
+        {
+            foreach (var anchored in _map.GetAnchoredEntities(state.Grid, mapGrid, fallbackTile))
+            {
+                if (HasWaterCover(anchored))
+                {
+                    fallbackInWater = true;
+                    break;
+                }
+            }
+        }
         // If all clear cells disappeared, reserve the fallback for the primary crate.
-        if (positions.Count == 0 && state.WreckPositions.TryGetValue(fallback, out var blockingWreck))
+        if (positions.Count == 0 && !fallbackInWater && state.WreckPositions.TryGetValue(fallback, out var blockingWreck))
         {
             QueueDel(blockingWreck);
             state.WreckPositions.Remove(fallback);
@@ -362,7 +377,7 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
         for (var i = 0; i < cargo.Count; i++)
         {
             // Preserve the primary cargo if nothing is clear; optional crates need distinct tiles.
-            if (i >= positions.Count && i > 0)
+            if (i >= positions.Count && (i > 0 || fallbackInWater))
                 break;
             var destination = i < positions.Count ? positions[i] : fallback;
             used.Add(destination);
@@ -377,11 +392,24 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
             Spawn(proto, near[0]);
             near.RemoveAt(0);
         }
-        if (ship.Recorder is { } recorder)
+        if (ship.Recorder is { } recorder && (positions.Count > 0 || !fallbackInWater))
         {
-            // The recorder is small and must survive even on a completely blocked site.
-            Spawn(recorder, near.Count > 0 ? near[0] : fallback);
+            // Reuse a dry cargo position before falling back to the impact point.
+            Spawn(recorder, near.Count > 0 ? near[0] : positions.Count > 0 ? positions[0] : fallback);
         }
+    }
+
+    private bool HasWaterCover(EntityUid entity) =>
+        HasComp<FloorOccluderComponent>(entity) && HasComp<SpeedModifierContactsComponent>(entity);
+
+    public bool IsBlockedTile(EntityUid grid, MapGridComponent mapGrid, Vector2i tile)
+    {
+        foreach (var anchored in _map.GetAnchoredEntities(grid, mapGrid, tile))
+        {
+            if (HasWaterCover(anchored) || TryComp<PhysicsComponent>(anchored, out var body) && body.Hard)
+                return true;
+        }
+        return false;
     }
 
     // Bounded flood fill keeps the thrown cargo on dry, uncovered and connected floor.
@@ -408,10 +436,7 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
                 return false;
             if (!allowRoof && roof != null && _roof.IsRooved(new Entity<MapGridComponent, RoofComponent>(grid, mapGrid, roof), tile))
                 return false;
-            foreach (var anchored in _map.GetAnchoredEntities(grid, mapGrid, tile))
-                if (TryComp<PhysicsComponent>(anchored, out var body) && body.Hard)
-                    return false;
-            return true;
+            return !IsBlockedTile(grid, mapGrid, tile);
         }
         // If the impact itself is obstructed, choose the nearest open tile as the search root.
         for (var pass = 0; pass < 2 && queue.Count == 0; pass++)

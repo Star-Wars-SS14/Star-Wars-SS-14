@@ -13,7 +13,6 @@ using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -42,6 +41,7 @@ public sealed partial class SWStarshipCrashRuleSystem : GameRuleSystem<SWStarshi
     [Dependency] private EventManagerSystem _events = default!;
     [Dependency] private ServerStationSystem _stations = default!;
     [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SWStarshipCrashSystem _crash = default!;
     [Dependency] private SharedRoofSystem _roof = default!;
     [Dependency] private ITileDefinitionManager _tiles = default!;
 
@@ -97,11 +97,8 @@ public sealed partial class SWStarshipCrashRuleSystem : GameRuleSystem<SWStarshi
                 return false;
             if (roof != null && _roof.IsRooved(new Entity<MapGridComponent, RoofComponent>(grid, mapGrid, roof), tile))
                 return false;
-            foreach (var anchored in _map.GetAnchoredEntities(grid, mapGrid, tile))
-            {
-                if (TryComp<PhysicsComponent>(anchored, out var body) && body.Hard)
-                    return false;
-            }
+            if (_crash.IsBlockedTile(grid, mapGrid, tile))
+                return false;
         }
         return true;
     }

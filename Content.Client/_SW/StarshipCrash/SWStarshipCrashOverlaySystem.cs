@@ -93,7 +93,6 @@ public sealed partial class SWStarshipCrashOverlay : Overlay
             DrawShip(h, ship, angle, variant, Color.White);
             DrawEngineSparks(h, ship, angle, variant, seed, age);
             DrawWingDamage(h, ship, angle, age, seed);
-            DrawGroundScrape(h, impact, heading, seed, age);
         }
         else
         {

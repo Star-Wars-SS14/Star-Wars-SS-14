@@ -77,6 +77,11 @@ public abstract partial class ClothingSystem : EntitySystem
             if (ClothingQuery.TryComp(slotEntity, out var existingItem) && !existingItem.QuickEquip)
                 continue;
 
+            //SW start: keep both items in place until the complete swap delay has elapsed.
+            if (SWTryStartDelayedQuickEquip(toEquipEnt, userEnt, slotDef, slotEntity.Value, existingItem))
+                return;
+            //SW end
+
             if (!_invSystem.TryUnequip(userEnt, userEnt, slotDef.Name, out _, out var doAfterStarted, silent: true, inventory: userEnt, checkDoafter: true))
             {
                 // Commit to this slot only if removal is actually pending.

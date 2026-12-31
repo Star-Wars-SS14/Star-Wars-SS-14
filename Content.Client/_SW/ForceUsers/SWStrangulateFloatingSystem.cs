@@ -15,6 +15,7 @@ public sealed partial class SWStrangulateFloatingSystem : EntitySystem
     [Dependency] private FloatingVisualizerSystem _floating = default!;
     [Dependency] private SharedGravitySystem _gravity = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private SWStrangulateOverlayController _overlay = default!;
 
     public override void Initialize()
     {
@@ -28,10 +29,13 @@ public sealed partial class SWStrangulateFloatingSystem : EntitySystem
     private void OnStrangulationStart(Entity<SWBeingStrangulatedComponent> ent, ref ComponentStartup args)
     {
         PlayFloat(ent.Owner);
+        _overlay.SetStrangulation(ent.Owner, true);
     }
 
     private void OnStrangulationEnd(Entity<SWBeingStrangulatedComponent> ent, ref ComponentShutdown args)
     {
+        _overlay.SetStrangulation(ent.Owner, false);
+
         // In weightlessness the vanilla visualizer keeps the animation going on its own.
         if (TerminatingOrDeleted(ent.Owner) ||
             _gravity.IsWeightless(ent.Owner) ||

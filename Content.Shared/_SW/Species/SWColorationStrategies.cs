@@ -86,8 +86,9 @@ public sealed partial class SWColorLimitsSkinColoration : ISkinColorationStrateg
 
     public Color ClosestSkinColor(Color color)
     {
-        if (ClampInset > 0f && ((ISkinColorationStrategy) this).VerifyClampedSkinColor(color, out _))
-            return color;
+        var clampedColor = HumanoidCharacterAppearance.ClampColor(color);
+        if (ClampInset > 0f && ((ISkinColorationStrategy) this).VerifyClampedSkinColor(clampedColor, out _))
+            return clampedColor;
 
         var hsv = Color.ToHsv(color);
         var h = hsv.X;

@@ -30,8 +30,7 @@ public sealed partial class SWSpeciesAccessCommand : LocalizedCommands
 
     public override async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
-        if (args.Length < 2 || args.Length > 3 || args[0] is not ("add" or "remove" or "get") ||
-            (args[0] != "get" && args.Length != 3))
+        if (args is not (["get", _] or ["add" or "remove" or "get", _, _]))
         {
             shell.WriteLine(Help);
             return;

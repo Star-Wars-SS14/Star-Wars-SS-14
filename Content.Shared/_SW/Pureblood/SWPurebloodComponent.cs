@@ -5,6 +5,7 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._SW.Pureblood;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[AutoGenerateComponentPause]
 public sealed partial class SWPurebloodComponent : Component
 {
     [DataField] public EntProtoId RageAction = "SWPurebloodRageAction";
@@ -18,8 +19,8 @@ public sealed partial class SWPurebloodComponent : Component
     [DataField, AutoNetworkedField] public float StaminaDamageMultiplier = 0.8f;
     [DataField, AutoNetworkedField] public float ExhaustionSpeed = 0.9f;
     public EntityUid? ActionEntity;
-    public TimeSpan EchoReady;
-    public TimeSpan PhaseEnd;
+    [AutoPausedField] public TimeSpan EchoReady;
+    [AutoPausedField] public TimeSpan PhaseEnd;
     [AutoNetworkedField] public SWPurebloodPhase Phase;
 }
 

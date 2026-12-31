@@ -136,7 +136,13 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
         HumanoidCharacterProfile? profile,
         [NotNullWhen(false)] out FormattedMessage? reason)
     {
-        //SW start: the species restriction remains active when role timers are disabled.
+        //SW start: personal species access and job restrictions remain active when role timers are disabled.
+        if (profile != null && Content.Shared._SW.Species.SWSpeciesAccess.RequiresWhitelist(_prototypes, profile.Species) &&
+            !_entManager.System<Content.Client._SW.Species.SWSpeciesAccessSystem>().IsAllowed(profile.Species))
+        {
+            reason = FormattedMessage.FromUnformatted(Loc.GetString("sw-species-wl-denied"));
+            return false;
+        }
         if (!Content.Shared._SW.SWSpeciesJobRequirement.IsJobAllowed(_entManager, _prototypes, job, profile))
         {
             reason = FormattedMessage.FromUnformatted(Loc.GetString("sw-species-job-denied"));

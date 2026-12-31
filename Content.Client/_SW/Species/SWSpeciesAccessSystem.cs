@@ -11,6 +11,8 @@ public sealed partial class SWSpeciesAccessSystem : EntitySystem
     [Dependency] private IBaseClient _client = default!;
     private readonly HashSet<string> _allowed = new();
 
+    public event Action? Updated;
+
     public bool IsAllowed(string species) => _allowed.Contains(species);
 
     public override void Initialize()
@@ -37,6 +39,7 @@ public sealed partial class SWSpeciesAccessSystem : EntitySystem
     {
         _allowed.Clear();
         _allowed.UnionWith(ev.Allowed);
+        Updated?.Invoke();
         _ui.GetUIController<LobbyUIController>().RefreshSpeciesAccess();
     }
 }

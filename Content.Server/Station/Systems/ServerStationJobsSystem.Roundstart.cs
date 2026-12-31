@@ -382,6 +382,9 @@ public sealed partial class ServerStationJobsSystem
                 assignedJobs.Add(player, (overflows[0], station));
                 break;
             }
+            //SW start: ensure players without a compatible overflow job enter the no-jobs path.
+            assignedJobs.TryAdd(player, (null, EntityUid.Invalid));
+            //SW end
         }
     }
 

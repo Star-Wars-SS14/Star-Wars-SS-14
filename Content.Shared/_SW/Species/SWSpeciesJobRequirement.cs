@@ -42,7 +42,7 @@ public sealed partial class SWSpeciesJobRequirement : JobRequirement
                 continue;
             if (!speciesRequirement.Check(entities, prototypes, profile, EmptyPlayTimes, out _))
                 return false;
-            if ((speciesRequirement.AllowedSpecies?.Contains(profile.Species) ?? false) ||
+            if (speciesRequirement.AllowedSpecies != null ||
                 (speciesRequirement.ExplicitlyAllowedSpecies?.Contains(profile.Species) ?? false))
                 explicitlyAllowed = true;
         }

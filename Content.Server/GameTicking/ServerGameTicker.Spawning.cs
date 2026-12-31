@@ -262,7 +262,7 @@ namespace Content.Server.GameTicking
                     var speciesPrototypes = ProtoMan.EnumeratePrototypes<SpeciesPrototype>();
                     foreach (var proto in speciesPrototypes)
                     {
-                        if (proto.RoundStart && IsSWRandomSpeciesAllowed(proto.ID) && IsSpeciesAllowedForPreset(proto.ID))
+                        if (proto.RoundStart && !proto.SWWhitelist && IsSpeciesAllowedForPreset(proto.ID))
                             roundStart.Add(proto.ID);
                     }
 

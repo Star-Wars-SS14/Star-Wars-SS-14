@@ -7,6 +7,8 @@
     # CaptureEmpire: 1
     GetFarnellDocumentsRepublic: 1
     DestroyCommTowerRepublic: 1
+    SWFreedomVoiceRepublic: 1
+    SWMoleRepublic: 1
 
 - type: entity
   id: KillByJobRepublic
@@ -197,3 +199,17 @@
   - type: SWAddMoneyOnCompleted
     amount:
       SWSupplyScoresRepublic: 4000
+
+- type: entity
+  id: SWLoosenGripRepublic
+  parent: SWTaskBase
+  components:
+  - type: SWTask
+    name: Разжать хватку
+    description: Не дайте Империи удерживать одновременно не менее трёх шпилей в течение 10 минут без перерыва. Продержитесь 30 минут с момента выдачи задания.
+    score: 15
+    restrictions: PerFaction
+    tasksCount: 1
+  - type: SWAddMoneyOnCompleted
+    amount:
+      SWSupplyScoresRepublic: 2000

@@ -5,6 +5,7 @@
     # CaptureRepublic: 1
     # KillRepublicByJobEmpire: 1
     GetFarnellDocumentsEmpire: 1
+    SWIronGripEmpire: 1
 
 - type: entity
   id: CaptureRepublic
@@ -190,3 +191,25 @@
   - type: SWAddMoneyOnCompleted
     amount:
       SWSupplyScoresEmpire: 4000
+
+- type: entity
+  id: SWIronGripEmpire
+  parent: SWTaskBase
+  components:
+  - type: SWTask
+    name: Железная хватка
+    description: Удерживайте одновременно не менее трёх любых шпилей в течение 10 минут без перерыва. Потеря контроля над третьим шпилем сбрасывает отсчёт.
+    score: 15
+    restrictions: PerFaction
+    tasksCount: 1
+    timeLimit: 1800
+  - type: SWPairedObjective
+  - type: SWIronGrip
+    requiredSpireCount: 3
+    holdDuration: 600
+  - type: SWParallelTask
+    task: SWLoosenGripRepublic
+    faction: RepublicFaction
+  - type: SWAddMoneyOnCompleted
+    amount:
+      SWSupplyScoresEmpire: 2000

@@ -6,6 +6,7 @@
     SmallHeadHunterMandalorian: 3
     BigHeadHunterMandalorian: 1
     GetFarnellDocumentsMandalorian: 2
+    SWRelicHuntMandalorian: 3
     GetMoneyMandalorian: 6
 
 - type: entity
@@ -127,4 +128,3 @@
   - type: SWAddMoneyOnCompleted
     amount:
       SWMandalorianSupplyScores: 500
-

@@ -55,6 +55,32 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
 
     private void OnMapInit(Entity<SWManualControlledTaskComponent> ent, ref MapInitEvent args)
     {
+        if (ent.Comp.TaskPrototype is { } taskPrototype)
+        {
+            QueueDel(ent);
+
+            var rules = EntityQueryEnumerator<SWTaskGameruleComponent>();
+            var activeRule = false;
+            while (rules.MoveNext(out var rule, out _))
+            {
+                if (GameTicker.IsGameRuleActive(rule))
+                {
+                    activeRule = true;
+                    break;
+                }
+            }
+
+            var targetFaction = _swFaction.GetFactionEntity(ent.Comp.Faction);
+            if (!activeRule || targetFaction == null ||
+                !TryComp<SWTaskContainerComponent>(targetFaction.Value.Owner, out var container) ||
+                container.CurrentTasks.Count >= container.MaxAmountOfTasks)
+                return;
+
+            if (CheckRestrictions(GetCurrentTaskPrototypes(container), taskPrototype))
+                TryAddTask(ent.Comp.Faction, taskPrototype);
+            return;
+        }
+
         var faction = _swFaction.GetFactionEntity(ent.Comp.Faction);
         if (faction == null)
         {
@@ -154,27 +180,25 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
 
     protected override void ActiveTick(EntityUid uid, SWTaskGameruleComponent component, GameRuleComponent gameRule, float frameTime)
     {
-        if (component.ManualTasksOnly)
+        if (!component.ManualTasksOnly)
         {
-            return;
-        }
-
-        if (!component.StartTasksAdded && component.TimeToAddStartTasks <= _timing.CurTime)
-        {
-            AddStartTasks();
-            component.StartTasksAdded = true;
-        }
-
-        var query = EntityQueryEnumerator<SWTaskContainerComponent>();
-        while (query.MoveNext(out var factionUid, out var comp))
-        {
-            if (comp.NextAddTime <= _timing.CurTime)
+            if (!component.StartTasksAdded && component.TimeToAddStartTasks <= _timing.CurTime)
             {
-                TryPrototype(factionUid, out var proto);
-                if (proto != null)
+                AddStartTasks();
+                component.StartTasksAdded = true;
+            }
+
+            var query = EntityQueryEnumerator<SWTaskContainerComponent>();
+            while (query.MoveNext(out var factionUid, out var comp))
+            {
+                if (comp.NextAddTime <= _timing.CurTime)
                 {
-                    AddRandomTask(new Entity<SWTaskContainerComponent>(factionUid, comp), proto.ID);
-                    comp.NextAddTime = _timing.CurTime + TimeSpan.FromSeconds(_timerSpeedup.Scale(comp.AddIntervalInSeconds));
+                    TryPrototype(factionUid, out var proto);
+                    if (proto != null)
+                    {
+                        AddRandomTask(new Entity<SWTaskContainerComponent>(factionUid, comp), proto.ID);
+                        comp.NextAddTime = _timing.CurTime + TimeSpan.FromSeconds(_timerSpeedup.Scale(comp.AddIntervalInSeconds));
+                    }
                 }
             }
         }
@@ -467,15 +491,7 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
         var keys = proto.Weights.Keys;
         var weightedProto = _serialization.CreateCopy(proto, notNullableOverride: true);
         weightedProto.Weights.Clear();
-        var currentTasksProtolist = new List<string>();
-        foreach (var task in faction.Comp.CurrentTasks)
-        {
-            TryPrototype(task.Owner, out var taskProto);
-            if (taskProto != null)
-            {
-                currentTasksProtolist.Add(taskProto.ID);
-            }
-        }
+        var currentTasksProtolist = GetCurrentTaskPrototypes(faction.Comp);
         foreach (var (key, value) in proto.Weights)
         {
             if (!CheckRestrictions(currentTasksProtolist, key))
@@ -492,6 +508,18 @@ public sealed partial class SWTasksGameRuleSystem : GameRuleSystem<SWTaskGamerul
             }
         }
         return weightedProto;
+    }
+
+    private List<string> GetCurrentTaskPrototypes(SWTaskContainerComponent container)
+    {
+        var prototypes = new List<string>();
+        foreach (var task in container.CurrentTasks)
+        {
+            TryPrototype(task.Owner, out var taskProto);
+            if (taskProto != null)
+                prototypes.Add(taskProto.ID);
+        }
+        return prototypes;
     }
 
     private bool CheckRestrictions(List<string> existingTasksPrototypes, string taskProtoToCheck)

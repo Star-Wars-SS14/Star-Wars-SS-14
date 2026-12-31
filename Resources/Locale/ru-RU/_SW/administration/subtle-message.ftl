@@ -1,0 +1,23 @@
+ent-ActionSWAdminSubtleMessage = Скрытое послание
+    .desc = Открывает меню скрытых посланий для отправки игрокам в радиусе или конкретному игроку.
+
+sw-subtle-message-ui-title = Скрытое послание
+sw-subtle-message-ui-chat-label = Текст для чата
+sw-subtle-message-ui-chat-placeholder = Введите сообщение для чата
+sw-subtle-message-ui-popup-label = Текст для всплывающего сообщения
+sw-subtle-message-ui-popup-placeholder = Введите текст попапа
+sw-subtle-message-ui-speaker-label = Имя говорящего
+sw-subtle-message-ui-speaker-placeholder = Необязательно
+sw-subtle-message-ui-color-label = Цвет сообщения, имени и попапа
+sw-subtle-message-ui-radius-label = Радиус
+sw-subtle-message-ui-send-radius = Отправить всем в радиусе
+sw-subtle-message-ui-send-player = Отправить игроку (выбрать курсором)
+sw-subtle-message-ui-close = Закрыть
+sw-subtle-message-ui-targeting = Кликните левой кнопкой мыши по игроку. ПКМ — отмена.
+sw-subtle-message-ui-target-cancelled = Выбор игрока отменён.
+sw-subtle-message-ui-empty = Введите хотя бы один текст сообщения.
+sw-subtle-message-ui-no-recipients = В радиусе нет игроков, которым можно отправить сообщение.
+sw-subtle-message-ui-sent-radius = Сообщение отправлено игрокам в радиусе: { $count }.
+sw-subtle-message-ui-player-not-found = Игрок не найден или вышел из игры.
+sw-subtle-message-ui-player-unavailable = Не удалось отправить сообщение этому игроку.
+sw-subtle-message-ui-sent-player = Сообщение отправлено игроку { $player }.

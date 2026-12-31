@@ -17,6 +17,8 @@
       shader: unshaded
   - type: PointLight
     color: Red
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectRed
 
 - type: entity
   id: SWZ1Bullet
@@ -35,6 +37,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWH206Bullet
@@ -53,7 +57,9 @@
       shader: unshaded
   - type: PointLight
     color: Green
-  
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectGreen
+
 - type: entity
   id: SWJ111Bullet
   categories: [ HideSpawnMenu ]
@@ -71,6 +77,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWE-1Bullet
@@ -89,7 +97,9 @@
       shader: unshaded
   - type: PointLight
     color: Red
-  
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectRed
+
 
 #Machine guns
 
@@ -110,6 +120,8 @@
       shader: unshaded
   - type: PointLight
     color: Blue
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectBlue
 
 - type: entity
   id: SWEL34Bullet
@@ -128,6 +140,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWGT13Bullet
@@ -146,6 +160,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWGallantryBullet
@@ -164,6 +180,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWMK1Bullet
@@ -182,6 +200,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 
 #Sniper rifles
@@ -203,6 +223,8 @@
       shader: unshaded
   - type: PointLight
     color: Blue
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectBlue
 
 - type: entity
   id: SWBeryarMK3Bullet
@@ -221,6 +243,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWK406RipperBullet
@@ -239,6 +263,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWScoutBlasterBullet
@@ -257,6 +283,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWBalmorraHandGunBullet
@@ -275,6 +303,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWMK3Bullet
@@ -293,6 +323,8 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow
 
 - type: entity
   id: SWAnarchyBullet
@@ -311,6 +343,8 @@
       shader: unshaded
   - type: PointLight
     color: Blue
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectBlue
 
 - type: entity
   id: SWM44Bullet
@@ -329,6 +363,8 @@
       shader: unshaded
   - type: PointLight
     color: Red
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectRed
 
 - type: entity
   id: SWUIHBPBullet
@@ -347,3 +383,5 @@
       shader: unshaded
   - type: PointLight
     color: Yellow
+  - type: Ammo
+    muzzleFlash: SWMuzzleFlashEffectYellow

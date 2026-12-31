@@ -4,7 +4,7 @@
     # KillRandomEmpireByName: 1
     # KillByJobRepublic: 1
     StealIdCardsEmpire: 1
-    CaptureEmpire: 1
+    # CaptureEmpire: 1
     GetFarnellDocumentsRepublic: 1
     DestroyCommTowerRepublic: 1
 
@@ -41,7 +41,7 @@
       SWSobrikCaptain: SWSobrikCaptain-killByJobRepublic
       SWEmpireMoff: SWEmpireMoff-killByJobRepublic
   - type: SWAddMoneyBasedOnTargetScore
-    amount: 
+    amount:
       SWSupplyScoresRepublic: 100
 
 - type: entity
@@ -89,7 +89,7 @@
       SWSobrikCaptain: SWSobrikCaptain-capture
       SWEmpireMoff: SWEmpireMoff-capture
   - type: SWAddMoneyBasedOnTargetScore
-    amount: 
+    amount:
       SWSupplyScoresRepublic: 100
 
 - type: entity
@@ -118,7 +118,7 @@
     task: ProtectTaskEmpire
     faction: EmpireFaction
   - type: SWAddMoneyBasedOnTargetScore
-    amount: 
+    amount:
       SWSupplyScoresRepublic: 100
 
 - type: entity
@@ -162,7 +162,7 @@
   - type: SWGetScoreByTargetJob
     jobsToScores:
       SWRepublicGeneral : 20
-      SWRepublicCaptain : 15 
+      SWRepublicCaptain : 15
       SWRepublicLieutenant : 10
       SWRepublicCommanderCommander: 15
       SWRepublicCommanderLieutenant: 10
@@ -187,7 +187,7 @@
       SWSupplyScoresRepublic: 1000
 
 - type: entity
-  id: SWSabotageQuotaRepublic 
+  id: SWSabotageQuotaRepublic
   components:
   - type: SWTask
     score: 10

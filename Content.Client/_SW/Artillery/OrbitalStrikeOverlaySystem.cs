@@ -56,6 +56,7 @@ public sealed partial class OrbitalStrikeOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
+        DrawAirstrikes(args);
         var query = _entities.EntityQueryEnumerator<SWOrbitalStrikeComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var strike, out var xform))
         {

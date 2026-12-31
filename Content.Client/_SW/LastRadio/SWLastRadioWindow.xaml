@@ -1,0 +1,11 @@
+<DefaultWindow xmlns="https://spacestation14.io" Title="{Loc 'sw-last-radio-title'}" MinWidth="400">
+    <BoxContainer Orientation="Vertical" SeparationOverride="8">
+        <Label Text="{Loc 'sw-last-radio-warning'}" />
+        <OptionButton Name="Channels" HorizontalExpand="True" />
+        <LineEdit Name="Message" HorizontalExpand="True" PlaceHolder="{Loc 'sw-last-radio-placeholder'}" />
+        <Label Name="Count" />
+        <Label Name="Feedback" />
+        <Button Name="Send" Text="{Loc 'sw-last-radio-send'}" />
+        <Button Name="Cancel" Text="{Loc 'sw-last-radio-cancel'}" />
+    </BoxContainer>
+</DefaultWindow>

@@ -73,12 +73,7 @@ public sealed partial class SWHolocommHudSystem : EntitySystem
             var old = _state.Presets.ToDictionary(p => p.Id);
             foreach (var preset in state.Presets)
             {
-                if (old.TryGetValue(preset.Id, out var previous))
-                {
-                    if (previous.Frequency != preset.Frequency)
-                        _changes[preset.Id] = 0;
-                }
-                else
+                if (!old.TryGetValue(preset.Id, out var previous) || previous.Frequency != preset.Frequency)
                     _changes[preset.Id] = 0;
             }
             var from = _state.Presets.FirstOrDefault(p => p.Selected)?.Id;

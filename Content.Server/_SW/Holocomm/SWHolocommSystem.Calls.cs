@@ -45,6 +45,7 @@ public sealed partial class SWHolocommSystem
 
     private sealed class CallSession(EntityUid owner, bool broadcast, TimeSpan expires)
     {
+        public readonly Guid Id = Guid.NewGuid();
         public readonly EntityUid Owner = owner;
         public readonly bool Broadcast = broadcast;
         public string? Faction;
@@ -89,6 +90,17 @@ public sealed partial class SWHolocommSystem
         if (!TryGetDevice(actor, out var actual) || actual != device || !TryComp<SWHolocommCallConfigComponent>(device, out var config))
             return;
 
+        if (msg.Op is SWHolocommOp.Accept or SWHolocommOp.Decline or SWHolocommOp.End or SWHolocommOp.StopBroadcast)
+        {
+            if (msg.SessionId == Guid.Empty || !_calls.TryGetValue(actor, out var current) || current.Id != msg.SessionId)
+                return;
+            if (_callTime.CurTime >= current.Expires)
+            {
+                FinishCall(current);
+                return;
+            }
+        }
+
         switch (msg.Op)
         {
             case SWHolocommOp.Dial:
@@ -100,6 +112,11 @@ public sealed partial class SWHolocommSystem
                 if (_calls.ContainsKey(actor))
                 {
                     PushState(actor, Loc.GetString("sw-holocomm-own-busy"));
+                    return;
+                }
+                if (msg.Number != 0 && EnsureNumber(actor) == msg.Number)
+                {
+                    PushState(actor, Loc.GetString("sw-holocomm-unavailable"));
                     return;
                 }
                 if (!ReadyToCall(actor))
@@ -223,6 +240,9 @@ public sealed partial class SWHolocommSystem
             PushState(actor);
         }
     }
+
+    private Guid GetCallSessionId(EntityUid actor) =>
+        _calls.TryGetValue(actor, out var call) ? call.Id : Guid.Empty;
 
     private (SWHolocommCall Call, string Peer) GetCallState(EntityUid actor)
     {

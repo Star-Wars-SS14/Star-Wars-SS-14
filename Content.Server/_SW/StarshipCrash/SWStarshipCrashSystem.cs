@@ -186,12 +186,13 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
         {
             if (radioTransform.MapID != map)
                 continue;
-            if (TryComp<HeadsetComponent>(radioUid, out var headset))
+            var observer = HasComp<GhostComponent>(radioUid) && HasComp<IntrinsicRadioReceiverComponent>(radioUid);
+            if (!observer && TryComp<HeadsetComponent>(radioUid, out var headset))
             {
                 if (!headset.Enabled || !headset.IsEquipped)
                     continue;
             }
-            else if (!TryComp<RadioSpeakerComponent>(radioUid, out var speaker) || !speaker.Enabled)
+            else if (!observer && (!TryComp<RadioSpeakerComponent>(radioUid, out var speaker) || !speaker.Enabled))
                 continue;
             if (!_power.IsPowered(radioUid))
                 continue;
@@ -200,12 +201,16 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
                 if (!_cells.TryGetBatteryFromEntityOrSlot(radioUid, out var battery) || _battery.GetCharge(battery.Value.Owner).Charge <= 0)
                     continue;
             }
-            // Only a receiver directly held or worn by the player is audible to its owner.
-            if (!_containers.TryGetContainingContainer(radioUid, out var container))
-                continue;
-            var holder = container.Owner;
-            if (!TryComp<ActorComponent>(holder, out var actor) || HasComp<GhostComponent>(holder) ||
-                Transform(holder).MapID != map || !IsHeldOrEquipped(holder, radioUid))
+            // Observers have an intrinsic receiver; other receivers must be held or worn.
+            EntityUid holder;
+            if (observer) holder = radioUid;
+            else
+            {
+                if (!_containers.TryGetContainingContainer(radioUid, out var container)) continue;
+                holder = container.Owner;
+                if (!IsHeldOrEquipped(holder, radioUid)) continue;
+            }
+            if (!TryComp<ActorComponent>(holder, out var actor) || Transform(holder).MapID != map)
                 continue;
             // Emergency broadcasts bypass station telecoms; device frequencies still determine jamming.
             var channels = radio.ReceiveAllChannels

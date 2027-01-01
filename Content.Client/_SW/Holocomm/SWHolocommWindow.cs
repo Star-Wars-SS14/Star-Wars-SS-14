@@ -475,7 +475,7 @@ public sealed class SWHolocommWindow : BaseWindow
     {
         var state = _state;
         var enabled = state?.Enabled == true;
-        _previous.Disabled = _next.Disabled = !enabled || state == null || state.Presets.Length < 2;
+        _previous.Disabled = _next.Disabled = state is not { Enabled: true, Presets.Length: >= 2 };
         _dialButton.Disabled = !enabled || state?.Call != SWHolocommCall.Idle || !Valid(_dial, 100000, 999999, out _);
         _accept.Visible = state?.Call == SWHolocommCall.Incoming;
         _decline.Visible = state?.Call == SWHolocommCall.Incoming;
@@ -674,7 +674,7 @@ public sealed class SWHolocommButton : Button
         _color = color; _selected = selected; _primary = primary; _quiet = quiet || tab; _danger = danger;
         RefreshAppearance();
     }
-    protected override void DrawModeChanged() { base.DrawModeChanged(); if (Label != null) RefreshAppearance(); }
+    protected override void DrawModeChanged() { base.DrawModeChanged(); RefreshAppearance(); }
     private void RefreshAppearance()
     {
         if (Label == null) return;

@@ -3,6 +3,7 @@ using Content.Server.Radio.EntitySystems;
 using Content.Server._SW.TaskSystem.RadioMissions;
 using Content.Shared._SW.Holocomm;
 using Content.Shared.Power.EntitySystems;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Robust.Shared.Prototypes;
@@ -88,6 +89,10 @@ public sealed partial class SWHolocommSystem
     {
         if (!_protected.Contains(args.Channel.ID))
             return;
+        // Observers use the engine's active intrinsic receiver and its existing channel settings.
+        if (HasComp<GhostComponent>(args.RadioReceiver) && HasComp<IntrinsicRadioReceiverComponent>(args.RadioReceiver) &&
+            HasComp<ActiveRadioComponent>(args.RadioReceiver))
+            return;
         var key = (args.RadioSource, args.RadioReceiver, args.Channel.ID);
         if (_announcementChecks.ContainsKey(key))
             return;
@@ -96,7 +101,7 @@ public sealed partial class SWHolocommSystem
             if (IsFixedIntercom(args.RadioReceiver, args.Channel, transmitting: false))
                 return;
             if (!TryComp<SWHolocommComponent>(args.RadioReceiver, out var systemReceiver) ||
-                !TryGetDevice(Transform(args.RadioReceiver).ParentUid, out var actualReceiver) || actualReceiver != args.RadioReceiver ||
+                !TryGetReceivingDevice(Transform(args.RadioReceiver).ParentUid, out var actualReceiver) || actualReceiver != args.RadioReceiver ||
                 !_frequencies.TryGetValue(args.Channel.ID, out var current) || !systemReceiver.Presets.ContainsValue(current))
                 args.Cancelled = true;
             return;
@@ -110,7 +115,7 @@ public sealed partial class SWHolocommSystem
         if (!TryComp<SWHolocommComponent>(args.RadioSource, out var source) ||
             !TryComp<SWHolocommComponent>(args.RadioReceiver, out var receiver) ||
             !TryGetDevice(Transform(args.RadioSource).ParentUid, out var sourceDevice) || sourceDevice != args.RadioSource ||
-            !TryGetDevice(Transform(args.RadioReceiver).ParentUid, out var receiverDevice) || receiverDevice != args.RadioReceiver ||
+            !TryGetReceivingDevice(Transform(args.RadioReceiver).ParentUid, out var receiverDevice) || receiverDevice != args.RadioReceiver ||
             !source.Presets.TryGetValue(args.Channel.ID == source.Carrier.Id ? source.Selected : args.Channel.ID, out var frequency) || frequency < source.MinFrequency ||
             !receiver.Presets.ContainsValue(frequency))
             args.Cancelled = true;
@@ -122,7 +127,7 @@ public sealed partial class SWHolocommSystem
         if (TryComp<SWHolocommComponent>(receiver, out var device))
         {
             var actor = Transform(receiver).ParentUid;
-            if (!TryGetDevice(actor, out var equipped) || equipped != receiver || !TryGetFaction(actor, out var faction) ||
+            if (!TryGetReceivingDevice(actor, out var equipped) || equipped != receiver || !TryGetFaction(actor, out var faction) ||
                 !device.FactionChannels.TryGetValue(faction, out var channels) || !channels.Contains(channel.ID))
                 return false;
         }

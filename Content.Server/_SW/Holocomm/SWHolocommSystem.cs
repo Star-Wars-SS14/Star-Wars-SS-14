@@ -1,9 +1,14 @@
 using System.Linq;
 using Content.Server.Radio.EntitySystems;
+using Content.Server.Ghost.Roles.Components;
+using Content.Server._SW.GlobalWar.Identity;
+using Content.Shared._SW.GlobalWar;
+using Content.Shared.Ghost;
 using Content.Shared._SW.Holocomm;
 using Content.Shared._SW.TaskSystem;
 using Content.Shared.GameTicking;
 using Content.Shared.Inventory;
+using Content.Shared.Containers;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Chat;
 using Content.Shared.Mind;
@@ -24,6 +29,7 @@ namespace Content.Server._SW.Holocomm;
 public sealed partial class SWHolocommSystem : EntitySystem
 {
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SWGlobalWarIdentitySystem _campaignIdentity = default!;
     [Dependency] private SharedMindSystem _minds = default!;
     [Dependency] private SharedJobSystem _jobs = default!;
     [Dependency] private MobStateSystem _mobs = default!;
@@ -38,6 +44,7 @@ public sealed partial class SWHolocommSystem : EntitySystem
     private readonly Dictionary<EntityUid, TimeSpan> _nextRefresh = new();
     private readonly HashSet<string> _protected = new();
     private SWHolocommComponent? _config;
+    private readonly HashSet<EntityUid> _pendingGhostIdentity = new();
 
     public override void Initialize()
     {
@@ -55,6 +62,8 @@ public sealed partial class SWHolocommSystem : EntitySystem
         SubscribeLocalEvent<RadioSendAttemptEvent>(OnRadioSend);
         SubscribeLocalEvent<RadioReceiveAttemptEvent>(OnRadioReceive);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawn);
+        SubscribeLocalEvent<SWHolocommWearingComponent, GhostRoleSpawnerUsedEvent>(OnGhostRoleSpawned);
+        SubscribeLocalEvent<SWHolocommGhostIdentityComponent, PlayerAttachedEvent>(OnGhostAttached);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRestart);
         InitializeCalls();
         InitializeHud();
@@ -64,6 +73,7 @@ public sealed partial class SWHolocommSystem : EntitySystem
     {
         base.Update(frameTime);
         UpdateCalls(frameTime);
+        UpdateGhostIdentities();
         UpdateHud(frameTime);
     }
 
@@ -91,6 +101,41 @@ public sealed partial class SWHolocommSystem : EntitySystem
         return 0;
     }
 
+    private void OnGhostRoleSpawned(Entity<SWHolocommWearingComponent> ent, ref GhostRoleSpawnerUsedEvent args)
+    {
+        if (!TryComp<GhostRoleComponent>(args.Spawner, out var role) || role.JobProto is not { } job)
+            return;
+        var identity = EnsureComp<SWHolocommGhostIdentityComponent>(ent.Owner);
+        identity.Job = job;
+        identity.Mind = null;
+    }
+
+    private void OnGhostAttached(Entity<SWHolocommGhostIdentityComponent> ent, ref PlayerAttachedEvent args) =>
+        _pendingGhostIdentity.Add(ent.Owner);
+
+    private void UpdateGhostIdentities()
+    {
+        if (_pendingGhostIdentity.Count == 0) return;
+        foreach (var actor in _pendingGhostIdentity)
+        {
+            if (!TryComp<SWHolocommGhostIdentityComponent>(actor, out var identity) ||
+                !TryGetOwnedMind(actor, out var mind) || identity.Mind != null && identity.Mind != mind)
+                continue;
+            identity.Mind ??= mind;
+            if (_inventory.TryGetSlotEntity(actor, "ears", out var device) && TryComp<SWHolocommComponent>(device, out var component))
+                InitializeDevice(device.Value, component, actor);
+        }
+        _pendingGhostIdentity.Clear();
+    }
+
+    private bool TryGetOwnedMind(EntityUid actor, out EntityUid mind)
+    {
+        mind = default;
+        return TryComp<ActorComponent>(actor, out var session) && session.PlayerSession.AttachedEntity == actor &&
+               _minds.TryGetMind(actor, out mind, out var data) && data.OwnedEntity == actor && data.VisitingEntity == null &&
+               data.UserId == session.PlayerSession.UserId;
+    }
+
     private void OnPlayerSpawn(PlayerSpawnCompleteEvent args)
     {
         EnsureNumber(args.Mob);
@@ -110,6 +155,7 @@ public sealed partial class SWHolocommSystem : EntitySystem
         _numberOwners.Clear();
         _nextRequest.Clear();
         _nextRefresh.Clear();
+        _pendingGhostIdentity.Clear();
         _protected.Clear();
         _config = null;
         var devices = EntityQueryEnumerator<SWHolocommComponent>();
@@ -136,11 +182,15 @@ public sealed partial class SWHolocommSystem : EntitySystem
         device.Presets.TryAdd("free", 0);
         if (!device.PresetsInitialized && TryGetFaction(wearer, out var faction) && faction == device.Faction)
         {
-            if (TryComp<EncryptionKeyHolderComponent>(uid, out var holder))
+            // Only the immutable initial keys of this exact prototype grant preset frequencies.
+            if (MetaData(uid).EntityPrototype is { } prototype &&
+                prototype.TryComp<ContainerFillComponent>(out var fill, EntityManager.ComponentFactory) &&
+                fill.Containers.TryGetValue(EncryptionKeyHolderComponent.KeyContainerName, out var initialKeys))
             {
-                foreach (var key in holder.KeyContainer.ContainedEntities)
+                foreach (var key in initialKeys)
                 {
-                    if (!TryComp<EncryptionKeyComponent>(key, out var keyData))
+                    if (!ProtoMan.TryIndex(key, out EntityPrototype? keyPrototype) ||
+                        !keyPrototype.TryComp<EncryptionKeyComponent>(out var keyData, EntityManager.ComponentFactory))
                         continue;
                     device.OriginalDefault ??= keyData.DefaultChannel?.Id;
                     foreach (var channel in keyData.Channels)
@@ -206,22 +256,66 @@ public sealed partial class SWHolocommSystem : EntitySystem
         return true;
     }
 
+    private bool TryGetReceivingDevice(EntityUid actor, out EntityUid device)
+    {
+        device = default;
+        if (TerminatingOrDeleted(actor) || !TryComp<ActorComponent>(actor, out var session) ||
+            session.PlayerSession.AttachedEntity != actor || !(_mobs.IsAlive(actor) || _mobs.IsCritical(actor)) ||
+            !_inventory.TryGetSlotEntity(actor, "ears", out var found) || found is not { } item ||
+            !TryComp<SWHolocommComponent>(item, out _) || !TryComp<HeadsetComponent>(item, out var headset) ||
+            !headset.Enabled || !headset.IsEquipped)
+            return false;
+        device = item;
+        return true;
+    }
+
     private bool TryGetIdentity(EntityUid actor, out EntityUid mind, out ProtoId<JobPrototype> job)
     {
         mind = default;
         job = default;
-        if (!TryComp<ActorComponent>(actor, out var session) || session.PlayerSession.AttachedEntity != actor ||
-            !_minds.TryGetMind(actor, out mind, out var data) || data.OwnedEntity != actor || data.VisitingEntity != null ||
-            data.UserId != session.PlayerSession.UserId || !_jobs.MindTryGetJobId(mind, out var id) || id == null)
-            return false;
-        job = id.Value;
-        return true;
+        if (!TryGetOwnedMind(actor, out mind)) return false;
+        if (_jobs.MindTryGetJobId(mind, out var id) && id != null)
+        {
+            job = id.Value;
+            return true;
+        }
+        if (TryComp<SWHolocommGhostIdentityComponent>(actor, out var ghost) && ghost.Mind == mind)
+        {
+            job = ghost.Job;
+            return true;
+        }
+        return false;
     }
 
     private bool TryGetFaction(EntityUid actor, out string faction)
     {
         faction = string.Empty;
-        if (!TryGetIdentity(actor, out _, out var job) || !TryComp<SWFactionMemberComponent>(actor, out var member) ||
+        if (!TryGetIdentity(actor, out var mind, out var job)) return false;
+        if (TryComp<ActorComponent>(actor, out var session) &&
+            _campaignIdentity.TryGetActor(session.PlayerSession, actor, out var campaignMind, out var campaignFaction) && campaignMind == mind)
+        {
+            if (campaignFaction is not (SWGlobalWarFaction.Empire or SWGlobalWarFaction.Republic)) return false;
+            faction = campaignFaction == SWGlobalWarFaction.Empire ? "EmpireFaction" : "RepublicFaction";
+            return true;
+        }
+        // Ghost-spawned reinforcements take their job from the server spawner, not the equipment or a display component.
+        if (TryComp<SWHolocommGhostIdentityComponent>(actor, out var ghost) && ghost.Mind == mind &&
+            !_jobs.MindTryGetJobId(mind, out _) && _config != null)
+        {
+            string? found = null;
+            foreach (var id in _config.FactionChannels.Keys)
+            {
+                if (!ProtoMan.TryIndex<EntityPrototype>(id, out var candidate) ||
+                    !candidate.TryComp<SWFactionComponent>(out var factionData, EntityManager.ComponentFactory) ||
+                    !factionData.RelatedJobs.Contains(job)) continue;
+                if (found != null) return false;
+                found = id;
+            }
+            if (found == null) return false;
+            faction = found;
+            return true;
+        }
+        if (!TryComp<SWFactionMemberComponent>(actor, out var member) ||
             !ProtoMan.TryIndex<EntityPrototype>(member.Faction, out var proto) ||
             !proto.TryComp<SWFactionComponent>(out var data, EntityManager.ComponentFactory) || !data.RelatedJobs.Contains(job))
             return false;
@@ -230,12 +324,12 @@ public sealed partial class SWHolocommSystem : EntitySystem
     }
 
     private bool IsCommander(EntityUid actor) => TryGetDevice(actor, out var device) &&
-        TryGetFaction(actor, out var faction) && TryGetIdentity(actor, out _, out var job) &&
+        TryGetFaction(actor, out var faction) && TryGetIdentity(actor, out var mind, out var job) && _jobs.MindTryGetJobId(mind, out _) &&
         Comp<SWHolocommComponent>(device) is var config && config.CommandJobs.Contains(job) && config.FactionChannels.ContainsKey(faction);
 
     private bool CanRotate(EntityUid actor, SWHolocommComponent device) =>
         TryGetFaction(actor, out var faction) && device.FactionChannels.ContainsKey(faction) &&
-        TryGetIdentity(actor, out _, out var job) && device.RotationJobs.Contains(job);
+        TryGetIdentity(actor, out var mind, out var job) && _jobs.MindTryGetJobId(mind, out _) && device.RotationJobs.Contains(job);
 
     private int EnsureNumber(EntityUid actor)
     {
@@ -356,8 +450,6 @@ public sealed partial class SWHolocommSystem : EntitySystem
                     }
                 }
                 break;
-            case SWHolocommOp.Refresh:
-                break;
             default:
                 HandleCall(device, actor, args);
                 return;
@@ -382,7 +474,7 @@ public sealed partial class SWHolocommSystem : EntitySystem
         {
             foreach (var member in FactionSubscribers(ownFaction))
             {
-                if (!TryGetIdentity(member, out _, out var job))
+                if (member == actor || !TryGetIdentity(member, out _, out var job))
                     continue;
                 var number = EnsureNumber(member);
                 var jobName = ProtoMan.TryIndex(job, out JobPrototype? proto) ? proto.LocalizedName : job.Id;
@@ -401,6 +493,6 @@ public sealed partial class SWHolocommSystem : EntitySystem
         var call = GetCallState(actor);
         _ui.ServerSendUiMessage(device, SWHolocommUiKey.Key,
             new SWHolocommState(EnsureNumber(actor), TryGetFaction(actor, out var faction) ? faction : "", presets,
-                commander, CanRotate(actor, config), contacts.ToArray(), call.Call, call.Peer, notice, true, directory.ToArray(), confirmation), actor);
+                commander, CanRotate(actor, config), contacts.ToArray(), call.Call, call.Peer, notice, true, directory.ToArray(), confirmation, sessionId: GetCallSessionId(actor)), actor);
     }
 }

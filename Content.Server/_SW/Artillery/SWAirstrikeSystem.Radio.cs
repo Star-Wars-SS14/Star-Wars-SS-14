@@ -115,7 +115,7 @@ public sealed partial class SWAirstrikeSystem
             if ((HasComp<PowerCellSlotComponent>(uid) || HasComp<BatteryComponent>(uid)) &&
                 (!_cells.TryGetBatteryFromEntityOrSlot(uid, out var battery) || _battery.GetCharge(battery.Value.Owner).Charge <= 0))
                 continue;
-            if (!TryComp<ActorComponent>(holder, out var actor) || HasComp<GhostComponent>(holder) || Transform(holder).MapID != map)
+            if (!TryComp<ActorComponent>(holder, out var actor) || Transform(holder).MapID != map)
                 continue;
             foreach (var id in channels)
             {

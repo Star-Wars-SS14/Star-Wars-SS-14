@@ -35,3 +35,11 @@ public sealed partial class SWHolocommIntercomComponent : Component
 {
     [DataField(required: true)] public ProtoId<RadioChannelPrototype> Channel;
 }
+
+/// <summary>Spawner-provided ghost-role identity, bound once to its first actual mind.</summary>
+[RegisterComponent]
+public sealed partial class SWHolocommGhostIdentityComponent : Component
+{
+    public ProtoId<JobPrototype> Job;
+    public EntityUid? Mind;
+}

@@ -11,12 +11,13 @@ public enum SWHolocommOp : byte { Tune, Select, Dial, Accept, Decline, End, Rota
 public enum SWHolocommCall : byte { Idle, Outgoing, Incoming, Active, Broadcasting, Receiving }
 
 [Serializable, NetSerializable]
-public sealed class SWHolocommRequest(SWHolocommOp op, string channel = "", int number = 0, int expectedFrequency = 0) : BoundUserInterfaceMessage
+public sealed class SWHolocommRequest(SWHolocommOp op, string channel = "", int number = 0, int expectedFrequency = 0, Guid sessionId = default) : BoundUserInterfaceMessage
 {
     public readonly SWHolocommOp Op = op;
     public readonly string Channel = channel;
     public readonly int Number = number;
     public readonly int ExpectedFrequency = expectedFrequency;
+    public readonly Guid SessionId = sessionId;
 }
 
 [Serializable, NetSerializable]
@@ -47,7 +48,7 @@ public sealed class SWHolocommConfirmation(SWHolocommOp op, string channel, int 
 }
 
 [Serializable, NetSerializable]
-public sealed class SWHolocommState(int personalNumber, string faction, SWHolocommPreset[] presets, bool commander, bool canRotate, SWHolocommContact[] contacts, SWHolocommCall call, string peer, string notice, bool enabled, SWHolocommPreset[] directory, SWHolocommConfirmation? confirmation = null) : BoundUserInterfaceMessage
+public sealed class SWHolocommState(int personalNumber, string faction, SWHolocommPreset[] presets, bool commander, bool canRotate, SWHolocommContact[] contacts, SWHolocommCall call, string peer, string notice, bool enabled, SWHolocommPreset[] directory, SWHolocommConfirmation? confirmation = null, Guid sessionId = default) : BoundUserInterfaceMessage
 {
     public readonly int PersonalNumber = personalNumber;
     public readonly string Faction = faction;
@@ -61,6 +62,7 @@ public sealed class SWHolocommState(int personalNumber, string faction, SWHoloco
     public readonly bool Enabled = enabled;
     public readonly SWHolocommPreset[] Directory = directory;
     public readonly SWHolocommConfirmation? Confirmation = confirmation;
+    public readonly Guid SessionId = sessionId;
 }
 
 /// <summary>Frequency values are stored as integer hundredths.</summary>

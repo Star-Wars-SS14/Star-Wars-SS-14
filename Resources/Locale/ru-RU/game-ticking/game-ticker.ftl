@@ -7,14 +7,16 @@ game-ticker-unknown-role = Неизвестный
 game-ticker-delay-start = Начало раунда было отложено на { $seconds } секунд.
 game-ticker-pause-start = Начало раунда было приостановлено.
 game-ticker-pause-start-resumed = Отсчёт начала раунда возобновлён.
-game-ticker-player-join-game-message = Добро пожаловать на Космическую Станцию 14! Если вы играете впервые, обязательно нажмите ESC на клавиатуре и прочитайте правила игры, а также не бойтесь просить помощи в "Админ помощь".
-game-ticker-get-info-text = Привет и добро пожаловать в [color=white]Space Station 14![/color]
+game-ticker-player-join-game-message = Добро пожаловать в SW14! { sw-game-ticker-player-join-hint }
+sw-game-ticker-player-join-balmora = Добро пожаловать на Балморру — один из промышленных центров галактики! { sw-game-ticker-player-join-hint }
+sw-game-ticker-player-join-hint = Правила доступны в меню Esc. Если нужна помощь, напишите администрации через «Админ помощь».
+game-ticker-get-info-text = Добро пожаловать в [color=white]SW14![/color]
                             Текущий раунд: [color=white]#{ $roundId }[/color]
                             Текущее количество игроков: [color=white]{ $playerCount }[/color]
                             Текущая карта: [color=white]{ $mapName }[/color]
                             Текущий режим игры: [color=white]{ $gmTitle }[/color]
                             >[color=yellow]{ $desc }[/color]
-game-ticker-get-info-preround-text = Привет и добро пожаловать в [color=white]Space Station 14![/color]
+game-ticker-get-info-preround-text = Добро пожаловать в [color=white]SW14![/color]
     Текущий раунд: [color=white]#{ $roundId }[/color]
     Текущее количество игроков: [color=white]{ $playerCount }[/color] ([color=white]{ $readyCount }[/color] { $readyCount ->
     [one] готов

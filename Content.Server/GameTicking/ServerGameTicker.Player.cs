@@ -201,7 +201,9 @@ namespace Content.Server.GameTicking
         public override void PlayerJoinGame(ICommonSession session, bool silent = false)
         {
             if (!silent && !IsGameRuleAdded<Content.Server._SW.GlobalWar.SWGlobalWarGameruleComponent>()) //SW: the campaign greets in one line of its own
-                _chatManager.DispatchServerMessage(session, Loc.GetString("game-ticker-player-join-game-message"));
+                //SW start: select the greeting from the current map
+                _chatManager.DispatchServerMessage(session, Loc.GetString(_gameMapManager.GetSelectedMap()?.SWWelcomeMessage ?? "game-ticker-player-join-game-message"));
+                //SW end
 
             _playerGameStatuses[session.UserId] = PlayerGameStatus.JoinedGame;
             _db.AddRoundPlayers(RoundId, session.UserId);

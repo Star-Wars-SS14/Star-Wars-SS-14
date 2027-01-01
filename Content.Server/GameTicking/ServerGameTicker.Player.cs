@@ -198,11 +198,14 @@ namespace Content.Server.GameTicking
             return (HumanoidCharacterProfile) _prefsManager.GetPreferences(p.UserId).SelectedCharacter;
         }
 
+        // SW: greeting of the actual main map loaded for this round.
+        private Robust.Shared.Localization.LocId? _swRoundWelcomeMessage;
+
         public override void PlayerJoinGame(ICommonSession session, bool silent = false)
         {
             if (!silent && !IsGameRuleAdded<Content.Server._SW.GlobalWar.SWGlobalWarGameruleComponent>()) //SW: the campaign greets in one line of its own
                 //SW start: select the greeting from the current map
-                _chatManager.DispatchServerMessage(session, Loc.GetString(_gameMapManager.GetSelectedMap()?.SWWelcomeMessage ?? "game-ticker-player-join-game-message"));
+                _chatManager.DispatchServerMessage(session, Loc.GetString(_swRoundWelcomeMessage ?? "game-ticker-player-join-game-message"));
                 //SW end
 
             _playerGameStatuses[session.UserId] = PlayerGameStatus.JoinedGame;

@@ -8,8 +8,6 @@ game-ticker-delay-start = Начало раунда было отложено н
 game-ticker-pause-start = Начало раунда было приостановлено.
 game-ticker-pause-start-resumed = Отсчёт начала раунда возобновлён.
 game-ticker-player-join-game-message = Добро пожаловать в SW14! { sw-game-ticker-player-join-hint }
-sw-game-ticker-player-join-balmora = Добро пожаловать на Балморру — один из промышленных центров галактики! { sw-game-ticker-player-join-hint }
-sw-game-ticker-player-join-hint = Правила доступны в меню Esc. Если нужна помощь, напишите администрации через «Админ помощь».
 game-ticker-get-info-text = Добро пожаловать в [color=white]SW14![/color]
                             Текущий раунд: [color=white]#{ $roundId }[/color]
                             Текущее количество игроков: [color=white]{ $playerCount }[/color]

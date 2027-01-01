@@ -8,8 +8,6 @@ game-ticker-delay-start = Round start has been delayed for {$seconds} seconds.
 game-ticker-pause-start = Round start has been paused.
 game-ticker-pause-start-resumed = Round start countdown is now resumed.
 game-ticker-player-join-game-message = Welcome to SW14! { sw-game-ticker-player-join-hint }
-sw-game-ticker-player-join-balmora = Welcome to Balmorra, one of the industrial centers of the galaxy! { sw-game-ticker-player-join-hint }
-sw-game-ticker-player-join-hint = Rules are available in the Esc menu. If you need help, contact the administrators through Admin Help.
 game-ticker-get-info-text = Welcome to [color=white]SW14![/color]
                             The current round is: [color=white]#{$roundId}[/color]
                             The current player count is: [color=white]{$playerCount}[/color]

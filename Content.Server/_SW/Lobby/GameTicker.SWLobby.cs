@@ -11,6 +11,8 @@ namespace Content.Server.GameTicking;
 
 public sealed partial class ServerGameTicker
 {
+    private Robust.Shared.Audio.SoundSpecifier? _swRoundWelcomeSound;
+
     private SWLobbyFactsEvent GetSWLobbyFacts()
     {
         var preset = Decoy ?? CurrentPreset ?? Preset;

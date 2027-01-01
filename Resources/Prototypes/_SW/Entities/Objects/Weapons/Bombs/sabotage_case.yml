@@ -12,6 +12,7 @@
       map: [ primed ]
       visible: false
   - type: Item
+    sprite: Objects/Storage/Briefcases/weapon_case_large.rsi
     size: Huge
     shape:
     - 0,0,2,3

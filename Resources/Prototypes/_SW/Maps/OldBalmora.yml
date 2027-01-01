@@ -10,6 +10,7 @@
       components:
       - type: StationEventEligible
       - type: StationNameSetup
+        swArrivalMessage: sw-job-greet-balmorra-arrival
         mapNameTemplate: '{0} Балламора {1}'
         nameGenerator:
           !type:NanotrasenNameGenerator

@@ -74,3 +74,15 @@
     SWEmpireCreditCurrency: 50
   category: sw-category-magazines
   group: SWExplosiveMarket
+
+- type: swCargoProduct
+  id: SWSabotageCaseCP
+  icon:
+    sprite: Structures/Machines/bomb.rsi
+    state: syndicate-bomb
+  product: SWSabotageCase
+  cost:
+    SWBlackMarketSupplyScores: 1000
+  paymentCurrencies: [SWBlackMarketSupplyScores]
+  category: sw-category-explosive
+  group: SWSpecialToolsMarket

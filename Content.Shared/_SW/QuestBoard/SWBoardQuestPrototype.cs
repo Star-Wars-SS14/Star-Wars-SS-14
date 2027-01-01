@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Content.Shared.StatusIcon;
+using Content.Shared.Stacks;
 using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
 
@@ -31,6 +32,15 @@ public sealed partial class SWBoardQuestPrototype : IPrototype
 
     [DataField(required: true)]
     public EntProtoId ItemProto;
+
+    [DataField]
+    public ProtoId<StackPrototype>? StackType;
+
+    [DataField]
+    public List<EntProtoId> AdditionalItems = new();
+
+    [DataField]
+    public bool RequireDead;
 
     [DataField]
     public int Needed = 1;

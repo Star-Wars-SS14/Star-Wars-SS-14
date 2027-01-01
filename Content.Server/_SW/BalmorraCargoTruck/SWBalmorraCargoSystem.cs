@@ -18,6 +18,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Server._SW.BalmorraCargoTruck;
 
@@ -83,11 +84,9 @@ public sealed partial class SWBalmorraCargoSystem : EntitySystem
     private bool ValidCrate(EntityUid crate)
     {
         var proto = MetaData(crate).EntityPrototype;
-        if (proto == null || !_prototypes.EnumerateAllParents<EntityPrototype>(proto.ID, true).Any(p => p.id == "BaseCrate") ||
-            !TryComp<EntityStorageComponent>(crate, out var storage) || storage.Open || Transform(crate).Anchored ||
-            _containers.TryGetContainingContainer(crate, out _))
-            return false;
-        return true;
+        return proto != null && _prototypes.EnumerateAllParents<EntityPrototype>(proto.ID, true).Any(p => p.id == "BaseCrate") &&
+            TryComp<EntityStorageComponent>(crate, out var storage) && !storage.Open && !Transform(crate).Anchored &&
+            !_containers.TryGetContainingContainer(crate, out _);
     }
 
     private bool ContainsMob(EntityUid entity, HashSet<EntityUid> visited)
@@ -105,10 +104,13 @@ public sealed partial class SWBalmorraCargoSystem : EntitySystem
 
     private void OnDrop(Entity<SWBalmorraCargoComponent> ent, ref DragDropTargetEvent args)
     {
-        if (args.Handled || !Stationary(ent) || !ValidCrate(args.Dragged) ||
-            !_blocker.CanInteract(args.User, ent) || !_blocker.CanInteract(args.User, args.Dragged) || !_interaction.IsAccessible(args.User, args.Dragged) || !_interaction.InRangeUnobstructed(args.User, ent.Owner) ||
-            !_interaction.InRangeUnobstructed(args.User, args.Dragged) ||
-            !_containers.TryGetContainer(ent, CargoContainer, out var container) || container.ContainedEntities.Count >= 2)
+        if (args.Handled || !Stationary(ent) || !ValidCrate(args.Dragged))
+            return;
+        if (!_blocker.CanInteract(args.User, ent) || !_blocker.CanInteract(args.User, args.Dragged) ||
+            !_interaction.IsAccessible(args.User, args.Dragged) || !_interaction.InRangeUnobstructed(args.User, ent.Owner) ||
+            !_interaction.InRangeUnobstructed(args.User, args.Dragged))
+            return;
+        if (!_containers.TryGetContainer(ent, CargoContainer, out var container) || container.ContainedEntities.Count >= 2)
             return;
         if (ContainsMob(args.Dragged, new HashSet<EntityUid>()))
         {
@@ -132,6 +134,9 @@ public sealed partial class SWBalmorraCargoSystem : EntitySystem
             args.Verbs.Add(new AlternativeVerb
             {
                 Text = Loc.GetString("sw-balmorra-truck-unload", ("number", index), ("crate", Name(cargo))),
+                // The cargo may be outside the client's visibility; use a fixed icon while retaining its identity.
+                Icon = new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/VerbIcons/eject.svg.192dpi.png")),
+                IconEntity = GetNetEntity(cargo),
                 Act = () => Unload(ent, user, cargo),
             });
         }
@@ -139,10 +144,13 @@ public sealed partial class SWBalmorraCargoSystem : EntitySystem
 
     private void Unload(Entity<SWBalmorraCargoComponent> ent, EntityUid user, EntityUid crate)
     {
-        if (TerminatingOrDeleted(ent) || TerminatingOrDeleted(crate) || !Stationary(ent) ||
-            !_blocker.CanInteract(user, ent) || !_interaction.IsAccessible(user, ent.Owner) || !_interaction.InRangeUnobstructed(user, ent.Owner) ||
-            !_containers.TryGetContainer(ent, CargoContainer, out var container) || !container.Contains(crate) ||
-            Transform(ent).GridUid is not { } grid || !TryComp<MapGridComponent>(grid, out var gridData))
+        if (TerminatingOrDeleted(ent) || TerminatingOrDeleted(crate) || !Stationary(ent))
+            return;
+        if (!_blocker.CanInteract(user, ent) || !_interaction.IsAccessible(user, ent.Owner) || !_interaction.InRangeUnobstructed(user, ent.Owner))
+            return;
+        if (!_containers.TryGetContainer(ent, CargoContainer, out var container) || !container.Contains(crate))
+            return;
+        if (Transform(ent).GridUid is not { } grid || !TryComp<MapGridComponent>(grid, out var gridData))
             return;
 
         var offsets = new[] { new Vector2(-1.6f, -1), new Vector2(-1.6f, 1), new Vector2(1.6f, -1), new Vector2(1.6f, 1),

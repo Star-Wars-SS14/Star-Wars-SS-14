@@ -30,4 +30,3 @@ ent-SWM44Magazine = магазин для M44
   .desc = { ent-SWE1Magazine.desc }
 ent-SWUIHBPMagazine = магазин для UIHBP
   .desc = { ent-SWE1Magazine.desc }
-

@@ -7,7 +7,7 @@
     sprite: _SW/Clothing/Head/Helmets/republichelmet.rsi
   - type: Clothing
     sprite: _SW/Clothing/Head/Helmets/republichelmet.rsi
-  
+
 - type: entity
   parent: [SWBaseHelmet, SWRepublicJobHud]
   id: SWClothingHeadRepublicPilotHelmet
@@ -16,7 +16,7 @@
   - type: Sprite
     sprite: _SW/Clothing/Head/Helmets/republic_pilothelmet.rsi
   - type: Clothing
-    sprite: 
+    sprite:
 
 - type: entity
   parent: SW_ClothingHeadRepublicHelmet

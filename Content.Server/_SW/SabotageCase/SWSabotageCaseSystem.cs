@@ -34,6 +34,9 @@ public sealed partial class SWSabotageCaseSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<SWSabotageCaseInstallerComponent, ComponentShutdown>(OnInstallerShutdown);
+        SubscribeLocalEvent<DoAfterComponent, ComponentShutdown>(OnDoAfterShutdown);
+        SubscribeLocalEvent<SWSabotageCaseComponent, ComponentShutdown>(OnCaseShutdown);
         SubscribeLocalEvent<SWSabotageCaseComponent, ContainerIsInsertingAttemptEvent>(OnInsert);
         SubscribeLocalEvent<SWSabotageCaseComponent, ContainerIsRemovingAttemptEvent>(OnRemove);
         SubscribeLocalEvent<SWSabotageCaseComponent, EntInsertedIntoContainerMessage>(OnInserted);
@@ -185,25 +188,69 @@ public sealed partial class SWSabotageCaseSystem : EntitySystem
         if (ent.Comp.Installing || !ValidInstall(ent, user))
             return;
         ent.Comp.Installing = true;
+        ent.Comp.Installer = user;
+        var generation = ++ent.Comp.InstallGeneration;
+        EnsureComp<SWSabotageCaseInstallerComponent>(user).Cases[ent.Owner] = generation;
         _ui.CloseUi(ent.Owner, StorageComponent.StorageUiKey.Key);
-        var after = new DoAfterArgs(EntityManager, user, ent.Comp.InstallDelay, new SWSabotageCaseInstallDoAfterEvent(), ent, ent)
+        var after = new DoAfterArgs(EntityManager, user, ent.Comp.InstallDelay, new SWSabotageCaseInstallDoAfterEvent { Generation = generation }, ent, ent)
         { BreakOnMove = true, BreakOnDamage = true, NeedHand = true, AttemptFrequency = AttemptFrequency.EveryTick };
         if (!_doAfter.TryStartDoAfter(after))
-            ent.Comp.Installing = false;
+            ClearInstall(ent, user, generation);
     }
 
     private void OnInstallAttempt(Entity<SWSabotageCaseComponent> ent, ref DoAfterAttemptEvent<SWSabotageCaseInstallDoAfterEvent> args)
     {
-        if (!ent.Comp.Installing || !ValidInstall(ent, args.Event.User))
+        if (!IsCurrentInstall(ent, args.Event.User, args.Event.Generation) || !ValidInstall(ent, args.Event.User))
             args.Cancel();
     }
 
     private void OnInstallFinished(Entity<SWSabotageCaseComponent> ent, ref SWSabotageCaseInstallDoAfterEvent args)
     {
-        var valid = !args.Cancelled && ent.Comp.Installing && ValidInstall(ent, args.User);
-        ent.Comp.Installing = false;
+        if (!IsCurrentInstall(ent, args.User, args.Generation))
+            return;
+        var valid = !args.Cancelled && ValidInstall(ent, args.User);
+        ClearInstall(ent, args.User, args.Generation);
         if (valid && _transform.AnchorEntity(ent.Owner, Transform(ent)))
             ent.Comp.Installed = true;
+    }
+
+    private bool IsCurrentInstall(Entity<SWSabotageCaseComponent> ent, EntityUid user, int generation) =>
+        ent.Comp.Installing && ent.Comp.Installer == user && ent.Comp.InstallGeneration == generation;
+
+    private void ClearInstall(Entity<SWSabotageCaseComponent> ent, EntityUid user, int generation)
+    {
+        if (!IsCurrentInstall(ent, user, generation))
+            return;
+        ent.Comp.Installing = false;
+        ent.Comp.Installer = null;
+        if (TryComp<SWSabotageCaseInstallerComponent>(user, out var installer) &&
+            installer.Cases.TryGetValue(ent.Owner, out var tracked) && tracked == generation)
+            installer.Cases.Remove(ent.Owner);
+    }
+
+    private void ClearInstaller(EntityUid user, SWSabotageCaseInstallerComponent installer)
+    {
+        foreach (var (uid, generation) in installer.Cases.ToArray())
+        {
+            if (TryComp<SWSabotageCaseComponent>(uid, out var caseComp))
+                ClearInstall((uid, caseComp), user, generation);
+        }
+        installer.Cases.Clear();
+    }
+
+    private void OnInstallerShutdown(Entity<SWSabotageCaseInstallerComponent> ent, ref ComponentShutdown args) =>
+        ClearInstaller(ent.Owner, ent.Comp);
+
+    private void OnDoAfterShutdown(Entity<DoAfterComponent> ent, ref ComponentShutdown args)
+    {
+        if (TryComp<SWSabotageCaseInstallerComponent>(ent, out var installer))
+            ClearInstaller(ent.Owner, installer);
+    }
+
+    private void OnCaseShutdown(Entity<SWSabotageCaseComponent> ent, ref ComponentShutdown args)
+    {
+        if (ent.Comp.Installer is { } user)
+            ClearInstall(ent, user, ent.Comp.InstallGeneration);
     }
 
     private void StartDisarm(Entity<SWSabotageCaseComponent> ent, EntityUid user, EntityUid tool)
@@ -232,12 +279,15 @@ public sealed partial class SWSabotageCaseSystem : EntitySystem
 
     private void OnAttemptTrigger(Entity<SWSabotageCaseComponent> ent, ref AttemptTriggerEvent args)
     {
-        if (args.Key == "signal")
-            args.Cancelled |= !ent.Comp.Installed || !Transform(ent).Anchored || !OnFloor(ent) || !HasContents(ent) || HasComp<ActiveTimerTriggerComponent>(ent);
-        else if (args.Key == "timer")
-            args.Cancelled |= !ent.Comp.Installed || !Transform(ent).Anchored || !OnFloor(ent) || !HasContents(ent) || !HasComp<ActiveTimerTriggerComponent>(ent);
-        else
+        if (args.Key != "signal" && args.Key != "timer")
+        {
             args.Cancelled = true;
+            return;
+        }
+
+        var timerActive = HasComp<ActiveTimerTriggerComponent>(ent);
+        args.Cancelled |= !ent.Comp.Installed || !Transform(ent).Anchored || !OnFloor(ent) || !HasContents(ent) ||
+                          (args.Key == "signal" ? timerActive : !timerActive);
     }
 
     private void OnTrigger(Entity<SWSabotageCaseComponent> ent, ref TriggerEvent args)

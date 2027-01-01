@@ -15,9 +15,17 @@ public sealed partial class SWSabotageCaseComponent : Component
     [DataField] public TimeSpan InstallDelay = TimeSpan.FromSeconds(5);
     [DataField] public TimeSpan DisarmDelay = TimeSpan.FromSeconds(5);
     public bool Installing;
+    public EntityUid? Installer;
+    public int InstallGeneration;
     [DataField] public bool Installed;
     public bool Releasing;
 }
 
 [RegisterComponent]
 public sealed partial class SWSabotagePayloadComponent : Component;
+
+[RegisterComponent]
+public sealed partial class SWSabotageCaseInstallerComponent : Component
+{
+    public readonly Dictionary<EntityUid, int> Cases = new();
+}

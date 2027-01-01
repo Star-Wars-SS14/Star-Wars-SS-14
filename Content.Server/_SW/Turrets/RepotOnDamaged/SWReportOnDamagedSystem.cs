@@ -1,3 +1,4 @@
+using Content.Server._SW.Holocomm;
 using Content.Server.Radio.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
@@ -11,6 +12,7 @@ using System.Threading.Tasks;
 namespace Content.Server._SW.Turrets.RepotOnDamaged;
 public sealed partial class SWReportOnDamagedSystem  :EntitySystem
 {
+    [Dependency] private SWHolocommSystem _holocomm = default!;
     [Dependency] private RadioSystem _radio = default!;
     [Dependency] private IGameTiming _timing = default!;
     public override void Initialize()
@@ -25,7 +27,7 @@ public sealed partial class SWReportOnDamagedSystem  :EntitySystem
             _timing.CurTime > ent.Comp.NextMessageAvailable)
         {
             var message = Loc.GetString(ent.Comp.MessageId);
-            _radio.SendRadioMessage(ent, message, ent.Comp.ChannelId, ent, false);
+            _holocomm.SendSystemMessage(ent, message, ent.Comp.ChannelId, ent, false);
             ent.Comp.NextMessageAvailable = _timing.CurTime + ent.Comp.Delay;
         }
     }

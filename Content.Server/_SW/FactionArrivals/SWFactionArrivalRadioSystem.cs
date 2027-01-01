@@ -1,3 +1,4 @@
+using Content.Server._SW.Holocomm;
 using Content.Shared.GameTicking.Rules;
 using Content.Server.GameTicking.Rules;
 using Content.Server.Radio.EntitySystems;
@@ -13,6 +14,7 @@ namespace Content.Server._SW.FactionArrivals;
 
 public sealed partial class SWFactionArrivalRadioSystem : GameRuleSystem<SWFactionArrivalRadioRuleComponent>
 {
+    [Dependency] private SWHolocommSystem _holocomm = default!;
     [Dependency] private SWFactionGameruleSystem _factionRule = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private RadioSystem _radio = default!;
@@ -61,7 +63,7 @@ public sealed partial class SWFactionArrivalRadioSystem : GameRuleSystem<SWFacti
             ("faction", factionName),
             ("job", jobName ?? Loc.GetString("sw-faction-arrival-radio-unknown-job")));
 
-        _radio.SendRadioMessage(mob, message, announcement.Channel, mob);
+        _holocomm.SendSystemMessage(mob, message, announcement.Channel, mob);
     }
 
     private bool MatchesFaction(EntityUid mob, string? jobId, string faction)

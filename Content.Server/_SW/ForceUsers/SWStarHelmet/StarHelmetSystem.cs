@@ -27,7 +27,8 @@ public sealed partial class StarHelmetSystem : EntitySystem
         SubscribeLocalEvent<StarHelmetComponent, GotEquippedEvent>(OnGotEquipped);
         SubscribeLocalEvent<StarHelmetComponent, GotUnequippedEvent>(OnGotUnequipped);
 
-        SubscribeLocalEvent<WearingStarHelmetComponent, EntitySpokeEvent>(OnSpeak);
+        // Equipped headsets handle their own protected channels before the helmet can consume the event.
+        SubscribeLocalEvent<WearingStarHelmetComponent, EntitySpokeEvent>(OnSpeak, after: new[] { typeof(HeadsetSystem) });
         SubscribeLocalEvent<StarHelmetComponent, RadioReceiveEvent>(OnHelmetReceive);
 
         SubscribeLocalEvent<StarHelmetComponent, ExaminedEvent>(OnExamined);

@@ -1,3 +1,4 @@
+using Content.Server._SW.Holocomm;
 using System.Numerics;
 using Content.Server.Chat.Systems;
 using Content.Shared.Ghost.Components;
@@ -20,6 +21,7 @@ namespace Content.Server._SW.Artillery;
 
 public sealed partial class SWAirstrikeSystem
 {
+    [Dependency] private SWHolocommSystem _holocomm = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private SWStrikeRadioSystem _strikeRadio = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
@@ -119,15 +121,7 @@ public sealed partial class SWAirstrikeSystem
             {
                 if ((!radio.ReceiveAllChannels && !radio.Channels.Contains(id)) || !ProtoMan.TryIndex(id, out RadioChannelPrototype? channel))
                     continue;
-                var send = new RadioSendAttemptEvent(channel, source);
-                RaiseLocalEvent(ref send);
-                RaiseLocalEvent(source, ref send);
-                if (send.Cancelled)
-                    continue;
-                var receive = new RadioReceiveAttemptEvent(channel, source, uid);
-                RaiseLocalEvent(ref receive);
-                RaiseLocalEvent(uid, ref receive);
-                if (receive.Cancelled)
+                if (!_holocomm.CanReceiveAnnouncement(source, uid, channel, true))
                     continue;
                 filter.AddPlayer(actor.PlayerSession);
                 break;

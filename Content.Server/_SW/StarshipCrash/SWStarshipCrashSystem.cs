@@ -1,3 +1,4 @@
+using Content.Server._SW.Holocomm;
 using System.Numerics;
 using System.Linq;
 using Content.Shared.Maps;
@@ -64,6 +65,7 @@ public sealed partial class SWStarshipCrashServerComponent : Component
 
 public sealed partial class SWStarshipCrashSystem : EntitySystem
 {
+    [Dependency] private SWHolocommSystem _holocomm = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private ILocalizationManager _localization = default!;
@@ -213,15 +215,7 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
             {
                 if (!ProtoMan.TryIndex(channelId, out RadioChannelPrototype? channel))
                     continue;
-                var sendAttempt = new RadioSendAttemptEvent(channel, source);
-                RaiseLocalEvent(ref sendAttempt);
-                RaiseLocalEvent(source, ref sendAttempt);
-                if (sendAttempt.Cancelled)
-                    continue;
-                var attempt = new RadioReceiveAttemptEvent(channel, source, radioUid);
-                RaiseLocalEvent(ref attempt);
-                RaiseLocalEvent(radioUid, ref attempt);
-                if (attempt.Cancelled)
+                if (!_holocomm.CanReceiveAnnouncement(source, radioUid, channel, true))
                     continue;
                 filter.AddPlayer(actor.PlayerSession);
                 break;

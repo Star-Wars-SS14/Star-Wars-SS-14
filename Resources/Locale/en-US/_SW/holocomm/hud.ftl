@@ -1,0 +1,11 @@
+sw-holocomm-hud-label = PERSONAL CODE
+sw-holocomm-hud-channel-free = Free
+sw-holocomm-hud-channel-SWEmpireGarnison = Garrison
+sw-holocomm-hud-channel-SWEmpireRegular = Regular forces
+sw-holocomm-hud-channel-SWEmpireIntelligence = Intelligence
+sw-holocomm-hud-channel-SWEmpireCommander = Command
+sw-holocomm-hud-channel-SWEmpirePilots = Pilots
+sw-holocomm-hud-channel-SWRepublic = Republic
+sw-holocomm-hud-channel-SWRepublicHavok = Havok
+sw-holocomm-hud-channel-SWRepublicCommander = Command
+sw-holocomm-hud-channel-SWRepublicPilots = Pilots

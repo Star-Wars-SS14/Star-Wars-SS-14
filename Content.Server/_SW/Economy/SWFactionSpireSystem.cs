@@ -1,3 +1,4 @@
+using Content.Server._SW.Holocomm;
 using Content.Server._SW.Economy.BankSystem;
 using Content.Server._SW.Economy.BuyConsole;
 using Content.Server._SW.TaskSystem;
@@ -31,6 +32,7 @@ namespace Content.Server._SW.Economy;
 /// </summary>
 public sealed partial class SWFactionSpireSystem : EntitySystem
 {
+    [Dependency] private SWHolocommSystem _holocomm = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SWBankSystem _bank = default!;
     [Dependency] private RadioSystem _radio = default!;
@@ -121,7 +123,7 @@ public sealed partial class SWFactionSpireSystem : EntitySystem
             var message = Loc.GetString("sw-spire-under-attack",
                 ("spire", MetaData(ent.Owner).EntityName),
                 ("faction", factionName));
-            _radio.SendRadioMessage(ent.Owner, message, channel, ent.Owner, false);
+            _holocomm.SendSystemMessage(ent.Owner, message, channel, ent.Owner, false);
         }
 
         Dirty(ent.Owner, comp);

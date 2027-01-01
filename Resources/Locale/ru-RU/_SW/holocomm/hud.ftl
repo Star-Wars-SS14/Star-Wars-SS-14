@@ -1,0 +1,11 @@
+sw-holocomm-hud-label = ЛИЧНЫЙ КОД
+sw-holocomm-hud-channel-free = Свободная
+sw-holocomm-hud-channel-SWEmpireGarnison = Гарнизон
+sw-holocomm-hud-channel-SWEmpireRegular = Регулярные силы
+sw-holocomm-hud-channel-SWEmpireIntelligence = Разведка
+sw-holocomm-hud-channel-SWEmpireCommander = Командование
+sw-holocomm-hud-channel-SWEmpirePilots = Пилоты
+sw-holocomm-hud-channel-SWRepublic = Республика
+sw-holocomm-hud-channel-SWRepublicHavok = Хавок
+sw-holocomm-hud-channel-SWRepublicCommander = Командование
+sw-holocomm-hud-channel-SWRepublicPilots = Пилоты

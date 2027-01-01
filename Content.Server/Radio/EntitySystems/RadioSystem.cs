@@ -1,3 +1,6 @@
+//SW start - per-device holocommunicator channel labels
+using Content.Shared._SW.Holocomm;
+//SW end
 using Content.Server.Administration.Logs;
 using Content.Server.Chat.Systems;
 using Content.Server.Power.Components;
@@ -74,12 +77,18 @@ public sealed partial class RadioSystem : SharedRadioSystem
             ? FormattedMessage.EscapeText(message)
             : message;
 
+        //SW start - holocommunicators display the frequency configured on the transmitting device
+        var channelLabel = new SWHolocommRadioLabelEvent(channel.ID, channel.LocalizedName);
+        RaiseLocalEvent(radioSource, ref channelLabel);
+        //SW end
         var wrappedMessage = Loc.GetString(speech.Bold ? "chat-radio-message-wrap-bold" : "chat-radio-message-wrap",
             ("color", channel.Color),
             ("fontType", speech.FontId),
             ("fontSize", speech.FontSize),
             ("verb", Loc.GetString(_random.Pick(speech.SpeechVerbStrings))),
-            ("channel", $"\\[{channel.LocalizedName}\\]"),
+            //SW start - use the source-provided channel label
+            ("channel", $"\\[{channelLabel.Label}\\]"),
+            //SW end
             ("name", name),
             ("message", content));
 

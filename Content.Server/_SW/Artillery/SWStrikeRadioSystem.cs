@@ -1,3 +1,4 @@
+using Content.Server._SW.Holocomm;
 using Content.Server.Chat.Systems;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -21,6 +22,7 @@ namespace Content.Server._SW.Artillery;
 /// <summary>Delivers announcements to players carrying an active radio tuned to a requested channel.</summary>
 public sealed partial class SWStrikeRadioSystem : EntitySystem
 {
+    [Dependency] private SWHolocommSystem _holocomm = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
@@ -98,10 +100,7 @@ public sealed partial class SWStrikeRadioSystem : EntitySystem
             {
                 if ((!radio.ReceiveAllChannels && !radio.Channels.Contains(id)) || !ProtoMan.TryIndex(id, out RadioChannelPrototype? channel))
                     continue;
-                var receive = new RadioReceiveAttemptEvent(channel, source, uid);
-                RaiseLocalEvent(ref receive);
-                RaiseLocalEvent(uid, ref receive);
-                if (receive.Cancelled)
+                if (!_holocomm.CanReceiveAnnouncement(source, uid, channel, false))
                     continue;
                 filter.AddPlayer(actor.PlayerSession);
                 break;

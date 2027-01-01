@@ -1,4 +1,7 @@
 using System.Numerics;
+//SW start
+using Content.Server._SW.ZLevels;
+//SW end
 using Content.Server.Stack;
 using Content.Server.Stunnable;
 using Content.Shared.ActionBlocker;
@@ -33,6 +36,7 @@ namespace Content.Server.Hands.Systems
         [Dependency] private PullingSystem _pullingSystem = default!;
         [Dependency] private ThrowingSystem _throwingSystem = default!;
         [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
+        [Dependency] private SWZThrownItemSystem _zThrown = default!;
 
         /// <summary>
         /// Items dropped when the holder falls down will be launched in
@@ -113,7 +117,9 @@ namespace Content.Server.Hands.Systems
                 _pullingSystem.TryStopPull(puller.Pulling.Value, pullable);
 
             var offsetRandomCoordinates = _transformSystem.GetMoverCoordinates(args.Target).Offset(_random.NextVector2(1f, 1.5f));
-            if (!ThrowHeldItem(args.Target, offsetRandomCoordinates))
+            //SW start
+            if (!ThrowHeldItem(args.Target, offsetRandomCoordinates, intentional: false))
+            //SW end
                 return;
 
             args.PopupPrefix = "disarm-action-";
@@ -134,7 +140,9 @@ namespace Content.Server.Hands.Systems
         /// <summary>
         /// Throw the player's currently held item.
         /// </summary>
-        public bool ThrowHeldItem(EntityUid player, EntityCoordinates coordinates, float minDistance = 0.1f)
+        //SW start
+        public bool ThrowHeldItem(EntityUid player, EntityCoordinates coordinates, float minDistance = 0.1f, bool intentional = true)
+        //SW end
         {
             if (ContainerSystem.IsEntityInContainer(player) ||
                 !TryComp(player, out HandsComponent? hands) ||
@@ -178,7 +186,14 @@ namespace Content.Server.Hands.Systems
             if (IsHolding((player, hands), throwEnt, out _) && !TryDrop(player, throwEnt.Value))
                 return false;
 
-            _throwingSystem.TryThrow(ev.ItemUid, ev.Direction, ev.ThrowSpeed, ev.PlayerUid, compensateFriction: !HasComp<LandAtCursorComponent>(ev.ItemUid));
+            //SW start
+            TryComp<ThrownItemComponent>(ev.ItemUid, out var previousThrow);
+            var targetsOpening = intentional && _zThrown.TargetsOpening(ev.ItemUid, ev.Direction);
+            var landAtCursor = targetsOpening || HasComp<LandAtCursorComponent>(ev.ItemUid);
+            _throwingSystem.TryThrow(ev.ItemUid, ev.Direction, ev.ThrowSpeed, ev.PlayerUid, compensateFriction: !landAtCursor);
+            if (intentional)
+                _zThrown.RegisterHandThrow(ev.ItemUid, ev.PlayerUid, previousThrow, targetsOpening);
+            //SW end
             return true;
         }
 

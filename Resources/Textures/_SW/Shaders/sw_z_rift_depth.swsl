@@ -1,0 +1,67 @@
+light_mode unshaded;
+
+uniform highp vec4 maskA;
+uniform highp vec4 maskB;
+uniform highp vec2 cells;
+uniform highp vec2 depthCenter;
+uniform highp float depthScale;
+uniform highp float darkness;
+uniform highp float blurRadius;
+
+bool openCell(highp vec2 p) {
+    if (p.x < 0.0 || p.y < 0.0 || p.x >= 1.0 || p.y >= 1.0)
+        return false;
+    highp vec2 cell = floor(p * cells);
+    highp float row = 0.0;
+    if (cell.y < 1.0) row = maskA.x;
+    else if (cell.y < 2.0) row = maskA.y;
+    else if (cell.y < 3.0) row = maskA.z;
+    else if (cell.y < 4.0) row = maskA.w;
+    else if (cell.y < 5.0) row = maskB.x;
+    else if (cell.y < 6.0) row = maskB.y;
+    else if (cell.y < 7.0) row = maskB.z;
+    else row = maskB.w;
+    return mod(floor(row / exp2(cell.x)), 2.0) >= 1.0;
+}
+
+highp vec4 safeSample(highp vec2 p) {
+    if (!openCell(p))
+        return vec4(0.025, 0.025, 0.03, 1.0);
+    // Allow filtering across open neighbours, but never into a closed cell.
+    highp vec2 cell = floor(p * cells);
+    highp vec2 lo = cell / cells;
+    highp vec2 hi = (cell + vec2(1.0)) / cells;
+    highp vec2 halfPixel = TEXTURE_PIXEL_SIZE * 0.5;
+    highp vec2 midpoint = (cell + vec2(0.5)) / cells;
+    highp vec2 dx = vec2(1.0 / cells.x, 0.0);
+    highp vec2 dy = vec2(0.0, 1.0 / cells.y);
+    if (!openCell(midpoint - dx) ||
+        (p.y < lo.y + halfPixel.y && !openCell(midpoint - dx - dy)) ||
+        (p.y > hi.y - halfPixel.y && !openCell(midpoint - dx + dy)))
+        lo.x += halfPixel.x;
+    else
+        lo.x -= halfPixel.x;
+    if (!openCell(midpoint + dx) ||
+        (p.y < lo.y + halfPixel.y && !openCell(midpoint + dx - dy)) ||
+        (p.y > hi.y - halfPixel.y && !openCell(midpoint + dx + dy)))
+        hi.x -= halfPixel.x;
+    else
+        hi.x += halfPixel.x;
+    if (!openCell(midpoint - dy)) lo.y += halfPixel.y;
+    else lo.y -= halfPixel.y;
+    if (!openCell(midpoint + dy)) hi.y -= halfPixel.y;
+    else hi.y += halfPixel.y;
+    return zTexture(clamp(p, lo, hi));
+}
+
+void fragment() {
+    highp vec2 p = (UV - depthCenter) / depthScale + depthCenter;
+    highp vec4 center = safeSample(p);
+    highp vec2 d = TEXTURE_PIXEL_SIZE * blurRadius;
+    highp vec4 col = center * 0.6;
+    col += safeSample(p + vec2(d.x, 0.0)) * 0.1;
+    col += safeSample(p - vec2(d.x, 0.0)) * 0.1;
+    col += safeSample(p + vec2(0.0, d.y)) * 0.1;
+    col += safeSample(p - vec2(0.0, d.y)) * 0.1;
+    COLOR = vec4(col.rgb * darkness, col.a);
+}

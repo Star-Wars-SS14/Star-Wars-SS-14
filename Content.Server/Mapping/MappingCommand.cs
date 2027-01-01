@@ -1,4 +1,7 @@
 using System.Linq;
+//SW start
+using Content.Server._SW.ZLevels;
+//SW end
 using Content.Server.Administration;
 using Content.Server.GameTicking;
 using Content.Shared.Administration;
@@ -19,6 +22,9 @@ namespace Content.Server.Mapping
         [Dependency] private SharedMapSystem _mapSystem = default!;
         [Dependency] private MappingSystem _mappingSystem = default!;
         [Dependency] private MapLoaderSystem _mapLoader = default!;
+        //SW start
+        [Dependency] private SWZDraftSystem _drafts = default!;
+        //SW end
 
         public override string Command => "mapping";
 
@@ -65,6 +71,9 @@ namespace Content.Server.Mapping
 
             MapId mapId;
             string? toLoad = null;
+            //SW start
+            SWZDraftSystem.Revision? zSave = null;
+            //SW end
 
             Entity<MapGridComponent>? grid = null;
 
@@ -100,8 +109,27 @@ namespace Content.Server.Mapping
                 else
                 {
                     var path = new ResPath(args[1]);
+                    //SW start
+                    if (!SWZDraftSystem.IsAllowedNativePath(path))
+                    {
+                        shell.WriteError(Loc.GetString("sw-zdraft-incomplete-stack"));
+                        return;
+                    }
+                    //SW end
                     toLoad = path.FilenameWithoutExtension;
                     var opts = new DeserializationOptions {StoreYamlUids = true};
+//SW start
+
+                    var nativeStack = _drafts.IsNativeStack(path);
+                    if (nativeStack && isGrid != true)
+                        zSave = _drafts.FindNativeSave(player.UserId, path);
+
+                    if (nativeStack && (isGrid == true || zSave == null))
+                    {
+                        shell.WriteError(Loc.GetString("sw-zdraft-incomplete-stack"));
+                        return;
+                    }
+//SW end
 
                     if (isGrid == true)
                     {
@@ -155,13 +183,39 @@ namespace Content.Server.Mapping
             // shell.ExecuteCommand("changecvar events.enabled false"); // Corvax-Changes-Mapping
             // shell.ExecuteCommand("changecvar shuttle.auto_call_time 0"); // Corvax-Changes-Mapping
 
+            //SW start
+            var levels = new System.Collections.Generic.Dictionary<int, MapId> { [0] = mapId };
+            if (zSave != null && !_drafts.TryLoadRevision(zSave, out levels, mapId))
+            {
+                _mapSystem.DeleteMap(mapId);
+                shell.WriteError(Loc.GetString("cmd-mapping-error"));
+                return;
+            }
+
+            var registered = _drafts.Register(player.UserId, levels);
+            if (zSave != null && !registered)
+            {
+                foreach (var levelMap in levels.Values)
+                    _mapSystem.DeleteMap(levelMap);
+                shell.WriteError(Loc.GetString("cmd-mapping-error"));
+                return;
+            }
+
+            //SW end
             if (grid != null)
                 _mappingSystem.ToggleAutosave(grid.Value.Owner, toLoad ?? "NEWGRID");
             else
                 _mappingSystem.ToggleAutosave(mapId, toLoad ?? "NEWMAP");
 
             shell.ExecuteCommand($"tp 0 0 {mapId}");
-            shell.RemoteExecuteCommand("mappingclientsidesetup");
+            //SW start
+            if (player.AttachedEntity is { } mapper &&
+                EntityManager.GetComponent<MetaDataComponent>(mapper).EntityPrototype?.ID == ServerGameTicker.AdminObserverPrototypeName.Id &&
+                registered)
+                shell.RemoteExecuteCommand("swzmappingview");
+            else
+                shell.RemoteExecuteCommand("mappingclientsidesetup");
+            //SW end
             DebugTools.Assert(_mapSystem.IsPaused(mapId));
 
             if (args.Length != 2)

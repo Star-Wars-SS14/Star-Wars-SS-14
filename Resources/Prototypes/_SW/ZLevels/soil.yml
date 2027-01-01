@@ -1,0 +1,12 @@
+- type: entity
+  parent: BaseStructure
+  id: SWZExcavatableSoil
+  name: packed soil
+  description: Dense soil that can be cleared with a shovel.
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/rock.rsi
+    state: rock
+  - type: InteractionOutline
+  - type: Occluder
+  - type: SWZSoil

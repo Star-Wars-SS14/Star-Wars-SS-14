@@ -1,0 +1,4 @@
+- type: shader
+  id: SWZRiftDepth
+  kind: source
+  path: "/Textures/_SW/Shaders/sw_z_rift_depth.swsl"

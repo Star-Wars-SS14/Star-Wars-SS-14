@@ -1,5 +1,11 @@
 using System.IO;
+//SW start
+using System.Linq;
+//SW end
 using Content.Server.Administration;
+// SW start
+using Content.Server._SW.ZLevels;
+// SW end
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
 using Robust.Shared.Configuration;
@@ -8,6 +14,9 @@ using Robust.Shared.ContentPack;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+//SW start
+using Robust.Shared.Network;
+//SW end
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -24,6 +33,9 @@ public sealed partial class MappingSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private IResourceManager _resMan = default!;
     [Dependency] private MapLoaderSystem _loader = default!;
+    // SW start
+    [Dependency] private SWZDraftSystem _drafts = default!;
+    // SW end
 
     // Not a comp because I don't want to deal with this getting saved onto maps ever
     /// <summary>
@@ -73,6 +85,15 @@ public sealed partial class MappingSystem : EntitySystem
             }
 
             _currentlyAutosaving[uid] = (CalculateNextTime(), name);
+            // SW start: store all floors in a private recoverable revision.
+            var mapId = Transform(uid).MapID;
+            if (_drafts.TryAutosave(mapId, out var saved))
+            {
+                if (!saved)
+                    Log.Warning($"Could not autosave complete Z stack {name} ({uid}).");
+                continue;
+            }
+            // SW end
             var saveDir = new ResPath(Path.Combine(_cfg.GetCVar(CCVars.AutosaveDirectory), name).Replace(Path.DirectorySeparatorChar, '/'));
             _resMan.UserData.CreateDir(saveDir.ToRootedPath());
 
@@ -97,6 +118,22 @@ public sealed partial class MappingSystem : EntitySystem
     }
 
     #region Public API
+
+    //SW start
+    // Recovery replaces the author's older timers so they cannot publish stale
+    // autosnapshots after the mapper has moved to the restored workspace.
+    internal void ActivateDraftAutosave(NetUserId owner, MapId map)
+    {
+        foreach (var uid in _currentlyAutosaving.Keys.ToArray())
+        {
+            if (Exists(uid) &&
+                _drafts.IsWorkspaceOwner(owner, Transform(uid).MapID))
+                _currentlyAutosaving.Remove(uid);
+        }
+
+        ToggleAutosave(map, "NEWMAP");
+    }
+    //SW end
 
     public void ToggleAutosave(MapId map, string? path = null)
     {

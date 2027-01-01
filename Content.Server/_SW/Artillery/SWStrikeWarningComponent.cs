@@ -19,4 +19,5 @@ public sealed partial class SWStrikeWarningComponent : Component
 public sealed partial class SWStrikeWarningCooldownComponent : Component
 {
     public TimeSpan NextWarning;
+    public TimeSpan NextGhostWarning;
 }

@@ -53,7 +53,10 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
     {
         var query = EntityQueryEnumerator<SWStrikeWarningCooldownComponent>();
         while (query.MoveNext(out _, out var cooldown))
+        {
             cooldown.NextWarning = TimeSpan.Zero;
+            cooldown.NextGhostWarning = TimeSpan.Zero;
+        }
     }
 
     private void OnOrbitalResistance(Entity<MobThresholdsComponent> ent, ref GetExplosionResistanceEvent args)
@@ -108,9 +111,18 @@ public sealed partial class SWOrbitalStrikeSystem : EntitySystem
         Dirty(ent);
         if (!ent.Comp.Precision)
             _pvs.AddGlobalOverride(ent.Owner);
-        if (warning == null ||
-            (warning.Cooldown > 0 && TryComp<SWStrikeWarningCooldownComponent>(mapEntity, out var cooldown) &&
-             _timing.CurTime < cooldown.NextWarning))
+        if (warning == null)
+            return;
+
+        TryComp<SWStrikeWarningCooldownComponent>(mapEntity, out var cooldown);
+        if ((warning.Cooldown <= 0 || cooldown == null || _timing.CurTime >= cooldown.NextGhostWarning) &&
+            _strikeRadio.PlayGhostReport(state.Map, warning.Sound) && warning.Cooldown > 0)
+        {
+            cooldown = EnsureComp<SWStrikeWarningCooldownComponent>(mapEntity);
+            cooldown.NextGhostWarning = _timing.CurTime + TimeSpan.FromSeconds(warning.Cooldown);
+        }
+
+        if (warning.Cooldown > 0 && cooldown != null && _timing.CurTime < cooldown.NextWarning)
             return;
 
         var position = _transform.ToMapCoordinates(new EntityCoordinates(state.Grid, state.Center)).Position;

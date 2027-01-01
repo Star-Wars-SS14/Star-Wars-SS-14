@@ -415,8 +415,13 @@ namespace Content.Server.GameTicking
 
                 if (!silent && !IsGameRuleAdded<Content.Server._SW.GlobalWar.SWGlobalWarGameruleComponent>() && TryComp(station, out MetaDataComponent? metaData)) //SW: the campaign greets in one line of its own
                 {
-                    _chatManager.DispatchServerMessage(player,
-                        Loc.GetString("job-greet-station-name", ("stationName", metaData.EntityName)));
+                    //SW start: use the station-specific arrival message when configured
+                    var arrivalMessage = TryComp<Content.Server.Station.Components.StationNameSetupComponent>(station, out var nameSetup)
+                        && nameSetup.SWArrivalMessage is { } message
+                            ? Loc.GetString(message)
+                            : Loc.GetString("job-greet-station-name", ("stationName", metaData.EntityName));
+                    _chatManager.DispatchServerMessage(player, arrivalMessage);
+                    //SW end
                 }
 
                 // We raise this event directed to the mob, but also broadcast it so game rules can do something now.

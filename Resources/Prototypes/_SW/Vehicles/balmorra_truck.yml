@@ -1,0 +1,165 @@
+- type: entity
+  id: SWBalmorraCargoTruck
+  name: Balmorran cargo speeder
+  description: A civilian two-seat truck with room for two crates. Drag a closed crate onto the stopped speeder. Select a crate from the right-click menu to unload it.
+  components:
+  - type: Transform
+  - type: Sprite
+    sprite: _SW/Vehicles/balmorra_truck.rsi
+    drawdepth: OverMobs
+    layers:
+    - state: truck
+      map: [ "damageLayer" ]
+    - state: cargo1
+      map: [ "cargo1" ]
+      visible: false
+    - state: cargo2
+      map: [ "cargo2" ]
+      visible: false
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.SWVehicleDamageVisuals.Damaged:
+        damageLayer:
+          True: { state: damaged }
+          False: { state: truck }
+      enum.SWBalmorraCargoVisuals.First:
+        cargo1:
+          True: { visible: true }
+          False: { visible: false }
+      enum.SWBalmorraCargoVisuals.Second:
+        cargo2:
+          True: { visible: true }
+          False: { visible: false }
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.95,-1.45,0.95,1.45"
+        density: 1200
+        mask:
+        - HighImpassable
+        layer:
+        - Opaque
+        - MidImpassable
+        - BulletImpassable
+      mob_collision:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.95,-1.45,0.95,1.45"
+        hard: false
+        layer:
+        - MidImpassable
+  - type: Injurable
+    damageContainer: SWVehicleArmored
+  - type: Damageable
+    damageModifierSet: SWLightVehicle
+  - type: SWVehicleDamageVisuals
+    damagedThreshold: 325
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 650
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Clickable
+  - type: InteractionOutline
+  - type: SWBalmorraCargo
+    wreck: SWBalmorraCargoTruckWreck
+  - type: SWVehicle
+    rolesInfo:
+      driver:
+        role: SWVehicleRoleBalmorraCargoDriver
+      passenger:
+        role: SWVehicleRoleBalmorraCargoPassenger
+    vehicleParts:
+      driver_seat:
+        entProto: SWVehicleSeat
+        buckleCoords: "-0.4, -0.75"
+      passenger_seat:
+        entProto: SWVehicleSeat
+        buckleCoords: "0.4, -0.75"
+  - type: ActivatableUI
+    key: enum.SWVehicleMenuUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.SWVehicleMenuUiKey.Key:
+        type: SWVehicleBoundUserInterface
+  - type: InputMover
+  - type: SWInertialVehicle
+    acceleration: 1.8
+    reverseAcceleration: 1.2
+    brakeAcceleration: 8
+    maxForwardSpeed: 5
+    maxReverseSpeed: 2
+    turnAcceleration: 2.2
+    maxAngularVelocity: 1.5
+    angularDamping: 8
+    rollingFriction: 3
+    sidewaysFriction: 20
+    turnSpeedReference: 2.5
+    minTurnSpeed: 1.2
+  - type: SWVehicleMovementSound
+    sound:
+      path: /Audio/_SW/Vehicles/speeder.ogg
+      params:
+        volume: -6
+        maxDistance: 14
+  - type: SWVehicleHeadlight
+  - type: PointLight
+    enabled: false
+    lightMask: ConeSingle
+    autoRot: true
+    radius: 10
+    energy: 2
+    color: "#e8f2ff"
+  - type: SWExplosionThrowModifier
+    throwMultiplier: 0.0
+  - type: SWVehicleExtractable
+    aliveDelay: 6
+    criticalDelay: 3
+    deadDelay: 1.5
+  - type: SWForceMoveImmune
+
+- type: swVehicleRole
+  id: SWVehicleRoleBalmorraCargoDriver
+  localizedName: sw-vehicle-role-driver
+  components:
+  - type: SWRedirectMovement
+  - type: SWVehicleDriverDrawDepth
+  - type: SWInVehicleVisibility
+  - type: SWInVehicleDamageProtection
+  - type: SWVehicleRequiresHandsUser
+  - type: SWVehicleHeadlightUser
+  - type: SWBuckleToVehiclePart
+    part: driver_seat
+
+- type: swVehicleRole
+  id: SWVehicleRoleBalmorraCargoPassenger
+  localizedName: sw-vehicle-role-landspeeder-passenger
+  components:
+  - type: SWInVehicleVisibility
+  - type: SWInVehicleDamageProtection
+  - type: SWVehicleRequiresHandsUser
+    hands: 0
+  - type: SWBuckleToVehiclePart
+    part: passenger_seat
+
+- type: entity
+  id: SWBalmorraCargoTruckWreck
+  name: destroyed Balmorran cargo speeder
+  description: The burned-out wreck of a civilian cargo speeder.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: Sprite
+    sprite: _SW/Vehicles/balmorra_truck.rsi
+    state: destroyed
+    drawdepth: FloorObjects
+  - type: Clickable
+  - type: InteractionOutline

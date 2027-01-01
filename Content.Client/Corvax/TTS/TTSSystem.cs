@@ -1,14 +1,14 @@
+using System.IO;
+using System.Linq;
 using Content.Shared.Chat;
 using Content.Shared.Corvax.CCCVars;
 using Content.Shared.Corvax.TTS;
 using Content.Shared.GameTicking;
 using Robust.Client.Audio;
-using Robust.Client.ResourceManagement;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
-using Robust.Shared.ContentPack;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -22,14 +22,12 @@ namespace Content.Client.Corvax.TTS;
 public sealed partial class TTSSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
-    [Dependency] private IResourceManager _res = default!;
+    [Dependency] private IAudioManager _audioManager = default!;
     [Dependency] private IRobustRandom _ran = default!;
     [Dependency] private AudioSystem _audio = default!;
 
     private ISawmill _sawmill = default!;
-    private static MemoryContentRoot _contentRoot = new();
     private static readonly ResPath Prefix = ResPath.Root / "TTS";
-    private static bool _contentRootAdded;
 
     private const float WhisperFade = 4f;
     private const float MinimalVolume = -10f;
@@ -46,6 +44,14 @@ public sealed partial class TTSSystem : EntitySystem
     private float _radioVolume = 1.2f;
     private float _volume = 1.2f;
 
+    private sealed class TtsAudioPlayback(AudioStream stream)
+    {
+        public readonly AudioStream Stream = stream;
+        public int Sources;
+        public bool Starting = true;
+    }
+
+    private readonly Dictionary<EntityUid, TtsAudioPlayback> _ttsSources = new();
     private readonly HashSet<NetEntity> _playingEntities = new();
     private readonly Dictionary<NetEntity, Queue<PlayTTSEvent>> _entityQueues = new();
     private TTSVoiceEffectPreset _voiceEffectPreset = TTSVoiceEffectPreset.None;
@@ -55,12 +61,8 @@ public sealed partial class TTSSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        if (!_contentRootAdded)
-        {
-            _contentRootAdded = true;
-            _res.AddRoot(Prefix, _contentRoot);
-        }
-
+        // SW: ComponentRemoved runs after AudioSystem has shut down the source.
+        EntityManager.ComponentRemoved += OnTtsComponentRemoved;
         _sawmill = Logger.GetSawmill("tts");
         _cfg.OnValueChanged(CCCVars.TTSEnabled, OnTtsEnabledChanged, true);
         _cfg.OnValueChanged(CCCVars.TTSVoiceEffect, OnVoiceEffectChanged, true);
@@ -70,6 +72,10 @@ public sealed partial class TTSSystem : EntitySystem
 
     public override void Shutdown()
     {
+        foreach (var uid in _ttsSources.Keys.ToArray())
+            Del(uid);
+
+        EntityManager.ComponentRemoved -= OnTtsComponentRemoved;
         base.Shutdown();
 
         _cfg.UnsubValueChanged(CCCVars.TTSEnabled, OnTtsEnabledChanged);
@@ -218,10 +224,10 @@ public sealed partial class TTSSystem : EntitySystem
     private void PlayTTSInternal(PlayTTSEvent ev, Action? onComplete = null)
     {
         var filePath = new ResPath($"{_fileIdx++}.ogg");
-        _contentRoot.AddOrUpdateFile(filePath, ev.Data);
-
-        using var audioResource = new AudioResource();
-        audioResource.Load(IoCManager.Instance!, Prefix / filePath);
+        // SW: Decode TTS directly because mounting content roots is forbidden in the client sandbox.
+        using var dataStream = new MemoryStream(ev.Data, writable: false);
+        var audioStream = _audioManager.LoadAudioOggVorbis(dataStream, (Prefix / filePath).ToString());
+        var playback = new TtsAudioPlayback(audioStream);
 
         var audioParams = AudioParams.Default
             .WithVolume(AdjustVolume(ev.SourceUid == null, ev.IsWhisper, ev.IsRadio))
@@ -242,7 +248,7 @@ public sealed partial class TTSSystem : EntitySystem
                     .WithVariation(variation)
                     .WithPitchScale(pitch);
 
-                PlayRadioWithEffectInternal(audioResource, soundSpecifier, radioParams);
+                PlayRadioWithEffectInternal(playback, soundSpecifier, radioParams);
             }
             else
             {
@@ -257,12 +263,14 @@ public sealed partial class TTSSystem : EntitySystem
                         return;
                     }
 
-                    audioResult = _audio.PlayEntity(audioResource.AudioStream, sourceUid, soundSpecifier, audioParams);
+                    audioResult = _audio.PlayEntity(audioStream, sourceUid, soundSpecifier, audioParams);
                 }
                 else
                 {
-                    audioResult = _audio.PlayGlobal(audioResource.AudioStream, soundSpecifier, audioParams);
+                    audioResult = _audio.PlayGlobal(audioStream, soundSpecifier, audioParams);
                 }
+
+                TrackTtsSource(playback, audioResult);
 
                 if (audioResult != null && _voiceEffectPreset != 0)
                 {
@@ -272,10 +280,12 @@ public sealed partial class TTSSystem : EntitySystem
         }
         finally
         {
-            _contentRoot.RemoveFile(filePath);
+            playback.Starting = false;
+            if (playback.Sources == 0)
+                audioStream.Dispose();
         }
 
-        var duration = audioResource.AudioStream?.Length ?? TimeSpan.Zero;
+        var duration = audioStream.Length;
         var delay = duration + TimeSpan.FromSeconds(PlaybackDelay);
 
         Timer.Spawn(delay,
@@ -286,11 +296,12 @@ public sealed partial class TTSSystem : EntitySystem
     }
 
     private void PlayRadioWithEffectInternal(
-        AudioResource audioResource,
+        TtsAudioPlayback playback,
         ResolvedPathSpecifier soundSpecifier,
         AudioParams audioParams)
     {
-        var audioResult = _audio.PlayGlobal(audioResource.AudioStream, soundSpecifier, audioParams);
+        var audioResult = _audio.PlayGlobal(playback.Stream, soundSpecifier, audioParams);
+        TrackTtsSource(playback, audioResult);
         if (audioResult == null)
             return;
 
@@ -301,7 +312,28 @@ public sealed partial class TTSSystem : EntitySystem
             .WithVolume(audioParams.Volume - 4f)
             .WithVariation(0.04f);
 
-        _audio.PlayGlobal(audioResource.AudioStream, soundSpecifier, secondParams);
+        var secondResult = _audio.PlayGlobal(playback.Stream, soundSpecifier, secondParams);
+        TrackTtsSource(playback, secondResult);
+    }
+
+    private void TrackTtsSource(TtsAudioPlayback playback, Entity<AudioComponent>? source)
+    {
+        if (source == null)
+            return;
+
+        _ttsSources.Add(source.Value.Owner, playback);
+        playback.Sources++;
+    }
+
+    private void OnTtsComponentRemoved(RemovedComponentEventArgs args)
+    {
+        if (args.BaseArgs.Component is not AudioComponent ||
+            !_ttsSources.Remove(args.BaseArgs.Owner, out var playback))
+            return;
+
+        playback.Sources--;
+        if (!playback.Starting && playback.Sources == 0)
+            playback.Stream.Dispose();
     }
 
     #region Utility Methods

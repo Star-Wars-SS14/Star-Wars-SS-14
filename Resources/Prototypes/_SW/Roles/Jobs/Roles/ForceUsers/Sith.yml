@@ -27,6 +27,7 @@
     - type: SWFactionMember
       faction: EmpireFaction
       job: SWSith
+    - type: SWForceDeathSense
     - type: ForceAbilityDistanceInteract
     - type: MobThresholds
       thresholds:

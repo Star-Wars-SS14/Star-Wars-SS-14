@@ -5,12 +5,13 @@ using Content.Shared.Eui;
 namespace Content.Server._SW.LastRadio;
 
 public sealed class SWLastRadioEui(SWLastRadioSystem system, EntityUid source, EntityUid headset,
-    EntityUid action, string[] channels, List<string> names) : BaseEui
+    EntityUid action, string[] channels, List<string> names, int[]? frequencies = null) : BaseEui
 {
     public readonly EntityUid Source = source;
     public readonly EntityUid Headset = headset;
     public readonly EntityUid Action = action;
     public readonly string[] Channels = channels;
+    public readonly int[]? Frequencies = frequencies;
     public override void Opened() { base.Opened(); StateDirty(); }
     public override void Closed() { base.Closed(); system.Forget(this); }
     public override EuiStateBase GetNewState() => new SWLastRadioEuiState(names);

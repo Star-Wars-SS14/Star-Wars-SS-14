@@ -11,6 +11,7 @@ using Content.Shared.Popups;
 using Content.Shared.Stacks;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -26,6 +27,7 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedStackSystem _stack = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private AccessReaderSystem _accessReader = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -38,6 +40,7 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
     [Dependency] private ServerGameTicker _gameTicker = default!;
 
     private List<SWQuestRecord> _quests = new();
+    private readonly Dictionary<int, SWBoardQuestPrototype> _questPrototypes = new();
     private int _nextId = 1;
     private float _pollTimer;
 
@@ -86,6 +89,7 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
         {
             _seededMapUid = mapUid;
             _quests.Clear();
+            _questPrototypes.Clear();
             _nextId = 1;
             _lastCreate.Clear();
             _pushedBoardProgress.Clear();
@@ -129,6 +133,7 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
                 };
                 record.Comments.Add(MakeLog(SWQuestCommentKind.Created));
                 _quests.Add(record);
+                _questPrototypes.Add(record.Id, starter);
             }
         }
         RefreshAll();
@@ -188,41 +193,64 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
         return $"{card.FullName}{job}";
     }
 
-    // Collect items on every pallet belonging to the given board pallet factions into a single
-    // set so an item spanning multiple pallets is counted exactly once.
-    private HashSet<EntityUid> ItemsOnBoardPallets(string itemProtoId, IReadOnlyCollection<string> markers)
+    // A single collection is used for both live progress and turn-in.
+    private Dictionary<EntityUid, int> ItemsOnBoardPallets(SWQuestRecord quest, string marker)
     {
-        var result = new HashSet<EntityUid>();
-        CollectItemsOnBoardPallets(itemProtoId, markers, result);
+        var result = new Dictionary<EntityUid, int>();
+        if (string.IsNullOrEmpty(marker) || !_questPrototypes.TryGetValue(quest.Id, out var prototype))
+            return result;
+
+        var pallets = EntityQueryEnumerator<SWTransferPalletComponent>();
+        while (pallets.MoveNext(out var palletUid, out var pallet))
+        {
+            if (pallet.OwnerFaction != marker)
+                continue;
+
+            foreach (var item in _lookup.GetEntitiesIntersecting(palletUid, LookupFlags.Dynamic | LookupFlags.Sundries))
+            {
+                if (result.ContainsKey(item) || TerminatingOrDeleted(item) || EntityManager.IsQueuedForDeletion(item)
+                    || _containers.IsEntityOrParentInContainer(item))
+                    continue;
+
+                TryComp<StackComponent>(item, out var stack);
+                if (stack != null && (stack.Unlimited || stack.Count <= 0))
+                    continue;
+
+                if (prototype.RequireDead)
+                {
+                    if (!TryComp<MobStateComponent>(item, out var state) || state.CurrentState != MobState.Dead)
+                        continue;
+                }
+                else if (TryComp<MobStateComponent>(item, out var state) && state.CurrentState == MobState.Alive)
+                    continue;
+
+                if (prototype.StackType is { } stackType)
+                {
+                    if (stack == null || stack.StackTypeId != stackType)
+                        continue;
+                    result.Add(item, stack.Count);
+                }
+                else if (TryPrototype(item, out var entityPrototype) && entityPrototype != null
+                         && (entityPrototype.ID == prototype.ItemProto.Id
+                             || prototype.AdditionalItems.Any(id => id.Id == entityPrototype.ID)))
+                {
+                    result.Add(item, 1);
+                }
+            }
+        }
         return result;
     }
 
-    private void CollectItemsOnBoardPallets(string itemProtoId, IReadOnlyCollection<string> markers, HashSet<EntityUid> result)
-    {
-        if (markers.Count == 0) return;
-
-        var pallets = EntityQueryEnumerator<SWTransferPalletComponent>();
-        while (pallets.MoveNext(out var palletUid, out var palletComponent))
-        {
-            if (!markers.Contains(palletComponent.OwnerFaction)) continue;
-            foreach (var item in _lookup.GetEntitiesIntersecting(palletUid, LookupFlags.Dynamic | LookupFlags.Sundries))
-            {
-                if (result.Contains(item)) continue;
-                if (TryComp<MobStateComponent>(item, out var mobState) && mobState.CurrentState == MobState.Alive) continue;
-                if (TryPrototype(item, out var entityPrototype) && entityPrototype != null && entityPrototype.ID == itemProtoId)
-                    result.Add(item);
-            }
-        }
-    }
-
-    // Counts matching items using the same pallet marker that turn-in validates.
     private int CountItemsOnBoardPallets(SWQuestRecord quest, string marker)
     {
-        if (string.IsNullOrEmpty(quest.ItemProto))
-            return 0;
-
-        var items = ItemsOnBoardPallets(quest.ItemProto, new[] { marker });
-        return Math.Min(items.Count, quest.Needed);
+        var count = 0;
+        foreach (var amount in ItemsOnBoardPallets(quest, marker).Values)
+        {
+            count += Math.Min(amount, quest.Needed - count);
+            if (count >= quest.Needed)
+                break;
+        }
+        return count;
     }
 
     private static SWQuestRecord CloneQuest(SWQuestRecord quest)
@@ -296,12 +324,6 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
             }
         }
         return false;
-    }
-
-    private void QueueDeleteEntities(IEnumerable<EntityUid> entities)
-    {
-        foreach (var entity in entities)
-            QueueDel(entity);
     }
 
     // Keep live progress fresh while items sit on pallets.
@@ -441,10 +463,32 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
             return;
         }
 
-        var items = ItemsOnBoardPallets(quest.ItemProto, new[] { ent.Comp.BoardPalletFaction });
-        if (items.Count < quest.Needed) return;
+        if (quest.Needed <= 0 || !_questPrototypes.TryGetValue(quest.Id, out var prototype))
+            return;
 
-        QueueDeleteEntities(items.Take(quest.Needed));
+        var items = ItemsOnBoardPallets(quest, ent.Comp.BoardPalletFaction);
+        var available = 0;
+        foreach (var amount in items.Values)
+        {
+            available += Math.Min(amount, quest.Needed - available);
+            if (available >= quest.Needed)
+                break;
+        }
+        if (available < quest.Needed)
+            return;
+
+        var remaining = quest.Needed;
+        foreach (var (item, amount) in items)
+        {
+            var consume = Math.Min(amount, remaining);
+            if (prototype.StackType != null && TryComp<StackComponent>(item, out var stack))
+                _stack.ReduceCount((item, stack), consume);
+            else
+                QueueDel(item);
+            remaining -= consume;
+            if (remaining == 0)
+                break;
+        }
 
         quest.Collected = quest.Needed;
         quest.Progress = 1f;
@@ -471,6 +515,7 @@ public sealed partial class SWQuestBoardSystem : EntitySystem
         var quest = _quests.FirstOrDefault(record => record.Id == questId);
         if (quest == null) return false;
         _quests.Remove(quest);
+        _questPrototypes.Remove(quest.Id);
         RefreshAll();
         return true;
     }

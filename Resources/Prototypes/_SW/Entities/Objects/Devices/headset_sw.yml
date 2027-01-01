@@ -21,9 +21,9 @@
   description: A headset with no encryption keys. Lets you not stand out on occupied comms.
 
 - type: entity
-  parent: SWClothingHeadset
+  parent: SWHolocommEmpireBase
   id: SWClothingHeadsetGarnison
-  name: garnison headset
+  name: imperial garrison holocommunicator
   components:
   - type: ContainerFill
     containers:
@@ -32,9 +32,9 @@
       - SWEncryptionKeyRegular
 
 - type: entity
-  parent: SWClothingHeadset
+  parent: SWHolocommEmpireBase
   id: SWClothingHeadsetGarnisonCaptain
-  name: garnison captain headset
+  name: garrison captain holocommunicator
   components:
   - type: EncryptionKeyHolder
     keySlots: 3
@@ -46,9 +46,9 @@
       - SWEncryptionKeyComEmpire
 
 - type: entity
-  parent: SWClothingHeadset
+  parent: SWHolocommEmpireBase
   id: SWClothingHeadsetRegular
-  name: regular headset
+  name: imperial holocommunicator
   components:
   - type: ContainerFill
     containers:
@@ -56,9 +56,9 @@
       - SWEncryptionKeyRegular
 
 - type: entity
-  parent: SWClothingHeadset
+  parent: SWHolocommEmpireBase
   id: SWClothingHeadsetEmpirePilot
-  name: regular headset
+  name: imperial pilot holocommunicator
   components:
   - type: ContainerFill
     containers:
@@ -67,9 +67,9 @@
       - SWEncryptionKeyEmpirePilots
 
 - type: entity
-  parent: SWClothingHeadset
+  parent: SWHolocommEmpireBase
   id: SWClothingHeadsetRegularCom
-  name: commander headset
+  name: imperial command holocommunicator
   components:
   - type: ContainerFill
     containers:
@@ -79,9 +79,9 @@
       - SWEncryptionKeyEmpirePilots
 
 - type: entity
-  parent: SWClothingHeadset
+  parent: SWHolocommEmpireBase
   id: SWClothingHeadsetIntelligence
-  name: intelligence headset
+  name: imperial intelligence holocommunicator
   components:
   - type: ContainerFill
     containers:
@@ -90,9 +90,9 @@
       - SWEncryptionKeyRegular
 
 - type: entity
-  parent: SWClothingHeadset
+  parent: SWHolocommEmpireBase
   id: SWClothingHeadsetAllEmpire
-  name: high empire officer headset
+  name: imperial high command holocommunicator
   components:
   - type: EncryptionKeyHolder
     keySlots: 5
@@ -116,9 +116,9 @@
       - SWEncryptionKeyEmpireMaster
 
 - type: entity
-  parent: SWClothingHeadset
+  parent: SWHolocommRepublicBase
   id: SWClothingHeadsetRepublic
-  name: republic headset
+  name: republic holocommunicator
   components:
   - type: ContainerFill
     containers:
@@ -126,9 +126,9 @@
       - SWEncryptionKeyRepublic
 
 - type: entity
-  parent: SWClothingHeadset
+  parent: SWHolocommRepublicBase
   id: SWClothingHeadsetRepublicPilot
-  name: republic pilot headset
+  name: republic pilot holocommunicator
   components:
   - type: ContainerFill
     containers:
@@ -137,9 +137,9 @@
       - SWEncryptionKeyRepublicPilots
 
 - type: entity
-  parent: SWClothingHeadset
+  parent: SWHolocommRepublicBase
   id: SWClothingHeadsetRepublicCom
-  name: republic officer headset
+  name: republic officer holocommunicator
   components:
   - type: ContainerFill
     containers:
@@ -149,9 +149,9 @@
       - SWEncryptionKeyRepublicPilots
 
 - type: entity
-  parent: SWClothingHeadset
+  parent: SWHolocommRepublicBase
   id: SWClothingHeadsetRepublicAll
-  name: republic full headset
+  name: republic high command holocommunicator
   components:
   - type: ContainerFill
     containers:
@@ -162,9 +162,9 @@
       - SWEncryptionKeyRepublicPilots
 
 - type: entity
-  parent: SWClothingHeadset
+  parent: SWHolocommRepublicBase
   id: SWClothingHeadsetHavok
-  name: havok headset
+  name: Havok squad holocommunicator
   components:
   - type: ContainerFill
     containers:
@@ -174,9 +174,9 @@
       - SWEncryptionKeyRepublicPilots
 
 - type: entity
-  parent: SWClothingHeadset
+  parent: SWHolocommRepublicBase
   id: SWClothingHeadsetHavokCommander
-  name: havok commander headset
+  name: Havok squad commander holocommunicator
   components:
   - type: EncryptionKeyHolder
     keySlots: 4

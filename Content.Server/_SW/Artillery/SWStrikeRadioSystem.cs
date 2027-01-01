@@ -1,3 +1,4 @@
+using Content.Server._SW.Holocomm;
 using Content.Server.Chat.Systems;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -21,6 +22,7 @@ namespace Content.Server._SW.Artillery;
 /// <summary>Delivers announcements to players carrying an active radio tuned to a requested channel.</summary>
 public sealed partial class SWStrikeRadioSystem : EntitySystem
 {
+    [Dependency] private SWHolocommSystem _holocomm = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
@@ -38,8 +40,23 @@ public sealed partial class SWStrikeRadioSystem : EntitySystem
             return false;
 
         _chat.DispatchFilteredAnnouncement(recipients, message, source, sender, playSound: false, colorOverride: color);
-        if (sound != null)
-            _audio.PlayGlobal(sound, recipients, true, sound.Params);
+        var listeners = Filter.Empty().Merge(recipients).RemoveWhereAttachedEntity(uid => HasComp<GhostComponent>(uid));
+        if (sound != null && listeners.Count > 0)
+            _audio.PlayGlobal(sound, listeners, true, sound.Params);
+        return listeners.Count > 0;
+    }
+
+    public bool PlayGhostReport(MapId map, SoundSpecifier? sound)
+    {
+        if (sound == null)
+            return false;
+
+        var ghosts = Filter.Empty().AddWhereAttachedEntity(uid =>
+            HasComp<GhostComponent>(uid) && Transform(uid).MapID == map);
+        if (ghosts.Count == 0)
+            return false;
+
+        _audio.PlayGlobal(sound, ghosts, true, sound.Params);
         return true;
     }
 
@@ -77,17 +94,14 @@ public sealed partial class SWStrikeRadioSystem : EntitySystem
             if ((HasComp<PowerCellSlotComponent>(uid) || HasComp<BatteryComponent>(uid)) &&
                 (!_cells.TryGetBatteryFromEntityOrSlot(uid, out var battery) || _battery.GetCharge(battery.Value.Owner).Charge <= 0))
                 continue;
-            if (!TryComp<ActorComponent>(holder, out var actor) || HasComp<GhostComponent>(holder) || Transform(holder).MapID != map)
+            if (!TryComp<ActorComponent>(holder, out var actor) || Transform(holder).MapID != map)
                 continue;
 
             foreach (var id in channels)
             {
                 if ((!radio.ReceiveAllChannels && !radio.Channels.Contains(id)) || !ProtoMan.TryIndex(id, out RadioChannelPrototype? channel))
                     continue;
-                var receive = new RadioReceiveAttemptEvent(channel, source, uid);
-                RaiseLocalEvent(ref receive);
-                RaiseLocalEvent(uid, ref receive);
-                if (receive.Cancelled)
+                if (!_holocomm.CanReceiveAnnouncement(source, uid, channel, false))
                     continue;
                 filter.AddPlayer(actor.PlayerSession);
                 break;

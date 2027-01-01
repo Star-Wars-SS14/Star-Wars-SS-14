@@ -3,6 +3,8 @@ using Content.Server.EUI;
 using Content.Server.Chat.Systems;
 using Content.Server.Chat.Managers;
 using Content.Server.Radio.EntitySystems;
+using Content.Server._SW.Holocomm;
+using Content.Shared._SW.Holocomm;
 using Content.Shared._SW.LastRadio;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
@@ -30,6 +32,7 @@ public sealed partial class SWLastRadioSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private RadioSystem _radio = default!;
+    [Dependency] private SWHolocommSystem _holocomm = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private IChatManager _chatManager = default!;
     [Dependency] private EuiManager _eui = default!;
@@ -44,7 +47,7 @@ public sealed partial class SWLastRadioSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<WearingHeadsetComponent, MobStateChangedEvent>(OnStateChanged);
         SubscribeLocalEvent<WearingHeadsetComponent, ComponentInit>(OnHeadsetInit);
-        SubscribeLocalEvent<WearingHeadsetComponent, ComponentShutdown>(OnHeadsetShutdown);
+        SubscribeLocalEvent<SWLastRadioComponent, SWWearingHeadsetShutdownEvent>(OnHeadsetShutdown);
         SubscribeLocalEvent<SWLastRadioComponent, SWLastRadioActionEvent>(OnAction);
         SubscribeLocalEvent<ActorComponent, HeadsetRadioReceiveRelayEvent>(OnHeadsetReceive);
         SubscribeLocalEvent<ActorComponent, RadioReceiveEvent>(OnRadioReceive);
@@ -71,7 +74,7 @@ public sealed partial class SWLastRadioSystem : EntitySystem
         public readonly EntityUid Owner = owner;
     }
 
-    private void OnHeadsetShutdown(Entity<WearingHeadsetComponent> ent, ref ComponentShutdown args) => Remove(ent.Owner);
+    private void OnHeadsetShutdown(Entity<SWLastRadioComponent> ent, ref SWWearingHeadsetShutdownEvent args) => Remove(ent.Owner);
 
     private bool CurrentHeadset(EntityUid uid, out EntityUid headset)
     {
@@ -127,12 +130,26 @@ public sealed partial class SWLastRadioSystem : EntitySystem
             || !CurrentHeadset(ent, out var headset) || ent.Comp.Headset != headset
             || !TryComp<EncryptionKeyHolderComponent>(headset, out var keys))
             return;
-        var channels = keys.Channels.Select(id => id.ToString()).OrderBy(id => id).ToArray();
-        var names = channels.Select(id => ProtoMan.TryIndex<RadioChannelPrototype>(id, out var channel)
-            ? channel.LocalizedName : id).ToList();
+        string[] channels;
+        int[]? frequencies = null;
+        List<string> names;
+        if (HasComp<SWHolocommComponent>(headset))
+        {
+            if (!_holocomm.TryGetLastRadioPresets(ent.Owner, headset, out var presets)) return;
+            channels = presets.Select(p => p.Id).ToArray();
+            frequencies = presets.Select(p => p.Frequency).ToArray();
+            names = frequencies.Select(SWHolocommFrequency.Format).ToList();
+        }
+        else
+        {
+            channels = keys.Channels.Where(id => !_holocomm.IsProtectedLastRadioChannel(id))
+                .Select(id => id.ToString()).OrderBy(id => id).ToArray();
+            names = channels.Select(id => ProtoMan.TryIndex<RadioChannelPrototype>(id, out var channel)
+                ? channel.LocalizedName : id).ToList();
+        }
         if (_open.TryGetValue(actor.PlayerSession, out var old))
             old.Close();
-        var eui = new SWLastRadioEui(this, ent.Owner, headset, args.Action.Owner, channels, names);
+        var eui = new SWLastRadioEui(this, ent.Owner, headset, args.Action.Owner, channels, names, frequencies);
         _open[actor.PlayerSession] = eui;
         _eui.OpenEui(eui, actor.PlayerSession);
         args.Handled = true;
@@ -154,9 +171,17 @@ public sealed partial class SWLastRadioSystem : EntitySystem
             || comp.Headset != eui.Headset || !_mobState.IsCritical(uid) || !_mobState.HasState(uid, MobState.Dead)
             || !CurrentHeadset(uid, out var headset) || headset != eui.Headset)
             return Loc.GetString("sw-last-radio-unavailable");
-        if (index < 0 || index >= eui.Channels.Length || !TryComp<EncryptionKeyHolderComponent>(headset, out var keys)
-            || !ProtoMan.TryIndex<RadioChannelPrototype>(eui.Channels[index], out var channel)
-            || !keys.Channels.Contains(channel.ID))
+        if (index < 0 || index >= eui.Channels.Length || !TryComp<EncryptionKeyHolderComponent>(headset, out var keys))
+            return Loc.GetString("sw-last-radio-channel-unavailable");
+        RadioChannelPrototype? channel = null;
+        if (eui.Frequencies is { } frequencies)
+        {
+            if (index >= frequencies.Length || !_holocomm.IsLastRadioPresetCurrent(uid, headset, eui.Channels[index], frequencies[index]))
+                return Loc.GetString("sw-last-radio-channel-unavailable");
+        }
+        else if (HasComp<SWHolocommComponent>(headset) ||
+                 !ProtoMan.TryIndex<RadioChannelPrototype>(eui.Channels[index], out channel) ||
+                 _holocomm.IsProtectedLastRadioChannel(channel.ID) || !keys.Channels.Contains(channel.ID))
             return Loc.GetString("sw-last-radio-channel-unavailable");
         text = text?.Trim();
         if (string.IsNullOrEmpty(text) || text.Length > SWLastRadioDefaults.MaxMessageLength || text.Any(char.IsControl)
@@ -189,7 +214,9 @@ public sealed partial class SWLastRadioSystem : EntitySystem
         bool sent;
         try
         {
-            sent = _radio.TrySendRadioMessage(uid, text, channel, headset, wrapOverride: "sw-last-radio-message-wrap");
+            sent = eui.Frequencies is { } tuned
+                ? _holocomm.TrySendLastRadio(uid, headset, eui.Channels[index], tuned[index], text)
+                : _radio.TrySendRadioMessage(uid, text, channel!, headset, wrapOverride: "sw-last-radio-message-wrap");
         }
         finally
         {

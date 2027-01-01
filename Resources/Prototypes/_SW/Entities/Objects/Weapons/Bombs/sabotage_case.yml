@@ -1,0 +1,58 @@
+- type: entity
+  parent: BaseItem
+  id: SWSabotageCase
+  name: sabotage case
+  description: A remotely triggered, single-use container for a small explosive payload.
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/bomb.rsi
+    layers:
+    - state: syndicate-bomb
+    - state: syndicate-bomb-active
+      map: [ primed ]
+      visible: false
+  - type: Item
+    sprite: Objects/Storage/Briefcases/weapon_case_large.rsi
+    size: Huge
+    shape:
+    - 0,0,2,3
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  - type: SWSabotageCase
+    combat: [ GrenadeShrapnel, SWTermaldetonater ]
+    charges: [ C4 ]
+    support: [ SmokeGrenade, GrenadeFlashBang ]
+  - type: DeviceLinkSink
+    ports: [ Trigger ]
+  - type: DeviceNetwork
+    deviceNetId: Wireless
+    receiveFrequencyId: BasicDevice
+  - type: WirelessNetwork
+    range: 15
+  - type: TriggerOnSignal
+    keyOut: signal
+  - type: TimerTrigger
+    keysIn: [ signal ]
+    keyOut: timer
+    delay: 3
+    initialBeepDelay: 0
+    beepInterval: 1
+    beepSound: /Audio/Machines/Nuke/general_beep.ogg
+    examinable: false
+    popup: null
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        primed:
+          Primed: { visible: true }
+          Unprimed: { visible: false }

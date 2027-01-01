@@ -65,6 +65,9 @@ public sealed partial class GameMapPrototype : IPrototype
             MapName = MapName,
             MapPath = mapPath,
             JobWeights = JobWeights,
+            //SW start: preserve the map greeting for persistence maps
+            SWWelcomeMessage = SWWelcomeMessage,
+            //SW end
             _stations = _stations
         };
 #pragma warning restore RA0039

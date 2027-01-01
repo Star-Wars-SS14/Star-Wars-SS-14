@@ -44,7 +44,7 @@
   itemProto: SWStormCaller
   needed: 1
   cashProto: SWEmpireCredits
-  cashReward: 15000
+  cashReward: 10000
 
 - type: swBoardQuest
   id: SWBoardQuestZ1
@@ -56,7 +56,7 @@
   itemProto: SWZ1BlasterCarbine
   needed: 30
   cashProto: SWEmpireCredits
-  cashReward: 10000
+  cashReward: 25000
 
 - type: swBoardQuest
   id: SWBoardQuestThirdShiftLunch
@@ -200,3 +200,97 @@
   itemProto: SWDroidBlasterModule
   batches: { 2: 1600, 3: 2400, 4: 3200 }
   cashProto: SWEmpireCredits
+
+- type: swBoardQuest
+  id: SWBoardQuestIronOre
+  title: sw-board-quest-iron-ore-title
+  description: sw-board-quest-iron-ore-desc
+  giver: sw-board-giver-depot
+  giverIcon: JobIconStationEngineer
+  contact: sw-board-contact-board
+  itemProto: SteelOre
+  stackType: SteelOre
+  needed: 60
+  cashProto: SWEmpireCredits
+  cashReward: 300
+
+- type: swBoardQuest
+  id: SWBoardQuestCoal
+  title: sw-board-quest-coal-title
+  description: sw-board-quest-coal-desc
+  giver: sw-board-giver-depot
+  giverIcon: JobIconStationEngineer
+  contact: sw-board-contact-board
+  itemProto: Coal
+  stackType: Coal
+  needed: 60
+  cashProto: SWEmpireCredits
+  cashReward: 300
+
+- type: swBoardQuest
+  id: SWBoardQuestWood
+  title: sw-board-quest-wood-title
+  description: sw-board-quest-wood-desc
+  giver: sw-board-giver-farmers
+  giverIcon: JobIconSWFarmer
+  contact: sw-board-contact-board
+  itemProto: MaterialWoodPlank
+  stackType: WoodPlank
+  needed: 30
+  cashProto: SWEmpireCredits
+  cashReward: 150
+
+- type: swBoardQuest
+  id: SWBoardQuestSteel
+  title: sw-board-quest-steel-title
+  description: sw-board-quest-steel-desc
+  giver: sw-board-giver-depot
+  giverIcon: JobIconStationEngineer
+  contact: sw-board-contact-board
+  itemProto: SheetSteel
+  stackType: Steel
+  needed: 60
+  cashProto: SWEmpireCredits
+  cashReward: 150
+
+- type: swBoardQuest
+  id: SWBoardQuestScrap
+  title: sw-board-quest-scrap-title
+  description: sw-board-quest-scrap-desc
+  giver: sw-board-giver-depot
+  giverIcon: JobIconStationEngineer
+  contact: sw-board-contact-board
+  itemProto: ScrapSteel
+  additionalItems:
+  - ScrapGlass
+  - ScrapAirlock1
+  - ScrapAirlock2
+  - ScrapCamera
+  - ScrapCanister1
+  - ScrapCanister2
+  - ScrapCloset
+  - ScrapFaxMachine
+  - ScrapFireExtinguisher
+  - ScrapFirelock1
+  - ScrapFirelock2
+  - ScrapFirelock3
+  - ScrapIntercom
+  - ScrapJetpack
+  - ScrapPAI
+  - ScrapGeneratorFuelTank
+  needed: 20
+  cashProto: SWEmpireCredits
+  cashReward: 600
+
+- type: swBoardQuest
+  id: SWBoardQuestWildColicoids
+  title: sw-board-quest-wild-colicoids-title
+  description: sw-board-quest-wild-colicoids-desc
+  giver: sw-board-giver-farmers
+  giverIcon: JobIconSWFarmer
+  contact: sw-board-contact-board
+  itemProto: SWMobColicoidAggressive
+  requireDead: true
+  needed: 5
+  cashProto: SWEmpireCredits
+  cashReward: 2000

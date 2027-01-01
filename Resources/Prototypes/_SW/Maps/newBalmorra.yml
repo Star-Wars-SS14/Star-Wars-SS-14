@@ -1,5 +1,6 @@
 - type: gameMap
   id: newBalmora
+  swWelcomeMessage: sw-game-ticker-player-join-balmora
   mapName: 'Новая Балмора'
   mapPath: /Maps/SW/newBalmorra.yml
   minPlayers: 0
@@ -10,6 +11,7 @@
       components:
       - type: StationEventEligible
       - type: StationNameSetup
+        swArrivalMessage: sw-job-greet-balmorra-arrival
         mapNameTemplate: '{0} Баллмора {1}'
         nameGenerator:
           !type:NanotrasenNameGenerator

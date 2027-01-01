@@ -1,3 +1,4 @@
+using Content.Server._SW.Holocomm;
 using System.Numerics;
 using Content.Server._SW.TaskSystem.PairedObjective;
 using Content.Server.Chat.Systems;
@@ -23,6 +24,7 @@ namespace Content.Server._SW.TaskSystem.RadioMissions;
 
 public sealed partial class SWRadioMissionSystem : EntitySystem
 {
+    [Dependency] private SWHolocommSystem _holocomm = default!;
     [Dependency] private ServerGameTicker _ticker = default!;
     [Dependency] private SWFactionGameruleSystem _factions = default!;
     [Dependency] private SWTasksGameRuleSystem _tasks = default!;
@@ -256,7 +258,7 @@ public sealed partial class SWRadioMissionSystem : EntitySystem
         {
             mission.NextBroadcast = now + interval;
             var message = Loc.GetString(_random.Pick(mission.Broadcasts));
-            _radio.SendRadioMessage(source, message, channel, source);
+            _holocomm.SendSystemMessage(source, message, channel, source);
             _chat.TrySendInGameICMessage(source, message.TrimEnd('!', '.', '?') + "!!", InGameICChatType.Speak, false, checkRadioPrefix: false, ignoreActionBlocker: true);
         }
     }

@@ -163,6 +163,11 @@ public sealed partial class EncryptionKeySystem : EntitySystem
 
     private void OnHolderExamined(EntityUid uid, EncryptionKeyHolderComponent component, ExaminedEvent args)
     {
+        // SW start: Avoid revealing private device channels or key status.
+        if (component.HideChannelsOnExamine)
+            return;
+        // SW end
+
         if (!args.IsInDetailsRange)
             return;
 

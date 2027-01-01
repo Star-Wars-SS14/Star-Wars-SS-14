@@ -25,6 +25,11 @@ public sealed partial class EncryptionKeyHolderComponent : Component
     [DataField]
     public ProtoId<ToolQualityPrototype> KeysExtractionMethod = "Screwing";
 
+    // SW start: Some devices keep their radio configuration private.
+    [DataField]
+    public bool HideChannelsOnExamine;
+    // SW end
+
     [DataField]
     public int KeySlots = 2;
 

@@ -24,3 +24,13 @@
   result:
     SWSpiderTwoRoles: 1
   produceTime: 60
+
+- type: swLatheRecipe
+  id: SWBalmorraCargoTruckSLR
+  materials:
+    SWArmorPlate: 1
+    SWAdvancedElectronics: 2
+    SWSheetLantanidAlloy1: 5
+  result:
+    SWBalmorraCargoTruck: 1
+  produceTime: 60

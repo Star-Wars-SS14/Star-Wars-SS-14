@@ -1,6 +1,7 @@
 - type: gameMap
   id: newBalmoraEvent
   swWelcomeMessage: sw-game-ticker-player-join-balmora
+  swWelcomeSound: /Audio/_SW/Announcements/balmorra_welcome.ogg
   mapName: 'Новая Балмора'
   mapPath: /Maps/SW/newBalmorra.yml
   minPlayers: 0
@@ -64,6 +65,7 @@
 - type: gameMap
   id: oldBalmorraEventMagistr
   swWelcomeMessage: sw-game-ticker-player-join-balmora
+  swWelcomeSound: /Audio/_SW/Announcements/balmorra_welcome.ogg
   mapName: Баллмора
   mapPath: /Maps/SW/balmora_old_event_magistr.yml
   minPlayers: 0

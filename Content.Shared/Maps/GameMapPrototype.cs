@@ -67,6 +67,7 @@ public sealed partial class GameMapPrototype : IPrototype
             JobWeights = JobWeights,
             //SW start: preserve the map greeting for persistence maps
             SWWelcomeMessage = SWWelcomeMessage,
+            SWWelcomeSound = SWWelcomeSound,
             //SW end
             _stations = _stations
         };

@@ -1,6 +1,7 @@
 - type: gameMap
   id: oldBalmora
   swWelcomeMessage: sw-game-ticker-player-join-balmora
+  swWelcomeSound: /Audio/_SW/Announcements/balmorra_welcome.ogg
   mapName: 'Balmora Planet'
   mapPath: /Maps/SW/oldBalmorra.yml
   minPlayers: 0

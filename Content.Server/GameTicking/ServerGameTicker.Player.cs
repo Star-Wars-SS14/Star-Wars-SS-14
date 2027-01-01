@@ -200,6 +200,7 @@ namespace Content.Server.GameTicking
 
         // SW: greeting of the actual main map loaded for this round.
         private Robust.Shared.Localization.LocId? _swRoundWelcomeMessage;
+        private Robust.Shared.Audio.SoundSpecifier? _swRoundWelcomeSound;
 
         public override void PlayerJoinGame(ICommonSession session, bool silent = false)
         {

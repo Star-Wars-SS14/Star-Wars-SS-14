@@ -130,8 +130,10 @@ public sealed partial class ServerGameTicker
             if (i == 0)
             {
                 DefaultMap = mapId;
-                // SW: preserve the greeting of the loaded main map for late joins.
+                // SW start: preserve the greeting of the loaded main map.
                 _swRoundWelcomeMessage = maps[i].SWWelcomeMessage;
+                _swRoundWelcomeSound = maps[i].SWWelcomeSound;
+                // SW end
             }
         }
     }
@@ -709,7 +711,10 @@ public sealed partial class ServerGameTicker
         _banManager.Restart();
 
         _gameMapManager.ClearSelectedMap();
-        _swRoundWelcomeMessage = null; // SW: clear the previous round greeting
+        // SW start: clear the previous round greeting
+        _swRoundWelcomeMessage = null;
+        _swRoundWelcomeSound = null;
+        // SW end
 
         // Clear up any game rules.
         CurrentPreset = null;
@@ -782,8 +787,11 @@ public sealed partial class ServerGameTicker
         if (proto.Message != null)
             _chatSystem.DispatchGlobalAnnouncement(Loc.GetString(proto.Message), playSound: true);
 
-        if (proto.Sound != null)
-            Audio.PlayGlobal(proto.Sound, Filter.Broadcast(), true);
+        // SW start: use the loaded map announcement when configured
+        var sound = _swRoundWelcomeSound ?? proto.Sound;
+        if (sound != null)
+            Audio.PlayGlobal(sound, Filter.Broadcast(), true);
+        // SW end
     }
 
     private async void SendRoundStartedDiscordMessage()

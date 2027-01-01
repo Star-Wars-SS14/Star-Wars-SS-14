@@ -1,3 +1,4 @@
+using Content.Server._SW.Holocomm;
 using System.Numerics;
 using Content.Server.Chat.Systems;
 using Content.Shared.Ghost.Components;
@@ -20,6 +21,7 @@ namespace Content.Server._SW.Artillery;
 
 public sealed partial class SWAirstrikeSystem
 {
+    [Dependency] private SWHolocommSystem _holocomm = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private SWStrikeRadioSystem _strikeRadio = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
@@ -77,7 +79,11 @@ public sealed partial class SWAirstrikeSystem
         _chat.DispatchFilteredAnnouncement(recipients, message, source, Loc.GetString("sw-airstrike-radio-sender"), playSound: false,
             colorOverride: state.ReportColor);
         if (report.Sound is { } sound)
-            _audio.PlayGlobal(sound, recipients, true, sound.Params);
+        {
+            var listeners = Filter.Empty().Merge(recipients).RemoveWhereAttachedEntity(uid => HasComp<GhostComponent>(uid));
+            if (listeners.Count > 0)
+                _audio.PlayGlobal(sound, listeners, true, sound.Params);
+        }
     }
 
     private Filter ImperialRecipients(EntityUid source, MapId map, List<ProtoId<RadioChannelPrototype>> channels)
@@ -113,21 +119,13 @@ public sealed partial class SWAirstrikeSystem
             if ((HasComp<PowerCellSlotComponent>(uid) || HasComp<BatteryComponent>(uid)) &&
                 (!_cells.TryGetBatteryFromEntityOrSlot(uid, out var battery) || _battery.GetCharge(battery.Value.Owner).Charge <= 0))
                 continue;
-            if (!TryComp<ActorComponent>(holder, out var actor) || HasComp<GhostComponent>(holder) || Transform(holder).MapID != map)
+            if (!TryComp<ActorComponent>(holder, out var actor) || Transform(holder).MapID != map)
                 continue;
             foreach (var id in channels)
             {
                 if ((!radio.ReceiveAllChannels && !radio.Channels.Contains(id)) || !ProtoMan.TryIndex(id, out RadioChannelPrototype? channel))
                     continue;
-                var send = new RadioSendAttemptEvent(channel, source);
-                RaiseLocalEvent(ref send);
-                RaiseLocalEvent(source, ref send);
-                if (send.Cancelled)
-                    continue;
-                var receive = new RadioReceiveAttemptEvent(channel, source, uid);
-                RaiseLocalEvent(ref receive);
-                RaiseLocalEvent(uid, ref receive);
-                if (receive.Cancelled)
+                if (!_holocomm.CanReceiveAnnouncement(source, uid, channel, true))
                     continue;
                 filter.AddPlayer(actor.PlayerSession);
                 break;

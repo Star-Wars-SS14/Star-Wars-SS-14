@@ -1,3 +1,4 @@
+using Content.Server._SW.Holocomm;
 using Content.Shared.StationRecords.Components;
 using Content.Server._SW.Economy.BankSystem;
 using Content.Server.Administration.Logs;
@@ -38,6 +39,7 @@ namespace Content.Server.Echo.Shipyard.Systems;
 
 public sealed partial class ShipyardSystem
 {
+    [Dependency] private SWHolocommSystem _holocomm = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
@@ -178,7 +180,7 @@ public sealed partial class ShipyardSystem
 
         if (secret)
         {
-            _radio.SendRadioMessage(uid, Loc.GetString("shipyard-console-docking-secret"), channel, uid);
+            _holocomm.SendSystemMessage(uid, Loc.GetString("shipyard-console-docking-secret"), channel, uid);
             _chat.TrySendInGameICMessage(uid,
                 Loc.GetString("shipyard-console-docking-secret"),
                 InGameICChatType.Speak,
@@ -186,7 +188,7 @@ public sealed partial class ShipyardSystem
         }
         else
         {
-            _radio.SendRadioMessage(uid,
+            _holocomm.SendSystemMessage(uid,
                 Loc.GetString("shipyard-console-docking", ("owner", player), ("vessel", name)),
                 channel,
                 uid);

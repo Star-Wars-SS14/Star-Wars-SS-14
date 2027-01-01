@@ -1,0 +1,92 @@
+- type: entity
+  abstract: true
+  parent: SWClothingHeadset
+  id: SWHolocommBase
+  name: holocommunicator
+  description: A personal holographic communication device.
+  components:
+  - type: SWHolocomm
+    factionChannels:
+      EmpireFaction: [ SWEmpireGarnison, SWEmpireRegular, SWEmpireIntelligence, SWEmpireCommander, SWEmpirePilots ]
+      RepublicFaction: [ SWRepublic, SWRepublicHavok, SWRepublicCommander, SWRepublicPilots ]
+    commandJobs: [ SWEmpireMoff, SWEmpireMajor, SWRepublicGeneral, SWRepublicCaptain ]
+    rotationJobs: [ SWEmpireMoff, SWRepublicGeneral ]
+    minFrequency: 10000
+    maxFrequency: 99999
+    minNumber: 100000
+    maxNumber: 999999
+    requestDelay: 0.25
+  - type: EncryptionKeyHolder
+    hideChannelsOnExamine: true
+  - type: TelecomExempt
+  - type: SWHolocommCallConfig
+    ringDuration: 30
+    callDuration: 600
+    broadcastDuration: 60
+    retryDelay: 5
+    broadcastDelay: 180
+    ringSound: !type:SoundPathSpecifier
+      path: /Audio/Machines/double_ring.ogg
+    projection: SWHolocommProjection
+    channel: Common
+  - type: ActionGrant
+    actions: [ ActionSWHolocommOpen ]
+  - type: ItemActionGrant
+    activeIfWorn: true
+  - type: ActivatableUI
+    key: enum.SWHolocommUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.SWHolocommUiKey.Key:
+        type: SWHolocommBoundUserInterface
+
+- type: entity
+  abstract: true
+  parent: SWHolocommBase
+  id: SWHolocommEmpireBase
+  components:
+  - type: SWHolocomm
+    faction: EmpireFaction
+  - type: Sprite
+    sprite: _SW/Objects/Devices/holocomm_empire.rsi
+    state: walkietalkie
+  - type: Item
+    sprite: _SW/Objects/Devices/holocomm_empire.rsi
+    heldPrefix: walkietalkie
+
+- type: entity
+  abstract: true
+  parent: SWHolocommBase
+  id: SWHolocommRepublicBase
+  components:
+  - type: SWHolocomm
+    faction: RepublicFaction
+  - type: Sprite
+    sprite: _SW/Objects/Devices/holocomm_republic.rsi
+    state: walkietalkie
+  - type: Item
+    sprite: _SW/Objects/Devices/holocomm_republic.rsi
+    heldPrefix: walkietalkie
+
+- type: entity
+  parent: SWLegacySingleIconAction
+  id: ActionSWHolocommOpen
+  name: Open holocommunicator
+  description: Open the equipped holocommunicator controls.
+  components:
+  - type: Action
+  - type: Sprite
+    layers:
+    - sprite: _SW/Objects/Devices/radio_hologram.rsi
+      state: walkietalkie-on
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:SWHolocommOpenActionEvent
+
+- type: radioChannel
+  id: SWHolocommCarrier
+  name: sw-holocomm-carrier
+  keycode: 'ы'
+  frequency: 2190
+  color: "#70fafa"
+  longRange: true

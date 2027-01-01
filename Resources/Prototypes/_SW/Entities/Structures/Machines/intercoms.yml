@@ -4,6 +4,8 @@
   name: интерком Империи
   suffix: Империя
   components:
+  - type: SWHolocommIntercom
+    channel: SWEmpireRegular
   - type: ContainerFill
     containers:
       board:

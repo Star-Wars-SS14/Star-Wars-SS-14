@@ -1,0 +1,24 @@
+- type: entity
+  id: SWHolocommProjection
+  name: hologram
+  categories: [ HideSpawnMenu, DoNotMap ]
+  components:
+  - type: Sprite
+    sprite: _SW/Objects/Devices/radio_hologram.rsi
+    noRot: true
+    drawdepth: OverMobs
+    scale: 0.75, 0.75
+    layers:
+    - state: walkietalkie-on
+      shader: unshaded
+  - type: SWHolocommProjection
+    southOffset: -0.23, 0.07
+    northOffset: 0.20, 0.07
+    eastOffset: -0.04, 0.07
+    westOffset: 0.06, 0.07
+  - type: Speech
+    speechVerb: Robotic
+    speechSounds: Borg
+  - type: Tag
+    tags:
+    - HideContextMenu

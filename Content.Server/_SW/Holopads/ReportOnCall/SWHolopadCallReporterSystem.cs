@@ -1,3 +1,4 @@
+using Content.Server._SW.Holocomm;
 using Content.Server.Radio.EntitySystems;
 using Content.Shared.Labels.Components;
 using Content.Shared.Telephone;
@@ -7,6 +8,7 @@ namespace Content.Server._SW.Holopads.ReportOnCall;
 
 public sealed partial class SWHolopadCallReporterSystem : EntitySystem
 {
+    [Dependency] private SWHolocommSystem _holocomm = default!;
     [Dependency] private RadioSystem _radio = default!;
     [Dependency] private IGameTiming _timing = default!;
 
@@ -45,7 +47,7 @@ public sealed partial class SWHolopadCallReporterSystem : EntitySystem
             ? label.CurrentLabel
             : Name(sourceUid);
         var message = Loc.GetString(reporter.MessageId, ("pad", padName));
-        _radio.SendRadioMessage(ev.Receiver.Owner, message, reporter.ChannelId, ev.Receiver.Owner, false);
+        _holocomm.SendSystemMessage(ev.Receiver.Owner, message, reporter.ChannelId, ev.Receiver.Owner, false);
         reporter.NextMessageAvailable = _timing.CurTime + reporter.Delay;
     }
 }

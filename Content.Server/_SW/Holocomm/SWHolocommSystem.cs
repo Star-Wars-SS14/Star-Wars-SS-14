@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Server.Radio.EntitySystems;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server._SW.GlobalWar.Identity;
+using Content.Server._SW.GlobalWar.Spawning;
 using Content.Shared._SW.GlobalWar;
 using Content.Shared.Ghost;
 using Content.Shared._SW.Holocomm;
@@ -61,7 +62,7 @@ public sealed partial class SWHolocommSystem : EntitySystem
         SubscribeLocalEvent<SWHolocommComponent, SWHolocommRadioLabelEvent>(OnRadioLabel);
         SubscribeLocalEvent<RadioSendAttemptEvent>(OnRadioSend);
         SubscribeLocalEvent<RadioReceiveAttemptEvent>(OnRadioReceive);
-        SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawn);
+        SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawn, after: [typeof(SWGlobalWarSpawnSystem)]);
         SubscribeLocalEvent<SWHolocommWearingComponent, GhostRoleSpawnerUsedEvent>(OnGhostRoleSpawned);
         SubscribeLocalEvent<SWHolocommGhostIdentityComponent, PlayerAttachedEvent>(OnGhostAttached);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRestart);

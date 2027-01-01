@@ -140,10 +140,9 @@ public sealed partial class SWStarshipCrashSystem : EntitySystem
                 ent, Loc.GetString(balmora ? "sw-starship-crash-sender-balmora" : "sw-starship-crash-sender"), playSound: false);
         }
         var sound = balmora ? selected.Radio : state.RadioNeutral;
-        if (filter.Count > 0)
-            _audio.PlayGlobal(sound, filter, true, sound.Params);
-        if (ghosts.Count > 0)
-            _audio.PlayGlobal(sound, ghosts, true, sound.Params);
+        var listeners = Filter.Empty().Merge(filter).Merge(ghosts);
+        if (listeners.Count > 0)
+            _audio.PlayGlobal(sound, listeners, true, sound.Params);
     }
 
     private SWStarshipCrashShipPrototype? ChooseShip(SWStarshipCrashServerComponent state)

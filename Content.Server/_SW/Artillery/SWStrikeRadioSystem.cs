@@ -41,7 +41,11 @@ public sealed partial class SWStrikeRadioSystem : EntitySystem
 
         _chat.DispatchFilteredAnnouncement(recipients, message, source, sender, playSound: false, colorOverride: color);
         if (sound != null)
-            _audio.PlayGlobal(sound, recipients, true, sound.Params);
+        {
+            var listeners = Filter.Empty().Merge(recipients).RemoveWhereAttachedEntity(uid => HasComp<GhostComponent>(uid));
+            if (listeners.Count > 0)
+                _audio.PlayGlobal(sound, listeners, true, sound.Params);
+        }
         return true;
     }
 

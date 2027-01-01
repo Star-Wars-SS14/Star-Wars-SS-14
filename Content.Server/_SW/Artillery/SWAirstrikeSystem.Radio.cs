@@ -79,7 +79,11 @@ public sealed partial class SWAirstrikeSystem
         _chat.DispatchFilteredAnnouncement(recipients, message, source, Loc.GetString("sw-airstrike-radio-sender"), playSound: false,
             colorOverride: state.ReportColor);
         if (report.Sound is { } sound)
-            _audio.PlayGlobal(sound, recipients, true, sound.Params);
+        {
+            var listeners = Filter.Empty().Merge(recipients).RemoveWhereAttachedEntity(uid => HasComp<GhostComponent>(uid));
+            if (listeners.Count > 0)
+                _audio.PlayGlobal(sound, listeners, true, sound.Params);
+        }
     }
 
     private Filter ImperialRecipients(EntityUid source, MapId map, List<ProtoId<RadioChannelPrototype>> channels)

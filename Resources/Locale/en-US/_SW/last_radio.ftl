@@ -12,3 +12,5 @@ sw-last-radio-channel-unavailable = This channel is no longer available.
 sw-last-radio-invalid-text = Enter one line of up to 35 characters.
 sw-last-radio-cannot-speak = You cannot speak.
 sw-last-radio-no-signal = No signal: check interference and telecoms.
+
+sw-last-radio-invalid-markup = The message contains invalid markup.

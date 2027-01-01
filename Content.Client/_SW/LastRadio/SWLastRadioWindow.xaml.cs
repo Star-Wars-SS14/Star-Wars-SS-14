@@ -35,6 +35,6 @@ public sealed partial class SWLastRadioWindow : DefaultWindow
     private void UpdateControls()
     {
         Count.Text = Loc.GetString("sw-last-radio-count", ("count", Message.Text.Length), ("limit", SWLastRadioDefaults.MaxMessageLength));
-        Send.Disabled = !_hasChannels || Channels.SelectedId < 0 || string.IsNullOrWhiteSpace(Message.Text);
+        Send.Disabled = !_hasChannels || string.IsNullOrWhiteSpace(Message.Text);
     }
 }

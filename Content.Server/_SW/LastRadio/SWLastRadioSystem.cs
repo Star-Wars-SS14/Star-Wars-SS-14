@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server.EUI;
 using Content.Server.Chat.Systems;
+using Content.Server.Chat.Managers;
 using Content.Server.Radio.EntitySystems;
 using Content.Shared._SW.LastRadio;
 using Content.Shared.ActionBlocker;
@@ -12,12 +13,14 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Players;
+using Content.Shared.Players.RateLimiting;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Robust.Server.Audio;
 using Robust.Shared.Audio;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Server._SW.LastRadio;
 
@@ -28,6 +31,7 @@ public sealed partial class SWLastRadioSystem : EntitySystem
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private RadioSystem _radio = default!;
     [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private IChatManager _chatManager = default!;
     [Dependency] private EuiManager _eui = default!;
     [Dependency] private AudioSystem _audio = default!;
 
@@ -172,8 +176,13 @@ public sealed partial class SWLastRadioSystem : EntitySystem
         if (string.IsNullOrWhiteSpace(text) || text.Any(char.IsControl)
             || text.Contains('\u2028') || text.Contains('\u2029'))
             return Loc.GetString("sw-last-radio-invalid-text");
+        if (!FormattedMessage.ValidMarkup(text))
+            return Loc.GetString("sw-last-radio-invalid-markup");
         if (!TryComp<SWLastRadioSoundsComponent>(eui.Action, out var sounds))
             return Loc.GetString("sw-last-radio-unavailable");
+
+        if (_chatManager.HandleRateLimit(player) != RateLimitStatus.Allowed)
+            return Loc.GetString("chat-manager-rate-limited");
 
         var recipients = Filter.Empty();
         _receivers[uid] = recipients;

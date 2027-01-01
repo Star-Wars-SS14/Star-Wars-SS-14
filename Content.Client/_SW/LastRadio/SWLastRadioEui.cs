@@ -11,11 +11,12 @@ public sealed class SWLastRadioEui : BaseEui
     private readonly SWLastRadioWindow _window = new();
     public SWLastRadioEui()
     {
-        _window.OnClose += () => SendMessage(new CloseEuiMessage());
+        _window.OnClose += SendClosedMessage;
         _window.OnSend += (channel, text) => SendMessage(new SWLastRadioEuiMsg.Send(channel, text));
     }
     public override void Opened() { base.Opened(); _window.OpenCentered(); }
-    public override void Closed() { base.Closed(); _window.Close(); }
+    public override void Closed() { base.Closed(); _window.OnClose -= SendClosedMessage; _window.Close(); }
+    private void SendClosedMessage() => SendMessage(new CloseEuiMessage());
     public override void HandleState(EuiStateBase state)
     {
         if (state is SWLastRadioEuiState radio)

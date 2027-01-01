@@ -12,3 +12,5 @@ sw-last-radio-channel-unavailable = Этот канал больше недос�
 sw-last-radio-invalid-text = Введите одну строку длиной до 35 символов.
 sw-last-radio-cannot-speak = Вы не можете говорить.
 sw-last-radio-no-signal = Нет связи: проверьте помехи и телеком.
+
+sw-last-radio-invalid-markup = Сообщение содержит некорректную разметку.

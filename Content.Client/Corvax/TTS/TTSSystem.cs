@@ -61,7 +61,8 @@ public sealed partial class TTSSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<AudioComponent, ComponentShutdown>(OnTtsAudioShutdown, after: [typeof(AudioSystem)]);
+        // SW: ComponentRemoved runs after AudioSystem has shut down the source.
+        EntityManager.ComponentRemoved += OnTtsComponentRemoved;
         _sawmill = Logger.GetSawmill("tts");
         _cfg.OnValueChanged(CCCVars.TTSEnabled, OnTtsEnabledChanged, true);
         _cfg.OnValueChanged(CCCVars.TTSVoiceEffect, OnVoiceEffectChanged, true);
@@ -74,6 +75,7 @@ public sealed partial class TTSSystem : EntitySystem
         foreach (var uid in _ttsSources.Keys.ToArray())
             Del(uid);
 
+        EntityManager.ComponentRemoved -= OnTtsComponentRemoved;
         base.Shutdown();
 
         _cfg.UnsubValueChanged(CCCVars.TTSEnabled, OnTtsEnabledChanged);
@@ -323,9 +325,10 @@ public sealed partial class TTSSystem : EntitySystem
         playback.Sources++;
     }
 
-    private void OnTtsAudioShutdown(EntityUid uid, AudioComponent component, ref ComponentShutdown args)
+    private void OnTtsComponentRemoved(RemovedComponentEventArgs args)
     {
-        if (!_ttsSources.Remove(uid, out var playback))
+        if (args.BaseArgs.Component is not AudioComponent ||
+            !_ttsSources.Remove(args.BaseArgs.Owner, out var playback))
             return;
 
         playback.Sources--;

@@ -43,6 +43,20 @@ public sealed partial class SWStrikeRadioSystem : EntitySystem
         return true;
     }
 
+    public bool PlayGhostReport(MapId map, SoundSpecifier? sound)
+    {
+        if (sound == null)
+            return false;
+
+        var ghosts = Filter.Empty().AddWhereAttachedEntity(uid =>
+            HasComp<GhostComponent>(uid) && Transform(uid).MapID == map);
+        if (ghosts.Count == 0)
+            return false;
+
+        _audio.PlayGlobal(sound, ghosts, true, sound.Params);
+        return true;
+    }
+
     private Filter Recipients(EntityUid source, MapId map, List<ProtoId<RadioChannelPrototype>> channels)
     {
         var filter = Filter.Empty();

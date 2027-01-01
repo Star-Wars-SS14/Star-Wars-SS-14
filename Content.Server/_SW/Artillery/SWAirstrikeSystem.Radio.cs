@@ -21,6 +21,7 @@ namespace Content.Server._SW.Artillery;
 public sealed partial class SWAirstrikeSystem
 {
     [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private SWStrikeRadioSystem _strikeRadio = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private InventorySystem _inventory = default!;
@@ -64,6 +65,7 @@ public sealed partial class SWAirstrikeSystem
     {
         if (!state.Reports.TryGetValue(worldCourse.GetDir(), out var report) || report.Direction is not { } direction)
             return;
+        _strikeRadio.PlayGhostReport(state.Map, report.Sound);
         var recipients = ImperialRecipients(source, state.Map, state.Channels);
         if (recipients.Count == 0)
             return;

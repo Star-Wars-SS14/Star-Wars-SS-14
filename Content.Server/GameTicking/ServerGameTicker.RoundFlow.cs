@@ -128,7 +128,11 @@ public sealed partial class ServerGameTicker
             DebugTools.Assert(!Map.IsInitialized(mapId));
 
             if (i == 0)
+            {
                 DefaultMap = mapId;
+                // SW: preserve the greeting of the loaded main map for late joins.
+                _swRoundWelcomeMessage = maps[i].SWWelcomeMessage;
+            }
         }
     }
 
@@ -705,6 +709,7 @@ public sealed partial class ServerGameTicker
         _banManager.Restart();
 
         _gameMapManager.ClearSelectedMap();
+        _swRoundWelcomeMessage = null; // SW: clear the previous round greeting
 
         // Clear up any game rules.
         CurrentPreset = null;

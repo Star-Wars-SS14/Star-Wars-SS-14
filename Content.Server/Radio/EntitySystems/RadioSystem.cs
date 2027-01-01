@@ -1,6 +1,9 @@
 //SW start - per-device holocommunicator channel labels
 using Content.Shared._SW.Holocomm;
 //SW end
+//SW start - per-device cross-map holocommunicator range
+using Content.Server._SW.Holocomm;
+//SW end
 using Content.Server.Administration.Logs;
 using Content.Server.Chat.Systems;
 using Content.Server.Power.Components;
@@ -122,7 +125,14 @@ public sealed partial class RadioSystem : SharedRadioSystem
             }
 
             if (!channel.LongRange && transform.MapID != sourceMapId && !radio.GlobalReceive)
-                continue;
+            {
+                //SW start - permit only validated holocommunicator pairs across maps
+                var rangeAttempt = new SWHolocommCrossMapAttemptEvent(channel.ID, receiver);
+                RaiseLocalEvent(radioSource, ref rangeAttempt);
+                if (!rangeAttempt.Allowed)
+                    continue;
+                //SW end
+            }
 
             // don't need telecom server for long range channels or handheld radios and intercoms
             var needServer = !channel.LongRange && !sourceServerExempt;

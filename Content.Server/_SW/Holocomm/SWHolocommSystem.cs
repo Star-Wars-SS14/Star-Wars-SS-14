@@ -60,6 +60,7 @@ public sealed partial class SWHolocommSystem : EntitySystem
         SubscribeLocalEvent<SWHolocommComponent, SWHolocommRequest>(OnRequest);
         SubscribeLocalEvent<SWHolocommWearingComponent, EntitySpokeEvent>(OnHeadsetSpeak, before: new[] { typeof(HeadsetSystem), typeof(RadioSystem) });
         SubscribeLocalEvent<SWHolocommComponent, SWHolocommRadioLabelEvent>(OnRadioLabel);
+        SubscribeLocalEvent<SWHolocommComponent, SWHolocommCrossMapAttemptEvent>(OnCrossMapAttempt);
         SubscribeLocalEvent<RadioSendAttemptEvent>(OnRadioSend);
         SubscribeLocalEvent<RadioReceiveAttemptEvent>(OnRadioReceive);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawn, after: [typeof(SWGlobalWarSpawnSystem)]);
@@ -361,11 +362,12 @@ public sealed partial class SWHolocommSystem : EntitySystem
         return true;
     }
 
-    private IEnumerable<EntityUid> FactionSubscribers(string faction)
+    private IEnumerable<EntityUid> FactionSubscribers(string faction, bool passive = false)
     {
         foreach (var (_, mind) in _numberOwners)
             if (TryComp<MindComponent>(mind, out var data) && data.OwnedEntity is { } body &&
-                TryGetDevice(body, out _) && TryGetFaction(body, out var actual) && actual == faction)
+                (passive ? TryGetReceivingDevice(body, out _) : TryGetDevice(body, out _)) &&
+                TryGetFaction(body, out var actual) && actual == faction)
                 yield return body;
     }
 

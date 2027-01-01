@@ -58,10 +58,12 @@ public sealed partial class SWHolocommSystem
     private readonly Dictionary<EntityUid, TimeSpan> _callCooldown = new();
     private readonly Dictionary<EntityUid, TimeSpan> _broadcastCooldown = new();
     private TimeSpan _nextCallCheck;
+    private EntityUid? _filteredProjectionSpeech;
     private void InitializeCalls()
     {
         SubscribeLocalEvent<SWHolocommSpeakerComponent, EntitySpokeEvent>(OnCallSpoke,
             before: [typeof(HeadsetSystem), typeof(RadioSystem)]);
+        SubscribeLocalEvent<ExpandICChatRecipientsEvent>(OnProjectionChatRecipients);
     }
 
     private void ResetCalls()
@@ -83,6 +85,18 @@ public sealed partial class SWHolocommSystem
         RaiseLocalEvent(ref receive);
         RaiseLocalEvent(device, ref receive);
         return !send.Cancelled && !receive.Cancelled;
+    }
+
+    private bool CallReceivable(EntityUid actor, EntityUid source)
+    {
+        if (!TryGetReceivingDevice(actor, out var device) ||
+            !TryComp<SWHolocommCallConfigComponent>(device, out var config) ||
+            !_callPrototypes.TryIndex(config.Channel, out var channel))
+            return false;
+        var receive = new RadioReceiveAttemptEvent(channel, source, device);
+        RaiseLocalEvent(ref receive);
+        RaiseLocalEvent(device, ref receive);
+        return !receive.Cancelled;
     }
 
     private void HandleCall(EntityUid device, EntityUid actor, SWHolocommRequest msg)
@@ -306,18 +320,34 @@ public sealed partial class SWHolocommSystem
                 RemoveCallMember(call, recipient);
     }
 
+    private void OnProjectionChatRecipients(ExpandICChatRecipientsEvent args)
+    {
+        if (_filteredProjectionSpeech != args.Source)
+            return;
+        List<ICommonSession>? remove = null;
+        foreach (var (session, data) in args.Recipients)
+        {
+            if (!data.Observer || data.Range >= 0)
+                continue;
+            (remove ??= new List<ICommonSession>()).Add(session);
+        }
+        if (remove == null) return;
+        foreach (var session in remove)
+            args.Recipients.Remove(session);
+    }
+
     private void OnCallSpoke(EntityUid actor, SWHolocommSpeakerComponent component, EntitySpokeEvent args)
     {
         if (args.Source != actor || args.Channel != null || args.ObfuscatedMessage != null || !_calls.TryGetValue(actor, out var call) || !call.Active || _callTime.CurTime >= call.Expires || (call.Broadcast && call.Owner != actor) || !CallReachable(actor))
             return;
         if (call.Broadcast)
         {
-            if (!IsCommander(actor) || !TryGetFaction(actor, out var faction) || faction != call.Faction)
+            if (!IsCommander(actor) || !TryGetFaction(actor, out var faction) || faction != call.Faction || !TryGetDevice(actor, out var source))
                 return;
             var recipients = Filter.Empty();
-            foreach (var member in FactionSubscribers(faction))
+            foreach (var member in FactionSubscribers(faction, passive: true))
             {
-                if (member == actor || !CallReachable(member) || !TryGetFaction(member, out var memberFaction) || memberFaction != call.Faction ||
+                if (member == actor || !CallReceivable(member, source) || !TryGetFaction(member, out var memberFaction) || memberFaction != call.Faction ||
                     !TryComp<ActorComponent>(member, out var recipient))
                     continue;
                 recipients.AddPlayer(recipient.PlayerSession);
@@ -340,8 +370,19 @@ public sealed partial class SWHolocommSystem
         {
             if (member == actor || projection == null || !CallReachable(member))
                 continue;
-            _callChat.TrySendInGameICMessage(projection.Value, args.Message, InGameICChatType.Speak, ChatTransmitRange.Normal,
-                nameOverride: Name(actor), checkRadioPrefix: false, ignoreActionBlocker: true);
+            var sameMap = Transform(actor).MapID == Transform(projection.Value).MapID;
+            var previousProjection = _filteredProjectionSpeech;
+            _filteredProjectionSpeech = sameMap ? projection.Value : null;
+            try
+            {
+                _callChat.TrySendInGameICMessage(projection.Value, args.Message, InGameICChatType.Speak,
+                    sameMap ? ChatTransmitRange.GhostRangeLimit : ChatTransmitRange.Normal,
+                    nameOverride: Name(actor), checkRadioPrefix: false, ignoreActionBlocker: true);
+            }
+            finally
+            {
+                _filteredProjectionSpeech = previousProjection;
+            }
         }
     }
 }

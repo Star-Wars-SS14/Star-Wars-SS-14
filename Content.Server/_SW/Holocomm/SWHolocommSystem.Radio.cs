@@ -10,6 +10,12 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._SW.Holocomm;
 
+[ByRefEvent]
+public record struct SWHolocommCrossMapAttemptEvent(string Channel, EntityUid Receiver)
+{
+    public bool Allowed;
+}
+
 public sealed partial class SWHolocommSystem
 {
     // Scoped to the exact synchronous announcement; never grants ordinary transmissions access.
@@ -70,6 +76,15 @@ public sealed partial class SWHolocommSystem
         var preset = args.Channel == ent.Comp.Carrier.Id ? ent.Comp.Selected : args.Channel;
         if (ent.Comp.Presets.TryGetValue(preset, out var frequency) && frequency >= ent.Comp.MinFrequency && frequency <= ent.Comp.MaxFrequency)
             args.Label = SWHolocommFrequency.Format(frequency);
+    }
+
+    private void OnCrossMapAttempt(Entity<SWHolocommComponent> ent, ref SWHolocommCrossMapAttemptEvent args)
+    {
+        if (!_protected.Contains(args.Channel) || !HasComp<SWHolocommComponent>(args.Receiver) ||
+            !TryGetDevice(Transform(ent.Owner).ParentUid, out var source) || source != ent.Owner ||
+            !TryGetReceivingDevice(Transform(args.Receiver).ParentUid, out var receiver) || receiver != args.Receiver)
+            return;
+        args.Allowed = true;
     }
 
     private void OnRadioSend(ref RadioSendAttemptEvent args)

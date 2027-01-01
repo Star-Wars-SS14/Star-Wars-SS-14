@@ -40,13 +40,10 @@ public sealed partial class SWStrikeRadioSystem : EntitySystem
             return false;
 
         _chat.DispatchFilteredAnnouncement(recipients, message, source, sender, playSound: false, colorOverride: color);
-        if (sound != null)
-        {
-            var listeners = Filter.Empty().Merge(recipients).RemoveWhereAttachedEntity(uid => HasComp<GhostComponent>(uid));
-            if (listeners.Count > 0)
-                _audio.PlayGlobal(sound, listeners, true, sound.Params);
-        }
-        return true;
+        var listeners = Filter.Empty().Merge(recipients).RemoveWhereAttachedEntity(uid => HasComp<GhostComponent>(uid));
+        if (sound != null && listeners.Count > 0)
+            _audio.PlayGlobal(sound, listeners, true, sound.Params);
+        return listeners.Count > 0;
     }
 
     public bool PlayGhostReport(MapId map, SoundSpecifier? sound)

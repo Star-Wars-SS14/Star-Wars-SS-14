@@ -285,6 +285,7 @@
   - type: SWLathe
     spawnPointOut: "0.0, 0.0"
     recipes:
+    - SWBalmorraCargoTruckSLR
     - SWStormCallerSLR
     - SWSingleSeatSpeederSLR
     - SWTwoSeatSpeederSLR

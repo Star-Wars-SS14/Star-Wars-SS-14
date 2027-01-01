@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Balmorra cargo truck for SW14 by nioan7 (Discord). Cargo icon created by EmoGarbage404 (github) for Space Station 14, from Resources/Textures/Structures/Storage/Crates/generic.rsi/icon.png (CC-BY-SA-3.0).",
+  "size": { "x": 96, "y": 96 },
+  "states": [
+    { "name": "truck", "directions": 4 },
+    { "name": "cargo1", "directions": 4 },
+    { "name": "cargo2", "directions": 4 },
+    { "name": "damaged", "directions": 4 },
+    { "name": "destroyed", "directions": 4 }
+  ]
+}

@@ -71,17 +71,14 @@ public sealed partial class SWHolocommSystem
 
     private void OnRadioLabel(Entity<SWHolocommComponent> ent, ref SWHolocommRadioLabelEvent args)
     {
-        if (!_protected.Contains(args.Channel) || !TryGetDevice(Transform(ent.Owner).ParentUid, out var device) || device != ent.Owner)
-            return;
-        var preset = args.Channel == ent.Comp.Carrier.Id ? ent.Comp.Selected : args.Channel;
-        if (ent.Comp.Presets.TryGetValue(preset, out var frequency) && frequency >= ent.Comp.MinFrequency && frequency <= ent.Comp.MaxFrequency)
+        if (_protected.Contains(args.Channel) && TryGetHolocommTransmission(ent.Owner, args.Channel, out var frequency))
             args.Label = SWHolocommFrequency.Format(frequency);
     }
 
     private void OnCrossMapAttempt(Entity<SWHolocommComponent> ent, ref SWHolocommCrossMapAttemptEvent args)
     {
         if (!_protected.Contains(args.Channel) || !HasComp<SWHolocommComponent>(args.Receiver) ||
-            !TryGetDevice(Transform(ent.Owner).ParentUid, out var source) || source != ent.Owner ||
+            !TryGetHolocommTransmission(ent.Owner, args.Channel, out _) ||
             !TryGetReceivingDevice(Transform(args.Receiver).ParentUid, out var receiver) || receiver != args.Receiver)
             return;
         args.Allowed = true;
@@ -89,15 +86,9 @@ public sealed partial class SWHolocommSystem
 
     private void OnRadioSend(ref RadioSendAttemptEvent args)
     {
-        if (!_protected.Contains(args.Channel.ID))
-            return;
-        if (IsSystemMessage(args.RadioSource, args.Channel) ||
-            IsAnnouncementSource(args.RadioSource, args.Channel.ID))
-            return;
-        if (!TryComp<SWHolocommComponent>(args.RadioSource, out var device) ||
-            !TryGetDevice(Transform(args.RadioSource).ParentUid, out var actual) || actual != args.RadioSource ||
-            !device.Presets.TryGetValue(args.Channel.ID == device.Carrier.Id ? device.Selected : args.Channel.ID, out var number) || number < device.MinFrequency || number > device.MaxFrequency)
-            args.Cancelled = true;
+        if (!_protected.Contains(args.Channel.ID)) return;
+        if (IsSystemMessage(args.RadioSource, args.Channel) || IsAnnouncementSource(args.RadioSource, args.Channel.ID)) return;
+        if (!TryGetHolocommTransmission(args.RadioSource, args.Channel.ID, out _)) args.Cancelled = true;
     }
 
     private void OnRadioReceive(ref RadioReceiveAttemptEvent args)
@@ -122,16 +113,12 @@ public sealed partial class SWHolocommSystem
             return;
         }
         if (IsFixedIntercom(args.RadioReceiver, args.Channel, transmitting: false) &&
-            TryComp<SWHolocommComponent>(args.RadioSource, out var intercomSource) &&
-            TryGetDevice(Transform(args.RadioSource).ParentUid, out var actualSource) && actualSource == args.RadioSource &&
-            intercomSource.Presets.TryGetValue(args.Channel.ID == intercomSource.Carrier.Id ? intercomSource.Selected : args.Channel.ID, out var sent) &&
+            TryGetHolocommTransmission(args.RadioSource, args.Channel.ID, out var sent) &&
             _frequencies.TryGetValue(args.Channel.ID, out var active) && sent == active)
             return;
-        if (!TryComp<SWHolocommComponent>(args.RadioSource, out var source) ||
+        if (!TryGetHolocommTransmission(args.RadioSource, args.Channel.ID, out var frequency) ||
             !TryComp<SWHolocommComponent>(args.RadioReceiver, out var receiver) ||
-            !TryGetDevice(Transform(args.RadioSource).ParentUid, out var sourceDevice) || sourceDevice != args.RadioSource ||
             !TryGetReceivingDevice(Transform(args.RadioReceiver).ParentUid, out var receiverDevice) || receiverDevice != args.RadioReceiver ||
-            !source.Presets.TryGetValue(args.Channel.ID == source.Carrier.Id ? source.Selected : args.Channel.ID, out var frequency) || frequency < source.MinFrequency ||
             !receiver.Presets.ContainsValue(frequency))
             args.Cancelled = true;
     }

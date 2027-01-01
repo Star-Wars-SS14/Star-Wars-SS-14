@@ -7,6 +7,10 @@ using Robust.Shared.Player;
 
 namespace Content.Server._SW.Holocomm;
 
+/// <summary>Raised on the wearer when any active headset is removed or disabled.</summary>
+[ByRefEvent]
+public readonly record struct SWWearingHeadsetShutdownEvent;
+
 public sealed partial class SWHolocommSystem
 {
     private float _hudTimer;
@@ -48,6 +52,8 @@ public sealed partial class SWHolocommSystem
     {
         if (HasComp<SWHolocommWearingComponent>(ent.Owner))
             ClearHud(ent.Owner);
+        var ev = new SWWearingHeadsetShutdownEvent();
+        RaiseLocalEvent(ent.Owner, ref ev);
     }
 
     private void QueueHud(EntityUid actor) => _hudPending.Add(actor);

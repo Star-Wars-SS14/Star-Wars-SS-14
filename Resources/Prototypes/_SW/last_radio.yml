@@ -1,0 +1,15 @@
+- type: entity
+  parent: ActionCritSuccumb
+  id: SWActionLastRadio
+  name: Last transmission
+  description: Transmit a short radio message at the cost of your life.
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/communication.rsi
+    layers:
+    - state: walkietalkie
+  - type: InstantAction
+    event: !type:SWLastRadioActionEvent
+  - type: SWLastRadioSounds
+    male: /Audio/_SW/Effects/LastRadio/male.ogg
+    female: /Audio/_SW/Effects/LastRadio/female.ogg

@@ -1,0 +1,17 @@
+ent-SWForceStunDroid = Stun droid
+    .desc = Prevent a commandable droid within 7 tiles from moving or shooting for 6 seconds. It then gains 5 seconds of immunity to this power.
+ent-SWForceProject = Telekinetic throw
+    .desc = Lift debris and launch it up to 8 tiles. It deals 25 blunt and 20 stamina damage on impact.
+ent-SWForceRescue = Rescue
+    .desc = Pull an ally from up to 8 tiles away. Conscious allies may accept or ignore your offer.
+ent-SWForceAcceptRescue = Accept rescue
+    .desc = Allow an ally who offered to help to pull you toward them.
+ent-SWForceArmor = Force armor
+    .desc = Protect yourself or an ally within 5 tiles. Absorb up to 40 physical and heat damage over 8 seconds. Shields do not stack.
+ent-SWForceStasis = Force stasis
+    .desc = Immobilize a target within 6 tiles for 5 seconds or until damaged. The target cannot act, be searched or be cuffed. Once released, they resist stasis for 5 seconds.
+ent-SWForceMeditation = Battle meditation
+    .desc = For up to 15 seconds, protect allies in sight within 7 tiles from fear. Reduce their weapon spread by 25% and incoming stamina damage by 30%. Movement or a heavy hit ends meditation.
+ent-SWForceProjectStone = flying stone
+ent-SWForceProjectMetal = flying scrap metal
+sw-force-rescue-offer = An ally wants to pull you with the Force. Use Accept Rescue within 5 seconds or ignore the offer.

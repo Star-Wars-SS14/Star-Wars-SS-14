@@ -1,0 +1,10 @@
+<ContainerButton xmlns="https://spacestation14.io" StyleClasses="SWTermOptionItem" MinHeight="46">
+    <BoxContainer SeparationOverride="9">
+        <PanelContainer Name="FocusBar" SetWidth="3" />
+        <EntityPrototypeView Name="Icon" SetSize="32 32" VerticalAlignment="Center" />
+        <Label Name="TitleLabel" HorizontalExpand="True" StyleClasses="SWTermText" VAlign="Center" ClipText="True" />
+        <TextureRect Name="Tick" SetSize="18 18" VerticalAlignment="Center" Stretch="KeepAspectCentered"
+                     TexturePath="/Textures/_SW/Interface/Misc/tick.png" />
+        <Label Name="Price" StyleClasses="SWTermPrice" VAlign="Center" MinWidth="16" Align="Center" />
+    </BoxContainer>
+</ContainerButton>

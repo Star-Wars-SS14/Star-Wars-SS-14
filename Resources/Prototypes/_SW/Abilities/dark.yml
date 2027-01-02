@@ -1,0 +1,142 @@
+- type: entity
+  parent: SWLegacySingleIconAction
+  id: SWForceWound
+  name: Force Wound
+  description: Crush a nearby target, causing blunt damage and light bleeding.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 15
+    raiseOnUser: true
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: gib
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    interactOnMiss: false
+    range: 5
+  - type: EntityTargetAction
+    event: !type:SWForceWoundEvent
+    canTargetSelf: false
+
+- type: entity
+  parent: SWLegacySingleIconAction
+  id: SWForceFear
+  name: Force Fear
+  description: Cloud a target’s vision and shake their aim.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 25
+    raiseOnUser: true
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: hallucination_sting
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    interactOnMiss: false
+    range: 6
+  - type: EntityTargetAction
+    event: !type:SWForceFearEvent
+    canTargetSelf: false
+
+- type: entity
+  parent: SWLegacySingleIconAction
+  id: SWForceCharge
+  name: Force Charge
+  description: Rush toward a target and strike if you land nearby.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 18
+    raiseOnUser: true
+  - type: Sprite
+    sprite: Interface/Actions/jump.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    interactOnMiss: false
+    range: 7
+  - type: EntityTargetAction
+    event: !type:SWForceChargeEvent
+    canTargetSelf: false
+
+- type: entity
+  parent: SWLegacySingleIconAction
+  id: SWForceScream
+  name: Force Scream
+  description: Release a cone of sound that drains stamina, slows targets, and muffles their hearing.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 25
+    raiseOnUser: true
+  - type: Sprite
+    layers:
+    - texture: Interface/Actions/scream.png
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    interactOnMiss: false
+    range: 5
+    checkCanAccess: false
+  - type: WorldTargetAction
+    event: !type:SWForceScreamEvent
+
+- type: entity
+  parent: SWLegacySingleIconAction
+  id: SWForceDrain
+  name: Force Drain
+  description: Channel the Force to drain a target’s life and restore some of your own.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 30
+    raiseOnUser: true
+  - type: Sprite
+    sprite: Interface/Actions/changeling2.rsi
+    layers:
+    - state: fleshmend
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    interactOnMiss: false
+    range: 5
+  - type: EntityTargetAction
+    event: !type:SWForceDrainEvent
+    canTargetSelf: false
+
+- type: entity
+  parent: SWLegacySingleIconAction
+  id: SWForceChainLightning
+  name: Force Chain Lightning
+  description: Prepare a lightning strike that can jump to three nearby targets.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 35
+    raiseOnUser: true
+  - type: Sprite
+    sprite: Effects/lightning.rsi
+    layers:
+    - state: lightning_1_red
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    interactOnMiss: false
+    range: 7
+  - type: EntityTargetAction
+    event: !type:SWForceChainLightningEvent
+    canTargetSelf: false
+
+- type: entity
+  parent: StatusEffectSlowdown
+  id: SWForceScreamSlowdown
+  name: force scream slowdown
+
+- type: entity
+  parent: BlueSWLightning
+  id: SWForceChainLightningBeam
+  components:
+  - type: TimedDespawn
+    lifetime: 0.4

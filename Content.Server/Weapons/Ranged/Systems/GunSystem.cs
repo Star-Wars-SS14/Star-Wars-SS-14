@@ -1,6 +1,9 @@
 using System.Numerics;
 using Content.Server.Cargo.Systems;
 using Content.Server.Weapons.Ranged.Components;
+//SW start — shooter-specific spread modifier
+using Content.Shared._SW.ForceAbilities;
+//SW end
 using Content.Shared.Cargo;
 using Content.Shared.Damage;
 using Content.Shared.Projectiles;
@@ -70,6 +73,14 @@ public sealed partial class GunSystem : SharedGunSystem
         var mapDirection = toMap - fromMap.Position;
         var mapAngle = mapDirection.ToAngle();
         var angle = GetRecoilAngle(Timing.CurTime, gun, mapDirection.ToAngle());
+        //SW start — apply temporary Force accuracy effects to this shooter only.
+        var forceSpread = new SWForceGunSpreadEvent(1f);
+        if (user is { } shooter)
+            RaiseLocalEvent(shooter, ref forceSpread);
+
+        if (forceSpread.Multiplier != 1f)
+            angle = new Angle(mapAngle.Theta + (angle.Theta - mapAngle.Theta) * forceSpread.Multiplier);
+        //SW end
 
         // If applicable, this ensures the projectile is parented to grid on spawn, instead of the map.
         var fromEnt = Maps.TryFindGridAt(fromMap, out var gridUid, out _)
@@ -174,8 +185,10 @@ public sealed partial class GunSystem : SharedGunSystem
                 var spreadEvent = new GunGetAmmoSpreadEvent(ammoSpreadComp.Spread);
                 RaiseLocalEvent(gun, ref spreadEvent);
 
-                var angles = LinearSpread(mapAngle - spreadEvent.Spread / 2,
-                    mapAngle + spreadEvent.Spread / 2, ammoSpreadComp.Count);
+                //SW start — apply the same shooter multiplier to the pellet spread.
+                var halfSpread = spreadEvent.Spread * forceSpread.Multiplier / 2;
+                var angles = LinearSpread(mapAngle - halfSpread, mapAngle + halfSpread, ammoSpreadComp.Count);
+                //SW end
 
                 ShootOrThrow(ammoEnt, angles[0].ToVec(), gunVelocity, gun, user);
                 shotProjectiles.Add(ammoEnt);

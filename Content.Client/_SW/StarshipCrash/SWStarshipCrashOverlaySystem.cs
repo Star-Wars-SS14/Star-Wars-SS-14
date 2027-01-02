@@ -41,6 +41,8 @@ public sealed partial class SWStarshipCrashOverlay : Overlay
     private readonly SharedTransformSystem _transform;
     private readonly MetaDataSystem _metadata;
     private Texture? _burst;
+    private Texture? _fragments;
+    private bool _fragmentsLoaded;
     private Texture? _scrapPanel;
     private Texture? _scrapBent;
     private Texture? _scrapTube;
@@ -75,7 +77,6 @@ public sealed partial class SWStarshipCrashOverlay : Overlay
         }
     }
 
-    private const float ShipLength = 18f;
     private const float FlightDuration = 5.5f;
 
     public void DrawFrame(DrawingHandleWorld h, Vector2 impact, float heading, SWStarshipCrashShipPrototype variant, int seed, float time, float delay)
@@ -157,8 +158,8 @@ public sealed partial class SWStarshipCrashOverlay : Overlay
         }
     }
 
-    private static float NozzleX(SWStarshipCrashShipPrototype ship) => ShipLength * (0.5f - ship.NozzleX / 1024f);
-    private static float NozzleY(SWStarshipCrashShipPrototype ship) => ShipLength * ship.NozzleY / 1024f;
+    private static float NozzleX(SWStarshipCrashShipPrototype ship) => (ship.FrameSize.X * 0.5f - ship.NozzleX) / EyeManager.PixelsPerMeter;
+    private static float NozzleY(SWStarshipCrashShipPrototype ship) => ship.NozzleY / EyeManager.PixelsPerMeter;
 
     private void DrawEngineSparks(DrawingHandleWorld h, Vector2 ship, float angle, SWStarshipCrashShipPrototype variant, int seed, float age)
     {
@@ -194,13 +195,14 @@ public sealed partial class SWStarshipCrashOverlay : Overlay
         if (!_resources.TryGetResource<TextureResource>(variant.Texture, out var resource))
             return;
         var transports = resource.Texture;
-        var width = (float) transports.Width;
+        var size = variant.FrameSize;
         var top = variant.CropTop;
-        if (!float.IsFinite(top) || top < 0f || width < 2f || top + 448f > transports.Height)
+        if (size.X <= 0 || size.Y <= 0 || !float.IsFinite(top) || top < 0f ||
+            size.X > transports.Width || top + size.Y > transports.Height)
             return;
-        var region = new UIBox2(0.5f, top + 0.5f, width - 0.5f, top + 447.5f);
+        var region = new UIBox2(0f, top, size.X, top + size.Y);
         h.SetTransform(Matrix3x2.CreateRotation(angle) * Matrix3x2.CreateTranslation(p));
-        h.DrawTextureRectRegion(transports, Box2.CenteredAround(Vector2.Zero, new Vector2(ShipLength, ShipLength * 448f / 1024f)), tint, region);
+        h.DrawTextureRectRegion(transports, Box2.CenteredAround(Vector2.Zero, new Vector2(size.X, size.Y) / EyeManager.PixelsPerMeter), tint, region);
         h.SetTransform(Matrix3x2.Identity);
     }
 
@@ -235,6 +237,13 @@ public sealed partial class SWStarshipCrashOverlay : Overlay
             _scrapBent = bent.GetFrames(RsiDirection.South)[0];
             _scrapTube = tube.GetFrames(RsiDirection.South)[0];
         }
+        if (!_fragmentsLoaded)
+        {
+            _fragmentsLoaded = true;
+            if (_resources.TryGetResource<TextureResource>(new ResPath("/Textures/_SW/Effects/StarshipCrash/fragments.png"), out var fragments) &&
+                fragments.Texture.Height > 0 && fragments.Texture.Width == 3 * fragments.Texture.Height)
+                _fragments = fragments.Texture;
+        }
         for (var i = 0; i < 16; i++)
         {
             var x = (Noise(i + 10, seed) - 0.5f) * 12f;
@@ -251,14 +260,22 @@ public sealed partial class SWStarshipCrashOverlay : Overlay
             var fade = Math.Clamp((3.1f - age) / 0.8f, 0f, 1f);
             if (fade <= 0f) continue;
             var pos = ground + new Vector2(0f, bounce);
-            var size = i < 3 ? 2.2f : 0.65f + Noise(i + 190, seed) * 1.15f;
-            h.DrawCircle(ground, size * 0.22f, Color.Black.WithAlpha(fade * 0.18f));
+            var texture = (i % 3 == 0 ? _scrapPanel : i % 3 == 1 ? _scrapBent : _scrapTube)!;
+            UIBox2? region = null;
+            var width = texture.Width;
+            var height = texture.Height;
+            if (i < 3 && _fragments != null)
+            {
+                texture = _fragments;
+                width = height = texture.Height;
+                region = new UIBox2(i * width, 0, (i + 1) * width, height);
+            }
+            var nativeSize = new Vector2(width, height) / EyeManager.PixelsPerMeter;
+            h.DrawCircle(ground, nativeSize.X * 0.22f, Color.Black.WithAlpha(fade * 0.18f));
             var spin = (Noise(i + 220, seed) * 2f - 1f) * 5f;
             var angle = heading + Noise(i + 250, seed) * MathF.Tau + spin * Math.Min(age, flight + 0.38f);
-            var texture = (i % 3 == 0 ? _scrapPanel : i % 3 == 1 ? _scrapBent : _scrapTube)!;
-            var height = size * texture.Height / texture.Width;
             h.SetTransform(Matrix3x2.CreateRotation(angle) * Matrix3x2.CreateTranslation(pos));
-            h.DrawTextureRect(texture, Box2.CenteredAround(Vector2.Zero, new Vector2(size, height)), Color.White.WithAlpha(fade));
+            h.DrawTextureRectRegion(texture, Box2.CenteredAround(Vector2.Zero, nativeSize), Color.White.WithAlpha(fade), region);
             h.SetTransform(Matrix3x2.Identity);
             if (age < 1.8f)
             {

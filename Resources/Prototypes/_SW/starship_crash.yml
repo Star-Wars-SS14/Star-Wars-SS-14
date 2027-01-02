@@ -24,7 +24,6 @@
   description: The scorched remains of a starship engine. Its repulsors are fused and the casing is split open.
   components:
   - type: Sprite
-    scale: 0.060, 0.060
     layers:
     - texture: _SW/Effects/StarshipCrash/engine.png
   - type: InteractionOutline
@@ -63,7 +62,6 @@
   description: A scorched and twisted piece of starship plating.
   components:
   - type: Sprite
-    scale: 0.059, 0.059
     layers:
     - texture: _SW/Effects/StarshipCrash/hull.png
   - type: InteractionOutline
@@ -74,7 +72,6 @@
   description: A shattered wing section with melted fittings.
   components:
   - type: Sprite
-    scale: 0.078, 0.078
     layers:
     - texture: _SW/Effects/StarshipCrash/wing.png
   - type: InteractionOutline
@@ -85,7 +82,6 @@
   description: Part of a ruined cockpit, with torn wiring and smashed instruments.
   components:
   - type: Sprite
-    scale: 0.073, 0.073
     layers:
     - texture: _SW/Effects/StarshipCrash/cockpit.png
   - type: InteractionOutline
@@ -99,9 +95,10 @@
   loot: [ CrateMedicalSupplies, SWCrateMRE ]
   scrap: [ ScrapSteel, ScrapAirlock1 ]
   texture: /Textures/_SW/Effects/StarshipCrash/transports.png
-  cropTop: 118
-  nozzleX: 30
-  nozzleY: 79
+  frameSize: 576, 252
+  cropTop: 0
+  nozzleX: 17
+  nozzleY: 44
 
 - type: swStarshipCrashShip
   id: SWCrashRepublic
@@ -113,9 +110,10 @@
   scrap: [ ScrapSteel, ScrapAirlock1 ]
   recorder: SWStarshipCrashRepublicRecorder
   texture: /Textures/_SW/Effects/StarshipCrash/transports.png
-  cropTop: 564
-  nozzleX: 30
-  nozzleY: 81
+  frameSize: 576, 252
+  cropTop: 252
+  nozzleX: 17
+  nozzleY: 46
 
 - type: swStarshipCrashShip
   id: SWCrashEmpire
@@ -127,6 +125,7 @@
   scrap: [ ScrapSteel, ScrapAirlock1 ]
   recorder: SWStarshipCrashEmpireRecorder
   texture: /Textures/_SW/Effects/StarshipCrash/transports.png
-  cropTop: 1030
-  nozzleX: 30
-  nozzleY: 90
+  frameSize: 576, 252
+  cropTop: 504
+  nozzleX: 17
+  nozzleY: 51

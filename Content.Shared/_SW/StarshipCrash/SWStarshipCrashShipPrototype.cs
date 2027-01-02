@@ -1,6 +1,7 @@
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Localization;
+using Robust.Shared.Maths;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._SW.StarshipCrash;
@@ -16,7 +17,8 @@ public sealed partial class SWStarshipCrashShipPrototype : IPrototype
     [DataField] public List<EntProtoId> Scrap = new();
     [DataField] public EntProtoId? Recorder;
     [DataField(required: true)] public ResPath Texture = ResPath.Empty;
+    [DataField(required: true)] public Vector2i FrameSize;
     [DataField] public float CropTop;
-    [DataField] public float NozzleX = 30f;
+    [DataField(required: true)] public float NozzleX;
     [DataField] public float NozzleY;
 }
